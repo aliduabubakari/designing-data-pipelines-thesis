@@ -1,0 +1,281 @@
+\chapter{Orchestrators, Execution Models, and Target Artifacts}
+\label{ch:orchestrators}
+
+\section{Purpose and Positioning}
+
+Chapter~\ref{ch:generation} showed how the thesis supports multiple routes from source artifacts to executable workflows. Before executability can be assessed in detail, however, the target execution systems themselves must be made explicit. Generated pipelines are not executed in an abstract vacuum. They are loaded, scheduled, validated, and monitored by concrete orchestrators, each with its own execution model, artifact style, and correctness boundary.
+
+This chapter therefore introduces the target orchestrators used throughout the thesis and explains why they matter for the later executability discussion. Its purpose is not to compare platforms as products or to repeat the literature review in Chapter~\ref{ch:background}. Its purpose is to explain what a generation system must know about a target before it can emit an artifact that the platform can recognize, load, and later evaluate for executability. In particular, it clarifies why a workflow that is valid in one orchestrator idiom may be invalid or even uninterpretable in another, even when the high-level pipeline meaning is similar.
+
+\section{Why Orchestrators Need Their Own Chapter}
+
+Executability is always relative to a target platform. A generated pipeline artifact is only useful if the intended orchestrator can recognize it, load it, and accept its construction rules. This is why Chapter~\ref{ch:generation} could describe generation routes only up to the point of target emission. The next conceptual step is to explain what those targets are and what they require.
+
+The workflow-systems literature already shows that execution platforms embody different assumptions about control flow, dependency management, execution semantics, and operational responsibility~\cite{vanderaalst2003workflowpatterns,deelman2015pegasus,dumas2018bpm}. Modern orchestration systems operationalize those assumptions in concrete platform-specific forms~\cite{apache_airflow_docs_2026,prefect_docs_2026,dagster_docs_2026,kestra_docs_2026}. Airflow centers DAG files, operators, and scheduler-driven discovery. Prefect emphasizes flows, tasks, and deployment-oriented execution. Dagster organizes computation around jobs, ops, assets, resources, and code locations. Kestra represents workflows declaratively through YAML specifications. These differences matter directly for generation because they shape not only what the final artifact looks like, but also how correctness is enforced.
+
+The executability study used later in the thesis reinforces this point. Workflow generation failures are often orchestrator-specific rather than purely syntactic. Import-time failures, API-contract mismatches, and constructibility violations emerge because each orchestrator exposes a distinct interface boundary to generated code~\cite{apache_airflow_docs_2026,prefect_docs_2026,dagster_docs_2026}. Recent empirical work on Airflow also shows that workflows-as-code create practical developer difficulties around configuration, environment setup, concept understanding, and external integration~\cite{yasmin2025airflow_challenges}. For that reason, the thesis treats orchestrator semantics as part of the design space rather than as an implementation detail.
+
+\section{From Process Engines and Schedulers to Orchestrators}
+\label{sec:orchestrator-history}
+
+Modern orchestrators did not appear in isolation. They sit at the intersection of several older traditions already discussed in Chapter~\ref{ch:background}. Workflow-pattern research and business process management provided the conceptual language for reasoning about ordering, branching, synchronization, execution, monitoring, and redesign~\cite{vanderaalst2003workflowpatterns,dumas2018bpm}. Scientific workflow systems such as Pegasus showed that complex computational workflows could be represented as structured graphs whose execution depended on dependency handling, automation, provenance, and resource management~\cite{deelman2015pegasus}. In practice, many data teams also relied on simpler operational combinations such as cron-driven scripts, shell pipelines, database jobs, and enterprise ETL schedulers before code-first orchestration became widespread.
+
+What changed was not simply that workflows became larger. It was that the surrounding environment became more heterogeneous. Pipelines increasingly had to coordinate APIs, cloud services, warehouses, containers, notebooks, retries, alerts, lineage expectations, and team-based software development practices. The older split between process modeling, scientific workflow execution, and ad hoc scheduling became harder to sustain. Orchestrators became attractive because they unified these concerns into a single operational layer: tasks could be expressed as software artifacts, dependencies could be made explicit, schedules and retries could be attached directly to the workflow, and monitoring could be tied to the same platform that loaded and executed the artifact.
+
+\begin{table}[htbp]
+  \centering
+  \caption{From earlier workflow tooling to modern orchestration.}
+  \label{tab:orchestrator-lineage}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.19\textwidth}XX}
+    \toprule
+    Tool family & What it contributed & Why modern orchestrators became necessary \\
+    \midrule
+    Business process and BPM systems & Process modeling, execution lifecycles, monitoring, and redesign vocabulary~\cite{dumas2018bpm}. & Typically not centered on Python-native data engineering, heterogeneous cloud tooling, or workflows-as-code for analytics pipelines. \\
+    Scientific workflow systems & Explicit dependency management, provenance, automation, and execution over structured computational graphs~\cite{deelman2015pegasus}. & Highly relevant conceptually, but often oriented toward scientific computing environments rather than the broader operational data stack. \\
+    Ad hoc schedulers and scripts & Cron jobs, shell pipelines, SQL jobs, and locally managed task chains provided simple automation for recurring work. & These approaches made dependencies, retries, lineage, and shared operational visibility difficult to manage as pipelines grew in scale and heterogeneity. \\
+    Modern orchestrators & Unify software-defined tasks, dependencies, schedules, retries, monitoring, and platform-aware execution in one operational layer. & Became attractive once pipelines needed both software-engineering discipline and operational coordination across many external systems. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{How the Current Orchestrator Generation Emerged}
+
+The platforms discussed in this thesis also arrived at different moments and in response to different pressures. Airflow was started at Airbnb in October 2014, open-sourced in 2015, entered the Apache Incubator in 2016, and became an Apache top-level project in 2019~\cite{apache_airflow_docs_2026}. Its core proposition was that batch-oriented workflows should be defined as Python code and then scheduled, monitored, and retried through a shared control plane. Prefect emerged later, beginning in 2018 with the explicit argument that orchestration should feel more Pythonic and less constrained by predeclared DAG structure; its documented history also frames the 2.0 transition as a response to workflows that need more dynamic runtime behavior~\cite{prefect_docs_2026}. Dagster followed with a stronger focus on the data platform itself, emphasizing assets, observability, testability, and definition-time structure rather than treating orchestration only as task scheduling~\cite{dagster_docs_2026}. Flyte, created at Lyft and later developed with a broader community, pushed still further toward Kubernetes-native, strongly typed workflow registration for data, analytics, and machine learning workloads~\cite{flyte_docs_2026}.
+
+Seen together, these systems are not merely competing implementations of the same idea. They represent different answers to the same historical problem: how to make complex, evolving, software-defined workflows both operable and understandable in production.
+
+\section{A Practical Comparison Vocabulary}
+\label{sec:orchestrator-vocabulary}
+
+The chapter compares orchestrators along five practical dimensions. These dimensions can also be read as the five target questions that a generation system must answer before emitting a workflow artifact:
+
+\begin{itemize}
+  \item \textbf{Artifact form:} whether workflows are primarily expressed as Python modules, YAML specifications, or another executable contract.
+  \item \textbf{Execution model:} whether the platform is centered on a scheduler, a flow runner, a job or asset abstraction, or a declarative execution engine.
+  \item \textbf{Validation boundary:} where correctness is enforced, such as import time, definition time, deployment time, or specification validation time.
+  \item \textbf{Dependency expression:} how tasks, stages, or assets express ordering and data dependencies.
+  \item \textbf{Operational emphasis:} what the platform treats as its primary concern, such as periodic scheduling, developer ergonomics, asset lineage, or declarative workflow portability.
+\end{itemize}
+
+These dimensions provide a more useful comparison basis than simply listing platform features. They connect directly to the thesis architecture because they explain how \texttt{OPOS} must be lowered differently for different targets and why later executability checks are target-specific rather than universal. In other words, they define the contract knowledge that must exist before generation can become target-aware.
+
+\section{Imperative and Declarative Workflow Styles}
+\label{sec:orchestrator-imperative-declarative}
+
+One of the most important theoretical distinctions is between imperative and declarative workflow styles. In an imperative style, the workflow is typically expressed as executable code, often in Python, and the structure of the workflow is constructed through functions, decorators, objects, and dependency statements. Airflow, Prefect, and Dagster largely fall into this family, even though they differ significantly in emphasis and syntax.
+
+In a declarative style, the workflow is represented as a specification that describes tasks, dependencies, triggers, and execution properties without requiring the user to construct the workflow object procedurally in Python. Kestra is the clearest example of this style among the orchestrators considered in the thesis~\cite{kestra_docs_2026}. Declarative platforms still execute workflows concretely, but the user's artifact is closer to a configuration or specification document than to a general-purpose program module.
+
+This distinction matters for generation in two ways. First, imperative targets are more vulnerable to import-time or definition-time failures because the artifact must remain valid as executable code under a pinned runtime environment. Second, declarative targets shift more of the correctness boundary into schema and specification validation. Neither style is universally superior. Rather, they impose different constraints on the generation process and demand different forms of validation. This is why later executability assessment cannot begin with one universal check: imperative artifacts and declarative artifacts expose different first-line failure boundaries.
+
+\section{Target-Aware Generation Requirements}
+\label{sec:orchestrator-target-aware-requirements}
+
+Once the imperative/declarative split is clear, the design consequence for generation can be stated directly. Before a generation layer emits a target artifact, it must know at least five things about the target:
+
+\begin{itemize}
+  \item \textbf{required artifact form:} whether the output must be a Python module, a declarative specification, or another platform-specific contract;
+  \item \textbf{execution semantics:} whether the platform interprets the artifact as a scheduler-owned DAG, a flow function, a constructible job or asset definition, or a declarative task specification;
+  \item \textbf{validity boundary:} whether correctness is first enforced at parse time, import time, definition time, deployment time, or specification-validation time;
+  \item \textbf{dependency and configuration idiom:} how task order, data handoff, parameters, resources, and external integrations must be encoded;
+  \item \textbf{environment assumptions:} what runtime, plugin, package, secret, or service expectations are exposed before later executability checks can even begin.
+\end{itemize}
+
+This section states the chapter's main design claim in compact form: the same pipeline meaning cannot simply be emitted identically across orchestrators. A generation system must preserve the workflow meaning established in earlier chapters while adapting the final artifact to the validity boundary and execution idiom of the chosen target.
+
+\section{Apache Airflow}
+\label{sec:orchestrator-airflow}
+
+Apache Airflow is the scheduler-oriented orchestrator in the thesis target set~\cite{apache_airflow_docs_2026}. It is useful here not because it is a generic default, but because it makes the scheduler-centered artifact contract especially visible.
+
+\textbf{Artifact form.} Airflow artifacts are usually Python DAG modules.
+
+\textbf{Execution model.} The platform repeatedly discovers and parses these modules, materializes DAG objects, and then schedules task instances through a central scheduler.
+
+\textbf{Validation boundary.} The most important early boundary is import-time DAG loading. A generated file must do more than compile; it must also be loadable inside the platform's parsing environment and instantiate a valid DAG with valid operator usage.
+
+\textbf{Implication for generation.} Airflow is a natural target when topology is already explicit upstream, but generated artifacts must be very careful about imports, operator contracts, explicit dependency wiring, and scheduler-facing fields such as schedules, retries, and catchup.
+
+\begin{promptbox}{Airflow Artifact Pattern}
+\small\ttfamily
+with DAG(..., schedule="0 6 * * *", catchup=False) as dag: \\
+\quad extract = PythonOperator(task\_id="extract", ...) \\
+\quad transform = PythonOperator(task\_id="transform", ...) \\
+\quad load = PythonOperator(task\_id="load", ...) \\
+\quad extract >> transform >> load
+\end{promptbox}
+
+This pattern highlights Airflow's character as a scheduler-centric, task-graph-oriented platform. The main workflow object is a DAG, tasks are usually operator instances, and the graph is defined explicitly. For the thesis, the important point is that Airflow makes target-aware generation accountable to scheduler-visible graph structure.
+
+\section{Prefect}
+\label{sec:orchestrator-prefect}
+
+Prefect is more flow-oriented than scheduler-oriented~\cite{prefect_docs_2026}. It illustrates a target whose workflow semantics remain imperative and Python-based, but whose authoring style feels more like composing a regular application function than declaring a scheduler-owned graph file.
+
+\textbf{Artifact form.} Prefect artifacts are usually Python flow modules built from flows and tasks.
+
+\textbf{Execution model.} The platform centers flow execution, state transitions, and deployments rather than repeated scheduler-side parsing of a DAG object in the Airflow sense.
+
+\textbf{Validation boundary.} Correctness is enforced through framework contracts around decorated flows, tasks, runtime orchestration, and deployment-facing structure.
+
+\textbf{Implication for generation.} Generated Prefect workflows must still satisfy framework contracts, but structure is often embedded more directly in Python composition and task invocation patterns. This means the generation burden shifts away from explicit DAG declaration and toward faithful flow construction.
+
+\begin{promptbox}{Prefect Artifact Pattern}
+\small\ttfamily
+@task \\
+def extract(): ... \\
+ \\
+@flow \\
+def pipeline(): \\
+\quad raw = extract.submit() \\
+\quad clean = transform.submit(raw) \\
+\quad load.submit(clean)
+\end{promptbox}
+
+This example shows a different workflow feel from Airflow. Prefect still orchestrates tasks, but the artifact reads as a flow function that coordinates runtime calls rather than as a scheduler-owned DAG declaration. For the thesis, the important point is that target-aware generation must preserve task meaning while changing the orchestration idiom.
+
+\section{Dagster}
+\label{sec:orchestrator-dagster}
+
+Dagster represents a third execution model~\cite{dagster_docs_2026}. It emphasizes jobs, ops, assets, resources, and code locations, and it makes stronger use of constructibility and type-like structural rules when materializing executable workflow objects.
+
+\textbf{Artifact form.} Dagster artifacts are Python definitions that must compose into valid jobs, graphs, or asset-oriented definitions.
+
+\textbf{Execution model.} The platform is definition-centric: it treats the orchestration object itself as a structured software artifact whose internal composition must be coherent before execution can proceed.
+
+\textbf{Validation boundary.} The crucial boundary is definition-time validity. An artifact may parse or import successfully and still fail because the platform cannot construct a valid orchestration object from it.
+
+\textbf{Implication for generation.} Generation must preserve not only sequencing but also coherent orchestration definition structure, resource wiring, and data-product semantics. Dagster therefore sharpens the thesis claim that executability cannot be reduced to syntax alone.
+
+\begin{promptbox}{Dagster Artifact Pattern}
+\small\ttfamily
+@op \\
+def extract(): ... \\
+ \\
+@job \\
+def pipeline(): \\
+\quad load(transform(extract()))
+\end{promptbox}
+
+This pattern shows why Dagster is often experienced as more constructibility-sensitive. Compared with Prefect's flow-first style, Dagster asks more explicitly whether the emitted code can be materialized as a valid orchestration definition with coherent internal structure.
+
+\section{YAML-Based and Declarative Targets}
+\label{sec:orchestrator-declarative-targets}
+
+Kestra provides a useful declarative counterpoint to the Python-first orchestrators~\cite{kestra_docs_2026}.
+
+\textbf{Artifact form.} The emitted artifact is a YAML workflow specification rather than a Python module.
+
+\textbf{Execution model.} The platform interprets the specification through a declarative workflow engine that reasons over triggers, tasks, retries, and dependencies from the document itself.
+
+\textbf{Validation boundary.} The first-line correctness boundary is specification-level: schema validity, task typing, field presence, dependency admissibility, and execution semantics encoded in the workflow document.
+
+\textbf{Implication for generation.} Declarative targets show that portability cannot be reduced to Python code templates alone. A target-aware generation layer must be able to lower canonical meaning into specification-oriented artifacts whose correctness is determined by document validity rather than import-time behavior.
+
+\begin{promptbox}{Kestra Artifact Pattern}
+\small\ttfamily
+id: climate\_pipeline \\
+namespace: thesis.demo \\
+tasks: \\
+\quad - id: extract \\
+\qquad type: io.kestra.plugin.scripts.python.Script \\
+\quad - id: transform \\
+\qquad type: io.kestra.plugin.scripts.python.Script \\
+\quad - id: load \\
+\qquad type: io.kestra.plugin.scripts.python.Script
+\end{promptbox}
+
+The declarative form changes what validation means. The artifact need not survive Python module import, but it must satisfy specification-level structure and target-specific task typing. That is still a strict executability boundary, just a different one.
+
+\section{Additional Targets and Specialized Niches}
+\label{sec:orchestrator-additional-targets}
+
+Airflow, Prefect, Dagster, and Kestra are sufficient to explain the main contrastive styles used in the thesis, but they are not the whole orchestrator landscape. Flyte is a useful additional reference point because it represents a more infrastructure-aware and strongly typed orchestration model~\cite{flyte_docs_2026}. It is relevant here because it reinforces the general argument of the chapter: target contracts differ not only by syntax, but also by assumptions about typing, registration, containerization, and execution infrastructure.
+
+The value of mentioning such systems in this chapter is not to expand the target set indefinitely. It is to show that the orchestrator design space contains more than one axis of variation. Airflow foregrounds scheduler-centric batch operation. Prefect foregrounds Pythonic flow execution. Dagster foregrounds constructible orchestration definitions. Flyte foregrounds typed, Kubernetes-native workflow registration. Kestra foregrounds declarative specification. These contrasts reinforce the thesis claim that generation and executability cannot be discussed meaningfully without first understanding what sort of target artifact the orchestrator expects.
+
+\section{Cross-Orchestrator Comparison}
+\label{sec:orchestrator-comparison}
+
+Table~\ref{tab:orchestrator-comparison} summarizes the comparison dimensions introduced above.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Target orchestrators and their execution characteristics.}
+  \label{tab:orchestrator-comparison}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.16\textwidth}>{\raggedright\arraybackslash}p{0.16\textwidth}>{\raggedright\arraybackslash}p{0.16\textwidth}>{\raggedright\arraybackslash}p{0.18\textwidth}X}
+    \toprule
+    Orchestrator & Artifact form & Execution model & Main validity boundary & Practical implication for generation \\
+    \midrule
+    Airflow & Python DAG module & scheduler-driven task graph & import-time DAG loading and operator contracts & Generated artifacts must be safe to import and explicit about dependencies. \\
+    Prefect & Python flow module & flow/task orchestration & decorator and runtime contract compliance & Generated code is Pythonic but still framework-constrained. \\
+    Dagster & Python definitions/jobs/assets & constructible execution objects & definition-time and composition validity & Generated code must materialize a valid job, graph, or asset structure. \\
+    Kestra & YAML workflow specification & declarative workflow execution & schema and task-spec validation & Generation shifts toward specification correctness rather than import-time correctness. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+This comparison shows why executability cannot be discussed generically. Each orchestrator draws the correctness boundary in a slightly different place. Airflow emphasizes loadability and scheduler-owned graph construction. Prefect emphasizes flow and task semantics within Python-native orchestration. Dagster emphasizes valid compositional structure. Kestra emphasizes declarative task specification. For the thesis, the architectural consequence is straightforward: target-specific lowering is necessary because the same canonical workflow meaning must be restated in target idioms that expose different validity boundaries.
+
+\subsection{Companion Ecosystem Signals}
+\label{sec:orchestrator-ecosystem-signals}
+
+The architecture of the chapter does not depend on ecosystem analysis, but one limited companion observation is still useful: the main Python-first targets are active and evolving rather than static abstractions. Over the 2022--2026 window used in the companion analysis, Prefect showed the fastest stable release cadence, Airflow showed the largest recent principal-package exposure, and Dagster combined frequent structural releases with a smaller but still substantial exposure base. These signals are not used to rank platforms. They are included only to support one design claim of the thesis: target-aware generation and executability must remain sensitive to version drift and contract evolution.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Compact companion ecosystem signals for the Python-first targets. Stable-release counts are measured over 2022-01-01 to 2026-04-29. Core-package exposure uses the principal package for each framework over the retained \texttt{pypistats} window ending on 2026-04-28.}
+  \label{tab:orchestrator-ecosystem-signals}
+  \scriptsize
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.16\textwidth}>{\centering\arraybackslash}p{0.12\textwidth}>{\centering\arraybackslash}p{0.17\textwidth}>{\centering\arraybackslash}p{0.17\textwidth}X}
+    \toprule
+    Orchestrator & Stable releases & Median days between stable releases & Principal package downloads & Interpretation \\
+    \midrule
+    Airflow & 59 & 3 & 101,318,607 & Broad operational footprint and continued scheduler-centered patch activity. \\
+    Prefect & 285 & 1 & 53,119,293 & Fast framework evolution around flows, state, and deployment semantics. \\
+    Dagster & 259 & 6 & 28,126,256 & Strong structural evolution around jobs, assets, and constructible definitions. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Why Airflow Became the Practical Anchor}
+
+Airflow often appears as the practical reference orchestrator in the thesis even though other systems may offer more specialized programming models. Part of the answer is historical timing: it became visible when many data teams were moving beyond cron, SQL jobs, and fragmented script scheduling but still wanted a Python-centered control plane~\cite{apache_airflow_docs_2026}. Part of the answer is institutional: Apache governance and a long-lived ecosystem made it legible as a shared operational standard. The companion signals reinforce this interpretation by showing both strong current principal-package exposure and a large surrounding provider ecosystem. This does not make Airflow universally superior to Prefect, Dagster, Flyte, or Kestra. It does explain why it remains a natural anchor for target-aware examples, migration stories, and executability analysis.
+
+\section{A Reader's Selection Guide}
+\label{sec:orchestrator-selection-guide}
+
+For readers who are new to orchestration, the most practical question is often not only what these systems are, but which one is appropriate in a given setting. Table~\ref{tab:orchestrator-selection-guide} is intentionally heuristic rather than prescriptive. It summarizes the dominant strengths of the orchestrators discussed in this chapter and connects them back to the target-aware generation argument of the thesis.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Practical selection guide for the orchestrators discussed in the chapter.}
+  \label{tab:orchestrator-selection-guide}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.16\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.19\textwidth}X}
+    \toprule
+    Orchestrator & Best fit & Main advantage & Main trade-off \\
+    \midrule
+    Airflow & Scheduled batch pipelines with many external integrations and strong operational expectations. & Mature scheduler-centric model and broad connector ecosystem, reinforced by the strongest recent package exposure in the companion analysis. & Generated artifacts must satisfy strict import-time and DAG-loading constraints, and the programming model can feel operationally heavy. \\
+    Prefect & Python-first teams that want flow-oriented orchestration with dynamic runtime behavior. & Very Pythonic authoring style and strong flow/deployment orientation. & Rapid release cadence suggests more framework drift, and code generation must track evolving runtime contracts carefully. \\
+    Dagster & Data-platform teams that care about assets, observability, lineage, and definition-time structure. & Strong asset-oriented model, constructibility checks, and data-platform focus. & The structural model is powerful but more opinionated, so generation must preserve coherent orchestration definitions, not just task order. \\
+    Flyte & Strongly typed, Kubernetes-native data and ML workflow environments. & Explicit registration model, typed interfaces, and container-aware execution. & Infrastructure expectations are higher, and the model is less natural for lightweight ad hoc scheduling use cases. \\
+    Kestra & Declarative workflow teams that prefer specification-first artifacts over Python modules. & YAML-based target style makes explicit specification validation central. & Portability is strong conceptually, but generation must target declarative task semantics rather than reuse imperative Python patterns. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+This table also clarifies why the thesis does not attempt to crown a universal winner. The more important design lesson is that orchestrators are good at different things, and a target-aware generation architecture should preserve pipeline meaning while adapting to the particular strengths and validity boundaries of the chosen platform.
+
+\section{Why This Matters for Executability}
+\label{sec:orchestrator-executability-bridge}
+
+The next chapter studies validation, execution, and sustainability-aware assessment. That chapter depends directly on the orchestrator distinctions introduced here. Import smoke tests, platform compliance checks, dry runs, and execution monitoring only make sense once the reader understands what each orchestrator expects from a generated artifact and where each platform enforces correctness.
+
+This is also where the thesis architecture comes together. Chapter~\ref{ch:representation} established canonical meaning through \texttt{PipeSpec} and \texttt{OPOS}. Chapter~\ref{ch:generation} showed how that meaning can be lowered into target artifacts through different generation routes. The present chapter explains the target platforms themselves. Only after these three layers are in place does executability become a precise question rather than a vague one.
+
+\section{Chapter Summary}
+
+This chapter introduced the orchestrator targets that later chapters validate and execute against. Its main claim is that workflow artifacts are shaped not only by pipeline meaning, but also by the execution model, artifact style, validity boundary, dependency idiom, and environment assumptions of the target platform. Airflow, Prefect, Dagster, Kestra, and related systems therefore matter to the thesis not as product choices alone, but as target contracts that generation must respect. The next chapter builds on this foundation by examining how generated artifacts are checked, executed, and evaluated once they are instantiated in these concrete orchestrator environments.

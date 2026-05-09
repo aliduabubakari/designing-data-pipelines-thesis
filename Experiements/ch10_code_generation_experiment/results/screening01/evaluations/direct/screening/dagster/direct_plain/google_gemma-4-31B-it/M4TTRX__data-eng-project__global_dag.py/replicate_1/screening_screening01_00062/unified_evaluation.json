@@ -1,0 +1,977 @@
+{
+  "schema_version": "2.0.0",
+  "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/google_gemma-4-31B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00062/artifact.py",
+  "orchestrator": "dagster",
+  "evaluation_timestamp": "2026-04-30T22:06:59.885376",
+  "alpha": 0.5,
+  "yaml_valid": true,
+  "static_analysis": {
+    "evaluation_type": "enhanced_static_analysis",
+    "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/google_gemma-4-31B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00062/artifact.py",
+    "orchestrator": "dagster",
+    "timestamp": "2026-04-30T22:06:58.705481",
+    "metadata": {
+      "file_size_bytes": 7167,
+      "line_count": 238,
+      "tools": {
+        "pylint_available": true,
+        "radon_available": true,
+        "bandit_available": true
+      },
+      "SAT": 6.6416666666666675,
+      "SAT_dimensions": {
+        "correctness": 10.0,
+        "code_quality": 4.25,
+        "best_practices": 5.0,
+        "maintainability": 8.333333333333334,
+        "robustness": 5.625
+      }
+    },
+    "gates_passed": true,
+    "gate_checks": [],
+    "scores": {
+      "correctness": {
+        "name": "correctness",
+        "raw_score": 10.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "syntax_subscore": 10.0,
+          "import_subscore": 10.0,
+          "structure_subscore": 10.0,
+          "semantic_subscore": null
+        },
+        "issues": []
+      },
+      "code_quality": {
+        "name": "code_quality",
+        "raw_score": 4.25,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "style": {
+            "tool": "flake8",
+            "available": true,
+            "violations": 64,
+            "violations_per_100_lines": 26.89075630252101,
+            "sample": [
+              "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/google_gemma-4-31B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00062/artifact.py:4:1: F401 'dagster.Config' imported but unused",
+              "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/google_gemma-4-31B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00062/artifact.py:4:1: F401 'dagster.Out' imported but unused",
+              "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/google_gemma-4-31B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00062/artifact.py:7:1: E302 expected 2 blank lines, found 1",
+              "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/google_gemma-4-31B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00062/artifact.py:12:1: E302 expected 2 blank lines, found 1",
+              "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/google_gemma-4-31B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00062/artifact.py:15:5: E301 expected 1 blank line, found 0"
+            ]
+          },
+          "lint": {
+            "tool": "pylint",
+            "available": true,
+            "message_counts": {
+              "convention": 57,
+              "error": 1,
+              "refactor": 2,
+              "warning": 27
+            }
+          },
+          "docs": {
+            "coverage_ratio": 0.0,
+            "undocumented_functions": [
+              "start_global",
+              "ingestion_start",
+              "get_city_code_geo",
+              "get_nuclear_json",
+              "get_nuclear_data",
+              "get_death_resource_list",
+              "get_death_resources",
+              "get_thermal_json",
+              "get_thermal_data",
+              "ingestion_end"
+            ]
+          },
+          "naming": {
+            "total_named_entities": 30,
+            "naming_violations": 0
+          }
+        },
+        "issues": [
+          {
+            "severity": "minor",
+            "category": "style",
+            "message": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/google_gemma-4-31B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00062/artifact.py:4:1: F401 'dagster.Config' imported but unused",
+            "line": null,
+            "tool": "flake8",
+            "details": {}
+          },
+          {
+            "severity": "minor",
+            "category": "style",
+            "message": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/google_gemma-4-31B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00062/artifact.py:4:1: F401 'dagster.Out' imported but unused",
+            "line": null,
+            "tool": "flake8",
+            "details": {}
+          },
+          {
+            "severity": "minor",
+            "category": "style",
+            "message": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/google_gemma-4-31B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00062/artifact.py:7:1: E302 expected 2 blank lines, found 1",
+            "line": null,
+            "tool": "flake8",
+            "details": {}
+          },
+          {
+            "severity": "minor",
+            "category": "lint",
+            "message": "[line-too-long] Line too long (139/100)",
+            "line": 31,
+            "tool": "pylint",
+            "details": {}
+          },
+          {
+            "severity": "minor",
+            "category": "lint",
+            "message": "[trailing-whitespace] Trailing whitespace",
+            "line": 189,
+            "tool": "pylint",
+            "details": {}
+          },
+          {
+            "severity": "minor",
+            "category": "lint",
+            "message": "[trailing-whitespace] Trailing whitespace",
+            "line": 192,
+            "tool": "pylint",
+            "details": {}
+          },
+          {
+            "severity": "minor",
+            "category": "documentation",
+            "message": "No docstrings found",
+            "line": null,
+            "tool": null,
+            "details": {}
+          }
+        ]
+      },
+      "best_practices": {
+        "name": "best_practices",
+        "raw_score": 5.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "orchestrator": "dagster",
+          "criteria": {
+            "has_job_or_graph": true,
+            "has_op_or_asset": true,
+            "uses_config_schema": false,
+            "uses_retry_policy": false
+          }
+        },
+        "issues": [
+          {
+            "severity": "info",
+            "category": "best_practices",
+            "message": "Missing best-practice signal: uses_config_schema",
+            "line": null,
+            "tool": null,
+            "details": {}
+          },
+          {
+            "severity": "info",
+            "category": "best_practices",
+            "message": "Missing best-practice signal: uses_retry_policy",
+            "line": null,
+            "tool": null,
+            "details": {}
+          }
+        ]
+      },
+      "maintainability": {
+        "name": "maintainability",
+        "raw_score": 8.333333333333334,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "complexity": {
+            "tool": "radon",
+            "available": true,
+            "avg_complexity": 1.1,
+            "max_complexity": 2,
+            "count": 30
+          },
+          "config_externalization": {
+            "criteria": {
+              "externalizes_config": false,
+              "no_obvious_literal_secrets": true
+            },
+            "uses_env_vars": false,
+            "has_literal_secret_pattern": false
+          },
+          "organization": {
+            "criteria": {
+              "reasonable_line_length": true,
+              "has_some_comments": true
+            },
+            "long_lines_over_120": 1,
+            "comment_ratio": 0.07142857142857142
+          }
+        },
+        "issues": []
+      },
+      "robustness": {
+        "name": "robustness",
+        "raw_score": 5.625,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "error_handling": {
+            "try_blocks": 0,
+            "function_defs": 28
+          },
+          "retries": {
+            "found_patterns": []
+          },
+          "timeouts": {
+            "found_patterns": []
+          },
+          "security": {
+            "tool": "bandit",
+            "available": true,
+            "counts": {
+              "high": 0,
+              "medium": 1,
+              "low": 7
+            }
+          }
+        },
+        "issues": [
+          {
+            "severity": "info",
+            "category": "error_handling",
+            "message": "No try/except found in function bodies",
+            "line": null,
+            "tool": null,
+            "details": {}
+          },
+          {
+            "severity": "info",
+            "category": "robustness",
+            "message": "No retry configuration signals detected",
+            "line": null,
+            "tool": null,
+            "details": {}
+          },
+          {
+            "severity": "info",
+            "category": "robustness",
+            "message": "No timeout configuration signals detected",
+            "line": null,
+            "tool": null,
+            "details": {}
+          },
+          {
+            "severity": "major",
+            "category": "security",
+            "message": "[B404] Consider possible security implications associated with the subprocess module.",
+            "line": 1,
+            "tool": "bandit",
+            "details": {}
+          },
+          {
+            "severity": "major",
+            "category": "security",
+            "message": "[B607] Starting a process with a partial executable path",
+            "line": 34,
+            "tool": "bandit",
+            "details": {}
+          },
+          {
+            "severity": "major",
+            "category": "security",
+            "message": "[B603] subprocess call - check for execution of untrusted input.",
+            "line": 34,
+            "tool": "bandit",
+            "details": {}
+          }
+        ]
+      },
+      "SAT": {
+        "name": "SAT",
+        "raw_score": 6.6416666666666675,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "aggregation": "unweighted_mean",
+          "dimensions": [
+            "correctness",
+            "code_quality",
+            "best_practices",
+            "maintainability",
+            "robustness"
+          ]
+        },
+        "issues": []
+      }
+    },
+    "issues": [
+      {
+        "severity": "minor",
+        "category": "style",
+        "message": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/google_gemma-4-31B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00062/artifact.py:4:1: F401 'dagster.Config' imported but unused",
+        "line": null,
+        "tool": "flake8",
+        "details": {}
+      },
+      {
+        "severity": "minor",
+        "category": "style",
+        "message": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/google_gemma-4-31B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00062/artifact.py:4:1: F401 'dagster.Out' imported but unused",
+        "line": null,
+        "tool": "flake8",
+        "details": {}
+      },
+      {
+        "severity": "minor",
+        "category": "style",
+        "message": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/google_gemma-4-31B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00062/artifact.py:7:1: E302 expected 2 blank lines, found 1",
+        "line": null,
+        "tool": "flake8",
+        "details": {}
+      },
+      {
+        "severity": "minor",
+        "category": "lint",
+        "message": "[line-too-long] Line too long (139/100)",
+        "line": 31,
+        "tool": "pylint",
+        "details": {}
+      },
+      {
+        "severity": "minor",
+        "category": "lint",
+        "message": "[trailing-whitespace] Trailing whitespace",
+        "line": 189,
+        "tool": "pylint",
+        "details": {}
+      },
+      {
+        "severity": "minor",
+        "category": "lint",
+        "message": "[trailing-whitespace] Trailing whitespace",
+        "line": 192,
+        "tool": "pylint",
+        "details": {}
+      },
+      {
+        "severity": "minor",
+        "category": "documentation",
+        "message": "No docstrings found",
+        "line": null,
+        "tool": null,
+        "details": {}
+      },
+      {
+        "severity": "info",
+        "category": "best_practices",
+        "message": "Missing best-practice signal: uses_config_schema",
+        "line": null,
+        "tool": null,
+        "details": {}
+      },
+      {
+        "severity": "info",
+        "category": "best_practices",
+        "message": "Missing best-practice signal: uses_retry_policy",
+        "line": null,
+        "tool": null,
+        "details": {}
+      },
+      {
+        "severity": "info",
+        "category": "error_handling",
+        "message": "No try/except found in function bodies",
+        "line": null,
+        "tool": null,
+        "details": {}
+      },
+      {
+        "severity": "info",
+        "category": "robustness",
+        "message": "No retry configuration signals detected",
+        "line": null,
+        "tool": null,
+        "details": {}
+      },
+      {
+        "severity": "info",
+        "category": "robustness",
+        "message": "No timeout configuration signals detected",
+        "line": null,
+        "tool": null,
+        "details": {}
+      },
+      {
+        "severity": "major",
+        "category": "security",
+        "message": "[B404] Consider possible security implications associated with the subprocess module.",
+        "line": 1,
+        "tool": "bandit",
+        "details": {}
+      },
+      {
+        "severity": "major",
+        "category": "security",
+        "message": "[B607] Starting a process with a partial executable path",
+        "line": 34,
+        "tool": "bandit",
+        "details": {}
+      },
+      {
+        "severity": "major",
+        "category": "security",
+        "message": "[B603] subprocess call - check for execution of untrusted input.",
+        "line": 34,
+        "tool": "bandit",
+        "details": {}
+      }
+    ],
+    "issue_summary": {
+      "total": 15,
+      "critical": 0,
+      "major": 3,
+      "minor": 7,
+      "info": 5
+    },
+    "overall_score": 6.6416666666666675
+  },
+  "import_smoke": {
+    "evaluation_type": "import_smoke_test",
+    "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/google_gemma-4-31B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00062/artifact.py",
+    "orchestrator": "dagster",
+    "timestamp": "2026-04-30T22:06:59.041714",
+    "ok": true,
+    "stages": {
+      "compile_ok": true,
+      "import_exec_ok": true
+    },
+    "metadata": {
+      "python": "/Users/abubakarialidu/spec-matters/.venv-dagster-eval/bin/python",
+      "python_version": "3.10.13",
+      "smoke_env_flag": "PIPELINE_SMOKE_TEST=1",
+      "carbon_tracking_requested": false,
+      "carbon_scale_factor": 1.0
+    },
+    "error": null,
+    "_subprocess": {
+      "cmd": [
+        "/Users/abubakarialidu/spec-matters/.venv-dagster-eval/bin/python",
+        "-m",
+        "orcheval.import_smoke_test_cli",
+        "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/google_gemma-4-31B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00062/artifact.py",
+        "--orchestrator",
+        "dagster",
+        "--out",
+        "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/google_gemma-4-31B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00062/orcheval_reports/artifact.py.smoke_dagster.json",
+        "--carbon-measure-power-secs",
+        "1",
+        "--carbon-scale-factor",
+        "1.0"
+      ],
+      "module_name": "orcheval.import_smoke_test_cli",
+      "script_path": null,
+      "cwd": "/Users/abubakarialidu/orcheval",
+      "returncode": 0,
+      "timed_out": false,
+      "stdout_tail": "",
+      "stderr_tail": ""
+    }
+  },
+  "platform_compliance": {
+    "evaluation_type": "platform_compliance",
+    "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/google_gemma-4-31B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00062/artifact.py",
+    "orchestrator": "dagster",
+    "timestamp": "2026-04-30T22:06:59.768333",
+    "metadata": {
+      "file_size_bytes": 7167,
+      "line_count": 238,
+      "knowledge_pack": {
+        "mode_selected": "legacy",
+        "mode_effective": "legacy",
+        "status": "legacy_bypass",
+        "applied": false,
+        "orchestrator": "dagster",
+        "orchestrator_version": "1.8",
+        "resolved_version": null,
+        "pack_id": null,
+        "pack_version": null,
+        "schema_version": null,
+        "pack_path": null,
+        "source": "none",
+        "capabilities": {},
+        "rule_params": {},
+        "uncertainty": [],
+        "errors": []
+      },
+      "warnings": [],
+      "PCT": 7.7,
+      "platform_gate_passed": true,
+      "Passed": true,
+      "PCT_dimensions": {
+        "loadability": 10.0,
+        "structure_validity": 8.0,
+        "configuration_validity": 4.5,
+        "task_validity": 6.0,
+        "executability": 10.0
+      }
+    },
+    "gates_passed": true,
+    "gate_checks": [
+      {
+        "name": "syntax_valid",
+        "passed": true,
+        "message": "Code has valid Python syntax",
+        "is_critical": true,
+        "details": {}
+      },
+      {
+        "name": "minimum_structure",
+        "passed": true,
+        "message": "Has minimum pipeline structure",
+        "is_critical": true,
+        "details": {
+          "has_job": true,
+          "has_ops": true,
+          "job_tokens": [
+            "@job",
+            "@graph"
+          ],
+          "op_tokens": [
+            "@op",
+            "@asset"
+          ],
+          "provenance": {
+            "job_tokens": {
+              "check_id": "pct.dagster.minimum_structure.job_tokens",
+              "rule_source": "core",
+              "capability_refs": [
+                "supports_job_graph"
+              ],
+              "knowledge_pack_applied": false,
+              "resolution_status": "legacy_bypass",
+              "pack_id": null,
+              "pack_version": null
+            },
+            "op_tokens": {
+              "check_id": "pct.dagster.minimum_structure.op_tokens",
+              "rule_source": "core",
+              "capability_refs": [
+                "supports_asset_definitions"
+              ],
+              "knowledge_pack_applied": false,
+              "resolution_status": "legacy_bypass",
+              "pack_id": null,
+              "pack_version": null
+            }
+          }
+        }
+      },
+      {
+        "name": "critical_imports",
+        "passed": true,
+        "message": "Found 4 imports",
+        "is_critical": true,
+        "details": {}
+      }
+    ],
+    "scores": {
+      "loadability": {
+        "name": "loadability",
+        "raw_score": 10.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "imports": {
+            "total_imports": 4,
+            "standard_lib": 2,
+            "third_party": 2
+          },
+          "platform_load": {
+            "dagster_available": true,
+            "dagster_version": "1.12.8",
+            "module_loadable": true,
+            "jobs_found": [
+              "global_dag"
+            ],
+            "ops_found": [
+              "clean_tmp_death_files",
+              "cleanse_death_data",
+              "create_death_table",
+              "create_plant_persist_sql_query",
+              "create_power_plants_table",
+              "death_emptiness_check",
+              "end_global",
+              "get_city_code_geo",
+              "get_death_resource_list",
+              "get_death_resources",
+              "get_nuclear_data",
+              "get_nuclear_json",
+              "get_thermal_data",
+              "get_thermal_json",
+              "import_nuclear_clean_data",
+              "import_thermal_clean_data",
+              "ingestion_end",
+              "ingestion_start",
+              "load_data_from_ingestion",
+              "staging_end",
+              "staging_start",
+              "start_global",
+              "store_deaths_in_postgres",
+              "store_plants_in_postgres"
+            ],
+            "assets_found": [],
+            "python_executable": "/Users/abubakarialidu/spec-matters/.venv-dagster-eval/bin/python",
+            "python_version": "3.10.13",
+            "sys_path_head": [
+              "/Users/abubakarialidu/orcheval",
+              "/Users/abubakarialidu/orcheval/src",
+              "/Users/abubakarialidu/.pyenv/versions/3.10.13/lib/python310.zip",
+              "/Users/abubakarialidu/.pyenv/versions/3.10.13/lib/python3.10",
+              "/Users/abubakarialidu/.pyenv/versions/3.10.13/lib/python3.10/lib-dynload",
+              "/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages"
+            ],
+            "temp_module_path": "/var/folders/tj/464jl5ls75l9zfnpxmsx2lrh0000gn/T/tmp8qzwt3tf.py",
+            "exception": null
+          },
+          "module_structure": {
+            "has_functions": true,
+            "has_classes": true,
+            "function_count": 28,
+            "class_count": 2,
+            "has_main_guard": true
+          },
+          "_safe_dimension_eval": {
+            "ok": true
+          }
+        },
+        "issues": []
+      },
+      "structure_validity": {
+        "name": "structure_validity",
+        "raw_score": 8.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "constructs": {
+            "has_job": true,
+            "has_ops": true,
+            "has_assets": false,
+            "job_count": 1,
+            "op_count": 24,
+            "asset_count": 0
+          },
+          "dependency_graph": {
+            "has_dependencies": false,
+            "dependency_count": 0
+          },
+          "orphan_check": {
+            "task_count": 24,
+            "orphan_count": 0
+          },
+          "_safe_dimension_eval": {
+            "ok": true
+          }
+        },
+        "issues": [
+          {
+            "severity": "major",
+            "category": "structure",
+            "message": "Multiple tasks (24) but no dependencies defined",
+            "line": null,
+            "tool": null,
+            "details": {}
+          }
+        ]
+      },
+      "configuration_validity": {
+        "name": "configuration_validity",
+        "raw_score": 4.5,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "schedule": {
+            "has_schedule": false,
+            "has_sensor": false,
+            "schedule_type": null
+          },
+          "default_args": {
+            "has_config_schema": false,
+            "has_resources": false,
+            "has_io_manager": false,
+            "has_executor": false
+          },
+          "connections": {
+            "connection_count": 0,
+            "has_connections": false
+          },
+          "security": {
+            "hardcoded_secrets": false,
+            "uses_env_vars": false
+          },
+          "_safe_dimension_eval": {
+            "ok": true
+          }
+        },
+        "issues": []
+      },
+      "task_validity": {
+        "name": "task_validity",
+        "raw_score": 6.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "definitions": {
+            "op_count": 24,
+            "asset_count": 0,
+            "job_count": 1,
+            "has_in_out": true,
+            "has_descriptions": false
+          },
+          "operator_usage": {
+            "has_proper_imports": true,
+            "has_context_usage": false,
+            "has_type_hints": false
+          },
+          "parameters": {
+            "has_task_ids": false,
+            "has_retries": false,
+            "has_timeouts": false
+          },
+          "_safe_dimension_eval": {
+            "ok": true
+          }
+        },
+        "issues": [
+          {
+            "severity": "minor",
+            "category": "task",
+            "message": "No explicit task identifiers found",
+            "line": null,
+            "tool": null,
+            "details": {}
+          }
+        ]
+      },
+      "executability": {
+        "name": "executability",
+        "raw_score": 10.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "dryrun": {
+            "dagster_available": true,
+            "can_execute_in_process": true,
+            "test_patterns": [
+              "execute_in_process(",
+              "@job"
+            ],
+            "provenance": {
+              "check_id": "pct.dagster.dryrun.test_patterns",
+              "rule_source": "core",
+              "capability_refs": [
+                "supports_execute_in_process"
+              ],
+              "knowledge_pack_applied": false,
+              "resolution_status": "legacy_bypass",
+              "pack_id": null,
+              "pack_version": null
+            }
+          },
+          "runtime_safety": {
+            "bare_except_count": 0
+          },
+          "external_deps": {
+            "requires_docker": false,
+            "requires_network": true,
+            "requires_filesystem": false
+          },
+          "_safe_dimension_eval": {
+            "ok": true
+          }
+        },
+        "issues": []
+      }
+    },
+    "issues": [
+      {
+        "severity": "major",
+        "category": "structure",
+        "message": "Multiple tasks (24) but no dependencies defined",
+        "line": null,
+        "tool": null,
+        "details": {}
+      },
+      {
+        "severity": "minor",
+        "category": "task",
+        "message": "No explicit task identifiers found",
+        "line": null,
+        "tool": null,
+        "details": {}
+      }
+    ],
+    "_subprocess": {
+      "cmd": [
+        "/Users/abubakarialidu/spec-matters/.venv-dagster-eval/bin/python",
+        "-m",
+        "orcheval.platform_compliance.pct_cli",
+        "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/google_gemma-4-31B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00062/artifact.py",
+        "--orchestrator",
+        "dagster",
+        "--out",
+        "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/google_gemma-4-31B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00062/orcheval_reports/artifact.py.pct_dagster.json",
+        "--knowledge-pack-mode",
+        "legacy",
+        "--orchestrator-version",
+        "1.8"
+      ],
+      "module_name": "orcheval.platform_compliance.pct_cli",
+      "script_path": null,
+      "cwd": "/Users/abubakarialidu/orcheval",
+      "returncode": 0,
+      "timed_out": false,
+      "stdout_tail": "Wrote: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/google_gemma-4-31B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00062/orcheval_reports/artifact.py.pct_dagster.json\n",
+      "stderr_tail": "INFO - Running PCT (penalty-free) for dagster: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/google_gemma-4-31B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00062/artifact.py\nINFO - Found jobs: ['global_dag']\n"
+    },
+    "issue_summary": {
+      "total": 2,
+      "critical": 0,
+      "major": 1,
+      "minor": 1,
+      "info": 0
+    },
+    "overall_score": 7.7
+  },
+  "energy_evaluation": null,
+  "semantic_analysis": null,
+  "error_events": [],
+  "warnings": [],
+  "summary": {
+    "static_score": 6.6417,
+    "compliance_score": 7.7,
+    "combined_score": 7.1708,
+    "platform_gate_passed": true,
+    "import_smoke_ok": true,
+    "execution_gate_passed": true,
+    "passed": true,
+    "passed_executable": true,
+    "issues": {
+      "total": 17,
+      "critical": 0,
+      "major": 4,
+      "minor": 8,
+      "info": 5
+    },
+    "import_smoke_error_type": null,
+    "import_smoke_missing_module": null,
+    "semantic_fidelity_oracle": null,
+    "semantic_fidelity_variant": null,
+    "semantic_issues": {
+      "total": 0,
+      "critical": 0,
+      "major": 0,
+      "minor": 0,
+      "info": 0
+    },
+    "energy_mode_used": null,
+    "energy_data_source": null,
+    "warnings_count": 0
+  },
+  "metadata": {
+    "evaluation_context": {
+      "target_orchestrator": "dagster",
+      "detected_orchestrator": "dagster",
+      "orchestrator_source": "explicit_argument",
+      "orchestrator_version": "1.8",
+      "controller_python": "/Users/abubakarialidu/.pyenv/versions/3.12.3/bin/python3",
+      "controller_python_version": "3.12.3",
+      "repo_root": "/Users/abubakarialidu/orcheval",
+      "artifacts_dir": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/google_gemma-4-31B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00062/orcheval_reports",
+      "pct_mode": "subprocess",
+      "dry_run_ephemeral_venv": false,
+      "dry_run_env": {
+        "enabled": false
+      },
+      "energy_requested": false,
+      "knowledge_pack_mode": "legacy",
+      "knowledge_pack": null,
+      "knowledge_pack_version": null,
+      "energy_mode_selected": "auto",
+      "energy_runtime_max_rows": 500,
+      "energy_runtime_max_tasks": 25,
+      "energy_runtime_timeout_s": 120,
+      "energy_seed": 1729,
+      "energy_execution_adapter": "representative",
+      "llm_provider": null,
+      "llm_model": null
+    }
+  },
+  "run_context": {
+    "pipeline_id": "canonical_intents",
+    "variant_stem": "M4TTRX__data-eng-project__global_dag.py",
+    "class_id": "M4TTRX",
+    "class_name": "_data-eng-project__global_dag.py",
+    "orchestrator": "dagster",
+    "provider": "deepinfra",
+    "model_key": "selected",
+    "model_name": "google/gemma-4-31B-it",
+    "generation_mode": "non_reasoning",
+    "prompt_sha256": "1df59d985389f82cb2ce835aa4cfba67f4a020b1c09f28c3f11d06ef5f212c44",
+    "strategy": "non_reasoning"
+  },
+  "generation": {
+    "token_usage_summary": {
+      "gen_input_tokens": 3854,
+      "gen_output_tokens": 2479,
+      "gen_total_tokens": 6333
+    },
+    "generation_metadata": {
+      "run_type": "non_reasoning",
+      "timestamp": "2026-04-30T11:56:27.244255",
+      "input_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/M4TTRX__data-eng-project__global_dag.py.md",
+      "pipeline_id": "canonical_intents",
+      "class_id": "M4TTRX",
+      "class_name": "_data-eng-project__global_dag.py",
+      "variant_stem": "M4TTRX__data-eng-project__global_dag.py",
+      "orchestrator": "dagster",
+      "model_info": {
+        "provider": "deepinfra",
+        "model_key": "selected",
+        "model_name": "google/gemma-4-31B-it",
+        "input_price_per_mtok": null,
+        "output_price_per_mtok": null,
+        "cached_input_price_per_mtok": null
+      },
+      "token_usage": {
+        "input_tokens": 3854,
+        "output_tokens": 2479,
+        "token_count_source": "provider_usage",
+        "token_count_quality": "exact",
+        "token_count_method": "response.usage.prompt_tokens_completion_tokens"
+      },
+      "prompt_sha256": "1df59d985389f82cb2ce835aa4cfba67f4a020b1c09f28c3f11d06ef5f212c44",
+      "prompt_chars": 12255,
+      "docker_based_detected": false,
+      "resolved_output_dir": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/google_gemma-4-31B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00062",
+      "resolved_output_filename": "artifact.py"
+    }
+  }
+}

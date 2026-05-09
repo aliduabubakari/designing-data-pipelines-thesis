@@ -1,0 +1,19 @@
+{
+  "checksums": {
+    "flow.py": "4ef027f5d22bb8bea935a65094f05a5e0d157d1fcb64bb30db77e6b796dd4328"
+  },
+  "effective_target_version": "3.x",
+  "entrypoint": "flow.py",
+  "files": [
+    "flow.py"
+  ],
+  "kb_backfill_job_id": null,
+  "kb_context_source": "disabled_by_flag",
+  "kb_context_target_version": "3.x",
+  "kb_pack_id": null,
+  "mode": "llm-assisted",
+  "pipeline_id": "pipeline_execution_dag",
+  "requested_target_version": "3.x",
+  "target": "prefect",
+  "target_version": "3.x"
+}

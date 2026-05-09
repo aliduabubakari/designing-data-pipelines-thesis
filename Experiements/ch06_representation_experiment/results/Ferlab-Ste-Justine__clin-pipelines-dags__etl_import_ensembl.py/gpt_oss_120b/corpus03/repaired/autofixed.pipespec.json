@@ -1,0 +1,177 @@
+{
+  "components": [
+    {
+      "category": "Extractor",
+      "executor_type": "python",
+      "id": "download_ensembl_files",
+      "io_spec": [
+        {
+          "connection_id": "ftp_ensembl",
+          "direction": "input",
+          "format": "url",
+          "kind": "api",
+          "name": "ftp_url"
+        },
+        {
+          "direction": "input",
+          "format": "md5",
+          "kind": "file",
+          "name": "checksums"
+        },
+        {
+          "connection_id": "s3_storage",
+          "direction": "output",
+          "format": "tsv.gz",
+          "kind": "file",
+          "name": "downloaded_files"
+        },
+        {
+          "connection_id": "s3_storage",
+          "direction": "output",
+          "format": "s3",
+          "kind": "object",
+          "name": "s3_bucket"
+        }
+      ],
+      "name": "Download Ensembl Mapping Files"
+    },
+    {
+      "category": "Transformer",
+      "executor_type": "custom",
+      "id": "process_ensembl_files",
+      "io_spec": [
+        {
+          "connection_id": "s3_storage",
+          "direction": "input",
+          "format": "s3",
+          "kind": "object",
+          "name": "input_files"
+        },
+        {
+          "direction": "output",
+          "format": "parquet",
+          "kind": "table",
+          "name": "output_table"
+        }
+      ],
+      "name": "Process Ensembl Files with Spark"
+    }
+  ],
+  "flow_structure": {
+    "edges": [
+      {
+        "edge_type": "success",
+        "from": "download_ensembl_files",
+        "to": "process_ensembl_files"
+      }
+    ],
+    "entry_points": [
+      "download_ensembl_files"
+    ],
+    "nodes": {
+      "download_ensembl_files": {
+        "component_type_id": "download_ensembl_files",
+        "kind": "Task",
+        "next_nodes": [
+          "process_ensembl_files"
+        ],
+        "upstream_policy": {
+          "timeout_seconds": null,
+          "type": "all_success"
+        }
+      },
+      "process_ensembl_files": {
+        "component_type_id": "process_ensembl_files",
+        "kind": "Task",
+        "next_nodes": [],
+        "upstream_policy": {
+          "timeout_seconds": null,
+          "type": "all_success"
+        }
+      }
+    },
+    "pattern": "sequential"
+  },
+  "integrations": {
+    "connections": [
+      {
+        "authentication": {
+          "type": "none"
+        },
+        "config": {
+          "base_url": "ftp://ftp.ensembl.org/pub/current_tsv/homo_sapiens"
+        },
+        "direction": "input",
+        "id": "ftp_ensembl",
+        "name": "Ensembl FTP",
+        "type": "api",
+        "used_by_components": [
+          "download_ensembl_files"
+        ]
+      },
+      {
+        "authentication": {
+          "type": "none"
+        },
+        "config": {
+          "bucket": "cqgc-{env}-app-datalake",
+          "prefix": "raw/landing/ensembl/"
+        },
+        "direction": "both",
+        "id": "s3_storage",
+        "name": "S3 Data Lake",
+        "type": "object_store",
+        "used_by_components": [
+          "download_ensembl_files",
+          "process_ensembl_files"
+        ]
+      }
+    ],
+    "data_lineage": {
+      "intermediate_datasets": [],
+      "sinks": [],
+      "sources": []
+    }
+  },
+  "metadata": {
+    "analysis_timestamp": "2024-11-01T12:00:00Z",
+    "llm_model": "gpt-4",
+    "llm_provider": "openai",
+    "source_file": "canonical_intent.md"
+  },
+  "parameters": {
+    "components": {},
+    "environment": {},
+    "execution": {},
+    "pipeline": {},
+    "schedule": {
+      "start_date": {
+        "constraints": null,
+        "default": "2022-01-01",
+        "description": "Start date",
+        "required": false,
+        "type": "datetime"
+      },
+      "type": {
+        "constraints": null,
+        "default": "manual",
+        "description": "Type",
+        "required": false,
+        "type": "string"
+      }
+    }
+  },
+  "pipeline_summary": {
+    "complexity": "medium",
+    "description": "ETL pipeline for importing Ensembl genomic data from FTP to object storage and processing with Spark",
+    "flow_patterns": [
+      "sequential"
+    ],
+    "name": "etl_import_ensembl",
+    "task_executors": [
+      "python",
+      "custom"
+    ]
+  },
+  "pipespec_version": "1.0"
+}

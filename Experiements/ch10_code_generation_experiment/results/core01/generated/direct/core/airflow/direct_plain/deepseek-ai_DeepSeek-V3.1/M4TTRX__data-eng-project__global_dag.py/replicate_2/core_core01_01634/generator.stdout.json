@@ -1,0 +1,8 @@
+
+Generation completed (Non-reasoning).
+Pipeline:      canonical_intents
+Variant:       M4TTRX__data-eng-project__global_dag.py
+Orchestrator:  airflow
+Tokens used:   5675
+Code file:     /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/airflow/direct_plain/deepseek-ai_DeepSeek-V3.1/M4TTRX__data-eng-project__global_dag.py/replicate_2/core_core01_01634/artifact.py
+Metadata file: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/airflow/direct_plain/deepseek-ai_DeepSeek-V3.1/M4TTRX__data-eng-project__global_dag.py/replicate_2/core_core01_01634/generation_metadata.json

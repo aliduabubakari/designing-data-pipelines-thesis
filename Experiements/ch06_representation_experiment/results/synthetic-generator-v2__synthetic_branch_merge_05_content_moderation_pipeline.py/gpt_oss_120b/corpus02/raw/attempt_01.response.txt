@@ -1,0 +1,374 @@
+{
+  "pipespec_version": "1.0",
+  "metadata": {
+    "analysis_timestamp": "2024-11-01T12:00:00Z",
+    "source_file": "canonical_intent.md",
+    "llm_provider": "openai",
+    "llm_model": "gpt-4"
+  },
+  "pipeline_summary": {
+    "name": "content_moderation_pipeline",
+    "description": "Scan user-generated content, apply a toxicity-based routing decision, either remove and flag or publish content, and record an audit log.",
+    "flow_patterns": [
+      "dag"
+    ],
+    "task_executors": [
+      "python"
+    ],
+    "complexity": "medium"
+  },
+  "components": [
+    {
+      "id": "scan_csv",
+      "name": "Scan CSV",
+      "category": "Extractor",
+      "description": "Scan the CSV file of user-generated content.",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "user_content_csv",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv",
+          "path_pattern": "/data/user_content.csv",
+          "connection_id": "fs_conn"
+        },
+        {
+          "name": "scan_results",
+          "direction": "output",
+          "kind": "object",
+          "format": "json",
+          "path_pattern": null,
+          "connection_id": null
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "description": "Entry point task, runs without upstream dependencies.",
+        "timeout_seconds": null
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      },
+      "concurrency": {
+        "supports_parallelism": false,
+        "supports_dynamic_mapping": false,
+        "map_over_param": null,
+        "max_parallel_instances": null
+      },
+      "connections": [
+        {
+          "id": "fs_conn",
+          "type": "filesystem",
+          "purpose": "Read input CSV file"
+        }
+      ]
+    },
+    {
+      "id": "toxicity_check",
+      "name": "Toxicity Check",
+      "category": "Transformer",
+      "description": "Evaluate toxicity and choose the downstream moderation path.",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "scan_results",
+          "direction": "input",
+          "kind": "object",
+          "format": "json",
+          "path_pattern": null,
+          "connection_id": null
+        },
+        {
+          "name": "routing_decision",
+          "direction": "output",
+          "kind": "object",
+          "format": "json",
+          "path_pattern": null,
+          "connection_id": null
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "description": "Runs after successful scan_csv.",
+        "timeout_seconds": null
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      },
+      "concurrency": {
+        "supports_parallelism": false,
+        "supports_dynamic_mapping": false,
+        "map_over_param": null,
+        "max_parallel_instances": null
+      }
+    },
+    {
+      "id": "remove_and_flag_content",
+      "name": "Remove and Flag Content",
+      "category": "Loader",
+      "description": "Remove toxic content and flag the associated account for review.",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "scan_results",
+          "direction": "input",
+          "kind": "object",
+          "format": "json",
+          "path_pattern": null,
+          "connection_id": null
+        },
+        {
+          "name": "removal_action_results",
+          "direction": "output",
+          "kind": "object",
+          "format": "json",
+          "path_pattern": null,
+          "connection_id": null
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "description": "Runs after successful toxicity_check.",
+        "timeout_seconds": null
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      },
+      "concurrency": {
+        "supports_parallelism": false,
+        "supports_dynamic_mapping": false,
+        "map_over_param": null,
+        "max_parallel_instances": null
+      }
+    },
+    {
+      "id": "publish_content",
+      "name": "Publish Content",
+      "category": "Loader",
+      "description": "Publish safe content to the platform.",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "scan_results",
+          "direction": "input",
+          "kind": "object",
+          "format": "json",
+          "path_pattern": null,
+          "connection_id": null
+        },
+        {
+          "name": "publication_results",
+          "direction": "output",
+          "kind": "object",
+          "format": "json",
+          "path_pattern": null,
+          "connection_id": null
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "description": "Runs after successful toxicity_check.",
+        "timeout_seconds": null
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      },
+      "concurrency": {
+        "supports_parallelism": false,
+        "supports_dynamic_mapping": false,
+        "map_over_param": null,
+        "max_parallel_instances": null
+      }
+    },
+    {
+      "id": "audit_log",
+      "name": "Audit Log",
+      "category": "Notifier",
+      "description": "Write an audit-log entry for the moderation action.",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "removal_action_results",
+          "direction": "input",
+          "kind": "object",
+          "format": "json",
+          "path_pattern": null,
+          "connection_id": null
+        },
+        {
+          "name": "publication_results",
+          "direction": "input",
+          "kind": "object",
+          "format": "json",
+          "path_pattern": null,
+          "connection_id": null
+        },
+        {
+          "name": "audit_log_entry",
+          "direction": "output",
+          "kind": "object",
+          "format": "json",
+          "path_pattern": null,
+          "connection_id": null
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "description": "Runs after both removal and publication steps complete.",
+        "timeout_seconds": null
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      },
+      "concurrency": {
+        "supports_parallelism": false,
+        "supports_dynamic_mapping": false,
+        "map_over_param": null,
+        "max_parallel_instances": null
+      }
+    }
+  ],
+  "flow_structure": {
+    "pattern": "dag",
+    "entry_points": [
+      "scan_csv"
+    ],
+    "nodes": {
+      "scan_csv": {
+        "kind": "Task",
+        "component_type_id": "scan_csv",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "toxicity_check"
+        ]
+      },
+      "toxicity_check": {
+        "kind": "Task",
+        "component_type_id": "toxicity_check",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "remove_and_flag_content",
+          "publish_content"
+        ]
+      },
+      "remove_and_flag_content": {
+        "kind": "Task",
+        "component_type_id": "remove_and_flag_content",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "audit_log"
+        ]
+      },
+      "publish_content": {
+        "kind": "Task",
+        "component_type_id": "publish_content",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "audit_log"
+        ]
+      },
+      "audit_log": {
+        "kind": "Task",
+        "component_type_id": "audit_log",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": []
+      }
+    },
+    "edges": [
+      {
+        "from": "scan_csv",
+        "to": "toxicity_check",
+        "edge_type": "success"
+      },
+      {
+        "from": "toxicity_check",
+        "to": "remove_and_flag_content",
+        "edge_type": "success"
+      },
+      {
+        "from": "toxicity_check",
+        "to": "publish_content",
+        "edge_type": "success"
+      },
+      {
+        "from": "remove_and_flag_content",
+        "to": "audit_log",
+        "edge_type": "success"
+      },
+      {
+        "from": "publish_content",
+        "to": "audit_log",
+        "edge_type": "success"
+      }
+    ]
+  },
+  "parameters": {
+    "pipeline": {},
+    "schedule": {
+      "type": "cron",
+      "cron": "@daily",
+      "start_date": "2024-01-01",
+      "catchup": false
+    },
+    "execution": {
+      "model": "batch"
+    },
+    "components": {},
+    "environment": {}
+  },
+  "integrations": {
+    "connections": [
+      {
+        "id": "fs_conn",
+        "name": "Filesystem",
+        "type": "filesystem",
+        "config": {
+          "base_path": "/data"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "scan_csv"
+        ],
+        "direction": "input"
+      }
+    ],
+    "data_lineage": {
+      "sources": [],
+      "sinks": [],
+      "intermediate_datasets": []
+    }
+  }
+}

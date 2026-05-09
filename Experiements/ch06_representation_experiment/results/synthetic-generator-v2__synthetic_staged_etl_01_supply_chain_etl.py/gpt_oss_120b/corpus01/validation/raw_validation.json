@@ -1,0 +1,1784 @@
+{
+  "report_version": "1.0",
+  "tool": "pipespec-validator",
+  "generated_at": "2026-04-26T21:18:56.255542Z",
+  "pipespec_schema_version": "1.0",
+  "pipespec_schema_id": "https://raw.githubusercontent.com/<org>/pipespec/main/schema/pipespec_schema_v1.json",
+  "source_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_staged_etl_01_supply_chain_etl.py/gpt_oss_120b/corpus01/raw/generated.pipespec.json",
+  "ok": false,
+  "summary": {
+    "error_count": 46,
+    "warning_count": 0,
+    "hint_count": 9,
+    "llm_escalation_needed": false
+  },
+  "errors": [
+    {
+      "kind": "schema",
+      "message": "'retry' is not one of ['string', 'integer', 'float', 'boolean', 'array', 'object', 'datetime']",
+      "instance_path": "/parameters/execution/default_retry_policy/type",
+      "schema_path": "/properties/parameters/properties/execution/additionalProperties/properties/type/enum",
+      "details": {
+        "validator": "enum",
+        "validator_value": [
+          "string",
+          "integer",
+          "float",
+          "boolean",
+          "array",
+          "object",
+          "datetime"
+        ]
+      },
+      "rule_id": null
+    },
+    {
+      "kind": "schema",
+      "message": "'default' is a required property",
+      "instance_path": "/parameters/pipeline/business_domain",
+      "schema_path": "/properties/parameters/properties/pipeline/additionalProperties/required",
+      "details": {
+        "validator": "required",
+        "validator_value": [
+          "description",
+          "type",
+          "default",
+          "required"
+        ]
+      },
+      "rule_id": null
+    },
+    {
+      "kind": "schema",
+      "message": "'description' is a required property",
+      "instance_path": "/parameters/pipeline/business_domain",
+      "schema_path": "/properties/parameters/properties/pipeline/additionalProperties/required",
+      "details": {
+        "validator": "required",
+        "validator_value": [
+          "description",
+          "type",
+          "default",
+          "required"
+        ]
+      },
+      "rule_id": null
+    },
+    {
+      "kind": "schema",
+      "message": "'required' is a required property",
+      "instance_path": "/parameters/pipeline/business_domain",
+      "schema_path": "/properties/parameters/properties/pipeline/additionalProperties/required",
+      "details": {
+        "validator": "required",
+        "validator_value": [
+          "description",
+          "type",
+          "default",
+          "required"
+        ]
+      },
+      "rule_id": null
+    },
+    {
+      "kind": "schema",
+      "message": "'type' is a required property",
+      "instance_path": "/parameters/pipeline/business_domain",
+      "schema_path": "/properties/parameters/properties/pipeline/additionalProperties/required",
+      "details": {
+        "validator": "required",
+        "validator_value": [
+          "description",
+          "type",
+          "default",
+          "required"
+        ]
+      },
+      "rule_id": null
+    },
+    {
+      "kind": "schema",
+      "message": "Additional properties are not allowed ('value' was unexpected)",
+      "instance_path": "/parameters/pipeline/business_domain",
+      "schema_path": "/properties/parameters/properties/pipeline/additionalProperties/additionalProperties",
+      "details": {
+        "validator": "additionalProperties",
+        "validator_value": false
+      },
+      "rule_id": null
+    },
+    {
+      "kind": "schema",
+      "message": "'default' is a required property",
+      "instance_path": "/parameters/pipeline/execution_model",
+      "schema_path": "/properties/parameters/properties/pipeline/additionalProperties/required",
+      "details": {
+        "validator": "required",
+        "validator_value": [
+          "description",
+          "type",
+          "default",
+          "required"
+        ]
+      },
+      "rule_id": null
+    },
+    {
+      "kind": "schema",
+      "message": "'description' is a required property",
+      "instance_path": "/parameters/pipeline/execution_model",
+      "schema_path": "/properties/parameters/properties/pipeline/additionalProperties/required",
+      "details": {
+        "validator": "required",
+        "validator_value": [
+          "description",
+          "type",
+          "default",
+          "required"
+        ]
+      },
+      "rule_id": null
+    },
+    {
+      "kind": "schema",
+      "message": "'required' is a required property",
+      "instance_path": "/parameters/pipeline/execution_model",
+      "schema_path": "/properties/parameters/properties/pipeline/additionalProperties/required",
+      "details": {
+        "validator": "required",
+        "validator_value": [
+          "description",
+          "type",
+          "default",
+          "required"
+        ]
+      },
+      "rule_id": null
+    },
+    {
+      "kind": "schema",
+      "message": "'type' is a required property",
+      "instance_path": "/parameters/pipeline/execution_model",
+      "schema_path": "/properties/parameters/properties/pipeline/additionalProperties/required",
+      "details": {
+        "validator": "required",
+        "validator_value": [
+          "description",
+          "type",
+          "default",
+          "required"
+        ]
+      },
+      "rule_id": null
+    },
+    {
+      "kind": "schema",
+      "message": "Additional properties are not allowed ('value' was unexpected)",
+      "instance_path": "/parameters/pipeline/execution_model",
+      "schema_path": "/properties/parameters/properties/pipeline/additionalProperties/additionalProperties",
+      "details": {
+        "validator": "additionalProperties",
+        "validator_value": false
+      },
+      "rule_id": null
+    },
+    {
+      "kind": "schema",
+      "message": "'default' is a required property",
+      "instance_path": "/parameters/pipeline/id",
+      "schema_path": "/properties/parameters/properties/pipeline/additionalProperties/required",
+      "details": {
+        "validator": "required",
+        "validator_value": [
+          "description",
+          "type",
+          "default",
+          "required"
+        ]
+      },
+      "rule_id": null
+    },
+    {
+      "kind": "schema",
+      "message": "'description' is a required property",
+      "instance_path": "/parameters/pipeline/id",
+      "schema_path": "/properties/parameters/properties/pipeline/additionalProperties/required",
+      "details": {
+        "validator": "required",
+        "validator_value": [
+          "description",
+          "type",
+          "default",
+          "required"
+        ]
+      },
+      "rule_id": null
+    },
+    {
+      "kind": "schema",
+      "message": "'required' is a required property",
+      "instance_path": "/parameters/pipeline/id",
+      "schema_path": "/properties/parameters/properties/pipeline/additionalProperties/required",
+      "details": {
+        "validator": "required",
+        "validator_value": [
+          "description",
+          "type",
+          "default",
+          "required"
+        ]
+      },
+      "rule_id": null
+    },
+    {
+      "kind": "schema",
+      "message": "'type' is a required property",
+      "instance_path": "/parameters/pipeline/id",
+      "schema_path": "/properties/parameters/properties/pipeline/additionalProperties/required",
+      "details": {
+        "validator": "required",
+        "validator_value": [
+          "description",
+          "type",
+          "default",
+          "required"
+        ]
+      },
+      "rule_id": null
+    },
+    {
+      "kind": "schema",
+      "message": "Additional properties are not allowed ('value' was unexpected)",
+      "instance_path": "/parameters/pipeline/id",
+      "schema_path": "/properties/parameters/properties/pipeline/additionalProperties/additionalProperties",
+      "details": {
+        "validator": "additionalProperties",
+        "validator_value": false
+      },
+      "rule_id": null
+    },
+    {
+      "kind": "schema",
+      "message": "'default' is a required property",
+      "instance_path": "/parameters/pipeline/name",
+      "schema_path": "/properties/parameters/properties/pipeline/additionalProperties/required",
+      "details": {
+        "validator": "required",
+        "validator_value": [
+          "description",
+          "type",
+          "default",
+          "required"
+        ]
+      },
+      "rule_id": null
+    },
+    {
+      "kind": "schema",
+      "message": "'description' is a required property",
+      "instance_path": "/parameters/pipeline/name",
+      "schema_path": "/properties/parameters/properties/pipeline/additionalProperties/required",
+      "details": {
+        "validator": "required",
+        "validator_value": [
+          "description",
+          "type",
+          "default",
+          "required"
+        ]
+      },
+      "rule_id": null
+    },
+    {
+      "kind": "schema",
+      "message": "'required' is a required property",
+      "instance_path": "/parameters/pipeline/name",
+      "schema_path": "/properties/parameters/properties/pipeline/additionalProperties/required",
+      "details": {
+        "validator": "required",
+        "validator_value": [
+          "description",
+          "type",
+          "default",
+          "required"
+        ]
+      },
+      "rule_id": null
+    },
+    {
+      "kind": "schema",
+      "message": "'type' is a required property",
+      "instance_path": "/parameters/pipeline/name",
+      "schema_path": "/properties/parameters/properties/pipeline/additionalProperties/required",
+      "details": {
+        "validator": "required",
+        "validator_value": [
+          "description",
+          "type",
+          "default",
+          "required"
+        ]
+      },
+      "rule_id": null
+    },
+    {
+      "kind": "schema",
+      "message": "Additional properties are not allowed ('value' was unexpected)",
+      "instance_path": "/parameters/pipeline/name",
+      "schema_path": "/properties/parameters/properties/pipeline/additionalProperties/additionalProperties",
+      "details": {
+        "validator": "additionalProperties",
+        "validator_value": false
+      },
+      "rule_id": null
+    },
+    {
+      "kind": "schema",
+      "message": "'default' is a required property",
+      "instance_path": "/parameters/pipeline/topology_pattern",
+      "schema_path": "/properties/parameters/properties/pipeline/additionalProperties/required",
+      "details": {
+        "validator": "required",
+        "validator_value": [
+          "description",
+          "type",
+          "default",
+          "required"
+        ]
+      },
+      "rule_id": null
+    },
+    {
+      "kind": "schema",
+      "message": "'description' is a required property",
+      "instance_path": "/parameters/pipeline/topology_pattern",
+      "schema_path": "/properties/parameters/properties/pipeline/additionalProperties/required",
+      "details": {
+        "validator": "required",
+        "validator_value": [
+          "description",
+          "type",
+          "default",
+          "required"
+        ]
+      },
+      "rule_id": null
+    },
+    {
+      "kind": "schema",
+      "message": "'required' is a required property",
+      "instance_path": "/parameters/pipeline/topology_pattern",
+      "schema_path": "/properties/parameters/properties/pipeline/additionalProperties/required",
+      "details": {
+        "validator": "required",
+        "validator_value": [
+          "description",
+          "type",
+          "default",
+          "required"
+        ]
+      },
+      "rule_id": null
+    },
+    {
+      "kind": "schema",
+      "message": "'type' is a required property",
+      "instance_path": "/parameters/pipeline/topology_pattern",
+      "schema_path": "/properties/parameters/properties/pipeline/additionalProperties/required",
+      "details": {
+        "validator": "required",
+        "validator_value": [
+          "description",
+          "type",
+          "default",
+          "required"
+        ]
+      },
+      "rule_id": null
+    },
+    {
+      "kind": "schema",
+      "message": "Additional properties are not allowed ('value' was unexpected)",
+      "instance_path": "/parameters/pipeline/topology_pattern",
+      "schema_path": "/properties/parameters/properties/pipeline/additionalProperties/additionalProperties",
+      "details": {
+        "validator": "additionalProperties",
+        "validator_value": false
+      },
+      "rule_id": null
+    },
+    {
+      "kind": "schema",
+      "message": "'default' is a required property",
+      "instance_path": "/parameters/schedule/catchup",
+      "schema_path": "/properties/parameters/properties/schedule/additionalProperties/required",
+      "details": {
+        "validator": "required",
+        "validator_value": [
+          "description",
+          "type",
+          "default",
+          "required"
+        ]
+      },
+      "rule_id": null
+    },
+    {
+      "kind": "schema",
+      "message": "'description' is a required property",
+      "instance_path": "/parameters/schedule/catchup",
+      "schema_path": "/properties/parameters/properties/schedule/additionalProperties/required",
+      "details": {
+        "validator": "required",
+        "validator_value": [
+          "description",
+          "type",
+          "default",
+          "required"
+        ]
+      },
+      "rule_id": null
+    },
+    {
+      "kind": "schema",
+      "message": "'required' is a required property",
+      "instance_path": "/parameters/schedule/catchup",
+      "schema_path": "/properties/parameters/properties/schedule/additionalProperties/required",
+      "details": {
+        "validator": "required",
+        "validator_value": [
+          "description",
+          "type",
+          "default",
+          "required"
+        ]
+      },
+      "rule_id": null
+    },
+    {
+      "kind": "schema",
+      "message": "'type' is a required property",
+      "instance_path": "/parameters/schedule/catchup",
+      "schema_path": "/properties/parameters/properties/schedule/additionalProperties/required",
+      "details": {
+        "validator": "required",
+        "validator_value": [
+          "description",
+          "type",
+          "default",
+          "required"
+        ]
+      },
+      "rule_id": null
+    },
+    {
+      "kind": "schema",
+      "message": "Additional properties are not allowed ('value' was unexpected)",
+      "instance_path": "/parameters/schedule/catchup",
+      "schema_path": "/properties/parameters/properties/schedule/additionalProperties/additionalProperties",
+      "details": {
+        "validator": "additionalProperties",
+        "validator_value": false
+      },
+      "rule_id": null
+    },
+    {
+      "kind": "schema",
+      "message": "'default' is a required property",
+      "instance_path": "/parameters/schedule/expression",
+      "schema_path": "/properties/parameters/properties/schedule/additionalProperties/required",
+      "details": {
+        "validator": "required",
+        "validator_value": [
+          "description",
+          "type",
+          "default",
+          "required"
+        ]
+      },
+      "rule_id": null
+    },
+    {
+      "kind": "schema",
+      "message": "'description' is a required property",
+      "instance_path": "/parameters/schedule/expression",
+      "schema_path": "/properties/parameters/properties/schedule/additionalProperties/required",
+      "details": {
+        "validator": "required",
+        "validator_value": [
+          "description",
+          "type",
+          "default",
+          "required"
+        ]
+      },
+      "rule_id": null
+    },
+    {
+      "kind": "schema",
+      "message": "'required' is a required property",
+      "instance_path": "/parameters/schedule/expression",
+      "schema_path": "/properties/parameters/properties/schedule/additionalProperties/required",
+      "details": {
+        "validator": "required",
+        "validator_value": [
+          "description",
+          "type",
+          "default",
+          "required"
+        ]
+      },
+      "rule_id": null
+    },
+    {
+      "kind": "schema",
+      "message": "'type' is a required property",
+      "instance_path": "/parameters/schedule/expression",
+      "schema_path": "/properties/parameters/properties/schedule/additionalProperties/required",
+      "details": {
+        "validator": "required",
+        "validator_value": [
+          "description",
+          "type",
+          "default",
+          "required"
+        ]
+      },
+      "rule_id": null
+    },
+    {
+      "kind": "schema",
+      "message": "Additional properties are not allowed ('value' was unexpected)",
+      "instance_path": "/parameters/schedule/expression",
+      "schema_path": "/properties/parameters/properties/schedule/additionalProperties/additionalProperties",
+      "details": {
+        "validator": "additionalProperties",
+        "validator_value": false
+      },
+      "rule_id": null
+    },
+    {
+      "kind": "schema",
+      "message": "'default' is a required property",
+      "instance_path": "/parameters/schedule/start_date",
+      "schema_path": "/properties/parameters/properties/schedule/additionalProperties/required",
+      "details": {
+        "validator": "required",
+        "validator_value": [
+          "description",
+          "type",
+          "default",
+          "required"
+        ]
+      },
+      "rule_id": null
+    },
+    {
+      "kind": "schema",
+      "message": "'description' is a required property",
+      "instance_path": "/parameters/schedule/start_date",
+      "schema_path": "/properties/parameters/properties/schedule/additionalProperties/required",
+      "details": {
+        "validator": "required",
+        "validator_value": [
+          "description",
+          "type",
+          "default",
+          "required"
+        ]
+      },
+      "rule_id": null
+    },
+    {
+      "kind": "schema",
+      "message": "'required' is a required property",
+      "instance_path": "/parameters/schedule/start_date",
+      "schema_path": "/properties/parameters/properties/schedule/additionalProperties/required",
+      "details": {
+        "validator": "required",
+        "validator_value": [
+          "description",
+          "type",
+          "default",
+          "required"
+        ]
+      },
+      "rule_id": null
+    },
+    {
+      "kind": "schema",
+      "message": "'type' is a required property",
+      "instance_path": "/parameters/schedule/start_date",
+      "schema_path": "/properties/parameters/properties/schedule/additionalProperties/required",
+      "details": {
+        "validator": "required",
+        "validator_value": [
+          "description",
+          "type",
+          "default",
+          "required"
+        ]
+      },
+      "rule_id": null
+    },
+    {
+      "kind": "schema",
+      "message": "Additional properties are not allowed ('value' was unexpected)",
+      "instance_path": "/parameters/schedule/start_date",
+      "schema_path": "/properties/parameters/properties/schedule/additionalProperties/additionalProperties",
+      "details": {
+        "validator": "additionalProperties",
+        "validator_value": false
+      },
+      "rule_id": null
+    },
+    {
+      "kind": "schema",
+      "message": "'default' is a required property",
+      "instance_path": "/parameters/schedule/type",
+      "schema_path": "/properties/parameters/properties/schedule/additionalProperties/required",
+      "details": {
+        "validator": "required",
+        "validator_value": [
+          "description",
+          "type",
+          "default",
+          "required"
+        ]
+      },
+      "rule_id": null
+    },
+    {
+      "kind": "schema",
+      "message": "'description' is a required property",
+      "instance_path": "/parameters/schedule/type",
+      "schema_path": "/properties/parameters/properties/schedule/additionalProperties/required",
+      "details": {
+        "validator": "required",
+        "validator_value": [
+          "description",
+          "type",
+          "default",
+          "required"
+        ]
+      },
+      "rule_id": null
+    },
+    {
+      "kind": "schema",
+      "message": "'required' is a required property",
+      "instance_path": "/parameters/schedule/type",
+      "schema_path": "/properties/parameters/properties/schedule/additionalProperties/required",
+      "details": {
+        "validator": "required",
+        "validator_value": [
+          "description",
+          "type",
+          "default",
+          "required"
+        ]
+      },
+      "rule_id": null
+    },
+    {
+      "kind": "schema",
+      "message": "'type' is a required property",
+      "instance_path": "/parameters/schedule/type",
+      "schema_path": "/properties/parameters/properties/schedule/additionalProperties/required",
+      "details": {
+        "validator": "required",
+        "validator_value": [
+          "description",
+          "type",
+          "default",
+          "required"
+        ]
+      },
+      "rule_id": null
+    },
+    {
+      "kind": "schema",
+      "message": "Additional properties are not allowed ('value' was unexpected)",
+      "instance_path": "/parameters/schedule/type",
+      "schema_path": "/properties/parameters/properties/schedule/additionalProperties/additionalProperties",
+      "details": {
+        "validator": "additionalProperties",
+        "validator_value": false
+      },
+      "rule_id": null
+    }
+  ],
+  "warnings": [],
+  "hints": [
+    {
+      "code": "HINT-MISSING-REQUIRED",
+      "tier": "structural",
+      "severity": "medium",
+      "message": "Object at '/parameters/pipeline/business_domain' is missing required field(s): default, description, required, type.",
+      "paths": [
+        "/parameters/pipeline/business_domain"
+      ],
+      "suggested_action": "Re-run --autofix; missing structural fields can be stubbed.",
+      "details": {
+        "missing_fields": [
+          "default",
+          "description",
+          "required",
+          "type"
+        ],
+        "parent_segment": "parameters",
+        "needs_llm": false
+      }
+    },
+    {
+      "code": "HINT-MISSING-REQUIRED",
+      "tier": "structural",
+      "severity": "medium",
+      "message": "Object at '/parameters/pipeline/execution_model' is missing required field(s): default, description, required, type.",
+      "paths": [
+        "/parameters/pipeline/execution_model"
+      ],
+      "suggested_action": "Re-run --autofix; missing structural fields can be stubbed.",
+      "details": {
+        "missing_fields": [
+          "default",
+          "description",
+          "required",
+          "type"
+        ],
+        "parent_segment": "parameters",
+        "needs_llm": false
+      }
+    },
+    {
+      "code": "HINT-MISSING-REQUIRED",
+      "tier": "structural",
+      "severity": "medium",
+      "message": "Object at '/parameters/pipeline/id' is missing required field(s): default, description, required, type.",
+      "paths": [
+        "/parameters/pipeline/id"
+      ],
+      "suggested_action": "Re-run --autofix; missing structural fields can be stubbed.",
+      "details": {
+        "missing_fields": [
+          "default",
+          "description",
+          "required",
+          "type"
+        ],
+        "parent_segment": "parameters",
+        "needs_llm": false
+      }
+    },
+    {
+      "code": "HINT-MISSING-REQUIRED",
+      "tier": "structural",
+      "severity": "medium",
+      "message": "Object at '/parameters/pipeline/name' is missing required field(s): default, description, required, type.",
+      "paths": [
+        "/parameters/pipeline/name"
+      ],
+      "suggested_action": "Re-run --autofix; missing structural fields can be stubbed.",
+      "details": {
+        "missing_fields": [
+          "default",
+          "description",
+          "required",
+          "type"
+        ],
+        "parent_segment": "parameters",
+        "needs_llm": false
+      }
+    },
+    {
+      "code": "HINT-MISSING-REQUIRED",
+      "tier": "structural",
+      "severity": "medium",
+      "message": "Object at '/parameters/pipeline/topology_pattern' is missing required field(s): default, description, required, type.",
+      "paths": [
+        "/parameters/pipeline/topology_pattern"
+      ],
+      "suggested_action": "Re-run --autofix; missing structural fields can be stubbed.",
+      "details": {
+        "missing_fields": [
+          "default",
+          "description",
+          "required",
+          "type"
+        ],
+        "parent_segment": "parameters",
+        "needs_llm": false
+      }
+    },
+    {
+      "code": "HINT-MISSING-REQUIRED",
+      "tier": "structural",
+      "severity": "medium",
+      "message": "Object at '/parameters/schedule/catchup' is missing required field(s): default, description, required, type.",
+      "paths": [
+        "/parameters/schedule/catchup"
+      ],
+      "suggested_action": "Re-run --autofix; missing structural fields can be stubbed.",
+      "details": {
+        "missing_fields": [
+          "default",
+          "description",
+          "required",
+          "type"
+        ],
+        "parent_segment": "parameters",
+        "needs_llm": false
+      }
+    },
+    {
+      "code": "HINT-MISSING-REQUIRED",
+      "tier": "structural",
+      "severity": "medium",
+      "message": "Object at '/parameters/schedule/expression' is missing required field(s): default, description, required, type.",
+      "paths": [
+        "/parameters/schedule/expression"
+      ],
+      "suggested_action": "Re-run --autofix; missing structural fields can be stubbed.",
+      "details": {
+        "missing_fields": [
+          "default",
+          "description",
+          "required",
+          "type"
+        ],
+        "parent_segment": "parameters",
+        "needs_llm": false
+      }
+    },
+    {
+      "code": "HINT-MISSING-REQUIRED",
+      "tier": "structural",
+      "severity": "medium",
+      "message": "Object at '/parameters/schedule/start_date' is missing required field(s): default, description, required, type.",
+      "paths": [
+        "/parameters/schedule/start_date"
+      ],
+      "suggested_action": "Re-run --autofix; missing structural fields can be stubbed.",
+      "details": {
+        "missing_fields": [
+          "default",
+          "description",
+          "required",
+          "type"
+        ],
+        "parent_segment": "parameters",
+        "needs_llm": false
+      }
+    },
+    {
+      "code": "HINT-MISSING-REQUIRED",
+      "tier": "structural",
+      "severity": "medium",
+      "message": "Object at '/parameters/schedule/type' is missing required field(s): default, description, required, type.",
+      "paths": [
+        "/parameters/schedule/type"
+      ],
+      "suggested_action": "Re-run --autofix; missing structural fields can be stubbed.",
+      "details": {
+        "missing_fields": [
+          "default",
+          "description",
+          "required",
+          "type"
+        ],
+        "parent_segment": "parameters",
+        "needs_llm": false
+      }
+    }
+  ],
+  "fix_actions": [],
+  "autofix_rounds": 1,
+  "post_autofix": {
+    "ok": false,
+    "summary": {
+      "error_count": 46,
+      "warning_count": 0,
+      "hint_count": 9,
+      "llm_escalation_needed": false
+    },
+    "errors": [
+      {
+        "kind": "schema",
+        "message": "'retry' is not one of ['string', 'integer', 'float', 'boolean', 'array', 'object', 'datetime']",
+        "instance_path": "/parameters/execution/default_retry_policy/type",
+        "schema_path": "/properties/parameters/properties/execution/additionalProperties/properties/type/enum",
+        "details": {
+          "validator": "enum",
+          "validator_value": [
+            "string",
+            "integer",
+            "float",
+            "boolean",
+            "array",
+            "object",
+            "datetime"
+          ]
+        },
+        "rule_id": null
+      },
+      {
+        "kind": "schema",
+        "message": "'default' is a required property",
+        "instance_path": "/parameters/pipeline/business_domain",
+        "schema_path": "/properties/parameters/properties/pipeline/additionalProperties/required",
+        "details": {
+          "validator": "required",
+          "validator_value": [
+            "description",
+            "type",
+            "default",
+            "required"
+          ]
+        },
+        "rule_id": null
+      },
+      {
+        "kind": "schema",
+        "message": "'description' is a required property",
+        "instance_path": "/parameters/pipeline/business_domain",
+        "schema_path": "/properties/parameters/properties/pipeline/additionalProperties/required",
+        "details": {
+          "validator": "required",
+          "validator_value": [
+            "description",
+            "type",
+            "default",
+            "required"
+          ]
+        },
+        "rule_id": null
+      },
+      {
+        "kind": "schema",
+        "message": "'required' is a required property",
+        "instance_path": "/parameters/pipeline/business_domain",
+        "schema_path": "/properties/parameters/properties/pipeline/additionalProperties/required",
+        "details": {
+          "validator": "required",
+          "validator_value": [
+            "description",
+            "type",
+            "default",
+            "required"
+          ]
+        },
+        "rule_id": null
+      },
+      {
+        "kind": "schema",
+        "message": "'type' is a required property",
+        "instance_path": "/parameters/pipeline/business_domain",
+        "schema_path": "/properties/parameters/properties/pipeline/additionalProperties/required",
+        "details": {
+          "validator": "required",
+          "validator_value": [
+            "description",
+            "type",
+            "default",
+            "required"
+          ]
+        },
+        "rule_id": null
+      },
+      {
+        "kind": "schema",
+        "message": "Additional properties are not allowed ('value' was unexpected)",
+        "instance_path": "/parameters/pipeline/business_domain",
+        "schema_path": "/properties/parameters/properties/pipeline/additionalProperties/additionalProperties",
+        "details": {
+          "validator": "additionalProperties",
+          "validator_value": false
+        },
+        "rule_id": null
+      },
+      {
+        "kind": "schema",
+        "message": "'default' is a required property",
+        "instance_path": "/parameters/pipeline/execution_model",
+        "schema_path": "/properties/parameters/properties/pipeline/additionalProperties/required",
+        "details": {
+          "validator": "required",
+          "validator_value": [
+            "description",
+            "type",
+            "default",
+            "required"
+          ]
+        },
+        "rule_id": null
+      },
+      {
+        "kind": "schema",
+        "message": "'description' is a required property",
+        "instance_path": "/parameters/pipeline/execution_model",
+        "schema_path": "/properties/parameters/properties/pipeline/additionalProperties/required",
+        "details": {
+          "validator": "required",
+          "validator_value": [
+            "description",
+            "type",
+            "default",
+            "required"
+          ]
+        },
+        "rule_id": null
+      },
+      {
+        "kind": "schema",
+        "message": "'required' is a required property",
+        "instance_path": "/parameters/pipeline/execution_model",
+        "schema_path": "/properties/parameters/properties/pipeline/additionalProperties/required",
+        "details": {
+          "validator": "required",
+          "validator_value": [
+            "description",
+            "type",
+            "default",
+            "required"
+          ]
+        },
+        "rule_id": null
+      },
+      {
+        "kind": "schema",
+        "message": "'type' is a required property",
+        "instance_path": "/parameters/pipeline/execution_model",
+        "schema_path": "/properties/parameters/properties/pipeline/additionalProperties/required",
+        "details": {
+          "validator": "required",
+          "validator_value": [
+            "description",
+            "type",
+            "default",
+            "required"
+          ]
+        },
+        "rule_id": null
+      },
+      {
+        "kind": "schema",
+        "message": "Additional properties are not allowed ('value' was unexpected)",
+        "instance_path": "/parameters/pipeline/execution_model",
+        "schema_path": "/properties/parameters/properties/pipeline/additionalProperties/additionalProperties",
+        "details": {
+          "validator": "additionalProperties",
+          "validator_value": false
+        },
+        "rule_id": null
+      },
+      {
+        "kind": "schema",
+        "message": "'default' is a required property",
+        "instance_path": "/parameters/pipeline/id",
+        "schema_path": "/properties/parameters/properties/pipeline/additionalProperties/required",
+        "details": {
+          "validator": "required",
+          "validator_value": [
+            "description",
+            "type",
+            "default",
+            "required"
+          ]
+        },
+        "rule_id": null
+      },
+      {
+        "kind": "schema",
+        "message": "'description' is a required property",
+        "instance_path": "/parameters/pipeline/id",
+        "schema_path": "/properties/parameters/properties/pipeline/additionalProperties/required",
+        "details": {
+          "validator": "required",
+          "validator_value": [
+            "description",
+            "type",
+            "default",
+            "required"
+          ]
+        },
+        "rule_id": null
+      },
+      {
+        "kind": "schema",
+        "message": "'required' is a required property",
+        "instance_path": "/parameters/pipeline/id",
+        "schema_path": "/properties/parameters/properties/pipeline/additionalProperties/required",
+        "details": {
+          "validator": "required",
+          "validator_value": [
+            "description",
+            "type",
+            "default",
+            "required"
+          ]
+        },
+        "rule_id": null
+      },
+      {
+        "kind": "schema",
+        "message": "'type' is a required property",
+        "instance_path": "/parameters/pipeline/id",
+        "schema_path": "/properties/parameters/properties/pipeline/additionalProperties/required",
+        "details": {
+          "validator": "required",
+          "validator_value": [
+            "description",
+            "type",
+            "default",
+            "required"
+          ]
+        },
+        "rule_id": null
+      },
+      {
+        "kind": "schema",
+        "message": "Additional properties are not allowed ('value' was unexpected)",
+        "instance_path": "/parameters/pipeline/id",
+        "schema_path": "/properties/parameters/properties/pipeline/additionalProperties/additionalProperties",
+        "details": {
+          "validator": "additionalProperties",
+          "validator_value": false
+        },
+        "rule_id": null
+      },
+      {
+        "kind": "schema",
+        "message": "'default' is a required property",
+        "instance_path": "/parameters/pipeline/name",
+        "schema_path": "/properties/parameters/properties/pipeline/additionalProperties/required",
+        "details": {
+          "validator": "required",
+          "validator_value": [
+            "description",
+            "type",
+            "default",
+            "required"
+          ]
+        },
+        "rule_id": null
+      },
+      {
+        "kind": "schema",
+        "message": "'description' is a required property",
+        "instance_path": "/parameters/pipeline/name",
+        "schema_path": "/properties/parameters/properties/pipeline/additionalProperties/required",
+        "details": {
+          "validator": "required",
+          "validator_value": [
+            "description",
+            "type",
+            "default",
+            "required"
+          ]
+        },
+        "rule_id": null
+      },
+      {
+        "kind": "schema",
+        "message": "'required' is a required property",
+        "instance_path": "/parameters/pipeline/name",
+        "schema_path": "/properties/parameters/properties/pipeline/additionalProperties/required",
+        "details": {
+          "validator": "required",
+          "validator_value": [
+            "description",
+            "type",
+            "default",
+            "required"
+          ]
+        },
+        "rule_id": null
+      },
+      {
+        "kind": "schema",
+        "message": "'type' is a required property",
+        "instance_path": "/parameters/pipeline/name",
+        "schema_path": "/properties/parameters/properties/pipeline/additionalProperties/required",
+        "details": {
+          "validator": "required",
+          "validator_value": [
+            "description",
+            "type",
+            "default",
+            "required"
+          ]
+        },
+        "rule_id": null
+      },
+      {
+        "kind": "schema",
+        "message": "Additional properties are not allowed ('value' was unexpected)",
+        "instance_path": "/parameters/pipeline/name",
+        "schema_path": "/properties/parameters/properties/pipeline/additionalProperties/additionalProperties",
+        "details": {
+          "validator": "additionalProperties",
+          "validator_value": false
+        },
+        "rule_id": null
+      },
+      {
+        "kind": "schema",
+        "message": "'default' is a required property",
+        "instance_path": "/parameters/pipeline/topology_pattern",
+        "schema_path": "/properties/parameters/properties/pipeline/additionalProperties/required",
+        "details": {
+          "validator": "required",
+          "validator_value": [
+            "description",
+            "type",
+            "default",
+            "required"
+          ]
+        },
+        "rule_id": null
+      },
+      {
+        "kind": "schema",
+        "message": "'description' is a required property",
+        "instance_path": "/parameters/pipeline/topology_pattern",
+        "schema_path": "/properties/parameters/properties/pipeline/additionalProperties/required",
+        "details": {
+          "validator": "required",
+          "validator_value": [
+            "description",
+            "type",
+            "default",
+            "required"
+          ]
+        },
+        "rule_id": null
+      },
+      {
+        "kind": "schema",
+        "message": "'required' is a required property",
+        "instance_path": "/parameters/pipeline/topology_pattern",
+        "schema_path": "/properties/parameters/properties/pipeline/additionalProperties/required",
+        "details": {
+          "validator": "required",
+          "validator_value": [
+            "description",
+            "type",
+            "default",
+            "required"
+          ]
+        },
+        "rule_id": null
+      },
+      {
+        "kind": "schema",
+        "message": "'type' is a required property",
+        "instance_path": "/parameters/pipeline/topology_pattern",
+        "schema_path": "/properties/parameters/properties/pipeline/additionalProperties/required",
+        "details": {
+          "validator": "required",
+          "validator_value": [
+            "description",
+            "type",
+            "default",
+            "required"
+          ]
+        },
+        "rule_id": null
+      },
+      {
+        "kind": "schema",
+        "message": "Additional properties are not allowed ('value' was unexpected)",
+        "instance_path": "/parameters/pipeline/topology_pattern",
+        "schema_path": "/properties/parameters/properties/pipeline/additionalProperties/additionalProperties",
+        "details": {
+          "validator": "additionalProperties",
+          "validator_value": false
+        },
+        "rule_id": null
+      },
+      {
+        "kind": "schema",
+        "message": "'default' is a required property",
+        "instance_path": "/parameters/schedule/catchup",
+        "schema_path": "/properties/parameters/properties/schedule/additionalProperties/required",
+        "details": {
+          "validator": "required",
+          "validator_value": [
+            "description",
+            "type",
+            "default",
+            "required"
+          ]
+        },
+        "rule_id": null
+      },
+      {
+        "kind": "schema",
+        "message": "'description' is a required property",
+        "instance_path": "/parameters/schedule/catchup",
+        "schema_path": "/properties/parameters/properties/schedule/additionalProperties/required",
+        "details": {
+          "validator": "required",
+          "validator_value": [
+            "description",
+            "type",
+            "default",
+            "required"
+          ]
+        },
+        "rule_id": null
+      },
+      {
+        "kind": "schema",
+        "message": "'required' is a required property",
+        "instance_path": "/parameters/schedule/catchup",
+        "schema_path": "/properties/parameters/properties/schedule/additionalProperties/required",
+        "details": {
+          "validator": "required",
+          "validator_value": [
+            "description",
+            "type",
+            "default",
+            "required"
+          ]
+        },
+        "rule_id": null
+      },
+      {
+        "kind": "schema",
+        "message": "'type' is a required property",
+        "instance_path": "/parameters/schedule/catchup",
+        "schema_path": "/properties/parameters/properties/schedule/additionalProperties/required",
+        "details": {
+          "validator": "required",
+          "validator_value": [
+            "description",
+            "type",
+            "default",
+            "required"
+          ]
+        },
+        "rule_id": null
+      },
+      {
+        "kind": "schema",
+        "message": "Additional properties are not allowed ('value' was unexpected)",
+        "instance_path": "/parameters/schedule/catchup",
+        "schema_path": "/properties/parameters/properties/schedule/additionalProperties/additionalProperties",
+        "details": {
+          "validator": "additionalProperties",
+          "validator_value": false
+        },
+        "rule_id": null
+      },
+      {
+        "kind": "schema",
+        "message": "'default' is a required property",
+        "instance_path": "/parameters/schedule/expression",
+        "schema_path": "/properties/parameters/properties/schedule/additionalProperties/required",
+        "details": {
+          "validator": "required",
+          "validator_value": [
+            "description",
+            "type",
+            "default",
+            "required"
+          ]
+        },
+        "rule_id": null
+      },
+      {
+        "kind": "schema",
+        "message": "'description' is a required property",
+        "instance_path": "/parameters/schedule/expression",
+        "schema_path": "/properties/parameters/properties/schedule/additionalProperties/required",
+        "details": {
+          "validator": "required",
+          "validator_value": [
+            "description",
+            "type",
+            "default",
+            "required"
+          ]
+        },
+        "rule_id": null
+      },
+      {
+        "kind": "schema",
+        "message": "'required' is a required property",
+        "instance_path": "/parameters/schedule/expression",
+        "schema_path": "/properties/parameters/properties/schedule/additionalProperties/required",
+        "details": {
+          "validator": "required",
+          "validator_value": [
+            "description",
+            "type",
+            "default",
+            "required"
+          ]
+        },
+        "rule_id": null
+      },
+      {
+        "kind": "schema",
+        "message": "'type' is a required property",
+        "instance_path": "/parameters/schedule/expression",
+        "schema_path": "/properties/parameters/properties/schedule/additionalProperties/required",
+        "details": {
+          "validator": "required",
+          "validator_value": [
+            "description",
+            "type",
+            "default",
+            "required"
+          ]
+        },
+        "rule_id": null
+      },
+      {
+        "kind": "schema",
+        "message": "Additional properties are not allowed ('value' was unexpected)",
+        "instance_path": "/parameters/schedule/expression",
+        "schema_path": "/properties/parameters/properties/schedule/additionalProperties/additionalProperties",
+        "details": {
+          "validator": "additionalProperties",
+          "validator_value": false
+        },
+        "rule_id": null
+      },
+      {
+        "kind": "schema",
+        "message": "'default' is a required property",
+        "instance_path": "/parameters/schedule/start_date",
+        "schema_path": "/properties/parameters/properties/schedule/additionalProperties/required",
+        "details": {
+          "validator": "required",
+          "validator_value": [
+            "description",
+            "type",
+            "default",
+            "required"
+          ]
+        },
+        "rule_id": null
+      },
+      {
+        "kind": "schema",
+        "message": "'description' is a required property",
+        "instance_path": "/parameters/schedule/start_date",
+        "schema_path": "/properties/parameters/properties/schedule/additionalProperties/required",
+        "details": {
+          "validator": "required",
+          "validator_value": [
+            "description",
+            "type",
+            "default",
+            "required"
+          ]
+        },
+        "rule_id": null
+      },
+      {
+        "kind": "schema",
+        "message": "'required' is a required property",
+        "instance_path": "/parameters/schedule/start_date",
+        "schema_path": "/properties/parameters/properties/schedule/additionalProperties/required",
+        "details": {
+          "validator": "required",
+          "validator_value": [
+            "description",
+            "type",
+            "default",
+            "required"
+          ]
+        },
+        "rule_id": null
+      },
+      {
+        "kind": "schema",
+        "message": "'type' is a required property",
+        "instance_path": "/parameters/schedule/start_date",
+        "schema_path": "/properties/parameters/properties/schedule/additionalProperties/required",
+        "details": {
+          "validator": "required",
+          "validator_value": [
+            "description",
+            "type",
+            "default",
+            "required"
+          ]
+        },
+        "rule_id": null
+      },
+      {
+        "kind": "schema",
+        "message": "Additional properties are not allowed ('value' was unexpected)",
+        "instance_path": "/parameters/schedule/start_date",
+        "schema_path": "/properties/parameters/properties/schedule/additionalProperties/additionalProperties",
+        "details": {
+          "validator": "additionalProperties",
+          "validator_value": false
+        },
+        "rule_id": null
+      },
+      {
+        "kind": "schema",
+        "message": "'default' is a required property",
+        "instance_path": "/parameters/schedule/type",
+        "schema_path": "/properties/parameters/properties/schedule/additionalProperties/required",
+        "details": {
+          "validator": "required",
+          "validator_value": [
+            "description",
+            "type",
+            "default",
+            "required"
+          ]
+        },
+        "rule_id": null
+      },
+      {
+        "kind": "schema",
+        "message": "'description' is a required property",
+        "instance_path": "/parameters/schedule/type",
+        "schema_path": "/properties/parameters/properties/schedule/additionalProperties/required",
+        "details": {
+          "validator": "required",
+          "validator_value": [
+            "description",
+            "type",
+            "default",
+            "required"
+          ]
+        },
+        "rule_id": null
+      },
+      {
+        "kind": "schema",
+        "message": "'required' is a required property",
+        "instance_path": "/parameters/schedule/type",
+        "schema_path": "/properties/parameters/properties/schedule/additionalProperties/required",
+        "details": {
+          "validator": "required",
+          "validator_value": [
+            "description",
+            "type",
+            "default",
+            "required"
+          ]
+        },
+        "rule_id": null
+      },
+      {
+        "kind": "schema",
+        "message": "'type' is a required property",
+        "instance_path": "/parameters/schedule/type",
+        "schema_path": "/properties/parameters/properties/schedule/additionalProperties/required",
+        "details": {
+          "validator": "required",
+          "validator_value": [
+            "description",
+            "type",
+            "default",
+            "required"
+          ]
+        },
+        "rule_id": null
+      },
+      {
+        "kind": "schema",
+        "message": "Additional properties are not allowed ('value' was unexpected)",
+        "instance_path": "/parameters/schedule/type",
+        "schema_path": "/properties/parameters/properties/schedule/additionalProperties/additionalProperties",
+        "details": {
+          "validator": "additionalProperties",
+          "validator_value": false
+        },
+        "rule_id": null
+      }
+    ],
+    "warnings": [],
+    "hints": [
+      {
+        "code": "HINT-MISSING-REQUIRED",
+        "tier": "structural",
+        "severity": "medium",
+        "message": "Object at '/parameters/pipeline/business_domain' is missing required field(s): default, description, required, type.",
+        "paths": [
+          "/parameters/pipeline/business_domain"
+        ],
+        "suggested_action": "Re-run --autofix; missing structural fields can be stubbed.",
+        "details": {
+          "missing_fields": [
+            "default",
+            "description",
+            "required",
+            "type"
+          ],
+          "parent_segment": "parameters",
+          "needs_llm": false
+        }
+      },
+      {
+        "code": "HINT-MISSING-REQUIRED",
+        "tier": "structural",
+        "severity": "medium",
+        "message": "Object at '/parameters/pipeline/execution_model' is missing required field(s): default, description, required, type.",
+        "paths": [
+          "/parameters/pipeline/execution_model"
+        ],
+        "suggested_action": "Re-run --autofix; missing structural fields can be stubbed.",
+        "details": {
+          "missing_fields": [
+            "default",
+            "description",
+            "required",
+            "type"
+          ],
+          "parent_segment": "parameters",
+          "needs_llm": false
+        }
+      },
+      {
+        "code": "HINT-MISSING-REQUIRED",
+        "tier": "structural",
+        "severity": "medium",
+        "message": "Object at '/parameters/pipeline/id' is missing required field(s): default, description, required, type.",
+        "paths": [
+          "/parameters/pipeline/id"
+        ],
+        "suggested_action": "Re-run --autofix; missing structural fields can be stubbed.",
+        "details": {
+          "missing_fields": [
+            "default",
+            "description",
+            "required",
+            "type"
+          ],
+          "parent_segment": "parameters",
+          "needs_llm": false
+        }
+      },
+      {
+        "code": "HINT-MISSING-REQUIRED",
+        "tier": "structural",
+        "severity": "medium",
+        "message": "Object at '/parameters/pipeline/name' is missing required field(s): default, description, required, type.",
+        "paths": [
+          "/parameters/pipeline/name"
+        ],
+        "suggested_action": "Re-run --autofix; missing structural fields can be stubbed.",
+        "details": {
+          "missing_fields": [
+            "default",
+            "description",
+            "required",
+            "type"
+          ],
+          "parent_segment": "parameters",
+          "needs_llm": false
+        }
+      },
+      {
+        "code": "HINT-MISSING-REQUIRED",
+        "tier": "structural",
+        "severity": "medium",
+        "message": "Object at '/parameters/pipeline/topology_pattern' is missing required field(s): default, description, required, type.",
+        "paths": [
+          "/parameters/pipeline/topology_pattern"
+        ],
+        "suggested_action": "Re-run --autofix; missing structural fields can be stubbed.",
+        "details": {
+          "missing_fields": [
+            "default",
+            "description",
+            "required",
+            "type"
+          ],
+          "parent_segment": "parameters",
+          "needs_llm": false
+        }
+      },
+      {
+        "code": "HINT-MISSING-REQUIRED",
+        "tier": "structural",
+        "severity": "medium",
+        "message": "Object at '/parameters/schedule/catchup' is missing required field(s): default, description, required, type.",
+        "paths": [
+          "/parameters/schedule/catchup"
+        ],
+        "suggested_action": "Re-run --autofix; missing structural fields can be stubbed.",
+        "details": {
+          "missing_fields": [
+            "default",
+            "description",
+            "required",
+            "type"
+          ],
+          "parent_segment": "parameters",
+          "needs_llm": false
+        }
+      },
+      {
+        "code": "HINT-MISSING-REQUIRED",
+        "tier": "structural",
+        "severity": "medium",
+        "message": "Object at '/parameters/schedule/expression' is missing required field(s): default, description, required, type.",
+        "paths": [
+          "/parameters/schedule/expression"
+        ],
+        "suggested_action": "Re-run --autofix; missing structural fields can be stubbed.",
+        "details": {
+          "missing_fields": [
+            "default",
+            "description",
+            "required",
+            "type"
+          ],
+          "parent_segment": "parameters",
+          "needs_llm": false
+        }
+      },
+      {
+        "code": "HINT-MISSING-REQUIRED",
+        "tier": "structural",
+        "severity": "medium",
+        "message": "Object at '/parameters/schedule/start_date' is missing required field(s): default, description, required, type.",
+        "paths": [
+          "/parameters/schedule/start_date"
+        ],
+        "suggested_action": "Re-run --autofix; missing structural fields can be stubbed.",
+        "details": {
+          "missing_fields": [
+            "default",
+            "description",
+            "required",
+            "type"
+          ],
+          "parent_segment": "parameters",
+          "needs_llm": false
+        }
+      },
+      {
+        "code": "HINT-MISSING-REQUIRED",
+        "tier": "structural",
+        "severity": "medium",
+        "message": "Object at '/parameters/schedule/type' is missing required field(s): default, description, required, type.",
+        "paths": [
+          "/parameters/schedule/type"
+        ],
+        "suggested_action": "Re-run --autofix; missing structural fields can be stubbed.",
+        "details": {
+          "missing_fields": [
+            "default",
+            "description",
+            "required",
+            "type"
+          ],
+          "parent_segment": "parameters",
+          "needs_llm": false
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "errors": [
+    "/components/0/upstream_policy/description: None is not of type 'string'",
+    "/components/1/upstream_policy/description: None is not of type 'string'",
+    "/components/2/upstream_policy/description: None is not of type 'string'",
+    "/components/3/io_spec/2/kind: 'notification' is not one of ['file', 'table', 'api', 'object', 'stream']",
+    "/components/3/upstream_policy/description: None is not of type 'string'",
+    "/parameters/execution/default_retries: 2 is not of type 'object'",
+    "/parameters/execution/retry_delay: 'PT5M' is not of type 'object'",
+    "/parameters/pipeline/pipeline_id: 'synthetic-generator-v2__synthetic_linear_01_report_generation.py' is not of type 'object'",
+    "/parameters/schedule/catchup: False is not of type 'object'",
+    "/parameters/schedule/expression: '@daily' is not of type 'object'",
+    "/parameters/schedule/start_date: '2024-01-01' is not of type 'object'",
+    "/parameters/schedule/type: 'cron' is not of type 'object'"
+  ],
+  "warnings": []
+}

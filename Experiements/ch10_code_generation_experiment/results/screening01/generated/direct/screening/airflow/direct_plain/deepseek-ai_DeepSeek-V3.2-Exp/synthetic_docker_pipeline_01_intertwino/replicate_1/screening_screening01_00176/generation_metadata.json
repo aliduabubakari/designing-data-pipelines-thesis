@@ -1,0 +1,30 @@
+{
+  "run_type": "non_reasoning",
+  "timestamp": "2026-04-30T14:11:44.355492",
+  "input_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/synthetic_docker_pipeline_01_intertwino.md",
+  "pipeline_id": "canonical_intents",
+  "class_id": "synthetic",
+  "class_name": "docker_pipeline_01_intertwino",
+  "variant_stem": "synthetic_docker_pipeline_01_intertwino",
+  "orchestrator": "airflow",
+  "model_info": {
+    "provider": "deepinfra",
+    "model_key": "selected",
+    "model_name": "deepseek-ai/DeepSeek-V3.2-Exp",
+    "input_price_per_mtok": null,
+    "output_price_per_mtok": null,
+    "cached_input_price_per_mtok": null
+  },
+  "token_usage": {
+    "input_tokens": 1622,
+    "output_tokens": 1429,
+    "token_count_source": "provider_usage",
+    "token_count_quality": "exact",
+    "token_count_method": "response.usage.prompt_tokens_completion_tokens"
+  },
+  "prompt_sha256": "05d3db2d660d94e6fea12b8c5d1c677cc7cf02c09ca428e38661ddd91a0fabed",
+  "prompt_chars": 4742,
+  "docker_based_detected": true,
+  "resolved_output_dir": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/airflow/direct_plain/deepseek-ai_DeepSeek-V3.2-Exp/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00176",
+  "resolved_output_filename": "artifact.py"
+}

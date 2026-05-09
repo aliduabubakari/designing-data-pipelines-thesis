@@ -1,0 +1,8 @@
+
+Generation completed (Non-reasoning).
+Pipeline:      canonical_intents
+Variant:       HaydarovAkbar__airflow_dag__main.py
+Orchestrator:  dagster
+Tokens used:   3760
+Code file:     /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/dagster/direct_plain/google_gemma-4-31B-it/HaydarovAkbar__airflow_dag__main.py/replicate_1/core_core01_01522/artifact.py
+Metadata file: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/dagster/direct_plain/google_gemma-4-31B-it/HaydarovAkbar__airflow_dag__main.py/replicate_1/core_core01_01522/generation_metadata.json

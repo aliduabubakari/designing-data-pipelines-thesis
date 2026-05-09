@@ -1,0 +1,866 @@
+{
+  "schema_version": "2.0.0",
+  "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/prefect/opos_llm_assisted/zai-org_GLM-4.6/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00137/flow.py",
+  "orchestrator": "prefect",
+  "evaluation_timestamp": "2026-05-03T04:56:21.897476",
+  "alpha": 0.5,
+  "yaml_valid": true,
+  "static_analysis": {
+    "evaluation_type": "enhanced_static_analysis",
+    "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/prefect/opos_llm_assisted/zai-org_GLM-4.6/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00137/flow.py",
+    "orchestrator": "prefect",
+    "timestamp": "2026-05-03T04:56:19.674455",
+    "metadata": {
+      "file_size_bytes": 7377,
+      "line_count": 210,
+      "tools": {
+        "pylint_available": true,
+        "radon_available": true,
+        "bandit_available": true
+      },
+      "SAT": 7.2333333333333325,
+      "SAT_dimensions": {
+        "correctness": 10.0,
+        "code_quality": 3.875,
+        "best_practices": 8.0,
+        "maintainability": 6.666666666666667,
+        "robustness": 7.625
+      }
+    },
+    "gates_passed": true,
+    "gate_checks": [],
+    "scores": {
+      "correctness": {
+        "name": "correctness",
+        "raw_score": 10.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "syntax_subscore": 10.0,
+          "import_subscore": 10.0,
+          "structure_subscore": 10.0,
+          "semantic_subscore": null
+        },
+        "issues": []
+      },
+      "code_quality": {
+        "name": "code_quality",
+        "raw_score": 3.875,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "style": {
+            "tool": "flake8",
+            "available": true,
+            "violations": 59,
+            "violations_per_100_lines": 28.095238095238095,
+            "sample": [
+              "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/prefect/opos_llm_assisted/zai-org_GLM-4.6/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00137/flow.py:3:80: E501 line too long (102 > 79 characters)",
+              "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/prefect/opos_llm_assisted/zai-org_GLM-4.6/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00137/flow.py:5:1: E302 expected 2 blank lines, found 1",
+              "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/prefect/opos_llm_assisted/zai-org_GLM-4.6/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00137/flow.py:9:80: E501 line too long (87 > 79 characters)",
+              "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/prefect/opos_llm_assisted/zai-org_GLM-4.6/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00137/flow.py:13:12: F821 undefined name 'python_task'",
+              "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/prefect/opos_llm_assisted/zai-org_GLM-4.6/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00137/flow.py:15:1: E302 expected 2 blank lines, found 1"
+            ]
+          },
+          "lint": {
+            "tool": "pylint",
+            "available": true,
+            "message_counts": {
+              "convention": 54,
+              "error": 12,
+              "warning": 5
+            }
+          },
+          "docs": {
+            "coverage_ratio": 0.0,
+            "undocumented_functions": [
+              "download_bom",
+              "download_ecmwf",
+              "download_jma",
+              "download_metoffice",
+              "download_noaa",
+              "normalize_bom",
+              "normalize_ecmwf",
+              "normalize_jma",
+              "normalize_metoffice",
+              "normalize_noaa"
+            ]
+          },
+          "naming": {
+            "total_named_entities": 12,
+            "naming_violations": 0
+          }
+        },
+        "issues": [
+          {
+            "severity": "minor",
+            "category": "style",
+            "message": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/prefect/opos_llm_assisted/zai-org_GLM-4.6/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00137/flow.py:3:80: E501 line too long (102 > 79 characters)",
+            "line": null,
+            "tool": "flake8",
+            "details": {}
+          },
+          {
+            "severity": "minor",
+            "category": "style",
+            "message": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/prefect/opos_llm_assisted/zai-org_GLM-4.6/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00137/flow.py:5:1: E302 expected 2 blank lines, found 1",
+            "line": null,
+            "tool": "flake8",
+            "details": {}
+          },
+          {
+            "severity": "minor",
+            "category": "style",
+            "message": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/prefect/opos_llm_assisted/zai-org_GLM-4.6/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00137/flow.py:9:80: E501 line too long (87 > 79 characters)",
+            "line": null,
+            "tool": "flake8",
+            "details": {}
+          },
+          {
+            "severity": "minor",
+            "category": "lint",
+            "message": "[line-too-long] Line too long (102/100)",
+            "line": 3,
+            "tool": "pylint",
+            "details": {}
+          },
+          {
+            "severity": "minor",
+            "category": "lint",
+            "message": "[trailing-whitespace] Trailing whitespace",
+            "line": 20,
+            "tool": "pylint",
+            "details": {}
+          },
+          {
+            "severity": "minor",
+            "category": "lint",
+            "message": "[trailing-whitespace] Trailing whitespace",
+            "line": 23,
+            "tool": "pylint",
+            "details": {}
+          },
+          {
+            "severity": "minor",
+            "category": "documentation",
+            "message": "No docstrings found",
+            "line": null,
+            "tool": null,
+            "details": {}
+          }
+        ]
+      },
+      "best_practices": {
+        "name": "best_practices",
+        "raw_score": 8.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "orchestrator": "prefect",
+          "criteria": {
+            "has_flow": true,
+            "has_task": true,
+            "externalizes_config": false,
+            "uses_retries": true,
+            "uses_timeout": true
+          }
+        },
+        "issues": [
+          {
+            "severity": "info",
+            "category": "best_practices",
+            "message": "Missing best-practice signal: externalizes_config",
+            "line": null,
+            "tool": null,
+            "details": {}
+          }
+        ]
+      },
+      "maintainability": {
+        "name": "maintainability",
+        "raw_score": 6.666666666666667,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "complexity": {
+            "tool": "radon",
+            "available": true,
+            "avg_complexity": 2.75,
+            "max_complexity": 7,
+            "count": 12
+          },
+          "config_externalization": {
+            "criteria": {
+              "externalizes_config": false,
+              "no_obvious_literal_secrets": true
+            },
+            "uses_env_vars": false,
+            "has_literal_secret_pattern": false
+          },
+          "organization": {
+            "criteria": {
+              "reasonable_line_length": true,
+              "has_some_comments": false
+            },
+            "long_lines_over_120": 1,
+            "comment_ratio": 0.0
+          }
+        },
+        "issues": [
+          {
+            "severity": "info",
+            "category": "organization",
+            "message": "Organization signal missing: has_some_comments",
+            "line": null,
+            "tool": null,
+            "details": {}
+          }
+        ]
+      },
+      "robustness": {
+        "name": "robustness",
+        "raw_score": 7.625,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "error_handling": {
+            "try_blocks": 4,
+            "function_defs": 12,
+            "bare_except": 0
+          },
+          "retries": {
+            "found_patterns": [
+              "retries=",
+              "retry_delay_seconds="
+            ]
+          },
+          "timeouts": {
+            "found_patterns": [
+              "timeout="
+            ]
+          },
+          "security": {
+            "tool": "bandit",
+            "available": true,
+            "counts": {
+              "high": 0,
+              "medium": 1,
+              "low": 0
+            }
+          }
+        },
+        "issues": [
+          {
+            "severity": "major",
+            "category": "security",
+            "message": "[B310] Audit url open for permitted schemes. Allowing use of file:/ or custom schemes is often unexpected.",
+            "line": 67,
+            "tool": "bandit",
+            "details": {}
+          }
+        ]
+      },
+      "SAT": {
+        "name": "SAT",
+        "raw_score": 7.2333333333333325,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "aggregation": "unweighted_mean",
+          "dimensions": [
+            "correctness",
+            "code_quality",
+            "best_practices",
+            "maintainability",
+            "robustness"
+          ]
+        },
+        "issues": []
+      }
+    },
+    "issues": [
+      {
+        "severity": "minor",
+        "category": "style",
+        "message": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/prefect/opos_llm_assisted/zai-org_GLM-4.6/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00137/flow.py:3:80: E501 line too long (102 > 79 characters)",
+        "line": null,
+        "tool": "flake8",
+        "details": {}
+      },
+      {
+        "severity": "minor",
+        "category": "style",
+        "message": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/prefect/opos_llm_assisted/zai-org_GLM-4.6/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00137/flow.py:5:1: E302 expected 2 blank lines, found 1",
+        "line": null,
+        "tool": "flake8",
+        "details": {}
+      },
+      {
+        "severity": "minor",
+        "category": "style",
+        "message": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/prefect/opos_llm_assisted/zai-org_GLM-4.6/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00137/flow.py:9:80: E501 line too long (87 > 79 characters)",
+        "line": null,
+        "tool": "flake8",
+        "details": {}
+      },
+      {
+        "severity": "minor",
+        "category": "lint",
+        "message": "[line-too-long] Line too long (102/100)",
+        "line": 3,
+        "tool": "pylint",
+        "details": {}
+      },
+      {
+        "severity": "minor",
+        "category": "lint",
+        "message": "[trailing-whitespace] Trailing whitespace",
+        "line": 20,
+        "tool": "pylint",
+        "details": {}
+      },
+      {
+        "severity": "minor",
+        "category": "lint",
+        "message": "[trailing-whitespace] Trailing whitespace",
+        "line": 23,
+        "tool": "pylint",
+        "details": {}
+      },
+      {
+        "severity": "minor",
+        "category": "documentation",
+        "message": "No docstrings found",
+        "line": null,
+        "tool": null,
+        "details": {}
+      },
+      {
+        "severity": "info",
+        "category": "best_practices",
+        "message": "Missing best-practice signal: externalizes_config",
+        "line": null,
+        "tool": null,
+        "details": {}
+      },
+      {
+        "severity": "info",
+        "category": "organization",
+        "message": "Organization signal missing: has_some_comments",
+        "line": null,
+        "tool": null,
+        "details": {}
+      },
+      {
+        "severity": "major",
+        "category": "security",
+        "message": "[B310] Audit url open for permitted schemes. Allowing use of file:/ or custom schemes is often unexpected.",
+        "line": 67,
+        "tool": "bandit",
+        "details": {}
+      }
+    ],
+    "issue_summary": {
+      "total": 10,
+      "critical": 0,
+      "major": 1,
+      "minor": 7,
+      "info": 2
+    },
+    "overall_score": 7.2333333333333325
+  },
+  "import_smoke": {
+    "evaluation_type": "import_smoke_test",
+    "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/prefect/opos_llm_assisted/zai-org_GLM-4.6/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00137/flow.py",
+    "orchestrator": "prefect",
+    "timestamp": "2026-05-03T04:56:20.077271",
+    "ok": true,
+    "stages": {
+      "compile_ok": true,
+      "import_exec_ok": true
+    },
+    "metadata": {
+      "python": "/Users/abubakarialidu/spec-matters/.venv-prefect-eval/bin/python",
+      "python_version": "3.10.13",
+      "smoke_env_flag": "PIPELINE_SMOKE_TEST=1",
+      "carbon_tracking_requested": false,
+      "carbon_scale_factor": 1.0
+    },
+    "error": null,
+    "_subprocess": {
+      "cmd": [
+        "/Users/abubakarialidu/spec-matters/.venv-prefect-eval/bin/python",
+        "-m",
+        "orcheval.import_smoke_test_cli",
+        "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/prefect/opos_llm_assisted/zai-org_GLM-4.6/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00137/flow.py",
+        "--orchestrator",
+        "prefect",
+        "--out",
+        "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/prefect/opos_llm_assisted/zai-org_GLM-4.6/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00137/orcheval_reports/flow.py.smoke_prefect.json",
+        "--carbon-measure-power-secs",
+        "1",
+        "--carbon-scale-factor",
+        "1.0"
+      ],
+      "module_name": "orcheval.import_smoke_test_cli",
+      "script_path": null,
+      "cwd": "/Users/abubakarialidu/orcheval",
+      "returncode": 0,
+      "timed_out": false,
+      "stdout_tail": "",
+      "stderr_tail": ""
+    }
+  },
+  "platform_compliance": {
+    "evaluation_type": "platform_compliance",
+    "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/prefect/opos_llm_assisted/zai-org_GLM-4.6/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00137/flow.py",
+    "orchestrator": "prefect",
+    "timestamp": "2026-05-03T04:56:21.497895",
+    "metadata": {
+      "file_size_bytes": 7377,
+      "line_count": 210,
+      "knowledge_pack": {
+        "mode_selected": "legacy",
+        "mode_effective": "legacy",
+        "status": "legacy_bypass",
+        "applied": false,
+        "orchestrator": "prefect",
+        "orchestrator_version": "3.x",
+        "resolved_version": null,
+        "pack_id": null,
+        "pack_version": null,
+        "schema_version": null,
+        "pack_path": null,
+        "source": "none",
+        "capabilities": {},
+        "rule_params": {},
+        "uncertainty": [],
+        "errors": []
+      },
+      "warnings": [],
+      "PCT": 8.1,
+      "platform_gate_passed": true,
+      "Passed": true,
+      "PCT_dimensions": {
+        "loadability": 10.0,
+        "structure_validity": 8.0,
+        "configuration_validity": 4.5,
+        "task_validity": 8.0,
+        "executability": 10.0
+      }
+    },
+    "gates_passed": true,
+    "gate_checks": [
+      {
+        "name": "syntax_valid",
+        "passed": true,
+        "message": "Code has valid Python syntax",
+        "is_critical": true,
+        "details": {}
+      },
+      {
+        "name": "minimum_structure",
+        "passed": true,
+        "message": "Has minimum pipeline structure",
+        "is_critical": true,
+        "details": {
+          "has_flow": true,
+          "has_tasks": true,
+          "flow_tokens": [
+            "@flow"
+          ],
+          "task_tokens": [
+            "@task",
+            "def "
+          ],
+          "provenance": {
+            "flow_tokens": {
+              "check_id": "pct.prefect.minimum_structure.flow_tokens",
+              "rule_source": "core",
+              "capability_refs": [
+                "supports_flow_task_decorators"
+              ],
+              "knowledge_pack_applied": false,
+              "resolution_status": "legacy_bypass",
+              "pack_id": null,
+              "pack_version": null
+            },
+            "task_tokens": {
+              "check_id": "pct.prefect.minimum_structure.task_tokens",
+              "rule_source": "core",
+              "capability_refs": [
+                "supports_flow_task_decorators"
+              ],
+              "knowledge_pack_applied": false,
+              "resolution_status": "legacy_bypass",
+              "pack_id": null,
+              "pack_version": null
+            }
+          }
+        }
+      },
+      {
+        "name": "critical_imports",
+        "passed": true,
+        "message": "Found 24 imports",
+        "is_critical": true,
+        "details": {}
+      }
+    ],
+    "scores": {
+      "loadability": {
+        "name": "loadability",
+        "raw_score": 10.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "imports": {
+            "total_imports": 7,
+            "standard_lib": 3,
+            "third_party": 4
+          },
+          "platform_load": {
+            "prefect_available": true,
+            "prefect_version": "3.6.18",
+            "module_loadable": true,
+            "flows_found": [
+              "climate_data_fusion_pipeline",
+              "download_bom",
+              "download_ecmwf",
+              "download_jma",
+              "download_metoffice",
+              "download_noaa",
+              "flow",
+              "merge_climate_data",
+              "normalize_bom",
+              "normalize_ecmwf",
+              "normalize_jma",
+              "normalize_metoffice",
+              "normalize_noaa"
+            ],
+            "tasks_found": [],
+            "python_executable": "/Users/abubakarialidu/spec-matters/.venv-prefect-eval/bin/python",
+            "python_version": "3.10.13",
+            "sys_path_head": [
+              "/Users/abubakarialidu/orcheval",
+              "/Users/abubakarialidu/orcheval/src",
+              "/Users/abubakarialidu/.pyenv/versions/3.10.13/lib/python310.zip",
+              "/Users/abubakarialidu/.pyenv/versions/3.10.13/lib/python3.10",
+              "/Users/abubakarialidu/.pyenv/versions/3.10.13/lib/python3.10/lib-dynload",
+              "/Users/abubakarialidu/spec-matters/.venv-prefect-eval/lib/python3.10/site-packages"
+            ],
+            "temp_module_path": "/var/folders/tj/464jl5ls75l9zfnpxmsx2lrh0000gn/T/tmp1ji0dy3_.py",
+            "exception": null
+          },
+          "module_structure": {
+            "has_functions": true,
+            "has_classes": false,
+            "function_count": 12,
+            "class_count": 0,
+            "has_main_guard": true
+          },
+          "_safe_dimension_eval": {
+            "ok": true
+          }
+        },
+        "issues": []
+      },
+      "structure_validity": {
+        "name": "structure_validity",
+        "raw_score": 8.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "constructs": {
+            "has_flow": true,
+            "has_tasks": true,
+            "flow_count": 1,
+            "task_count": 11
+          },
+          "dependency_graph": {
+            "has_dependencies": false,
+            "dependency_count": 0
+          },
+          "orphan_check": {
+            "task_count": 12,
+            "orphan_count": 0
+          },
+          "_safe_dimension_eval": {
+            "ok": true
+          }
+        },
+        "issues": [
+          {
+            "severity": "major",
+            "category": "structure",
+            "message": "Multiple tasks (12) but no dependencies defined",
+            "line": null,
+            "tool": null,
+            "details": {}
+          }
+        ]
+      },
+      "configuration_validity": {
+        "name": "configuration_validity",
+        "raw_score": 4.5,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "schedule": {
+            "has_schedule": false,
+            "has_deployment": false,
+            "schedule_type": null
+          },
+          "default_args": {
+            "has_task_runner": false,
+            "has_log_prints": false,
+            "has_result_storage": false
+          },
+          "connections": {
+            "connection_count": 0,
+            "has_connections": false
+          },
+          "security": {
+            "hardcoded_secrets": false,
+            "uses_env_vars": false
+          },
+          "_safe_dimension_eval": {
+            "ok": true
+          }
+        },
+        "issues": []
+      },
+      "task_validity": {
+        "name": "task_validity",
+        "raw_score": 8.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "definitions": {
+            "task_count": 11,
+            "flow_count": 1,
+            "has_docstrings": false,
+            "has_names": false
+          },
+          "operator_usage": {
+            "uses_flow_decorator": true,
+            "uses_task_decorator": true,
+            "has_proper_imports": true
+          },
+          "parameters": {
+            "has_task_ids": false,
+            "has_retries": true,
+            "has_timeouts": true
+          },
+          "_safe_dimension_eval": {
+            "ok": true
+          }
+        },
+        "issues": [
+          {
+            "severity": "minor",
+            "category": "task",
+            "message": "No explicit task identifiers found",
+            "line": null,
+            "tool": null,
+            "details": {}
+          }
+        ]
+      },
+      "executability": {
+        "name": "executability",
+        "raw_score": 10.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "dryrun": {
+            "prefect_available": true,
+            "can_validate": true,
+            "test_patterns": [
+              "@flow",
+              "def "
+            ],
+            "provenance": {
+              "check_id": "pct.prefect.dryrun.test_patterns",
+              "rule_source": "core",
+              "capability_refs": [
+                "supports_flow_runtime_invocation"
+              ],
+              "knowledge_pack_applied": false,
+              "resolution_status": "legacy_bypass",
+              "pack_id": null,
+              "pack_version": null
+            }
+          },
+          "runtime_safety": {
+            "bare_except_count": 0
+          },
+          "external_deps": {
+            "requires_docker": false,
+            "requires_network": true,
+            "requires_filesystem": false
+          },
+          "_safe_dimension_eval": {
+            "ok": true
+          }
+        },
+        "issues": []
+      }
+    },
+    "issues": [
+      {
+        "severity": "major",
+        "category": "structure",
+        "message": "Multiple tasks (12) but no dependencies defined",
+        "line": null,
+        "tool": null,
+        "details": {}
+      },
+      {
+        "severity": "minor",
+        "category": "task",
+        "message": "No explicit task identifiers found",
+        "line": null,
+        "tool": null,
+        "details": {}
+      }
+    ],
+    "_subprocess": {
+      "cmd": [
+        "/Users/abubakarialidu/spec-matters/.venv-prefect-eval/bin/python",
+        "-m",
+        "orcheval.platform_compliance.pct_cli",
+        "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/prefect/opos_llm_assisted/zai-org_GLM-4.6/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00137/flow.py",
+        "--orchestrator",
+        "prefect",
+        "--out",
+        "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/prefect/opos_llm_assisted/zai-org_GLM-4.6/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00137/orcheval_reports/flow.py.pct_prefect.json",
+        "--knowledge-pack-mode",
+        "legacy",
+        "--orchestrator-version",
+        "3.x"
+      ],
+      "module_name": "orcheval.platform_compliance.pct_cli",
+      "script_path": null,
+      "cwd": "/Users/abubakarialidu/orcheval",
+      "returncode": 0,
+      "timed_out": false,
+      "stdout_tail": "Wrote: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/prefect/opos_llm_assisted/zai-org_GLM-4.6/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00137/orcheval_reports/flow.py.pct_prefect.json\n",
+      "stderr_tail": "INFO - Running PCT (penalty-free) for prefect: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/prefect/opos_llm_assisted/zai-org_GLM-4.6/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00137/flow.py\n"
+    },
+    "issue_summary": {
+      "total": 2,
+      "critical": 0,
+      "major": 1,
+      "minor": 1,
+      "info": 0
+    },
+    "overall_score": 8.1
+  },
+  "energy_evaluation": null,
+  "semantic_analysis": null,
+  "error_events": [],
+  "warnings": [],
+  "summary": {
+    "static_score": 7.2333,
+    "compliance_score": 8.1,
+    "combined_score": 7.6667,
+    "platform_gate_passed": true,
+    "import_smoke_ok": true,
+    "execution_gate_passed": true,
+    "passed": true,
+    "passed_executable": true,
+    "issues": {
+      "total": 12,
+      "critical": 0,
+      "major": 2,
+      "minor": 8,
+      "info": 2
+    },
+    "import_smoke_error_type": null,
+    "import_smoke_missing_module": null,
+    "semantic_fidelity_oracle": null,
+    "semantic_fidelity_variant": null,
+    "semantic_issues": {
+      "total": 0,
+      "critical": 0,
+      "major": 0,
+      "minor": 0,
+      "info": 0
+    },
+    "energy_mode_used": null,
+    "energy_data_source": null,
+    "warnings_count": 0
+  },
+  "metadata": {
+    "evaluation_context": {
+      "target_orchestrator": "prefect",
+      "detected_orchestrator": "prefect",
+      "orchestrator_source": "explicit_argument",
+      "orchestrator_version": "3.x",
+      "controller_python": "/Users/abubakarialidu/.pyenv/versions/3.12.3/bin/python3",
+      "controller_python_version": "3.12.3",
+      "repo_root": "/Users/abubakarialidu/orcheval",
+      "artifacts_dir": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/prefect/opos_llm_assisted/zai-org_GLM-4.6/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00137/orcheval_reports",
+      "pct_mode": "subprocess",
+      "dry_run_ephemeral_venv": false,
+      "dry_run_env": {
+        "enabled": false
+      },
+      "energy_requested": false,
+      "knowledge_pack_mode": "legacy",
+      "knowledge_pack": null,
+      "knowledge_pack_version": null,
+      "energy_mode_selected": "auto",
+      "energy_runtime_max_rows": 500,
+      "energy_runtime_max_tasks": 25,
+      "energy_runtime_timeout_s": 120,
+      "energy_seed": 1729,
+      "energy_execution_adapter": "representative",
+      "llm_provider": null,
+      "llm_model": null
+    }
+  },
+  "run_context": {
+    "pipeline_id": "synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py",
+    "variant_stem": "replicate_1",
+    "class_name": "1",
+    "orchestrator": "prefect",
+    "provider": "deepinfra",
+    "model_key": "zai-org/GLM-4.6",
+    "model_name": "zai-org/GLM-4.6",
+    "generation_mode": "opos_llm_assisted",
+    "strategy": "opos_llm_assisted"
+  },
+  "generation": {
+    "token_usage_summary": {},
+    "generation_metadata": {
+      "run_type": "opos_llm_assisted",
+      "timestamp": "2026-04-30T05:49:33.509799+00:00",
+      "input_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/opos/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py.json",
+      "pipeline_id": "synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py",
+      "orchestrator": "prefect",
+      "target_version": "3.x",
+      "model_info": {
+        "provider": "deepinfra",
+        "model_name": "zai-org/GLM-4.6",
+        "model_key": "zai-org/GLM-4.6"
+      },
+      "resolved_output_dir": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/prefect/opos_llm_assisted/zai-org_GLM-4.6/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00137",
+      "resolved_output_filename": "",
+      "code_file": ".",
+      "strategy": "opos_llm_assisted"
+    }
+  }
+}

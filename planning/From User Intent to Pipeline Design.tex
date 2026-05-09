@@ -1,0 +1,54 @@
+\chapter{From User Intent to Pipeline Design}
+
+\section*{Chapter Goal}
+Show that pipeline design begins with informal intent and that the quality of early descriptions shapes all downstream artifacts.
+
+\section*{Narrative Role}
+This chapter marks the beginning of the lifecycle story and the first stage of the toolbox. It moves the reader from abstract background into the first real design problem: how user goals and domain needs become initial pipeline designs.
+
+\section*{Core Claim}
+Ambiguous or incomplete intent leads to weak pipeline designs. Better design begins with better articulation of purpose, inputs, outputs, roles, and constraints.
+
+\section*{Detailed Section Plan}
+\subsection*{1. Why Intent Matters}
+Explain that pipelines begin as goals, business needs, research tasks, notebooks, or verbal descriptions. These inputs are often underspecified, which creates downstream ambiguity.
+
+\subsection*{2. Sources of Ambiguity}
+Discuss missing execution assumptions, unclear data dependencies, vague transformation intent, and hidden domain knowledge. This section should make the problem concrete.
+
+\subsection*{3. Description Quality and Pipeline Quality}
+Use the \emph{Spec Matters} line of work to show that better descriptions support better downstream generation and reasoning.
+
+\subsection*{4. Draft-First Design}
+Explain the value of generating a reviewable draft specification before final code generation. This section should emphasize the Draft-First PipeSpec Generator as the toolbox component that turns user intent into an inspectable intermediate artifact.
+
+\subsection*{5. Notebook Intent and Assisted Inspection}
+Discuss notebooks as an important source of pipeline intent. Explain how Jupyter Assistant supports safe cell-level inspection and editing, and how notebook content can become an input to later generation stages.
+
+\subsection*{6. UI-Guided Enrichment Authoring}
+Introduce SemT-py and the SemT frontend as an alternative route into the toolbox. In this route, the user does not only describe a pipeline in text or provide an existing notebook. Instead, the user interacts with a frontend to define enrichment operations, and SemT-py supports the resulting load, modification, reconciliation, extension, evaluation, and export steps.
+
+\subsection*{7. Domain-Rich Intent}
+Use the JoT SemT enrichment pipeline to show that some pipelines are not standard ETL chains. They contain enrichment and reconciliation semantics that need to be made explicit early. The generated SemT notebook should be described as a complete enrichment-pipeline design artifact.
+
+\subsection*{8. Transition to Formal Representation}
+End by showing why informal intent alone is not enough and why the next chapter must introduce structured representations.
+
+\section*{Running Examples in This Chapter}
+\begin{itemize}
+  \item Original pipeline: use this to show a realistic but imperfect initial description.
+  \item Synthetic pipeline: use this to show a cleanly specified intent for comparison.
+  \item JoT pipeline: use this to highlight enrichment-specific intent, UI-guided authoring, and uncommon semantics.
+\end{itemize}
+
+\section*{Material to Reuse}
+\begin{itemize}
+  \item \emph{Spec Matters}
+  \item draft-first PipeSpec generation notes
+  \item SemT-py README and frontend/UI-guided enrichment workflow notes
+  \item Jupyter Assistant README and notebook editing rationale
+  \item notebook and pipeline-description examples from your tooling
+\end{itemize}
+
+\section*{Expected Output of the Chapter}
+The reader should see the need for structured design artifacts and understand why representation is the natural next step.

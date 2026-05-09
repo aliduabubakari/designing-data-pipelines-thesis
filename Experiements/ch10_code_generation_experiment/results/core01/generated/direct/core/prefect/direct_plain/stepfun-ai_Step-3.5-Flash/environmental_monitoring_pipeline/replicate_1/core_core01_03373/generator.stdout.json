@@ -1,0 +1,8 @@
+
+Generation completed (Non-reasoning).
+Pipeline:      canonical_intents
+Variant:       environmental_monitoring_pipeline
+Orchestrator:  prefect
+Tokens used:   17959
+Code file:     /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/prefect/direct_plain/stepfun-ai_Step-3.5-Flash/environmental_monitoring_pipeline/replicate_1/core_core01_03373/artifact.py
+Metadata file: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/prefect/direct_plain/stepfun-ai_Step-3.5-Flash/environmental_monitoring_pipeline/replicate_1/core_core01_03373/generation_metadata.json

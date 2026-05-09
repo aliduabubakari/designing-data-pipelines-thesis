@@ -1,0 +1,30 @@
+{
+  "run_type": "non_reasoning",
+  "timestamp": "2026-05-07T02:46:34.496526",
+  "input_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/synthetic-generator-v2__synthetic_fan_out_fan_in_00_multi_region_e_commerce_analytics.py.md",
+  "pipeline_id": "canonical_intents",
+  "class_id": "synthetic-generator-v2",
+  "class_name": "_synthetic_fan_out_fan_in_00_multi_region_e_commerce_analytics.py",
+  "variant_stem": "synthetic-generator-v2__synthetic_fan_out_fan_in_00_multi_region_e_commerce_analytics.py",
+  "orchestrator": "airflow",
+  "model_info": {
+    "provider": "deepinfra",
+    "model_key": "selected",
+    "model_name": "Qwen/Qwen3.6-35B-A3B",
+    "input_price_per_mtok": null,
+    "output_price_per_mtok": null,
+    "cached_input_price_per_mtok": null
+  },
+  "token_usage": {
+    "input_tokens": 1974,
+    "output_tokens": 4331,
+    "token_count_source": "provider_usage",
+    "token_count_quality": "exact",
+    "token_count_method": "response.usage.prompt_tokens_completion_tokens"
+  },
+  "prompt_sha256": "32e6dcfd8f7863fe7620bfde5c0a4aabebe46ec0d61760a7bd5822c87f4691f1",
+  "prompt_chars": 5807,
+  "docker_based_detected": false,
+  "resolved_output_dir": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/airflow/direct_plain/Qwen_Qwen3.6-35B-A3B/synthetic-generator-v2__synthetic_fan_out_fan_in_00_multi_region_e_commerce_analytics.py/replicate_3/core_core01_08103",
+  "resolved_output_filename": "artifact.py"
+}

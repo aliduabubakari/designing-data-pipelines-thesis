@@ -1,0 +1,27 @@
+{
+  "ok": false,
+  "errors": [
+    "/components/0/io_spec/0/name: 'noaa_data.csv' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/1/io_spec/0/name: 'ecmwf_data.csv' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/2/io_spec/0/name: 'jma_data.csv' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/3/io_spec/0/name: 'metoffice_data.csv' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/4/io_spec/0/name: 'bom_data.csv' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/5/io_spec/0/name: 'noaa_data.csv' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/5/io_spec/1/name: 'normalized_noaa_data.csv' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/6/io_spec/0/name: 'ecmwf_data.csv' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/6/io_spec/1/name: 'normalized_ecmwf_data.csv' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/7/io_spec/0/name: 'jma_data.csv' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/7/io_spec/1/name: 'normalized_jma_data.csv' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/8/io_spec/0/name: 'metoffice_data.csv' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/8/io_spec/1/name: 'normalized_metoffice_data.csv' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/9/io_spec/0/name: 'bom_data.csv' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/9/io_spec/1/name: 'normalized_bom_data.csv' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/10/io_spec/0/name: 'normalized_noaa_data.csv' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/10/io_spec/1/name: 'normalized_ecmwf_data.csv' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/10/io_spec/2/name: 'normalized_jma_data.csv' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/10/io_spec/3/name: 'normalized_metoffice_data.csv' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/10/io_spec/4/name: 'normalized_bom_data.csv' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/10/io_spec/5/name: 'unified_climate_dataset.parquet' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'"
+  ],
+  "warnings": []
+}

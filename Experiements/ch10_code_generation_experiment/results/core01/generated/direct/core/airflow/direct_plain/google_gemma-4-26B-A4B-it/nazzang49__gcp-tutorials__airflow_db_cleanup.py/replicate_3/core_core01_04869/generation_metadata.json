@@ -1,0 +1,30 @@
+{
+  "run_type": "non_reasoning",
+  "timestamp": "2026-05-06T20:16:15.101563",
+  "input_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/nazzang49__gcp-tutorials__airflow_db_cleanup.py.md",
+  "pipeline_id": "canonical_intents",
+  "class_id": "nazzang49",
+  "class_name": "_gcp-tutorials__airflow_db_cleanup.py",
+  "variant_stem": "nazzang49__gcp-tutorials__airflow_db_cleanup.py",
+  "orchestrator": "airflow",
+  "model_info": {
+    "provider": "deepinfra",
+    "model_key": "selected",
+    "model_name": "google/gemma-4-26B-A4B-it",
+    "input_price_per_mtok": null,
+    "output_price_per_mtok": null,
+    "cached_input_price_per_mtok": null
+  },
+  "token_usage": {
+    "input_tokens": 2303,
+    "output_tokens": 1544,
+    "token_count_source": "provider_usage",
+    "token_count_quality": "exact",
+    "token_count_method": "response.usage.prompt_tokens_completion_tokens"
+  },
+  "prompt_sha256": "1261eab03c493949c4ab3d281fc2d06aab085579e17502f58d9cde3a2a60574d",
+  "prompt_chars": 6765,
+  "docker_based_detected": false,
+  "resolved_output_dir": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/airflow/direct_plain/google_gemma-4-26B-A4B-it/nazzang49__gcp-tutorials__airflow_db_cleanup.py/replicate_3/core_core01_04869",
+  "resolved_output_filename": "artifact.py"
+}

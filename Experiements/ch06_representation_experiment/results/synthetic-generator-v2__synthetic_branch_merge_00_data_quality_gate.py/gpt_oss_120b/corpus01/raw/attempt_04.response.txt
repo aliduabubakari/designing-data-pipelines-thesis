@@ -1,0 +1,342 @@
+{
+  "pipespec_version": "1.0",
+  "metadata": {
+    "analysis_timestamp": "2024-10-30T12:00:00Z",
+    "source_file": "canonical_intent.md",
+    "llm_provider": "openai",
+    "llm_model": "gpt-4o"
+  },
+  "pipeline_summary": {
+    "name": "data_quality_gate",
+    "description": "Ingest a customer CSV batch, assess quality, route the batch either to production loading or quarantine, alert data stewards on the quarantine path, and converge at cleanup.",
+    "flow_patterns": [
+      "dag"
+    ],
+    "task_executors": [
+      "python",
+      "email"
+    ],
+    "complexity": "medium",
+    "notes": "Production and quarantine targets are not defined as external integrations. Routing condition logic is conceptual."
+  },
+  "components": [
+    {
+      "id": "ingest_csv",
+      "name": "Ingest CSV",
+      "category": "Extractor",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "raw_customer_csv",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv",
+          "connection_id": "fs_conn"
+        },
+        {
+          "name": "ingest_data",
+          "direction": "output",
+          "kind": "object",
+          "format": "json"
+        }
+      ]
+    },
+    {
+      "id": "quality_check",
+      "name": "Quality Check",
+      "category": "QualityCheck",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "ingest_data",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "quality_decision",
+          "direction": "output",
+          "kind": "object",
+          "format": "json"
+        }
+      ]
+    },
+    {
+      "id": "production_load",
+      "name": "Production Load",
+      "category": "Loader",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "ingest_data",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "production_load_status",
+          "direction": "output",
+          "kind": "object",
+          "format": "json"
+        }
+      ]
+    },
+    {
+      "id": "quarantine_and_alert",
+      "name": "Quarantine and Alert",
+      "category": "Transformer",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "ingest_data",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "quarantine_status",
+          "direction": "output",
+          "kind": "object",
+          "format": "json"
+        }
+      ]
+    },
+    {
+      "id": "send_alert_email",
+      "name": "Send Alert Email",
+      "category": "Notifier",
+      "executor_type": "email",
+      "io_spec": [
+        {
+          "name": "quarantine_status",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "quality_alert_confirmation",
+          "direction": "output",
+          "kind": "object",
+          "format": "json"
+        }
+      ]
+    },
+    {
+      "id": "cleanup",
+      "name": "Cleanup",
+      "category": "Transformer",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "production_load_status",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "quality_alert_confirmation",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "cleanup_status",
+          "direction": "output",
+          "kind": "object",
+          "format": "json"
+        }
+      ]
+    }
+  ],
+  "flow_structure": {
+    "pattern": "dag",
+    "entry_points": [
+      "ingest_csv"
+    ],
+    "nodes": {
+      "ingest_csv": {
+        "kind": "Task",
+        "component_type_id": "ingest_csv",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": [
+          "quality_check"
+        ]
+      },
+      "quality_check": {
+        "kind": "Task",
+        "component_type_id": "quality_check",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": [
+          "production_load",
+          "quarantine_and_alert"
+        ]
+      },
+      "production_load": {
+        "kind": "Task",
+        "component_type_id": "production_load",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": [
+          "cleanup"
+        ]
+      },
+      "quarantine_and_alert": {
+        "kind": "Task",
+        "component_type_id": "quarantine_and_alert",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": [
+          "send_alert_email"
+        ]
+      },
+      "send_alert_email": {
+        "kind": "Task",
+        "component_type_id": "send_alert_email",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": [
+          "cleanup"
+        ]
+      },
+      "cleanup": {
+        "kind": "Task",
+        "component_type_id": "cleanup",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": []
+      }
+    },
+    "edges": [
+      {
+        "from": "ingest_csv",
+        "to": "quality_check",
+        "edge_type": "success"
+      },
+      {
+        "from": "quality_check",
+        "to": "production_load",
+        "edge_type": "success"
+      },
+      {
+        "from": "quality_check",
+        "to": "quarantine_and_alert",
+        "edge_type": "success"
+      },
+      {
+        "from": "quarantine_and_alert",
+        "to": "send_alert_email",
+        "edge_type": "success"
+      },
+      {
+        "from": "production_load",
+        "to": "cleanup",
+        "edge_type": "success"
+      },
+      {
+        "from": "send_alert_email",
+        "to": "cleanup",
+        "edge_type": "success"
+      }
+    ]
+  },
+  "parameters": {
+    "pipeline": {},
+    "schedule": {
+      "type": "cron",
+      "expression": "@daily",
+      "start_date": "2024-01-01",
+      "catchup": false
+    },
+    "execution": {
+      "default_retry_policy": {
+        "max_attempts": 1,
+        "delay_seconds": 300
+      }
+    },
+    "components": {},
+    "environment": {}
+  },
+  "integrations": {
+    "connections": [
+      {
+        "id": "fs_conn",
+        "name": "Filesystem Connection",
+        "type": "filesystem",
+        "config": {
+          "base_path": "/data/raw"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "ingest_csv"
+        ],
+        "direction": "input"
+      },
+      {
+        "id": "email_conn",
+        "name": "Email SMTP Connection",
+        "type": "smtp",
+        "config": {
+          "host": "smtp.example.com",
+          "port": 587,
+          "use_tls": true
+        },
+        "authentication": {
+          "type": "basic",
+          "username": "unknown",
+          "password": "unknown"
+        },
+        "used_by_components": [
+          "send_alert_email"
+        ],
+        "direction": "output"
+      }
+    ],
+    "data_lineage": {
+      "sources": [
+        {
+          "id": "raw_customer_csv",
+          "type": "file",
+          "connection_id": "fs_conn"
+        }
+      ],
+      "sinks": [
+        {
+          "id": "cleanup_status",
+          "type": "object"
+        }
+      ],
+      "intermediate_datasets": [
+        {
+          "id": "ingest_data",
+          "type": "object"
+        },
+        {
+          "id": "quality_decision",
+          "type": "object"
+        },
+        {
+          "id": "production_load_status",
+          "type": "object"
+        },
+        {
+          "id": "quarantine_status",
+          "type": "object"
+        },
+        {
+          "id": "quality_alert_confirmation",
+          "type": "object"
+        }
+      ]
+    }
+  }
+}

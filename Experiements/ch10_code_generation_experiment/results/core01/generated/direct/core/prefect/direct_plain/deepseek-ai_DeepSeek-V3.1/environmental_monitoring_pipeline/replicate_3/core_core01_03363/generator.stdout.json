@@ -1,0 +1,8 @@
+
+Generation completed (Non-reasoning).
+Pipeline:      canonical_intents
+Variant:       environmental_monitoring_pipeline
+Orchestrator:  prefect
+Tokens used:   3059
+Code file:     /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/prefect/direct_plain/deepseek-ai_DeepSeek-V3.1/environmental_monitoring_pipeline/replicate_3/core_core01_03363/artifact.py
+Metadata file: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/prefect/direct_plain/deepseek-ai_DeepSeek-V3.1/environmental_monitoring_pipeline/replicate_3/core_core01_03363/generation_metadata.json

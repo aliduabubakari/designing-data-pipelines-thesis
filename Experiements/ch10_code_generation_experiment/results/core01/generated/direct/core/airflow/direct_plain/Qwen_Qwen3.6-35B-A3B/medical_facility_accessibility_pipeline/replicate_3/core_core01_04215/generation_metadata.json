@@ -1,0 +1,30 @@
+{
+  "run_type": "non_reasoning",
+  "timestamp": "2026-05-06T16:22:04.126254",
+  "input_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/medical_facility_accessibility_pipeline.md",
+  "pipeline_id": "canonical_intents",
+  "class_id": "medical",
+  "class_name": "facility_accessibility_pipeline",
+  "variant_stem": "medical_facility_accessibility_pipeline",
+  "orchestrator": "airflow",
+  "model_info": {
+    "provider": "deepinfra",
+    "model_key": "selected",
+    "model_name": "Qwen/Qwen3.6-35B-A3B",
+    "input_price_per_mtok": null,
+    "output_price_per_mtok": null,
+    "cached_input_price_per_mtok": null
+  },
+  "token_usage": {
+    "input_tokens": 1312,
+    "output_tokens": 6350,
+    "token_count_source": "provider_usage",
+    "token_count_quality": "exact",
+    "token_count_method": "response.usage.prompt_tokens_completion_tokens"
+  },
+  "prompt_sha256": "9f7443b00f36e0f61f29a750c725429a92afe91e9d21fd9a79582403387c2c98",
+  "prompt_chars": 3506,
+  "docker_based_detected": true,
+  "resolved_output_dir": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/airflow/direct_plain/Qwen_Qwen3.6-35B-A3B/medical_facility_accessibility_pipeline/replicate_3/core_core01_04215",
+  "resolved_output_filename": "artifact.py"
+}

@@ -1,0 +1,8 @@
+
+Generation completed (Non-reasoning).
+Pipeline:      canonical_intents
+Variant:       Ferlab-Ste-Justine__clin-pipelines-dags__etl_import_ensembl.py
+Orchestrator:  prefect
+Tokens used:   2160
+Code file:     /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/prefect/direct_plain/google_gemma-4-31B-it/Ferlab-Ste-Justine__clin-pipelines-dags__etl_import_ensembl.py/replicate_1/core_core01_00766/artifact.py
+Metadata file: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/prefect/direct_plain/google_gemma-4-31B-it/Ferlab-Ste-Justine__clin-pipelines-dags__etl_import_ensembl.py/replicate_1/core_core01_00766/generation_metadata.json

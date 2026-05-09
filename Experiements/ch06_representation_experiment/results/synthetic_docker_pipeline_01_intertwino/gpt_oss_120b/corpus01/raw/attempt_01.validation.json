@@ -1,0 +1,11 @@
+{
+  "ok": false,
+  "errors": [
+    "/parameters/execution/default_retries: 1 is not of type 'object'",
+    "/parameters/execution/model: 'batch' is not of type 'object'",
+    "/parameters/schedule/catchup: False is not of type 'object'",
+    "/parameters/schedule/expression: None is not of type 'object'",
+    "/parameters/schedule/type: 'manual' is not of type 'object'"
+  ],
+  "warnings": []
+}

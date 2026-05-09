@@ -1,0 +1,13 @@
+pipeline_id,annotation_status,source_family,source_case_exists,canonical_intent_exists,gold_pipespec_exists,gold_opos_exists,ready_for_extraction,ready_for_scoring,missing_artifacts
+Ferlab-Ste-Justine__clin-pipelines-dags__etl_import_ensembl.py,pending_gold_pipespec,corpus_existing,yes,yes,no,no,yes,no,gold_pipespec;gold_opos
+Ferlab-Ste-Justine__clin-pipelines-dags__etl_import_mondo.py,pending_gold_pipespec,corpus_existing,yes,yes,no,no,yes,no,gold_pipespec;gold_opos
+HaydarovAkbar__airflow_dag__main.py,pending_gold_pipespec,corpus_existing,yes,yes,no,no,yes,no,gold_pipespec;gold_opos
+Tezz1999__Covid-19-Realtime-Stream__hive_connection.py,pending_gold_pipespec,corpus_existing,yes,yes,no,no,yes,no,gold_pipespec;gold_opos
+bcgov__medis-scheduler__PCD-ETL.py,pending_gold_pipespec,corpus_existing,yes,yes,no,no,yes,no,gold_pipespec;gold_opos
+hejnal__dataform-training__dataform_dag_dynamic_vars.py,pending_gold_pipespec,corpus_existing,yes,yes,no,no,yes,no,gold_pipespec;gold_opos
+keeyong__airflow-bootcamp__run_elt_error.py,pending_gold_pipespec,corpus_existing,yes,yes,no,no,yes,no,gold_pipespec;gold_opos
+nazzang49__gcp-tutorials__airflow_db_cleanup.py,pending_gold_pipespec,corpus_existing,yes,yes,no,no,yes,no,gold_pipespec;gold_opos
+peterbull__bodhi-cast__log_cleanup.py,pending_gold_pipespec,corpus_existing,yes,yes,no,no,yes,no,gold_pipespec;gold_opos
+sivajik34__magento-airflow__magento_customer_graphql.py,pending_gold_pipespec,corpus_existing,yes,yes,no,no,yes,no,gold_pipespec;gold_opos
+stikkireddy__databricks-reusable-job-clusters__example_dag.py,pending_gold_pipespec,corpus_existing,yes,yes,no,no,yes,no,gold_pipespec;gold_opos
+technoavengers-com__airflow-training-private__assignment_template.py,pending_gold_pipespec,corpus_existing,yes,yes,no,no,yes,no,gold_pipespec;gold_opos

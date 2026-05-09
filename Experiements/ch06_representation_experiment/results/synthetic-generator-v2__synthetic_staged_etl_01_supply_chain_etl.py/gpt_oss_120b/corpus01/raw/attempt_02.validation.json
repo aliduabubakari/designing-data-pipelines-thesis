@@ -1,0 +1,22 @@
+{
+  "ok": false,
+  "errors": [
+    "/parameters/execution/default_retry_policy: 'default' is a required property",
+    "/parameters/execution/default_retry_policy: Additional properties are not allowed ('properties' was unexpected)",
+    "/parameters/execution/default_retry_policy/required: ['max_attempts', 'delay_seconds'] is not of type 'boolean'",
+    "/parameters/pipeline/business_domain: 'required' is a required property",
+    "/parameters/pipeline/execution_model: 'default' is a required property",
+    "/parameters/pipeline/execution_model: 'required' is a required property",
+    "/parameters/pipeline/execution_model: Additional properties are not allowed ('enum' was unexpected)",
+    "/parameters/pipeline/topology_pattern: 'default' is a required property",
+    "/parameters/pipeline/topology_pattern: 'required' is a required property",
+    "/parameters/pipeline/topology_pattern: Additional properties are not allowed ('enum' was unexpected)",
+    "/parameters/schedule/catchup: 'required' is a required property",
+    "/parameters/schedule/expression: 'required' is a required property",
+    "/parameters/schedule/start_date: 'required' is a required property",
+    "/parameters/schedule/type: 'default' is a required property",
+    "/parameters/schedule/type: 'required' is a required property",
+    "/parameters/schedule/type: Additional properties are not allowed ('enum' was unexpected)"
+  ],
+  "warnings": []
+}

@@ -1,0 +1,17 @@
+{
+  "model_settings": {
+    "active_provider": "deepinfra",
+    "deepinfra": {
+      "active_model": "selected",
+      "models": {
+        "selected": {
+          "model_name": "zai-org/GLM-5",
+          "api_key": "B4LYtMMWN16ppVPTIdaEUBNxW8iAOOuo",
+          "base_url": "https://api.deepinfra.com/v1/openai",
+          "max_tokens": 20000,
+          "temperature": 0.0
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,259 @@
+\chapter{Introduction}
+\label{ch:introduction}
+
+\section{Motivation}
+\label{sec:intro-motivation}
+
+Data pipelines are now central to modern data-intensive work. They move data between systems, transform raw inputs into usable artifacts, enrich datasets with external knowledge, prepare data for analytics or machine learning, and connect many of the services on which organizations depend. In practice, a data pipeline is rarely a single script. It is usually a structured workflow that combines tasks, dependencies, external systems, execution environments, credentials, scheduling assumptions, and monitoring concerns. This view is consistent with the broader workflow-systems literature, where workflows are treated as structured computational processes rather than isolated programs~\cite{deelman2015pegasus}.
+
+Despite this complexity, data pipelines are often discussed primarily as executable artifacts. A pipeline is considered successful when it runs, produces an output, and can be scheduled by an orchestrator such as Airflow, Prefect, Dagster, or a related workflow system~\cite{apache_airflow_docs_2026,prefect_docs_2026,dagster_docs_2026}. This execution-centered view is important, but incomplete. Many pipeline problems begin before execution: the original intent may be ambiguous, task boundaries may be unclear, data dependencies may be implicit, external integrations may be under-specified, generated code may be structurally invalid, and sustainability concerns may be considered only after deployment.
+
+This thesis takes a design-centered view. It argues that effective data pipelines are not merely executed; they are designed. Their quality depends on how informal intent is captured, how pipeline meaning is represented, how executable workflow artifacts are generated, how those artifacts are validated, and how execution and sustainability feedback are used to improve design. This view is especially important in the emerging setting of text-to-pipeline generation, where natural-language descriptions, notebooks, user-interface actions, and large language models are increasingly used to produce workflow artifacts. The growing literature on code-capable language models shows the potential of models for program synthesis, but also motivates careful evaluation and grounding when generated code must be correct and executable~\cite{chen2021evaluating}. In the more specific setting of data enrichment pipelines, prior work on Prompt2DAG and LLM-based DAG creation in the SemT framework provides early evidence that natural-language and enrichment-oriented workflows can be connected to executable orchestration artifacts~\cite{alidu2025prompt2dag_sse,alidu2025llm_dag_semt}.
+
+The central contribution of this thesis is a lifecycle toolbox for text-to-pipeline generation. The toolbox is not intended to be a loose collection of unrelated tools. Instead, it operationalizes a design process that moves through inspectable stages: intent capture, UI-guided enrichment authoring, notebook inspection, structured representation, canonical abstraction, controlled generation, validation, execution, and sustainability-aware feedback. Figure~\ref{fig:intro-lifecycle} summarizes this story and shows how the remaining chapters develop each stage of the lifecycle.
+
+\begin{figure}[htbp]
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[
+    font=\small,
+    node distance=0.9cm and 0.7cm,
+    source/.style={draw, rounded corners, align=center, fill=orange!13, minimum width=2.75cm, minimum height=0.82cm},
+    stage/.style={draw, rounded corners, align=center, fill=blue!8, minimum width=2.65cm, minimum height=0.9cm},
+    result/.style={draw, rounded corners, align=center, fill=green!10, minimum width=2.8cm, minimum height=0.9cm},
+    context/.style={draw, rounded corners, dashed, align=center, fill=gray!7, inner sep=0.25cm},
+    arrow/.style={-{Latex[length=2.2mm]}, thick},
+    feedback/.style={-{Latex[length=2.2mm]}, thick, dashed}
+  ]
+    \node[source] (text) {Text intent\\and descriptions};
+    \node[source, below=0.35cm of text] (notebook) {Existing\\notebooks};
+    \node[source, below=0.35cm of notebook] (semt) {SemT UI\\enrichment};
+
+    \node[stage, right=1.2cm of notebook] (authoring) {Intent capture\\and authoring\\{\scriptsize Ch.~3}};
+    \node[stage, right=of authoring] (representation) {Structured\\representation\\{\scriptsize Ch.~6}};
+    \node[stage, right=of representation] (generation) {Controlled\\generation\\{\scriptsize Ch.~7}};
+    \node[stage, right=of generation] (orchestrators) {Orchestrators\\and targets\\{\scriptsize Ch.~8}};
+    \node[stage, right=of orchestrators] (validation) {Executability\\framework\\{\scriptsize Ch.~9}};
+    \node[result, right=of validation] (framework) {Results, failure analysis,\\and sustainability\\{\scriptsize Ch.~10}};
+
+    \node[context, fit=(text)(notebook)(semt), label={[align=center]above:{Pipeline sources}}] (sources) {};
+    \node[context, fit=(authoring)(representation)(generation)(orchestrators)(validation), label={[align=center]above:{Lifecycle toolbox}}] (toolbox) {};
+
+    \draw[arrow] (text.east) -- (authoring.west);
+    \draw[arrow] (notebook.east) -- (authoring.west);
+    \draw[arrow] (semt.east) -- (authoring.west);
+    \draw[arrow] (authoring) -- (representation);
+    \draw[arrow] (representation) -- (generation);
+    \draw[arrow] (generation) -- (orchestrators);
+    \draw[arrow] (orchestrators) -- (validation);
+    \draw[arrow] (validation) -- (framework);
+
+    \draw[feedback] (validation.south) .. controls +(0,-1.0) and +(0,-1.0) .. node[below, align=center] {\scriptsize feedback for redesign} (authoring.south);
+
+    \node[align=center, above=0.55cm of toolbox] (background) {Background, corpus, and LLM methodology {\scriptsize Chs.~2, 4--5}};
+    \draw[feedback] (background.south) -- (toolbox.north);
+    \node[align=center, below=0.85cm of framework] (conclusion) {Conclusion and outlook {\scriptsize Ch.~11}};
+    \draw[arrow] (framework.south) -- (conclusion.north);
+  \end{tikzpicture}
+  }
+  \caption{Complete thesis story: data pipeline design as a lifecycle from pipeline sources to toolbox stages, executability assessment, empirical findings, and conclusion.}
+  \label{fig:intro-lifecycle}
+\end{figure}
+
+\section{Problem Statement}
+\label{sec:intro-problem}
+
+The problem addressed in this thesis is that current approaches to pipeline generation and automation often collapse pipeline design into a direct path from informal input to executable code. In the simplest version of this approach, a user provides a description and a model generates workflow code. In another version, a notebook is transformed into a scheduled pipeline. In both cases, the resulting artifact may look like a pipeline, but its design quality remains uncertain.
+
+This creates several difficulties.
+
+\begin{itemize}
+  \item Informal descriptions often omit task boundaries, data contracts, external systems, execution assumptions, and failure modes.
+  \item Notebooks often contain hidden state, mixed exploratory and production logic, unclear dependencies, and implicit data movement.
+  \item Large language models can help interpret intent and generate useful drafts, but they can also hallucinate dependencies, misuse orchestration APIs, produce invalid workflow structures, or obscure where design decisions came from.
+  \item Domain-specific pipelines, such as semantic enrichment pipelines, may not fit generic ETL assumptions because their core steps involve operations such as reconciliation, extension, evaluation, and semantic modification.
+  \item Generated workflow artifacts need validation before execution, but validation is often treated as a late-stage check rather than as part of the design lifecycle.
+  \item Sustainability is usually measured, if at all, after execution, even though design choices such as topology, data movement, task granularity, and external-system use affect resource consumption~\cite{schwartz2020greenai,codecarbon_2026}.
+\end{itemize}
+
+The thesis therefore asks how data pipelines can be generated and studied as designed artifacts. Rather than treating text-to-pipeline generation as a single prompt-to-code problem, the thesis frames it as a lifecycle problem. The lifecycle must preserve intent, make intermediate artifacts inspectable, constrain generation, validate artifacts before execution, and use execution feedback to inform redesign.
+
+\section{Thesis Goal}
+\label{sec:intro-goal}
+
+The goal of this thesis is to develop and study a lifecycle toolbox for text-to-pipeline generation, supporting the progression from user intent, natural-language descriptions, UI-guided enrichment workflows, and notebooks to structured representations, executable workflow artifacts, validation reports, and sustainability-aware execution feedback.
+
+This goal has both conceptual and practical dimensions. Conceptually, the thesis proposes a design-centered framework for thinking about data pipelines. Practically, it presents a toolbox of artifacts and systems that embody this framework. The toolbox includes components for draft-first pipeline specification, semantic enrichment authoring, notebook inspection, notebook-to-DAG generation, structured pipeline representation, canonical orchestration abstraction, orchestrator-specific code generation, validation, execution, and sustainability monitoring.
+
+\section{Terminology}
+\label{sec:intro-terminology}
+
+This thesis uses several terms repeatedly. To keep the discussion consistent, Table~\ref{tab:intro-terminology} defines the most important terms as they are used in this work.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Common terminology used throughout the thesis.}
+  \label{tab:intro-terminology}
+  \begin{tabularx}{\textwidth}{lX}
+    \toprule
+    Term & Meaning in this thesis \\
+    \midrule
+    Data pipeline & A multi-step process that moves, transforms, enriches, validates, or exports data through a set of related tasks. \\
+    Workflow & The executable or orchestrated form of a pipeline, including tasks, dependencies, scheduling assumptions, and runtime context. \\
+    Orchestration skeleton & The structural outline of a pipeline: tasks, edges, inputs, outputs, parameters, and integrations, excluding full business-logic payloads. \\
+    Pipeline intent & The user's goal or desired data-processing outcome before it has been formalized as a specification or workflow. \\
+    Source artifact & The initial artifact from which a pipeline is derived, such as a text description, notebook, UI interaction, or existing workflow file. \\
+    Pipeline specification & A structured description of the pipeline design, used as an intermediate artifact before executable generation. \\
+    Canonical abstraction & A normalized representation of pipeline meaning that is independent of a specific orchestrator. \\
+    Generated workflow artifact & Code, YAML, or another executable artifact produced for a target orchestration system. \\
+    Design-time validation & Checks performed before full pipeline execution, including schema validation, semantic validation, static analysis, import checks, and platform-compliance checks. \\
+    Execution feedback & Runtime information such as task status, duration, output availability, resource use, and emissions estimates. \\
+    Sustainability-aware assessment & The use of static or runtime signals to reason about the efficiency and environmental impact of pipeline designs. \\
+    Lifecycle toolbox & The set of tools developed and studied in this thesis to support the movement from intent to representation, generation, validation, execution, and feedback. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Abbreviations}
+\label{sec:intro-abbreviations}
+
+Table~\ref{tab:intro-abbreviations} lists abbreviations used across the thesis. The table is intended to reduce repeated definitions in later chapters.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Common abbreviations used throughout the thesis.}
+  \label{tab:intro-abbreviations}
+  \begin{tabularx}{\textwidth}{lX}
+    \toprule
+    Abbreviation & Meaning \\
+    \midrule
+    API & Application Programming Interface \\
+    CI & Continuous Integration \\
+    CO$_2$e & Carbon dioxide equivalent \\
+    DAG & Directed Acyclic Graph \\
+    ETL & Extract, Transform, Load \\
+    ELT & Extract, Load, Transform \\
+    IaC & Infrastructure as Code \\
+    IR & Intermediate Representation \\
+    JSON & JavaScript Object Notation \\
+    LLM & Large Language Model \\
+    OPOS & Open Pipeline Orchestration Specification \\
+    PES & Pipeline Execution Service \\
+    PCT & Platform Compliance Test \\
+    SAT & Static Analysis Toolkit or static analysis stage, depending on context \\
+    SemT & Semantic enrichment of tabular data \\
+    UI & User Interface \\
+    YAML & YAML Ain't Markup Language \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{The Lifecycle Toolbox}
+\label{sec:intro-toolbox}
+
+The toolbox developed in this thesis supports three main routes into pipeline generation.
+
+\subsection{Text-to-Pipeline Route}
+The first route begins with user intent or natural-language descriptions. In this route, draft-first generation and structured specifications are used to avoid a direct jump from vague text to executable code. PipeSpec provides a structured way to capture the orchestration skeleton of a pipeline, while OPOS normalizes pipeline meaning into a portable abstraction that can later be projected into target orchestrators.
+
+\subsection{Notebook-to-Pipeline Route}
+The second route begins with an existing notebook. Notebooks are useful for exploration, but difficult to operationalize because they often mix imports, data loading, experimentation, visualization, and transformation logic. The toolbox therefore includes notebook inspection and transformation components that help identify stages, dependencies, roles, and generated pipeline artifacts.
+
+\subsection{UI-Guided Enrichment-to-Pipeline Route}
+The third route begins with UI-guided semantic enrichment. This route is especially important for the JoT SemT running example. In this setting, the user interacts with a frontend to define enrichment operations, and SemT-py supports operations such as loading data, modifying tables, reconciling values against external sources, extending tables with external information, evaluating enriched outputs, and exporting results. The generated notebook represents the complete enrichment pipeline. DAG Builder SemT mode can then transform this notebook into stage scripts and an Airflow DAG.
+
+Together, these three routes show that pipeline generation is not a single kind of task. Some pipelines begin as text, some begin as notebooks, and some begin as domain-specific UI interactions. A lifecycle toolbox must support these different entry points while maintaining a common design philosophy.
+
+\section{Research Questions}
+\label{sec:intro-rqs}
+
+The thesis is organized around the following research questions:
+
+\begin{enumerate}
+  \item \textbf{RQ1:} How can data pipelines be studied as designed artifacts rather than only as executable workflows?
+  \item \textbf{RQ2:} What representations support reliable text-to-pipeline and notebook-to-pipeline generation?
+  \item \textbf{RQ3:} How can large language models be used productively while remaining bounded by explicit representations and validation?
+  \item \textbf{RQ4:} How can UI-guided semantic enrichment workflows, especially SemT-py workflows, serve as an alternative path to pipeline generation?
+  \item \textbf{RQ5:} How can generated pipelines be validated before execution?
+  \item \textbf{RQ6:} How can sustainability be incorporated into the design and execution feedback loop?
+  \item \textbf{RQ7:} How can these ideas be unified into a lifecycle toolbox and design framework?
+\end{enumerate}
+
+\section{Contributions}
+\label{sec:intro-contributions}
+
+The thesis makes the following contributions.
+
+\begin{enumerate}
+  \item It frames data pipelines as designed artifacts whose quality is shaped before execution.
+  \item It develops a lifecycle toolbox for text-to-pipeline generation, spanning intent capture, enrichment authoring, notebook inspection, representation, generation, validation, execution, and sustainability feedback.
+  \item It presents structured representation artifacts and methods, especially PipeSpec and OPOS, for making pipeline meaning explicit and portable.
+  \item It studies multiple generation pathways: text-to-pipeline, notebook-to-pipeline, and UI-guided SemT enrichment-to-pipeline.
+  \item It incorporates validation and evaluation tooling for generated workflow artifacts, including design-time checks before execution.
+  \item It integrates sustainability-aware execution and monitoring into the pipeline design lifecycle.
+  \item It synthesizes findings from the corpus and running examples into lifecycle-level design implications for effective data pipelines.
+\end{enumerate}
+
+Table~\ref{tab:intro-contributions} summarizes how these contributions are developed across the thesis.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Thesis contributions and where they are developed.}
+  \label{tab:intro-contributions}
+  \begin{tabularx}{\textwidth}{lXl}
+    \toprule
+    Contribution & Description & Main chapter \\
+    \midrule
+    Design framing & Pipelines as designed artifacts & 1, 11 \\
+    Evidence base & Corpus, running examples, papers, and tools & 4 \\
+    Toolbox & Lifecycle tools for text-to-pipeline generation & 3 \\
+    Corpus methodology & Running cases, reference artifacts, and experiment design & 4 \\
+    LLM methodology & Bounded LLM use, prompting protocol, and controls & 5 \\
+    Representation & PipeSpec and OPOS & 6 \\
+    Generation & Text, notebook, and SemT routes & 7 \\
+    Orchestrators & Target execution models and artifact forms & 8 \\
+    Validation & Design-time checks and evaluation & 9 \\
+    Sustainability & Execution feedback and carbon-aware metrics & 9 \\
+    Executability findings & Failure analysis, execution evidence, and sustainability observations & 10 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Running Examples}
+\label{sec:intro-running-examples}
+
+The thesis uses three running examples to keep the narrative concrete while avoiding a purely abstract discussion of pipeline design. The \emph{Government Data Integration Pipeline} represents ecological realism: it combines government APIs, file staging, SQL generation, Redis state, PostgreSQL loading, and mixed execution mechanisms. The \emph{Containerized Semantic Enrichment Pipeline} represents the JoT/SemT enrichment class, where reconciliation, weather enrichment, service calls, shared mounts, and generated intermediate artifacts must not be flattened into generic ETL language. The \emph{Climate Data Fusion Pipeline} represents controlled structural complexity through a clear fan-out/fan-in topology in which five source-specific branches converge into one merged climate dataset.
+
+These examples are introduced here only as narrative anchors. Chapter~\ref{ch:corpus-experiments} provides the canonical descriptions, corpus provenance, and experiment roles for each case.
+
+\section{Thesis Structure}
+\label{sec:intro-structure}
+
+The thesis is organized into eleven chapters.
+
+Chapter~\ref{ch:introduction} introduces the thesis problem, terminology, research questions, contributions, running examples, and overall structure.
+
+Chapter~\ref{ch:background} presents the background and related work. It positions the thesis in relation to workflow orchestration, LLM-assisted generation, notebook transformation, semantic enrichment, representation, validation, and sustainability.
+
+Chapter~\ref{ch:toolbox} presents the lifecycle toolbox for text-to-pipeline generation. It explains the three routes into the toolbox and describes how the components form a coherent lifecycle rather than a software portfolio.
+
+Chapter~\ref{ch:corpus-experiments} presents the 40-pipeline corpus, the three running cases, the reference-artifact protocol, and the experimental design used by the results chapters.
+
+Chapter~\ref{ch:llm-methodology} explains the role of large language models in the thesis experiments. It defines where LLMs are useful, where they are bounded, and how prompts, settings, repair loops, and validation controls are recorded.
+
+Chapter~\ref{ch:representation} focuses on representation. It discusses why explicit representations are needed and presents PipeSpec and OPOS as mechanisms for making pipeline meaning inspectable, validatable, and portable.
+
+Chapter~\ref{ch:generation} focuses on generation. It discusses text-to-pipeline generation, notebook-to-pipeline generation, LLM assistance, SemT-py enrichment authoring, DAG Builder, and target-specific workflow generation.
+
+Chapter~\ref{ch:orchestrators} focuses on orchestrators, execution models, and target artifacts. It explains why Airflow, Prefect, Dagster, Kestra, and related targets impose different artifact styles, execution assumptions, and validity boundaries for generated workflows.
+
+Chapter~\ref{ch:executability-framework} focuses on the design of the executability framework. It explains how declarative and non-declarative artifacts are classified, validated, probed, executed, and observed through a unified target-aware assessment stack.
+
+Chapter~\ref{ch:validation-execution-sustainability} reports executability results, failure analysis, execution observations, and sustainability findings. It explains what the framework revealed when applied across the evaluated workflows and targets.
+
+Chapter~\ref{ch:conclusion} concludes the thesis by answering the research questions, summarizing contributions, discussing limitations, and presenting future work.
+
+\section{Chapter Summary}
+\label{sec:intro-summary}
+
+The thesis begins from a design-centered claim: reliable data pipelines are shaped before execution, through the representations, constraints, validations, and feedback loops that make pipeline intent inspectable. The introduction established the problem, terminology, abbreviations, lifecycle framing, research questions, contributions, and chapter structure. The background now tests whether the existing literature already solves this problem or leaves the lifecycle gap that the toolbox addresses.

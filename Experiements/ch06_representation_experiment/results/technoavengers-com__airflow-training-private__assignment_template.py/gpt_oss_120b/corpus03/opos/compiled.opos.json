@@ -1,0 +1,228 @@
+{
+  "components": [
+    {
+      "category": "Extractor",
+      "description": "Fetch user data from external API",
+      "executor": {
+        "type": "http_request"
+      },
+      "id": "get_user",
+      "inputs": [],
+      "integrations_used": [],
+      "name": "Get User",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "integration_id": "http_api",
+          "kind": "api",
+          "name": "user_data"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Transformer",
+      "description": "Process and transform user data from API response",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "process_user",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "user_data"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Process User",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "firstname"
+        },
+        {
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "lastname"
+        },
+        {
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "email"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Loader",
+      "description": "Create PostgreSQL table for storing user data",
+      "executor": {
+        "type": "sql"
+      },
+      "id": "create_table",
+      "inputs": [],
+      "integrations_used": [],
+      "name": "Create Table",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "sql",
+          "integration_id": "postgres_db",
+          "kind": "table",
+          "name": "users_table"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Loader",
+      "description": "Insert processed user data into PostgreSQL table",
+      "executor": {
+        "type": "sql"
+      },
+      "id": "insert_data",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "firstname"
+        },
+        {
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "lastname"
+        },
+        {
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "email"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Insert Data",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "sql",
+          "integration_id": "postgres_db",
+          "kind": "table",
+          "name": "user_records"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    }
+  ],
+  "description": "Fetches user data from API, processes it, creates PostgreSQL table, and inserts processed data",
+  "flow": {
+    "edges": [
+      {
+        "edge_type": "success",
+        "from": "create_table",
+        "to": "insert_data"
+      },
+      {
+        "edge_type": "success",
+        "from": "get_user",
+        "to": "process_user"
+      },
+      {
+        "edge_type": "success",
+        "from": "process_user",
+        "to": "create_table"
+      }
+    ],
+    "entry_points": [
+      "get_user"
+    ],
+    "pattern": "sequential"
+  },
+  "integrations": [
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "base_url": "https://reqres.in/api",
+      "direction": "input",
+      "id": "http_api",
+      "name": "ReqRes API",
+      "type": "api",
+      "used_by_components": [
+        "get_user"
+      ]
+    },
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "direction": "both",
+      "id": "postgres_db",
+      "name": "PostgreSQL Database",
+      "type": "database",
+      "used_by_components": [
+        "create_table",
+        "insert_data"
+      ]
+    }
+  ],
+  "metadata": {
+    "complexity": "medium",
+    "created": "2024-06-01",
+    "domain": "general",
+    "generator": "llm",
+    "llm_model": "gpt-4",
+    "name": "assignment_solution",
+    "owner": "unknown"
+  },
+  "opos_version": "1.0",
+  "parameters": {
+    "execution_model": {
+      "default": "batch",
+      "description": "Execution model",
+      "required": false,
+      "type": "STRING"
+    }
+  },
+  "pipeline_id": "assignment_solution",
+  "provenance": {
+    "generated_at": "2024-06-01T12:00:00Z",
+    "generator_id": "openai",
+    "generator_version": "gpt-4",
+    "original_name": "assignment_solution",
+    "source_file": "canonical_intent.md",
+    "source_type": "step1_json"
+  },
+  "schedule": {
+    "cron": "@daily",
+    "enabled": true
+  }
+}

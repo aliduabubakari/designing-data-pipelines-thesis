@@ -1,0 +1,13 @@
+{
+  "ok": false,
+  "errors": [
+    "/components/2/io_spec/1/kind: 'status' is not one of ['file', 'table', 'api', 'object', 'stream']",
+    "/components/3/io_spec/1/kind: 'status' is not one of ['file', 'table', 'api', 'object', 'stream']",
+    "/components/4/io_spec/0/kind: 'status' is not one of ['file', 'table', 'api', 'object', 'stream']",
+    "/components/4/io_spec/1/kind: 'notification' is not one of ['file', 'table', 'api', 'object', 'stream']",
+    "/components/5/io_spec/0/kind: 'status' is not one of ['file', 'table', 'api', 'object', 'stream']",
+    "/components/5/io_spec/1/kind: 'notification' is not one of ['file', 'table', 'api', 'object', 'stream']",
+    "/components/5/io_spec/2/kind: 'status' is not one of ['file', 'table', 'api', 'object', 'stream']"
+  ],
+  "warnings": []
+}

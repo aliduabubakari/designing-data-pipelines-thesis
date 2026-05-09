@@ -1,0 +1,455 @@
+{
+  "pipespec_version": "1.0",
+  "metadata": {
+    "analysis_timestamp": "2024-06-01T12:00:00Z",
+    "source_file": "canonical_intent.md",
+    "llm_provider": "openai",
+    "llm_model": "gpt-4"
+  },
+  "pipeline_summary": {
+    "name": "pipeline_execution_dag",
+    "description": "Execute a linear containerized enrichment workflow that loads CSV files, reconciles values, enriches with OpenMeteo weather properties, extends columns, and saves a final CSV output.",
+    "flow_patterns": [
+      "sequential"
+    ],
+    "task_executors": [
+      "docker"
+    ],
+    "complexity": "medium"
+  },
+  "components": [
+    {
+      "id": "load_and_modify",
+      "name": "Load and Modify",
+      "category": "Extractor",
+      "executor_type": "docker",
+      "io_spec": [
+        {
+          "name": "input_csv",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv",
+          "connection_id": "shared_fs"
+        },
+        {
+          "name": "output_json",
+          "direction": "output",
+          "kind": "file",
+          "format": "json",
+          "connection_id": "shared_fs"
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success"
+      },
+      "retry_policy": {
+        "max_attempts": 1,
+        "delay_seconds": 0,
+        "exponential_backoff": false,
+        "retry_on": []
+      },
+      "connections": [
+        {
+          "id": "load_modify_api",
+          "type": "api",
+          "purpose": "invoke load-and-modify service"
+        },
+        {
+          "id": "shared_fs",
+          "type": "filesystem",
+          "purpose": "read/write data files"
+        },
+        {
+          "id": "docker_runtime",
+          "type": "other",
+          "purpose": "run container"
+        }
+      ]
+    },
+    {
+      "id": "reconciliation",
+      "name": "Reconciliation",
+      "category": "Transformer",
+      "executor_type": "docker",
+      "io_spec": [
+        {
+          "name": "input_json",
+          "direction": "input",
+          "kind": "file",
+          "format": "json",
+          "connection_id": "shared_fs"
+        },
+        {
+          "name": "output_json",
+          "direction": "output",
+          "kind": "file",
+          "format": "json",
+          "connection_id": "shared_fs"
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success"
+      },
+      "retry_policy": {
+        "max_attempts": 1,
+        "delay_seconds": 0,
+        "exponential_backoff": false,
+        "retry_on": []
+      },
+      "connections": [
+        {
+          "id": "reconciliation_api",
+          "type": "api",
+          "purpose": "invoke reconciliation service"
+        },
+        {
+          "id": "shared_fs",
+          "type": "filesystem",
+          "purpose": "read/write data files"
+        },
+        {
+          "id": "docker_runtime",
+          "type": "other",
+          "purpose": "run container"
+        }
+      ]
+    },
+    {
+      "id": "openmeteo_extension",
+      "name": "OpenMeteo Extension",
+      "category": "Transformer",
+      "executor_type": "docker",
+      "io_spec": [
+        {
+          "name": "input_json",
+          "direction": "input",
+          "kind": "file",
+          "format": "json",
+          "connection_id": "shared_fs"
+        },
+        {
+          "name": "output_json",
+          "direction": "output",
+          "kind": "file",
+          "format": "json",
+          "connection_id": "shared_fs"
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success"
+      },
+      "retry_policy": {
+        "max_attempts": 1,
+        "delay_seconds": 0,
+        "exponential_backoff": false,
+        "retry_on": []
+      },
+      "connections": [
+        {
+          "id": "openmeteo_api",
+          "type": "api",
+          "purpose": "invoke OpenMeteo extension service"
+        },
+        {
+          "id": "shared_fs",
+          "type": "filesystem",
+          "purpose": "read/write data files"
+        },
+        {
+          "id": "docker_runtime",
+          "type": "other",
+          "purpose": "run container"
+        }
+      ]
+    },
+    {
+      "id": "column_extension",
+      "name": "Column Extension",
+      "category": "Transformer",
+      "executor_type": "docker",
+      "io_spec": [
+        {
+          "name": "input_json",
+          "direction": "input",
+          "kind": "file",
+          "format": "json",
+          "connection_id": "shared_fs"
+        },
+        {
+          "name": "output_json",
+          "direction": "output",
+          "kind": "file",
+          "format": "json",
+          "connection_id": "shared_fs"
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success"
+      },
+      "retry_policy": {
+        "max_attempts": 1,
+        "delay_seconds": 0,
+        "exponential_backoff": false,
+        "retry_on": []
+      },
+      "connections": [
+        {
+          "id": "column_ext_api",
+          "type": "api",
+          "purpose": "invoke column extension service"
+        },
+        {
+          "id": "shared_fs",
+          "type": "filesystem",
+          "purpose": "read/write data files"
+        },
+        {
+          "id": "docker_runtime",
+          "type": "other",
+          "purpose": "run container"
+        }
+      ]
+    },
+    {
+      "id": "save",
+      "name": "Save Final CSV",
+      "category": "Loader",
+      "executor_type": "docker",
+      "io_spec": [
+        {
+          "name": "input_json",
+          "direction": "input",
+          "kind": "file",
+          "format": "json",
+          "connection_id": "shared_fs"
+        },
+        {
+          "name": "output_csv",
+          "direction": "output",
+          "kind": "file",
+          "format": "csv",
+          "connection_id": "shared_fs"
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success"
+      },
+      "retry_policy": {
+        "max_attempts": 1,
+        "delay_seconds": 0,
+        "exponential_backoff": false,
+        "retry_on": []
+      },
+      "connections": [
+        {
+          "id": "shared_fs",
+          "type": "filesystem",
+          "purpose": "read/write data files"
+        },
+        {
+          "id": "docker_runtime",
+          "type": "other",
+          "purpose": "run container"
+        }
+      ]
+    }
+  ],
+  "flow_structure": {
+    "pattern": "sequential",
+    "entry_points": [
+      "load_and_modify"
+    ],
+    "nodes": {
+      "load_and_modify": {
+        "kind": "Task",
+        "component_type_id": "load_and_modify",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": [
+          "reconciliation"
+        ]
+      },
+      "reconciliation": {
+        "kind": "Task",
+        "component_type_id": "reconciliation",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": [
+          "openmeteo_extension"
+        ]
+      },
+      "openmeteo_extension": {
+        "kind": "Task",
+        "component_type_id": "openmeteo_extension",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": [
+          "column_extension"
+        ]
+      },
+      "column_extension": {
+        "kind": "Task",
+        "component_type_id": "column_extension",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": [
+          "save"
+        ]
+      },
+      "save": {
+        "kind": "Task",
+        "component_type_id": "save",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": []
+      }
+    },
+    "edges": [
+      {
+        "from": "load_and_modify",
+        "to": "reconciliation",
+        "edge_type": "success"
+      },
+      {
+        "from": "reconciliation",
+        "to": "openmeteo_extension",
+        "edge_type": "success"
+      },
+      {
+        "from": "openmeteo_extension",
+        "to": "column_extension",
+        "edge_type": "success"
+      },
+      {
+        "from": "column_extension",
+        "to": "save",
+        "edge_type": "success"
+      }
+    ]
+  },
+  "parameters": {
+    "pipeline": {},
+    "schedule": {
+      "type": "manual",
+      "expression": null,
+      "catchup": false
+    },
+    "execution": {
+      "model": "batch"
+    },
+    "components": {},
+    "environment": {}
+  },
+  "integrations": {
+    "connections": [
+      {
+        "id": "load_modify_api",
+        "name": "Load and Modify API",
+        "type": "api",
+        "config": {
+          "base_url": "http://load-and-modify:3003/api/"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "load_and_modify"
+        ],
+        "direction": "input"
+      },
+      {
+        "id": "reconciliation_api",
+        "name": "Reconciliation API",
+        "type": "api",
+        "config": {
+          "base_url": "http://reconciliation:3000/api/reconciliation"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "reconciliation"
+        ],
+        "direction": "input"
+      },
+      {
+        "id": "openmeteo_api",
+        "name": "OpenMeteo Extension API",
+        "type": "api",
+        "config": {
+          "base_url": "http://openmeteo:3000/api/extension"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "openmeteo_extension"
+        ],
+        "direction": "input"
+      },
+      {
+        "id": "column_ext_api",
+        "name": "Column Extension API",
+        "type": "api",
+        "config": {
+          "base_url": "http://column-extension:3000/api/extension"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "column_extension"
+        ],
+        "direction": "input"
+      },
+      {
+        "id": "shared_fs",
+        "name": "Shared Data Directory",
+        "type": "filesystem",
+        "config": {
+          "path": "/app/data"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "load_and_modify",
+          "reconciliation",
+          "openmeteo_extension",
+          "column_extension",
+          "save"
+        ],
+        "direction": "both"
+      },
+      {
+        "id": "docker_runtime",
+        "name": "Docker Runtime",
+        "type": "other",
+        "config": {
+          "socket": "unix://var/run/docker.sock"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "load_and_modify",
+          "reconciliation",
+          "openmeteo_extension",
+          "column_extension",
+          "save"
+        ],
+        "direction": "input"
+      }
+    ],
+    "data_lineage": {
+      "sources": [],
+      "sinks": [],
+      "intermediate_datasets": []
+    }
+  }
+}

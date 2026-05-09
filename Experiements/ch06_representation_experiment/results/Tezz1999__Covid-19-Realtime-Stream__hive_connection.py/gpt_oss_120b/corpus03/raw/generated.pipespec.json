@@ -1,0 +1,140 @@
+{
+  "components": [
+    {
+      "category": "Custom",
+      "executor_type": "bash",
+      "id": "run_after_loop",
+      "io_spec": [
+        {
+          "direction": "output",
+          "format": "text",
+          "kind": "file",
+          "name": "whoami_output_txt"
+        }
+      ],
+      "name": "Run After Loop"
+    },
+    {
+      "category": "Loader",
+      "executor_type": "sql",
+      "id": "hive_script_task",
+      "io_spec": [
+        {
+          "direction": "output",
+          "format": "hive",
+          "kind": "table",
+          "name": "mydb_test_af"
+        }
+      ],
+      "name": "Hive Script Task"
+    }
+  ],
+  "flow_structure": {
+    "edges": [
+      {
+        "edge_type": "success",
+        "from": "run_after_loop",
+        "to": "hive_script_task"
+      }
+    ],
+    "entry_points": [
+      "run_after_loop"
+    ],
+    "nodes": {
+      "hive_script_task": {
+        "component_type_id": "hive_script_task",
+        "kind": "Task",
+        "next_nodes": [],
+        "upstream_policy": {
+          "type": "all_success"
+        }
+      },
+      "run_after_loop": {
+        "component_type_id": "run_after_loop",
+        "kind": "Task",
+        "next_nodes": [
+          "hive_script_task"
+        ],
+        "upstream_policy": {
+          "type": "all_success"
+        }
+      }
+    },
+    "pattern": "sequential"
+  },
+  "integrations": {
+    "connections": [
+      {
+        "authentication": {
+          "type": "none"
+        },
+        "config": {
+          "database": "hive_local",
+          "host": "localhost",
+          "port": 10000
+        },
+        "direction": "output",
+        "id": "hive_conn",
+        "name": "Hive Local",
+        "type": "database",
+        "used_by_components": [
+          "hive_script_task"
+        ]
+      }
+    ],
+    "data_lineage": {
+      "intermediate_datasets": [],
+      "sinks": [],
+      "sources": []
+    }
+  },
+  "metadata": {
+    "analysis_timestamp": "2024-10-01T12:00:00Z",
+    "llm_model": "gpt-4",
+    "llm_provider": "openai",
+    "source_file": "canonical_intent.md"
+  },
+  "parameters": {
+    "components": {},
+    "environment": {},
+    "execution": {
+      "model": {
+        "constraints": null,
+        "default": "batch",
+        "description": "Model",
+        "required": false,
+        "type": "string"
+      }
+    },
+    "pipeline": {},
+    "schedule": {
+      "expression": {
+        "constraints": null,
+        "default": "00 1 * * *",
+        "description": "Expression",
+        "required": false,
+        "type": "string"
+      },
+      "type": {
+        "constraints": null,
+        "default": "cron",
+        "description": "Type",
+        "required": false,
+        "type": "string"
+      }
+    }
+  },
+  "pipeline_summary": {
+    "complexity": "low",
+    "description": "Execute Hive database operations including database creation, table creation, and data insertion",
+    "flow_patterns": [
+      "sequential"
+    ],
+    "name": "hive_script",
+    "task_executors": [
+      "bash",
+      "sql"
+    ]
+  },
+  "pipespec_version": "1.0"
+}

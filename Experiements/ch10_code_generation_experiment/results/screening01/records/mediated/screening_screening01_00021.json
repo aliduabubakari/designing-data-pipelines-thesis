@@ -1,0 +1,1931 @@
+{
+  "experiment_id": "screening_screening01_00021",
+  "phase": "screening",
+  "run_id": "screening01",
+  "pipeline_id": "M4TTRX__data-eng-project__global_dag.py",
+  "target": "airflow",
+  "target_version": "2.8",
+  "method_id": "opos_llm_assisted",
+  "route_family": "mediated",
+  "model_id": "deepseek-ai/DeepSeek-V3.1",
+  "replicate": "1",
+  "status": "generated",
+  "started_at": "2026-04-30T22:24:01.205857+00:00",
+  "finished_at": "2026-04-30T22:29:44.808716+00:00",
+  "duration_s": 343.6031,
+  "generator_exit_code": 0,
+  "timed_out": false,
+  "output_dir": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/deepseek-ai_DeepSeek-V3.1/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00021",
+  "artifact_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/deepseek-ai_DeepSeek-V3.1/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00021/pipeline.py",
+  "metadata_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/deepseek-ai_DeepSeek-V3.1/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00021/generation_metadata.json",
+  "manifest_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/deepseek-ai_DeepSeek-V3.1/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00021/artifacts.json",
+  "stdout_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/deepseek-ai_DeepSeek-V3.1/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00021/generator.stdout.json",
+  "stderr_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/deepseek-ai_DeepSeek-V3.1/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00021/generator.stderr.log",
+  "input_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/opos/M4TTRX__data-eng-project__global_dag.py.json",
+  "generator_payload": {
+    "bundle": {
+      "checksums": {
+        "pipeline.py": "f3e24b69cafcded14399ebd1bc4811848083232551ce9d341b68a1d221b9139e"
+      },
+      "effective_target_version": "2.8",
+      "entrypoint": "pipeline.py",
+      "files": [
+        "pipeline.py"
+      ],
+      "kb_backfill_job_id": null,
+      "kb_context_source": "disabled_by_flag",
+      "kb_context_target_version": "2.8",
+      "kb_pack_id": null,
+      "mode": "llm-assisted",
+      "pipeline_id": "global_dag",
+      "requested_target_version": "2.8",
+      "target": "airflow",
+      "target_version": "2.8"
+    },
+    "kb": {
+      "kb_backfill_job_id": null,
+      "kb_context_source": "disabled_by_flag",
+      "kb_context_target_version": "2.8",
+      "kb_pack_id": null
+    },
+    "mapping_report": {
+      "decisions": [
+        "profile=airflow@2.8",
+        "packaging=single_workflow",
+        "task_count=24"
+      ],
+      "warnings": [
+        "normalized execution type custom -> python_script",
+        "normalized execution type custom -> python_script",
+        "normalized execution type custom -> python_script",
+        "normalized execution type custom -> python_script",
+        "normalized execution type custom -> python_script",
+        "normalized execution type custom -> python_script"
+      ]
+    },
+    "target_ir": {
+      "description": "Process French government death-record and power-plant data through ingestion, cleansing, SQL generation, and PostgreSQL loading.",
+      "diagnostics": {
+        "decisions": [
+          "profile=airflow@2.8",
+          "packaging=single_workflow",
+          "task_count=24"
+        ],
+        "warnings": [
+          "normalized execution type custom -> python_script",
+          "normalized execution type custom -> python_script",
+          "normalized execution type custom -> python_script",
+          "normalized execution type custom -> python_script",
+          "normalized execution type custom -> python_script",
+          "normalized execution type custom -> python_script"
+        ]
+      },
+      "edges": [
+        {
+          "edge_type": "success",
+          "from": "ingestion_pipeline",
+          "to": "ingestion_pipeline_get_city_code_geo"
+        },
+        {
+          "edge_type": "success",
+          "from": "ingestion_pipeline",
+          "to": "ingestion_pipeline_get_death_resource_list"
+        },
+        {
+          "edge_type": "success",
+          "from": "ingestion_pipeline",
+          "to": "ingestion_pipeline_get_nuclear_json"
+        },
+        {
+          "edge_type": "success",
+          "from": "ingestion_pipeline",
+          "to": "ingestion_pipeline_get_thermal_json"
+        },
+        {
+          "edge_type": "success",
+          "from": "ingestion_pipeline",
+          "to": "staging_pipeline"
+        },
+        {
+          "edge_type": "success",
+          "from": "ingestion_pipeline_get_city_code_geo",
+          "to": "ingestion_pipeline_end"
+        },
+        {
+          "edge_type": "success",
+          "from": "ingestion_pipeline_get_death_resource_list",
+          "to": "ingestion_pipeline_get_death_resources"
+        },
+        {
+          "edge_type": "success",
+          "from": "ingestion_pipeline_get_death_resources",
+          "to": "ingestion_pipeline_end"
+        },
+        {
+          "edge_type": "success",
+          "from": "ingestion_pipeline_get_nuclear_data",
+          "to": "ingestion_pipeline_end"
+        },
+        {
+          "edge_type": "success",
+          "from": "ingestion_pipeline_get_nuclear_json",
+          "to": "ingestion_pipeline_get_nuclear_data"
+        },
+        {
+          "edge_type": "success",
+          "from": "ingestion_pipeline_get_thermal_data",
+          "to": "ingestion_pipeline_end"
+        },
+        {
+          "edge_type": "success",
+          "from": "ingestion_pipeline_get_thermal_json",
+          "to": "ingestion_pipeline_get_thermal_data"
+        },
+        {
+          "edge_type": "success",
+          "from": "staging_pipeline",
+          "to": "end_global"
+        },
+        {
+          "edge_type": "success",
+          "from": "staging_pipeline",
+          "to": "staging_pipeline_create_death_table"
+        },
+        {
+          "edge_type": "success",
+          "from": "staging_pipeline",
+          "to": "staging_pipeline_create_power_plants_table"
+        },
+        {
+          "edge_type": "success",
+          "from": "staging_pipeline",
+          "to": "staging_pipeline_import_nuclear_clean_data"
+        },
+        {
+          "edge_type": "success",
+          "from": "staging_pipeline",
+          "to": "staging_pipeline_import_thermal_clean_data"
+        },
+        {
+          "edge_type": "success",
+          "from": "staging_pipeline_clean_tmp_death_files",
+          "to": "staging_pipeline_staging_end"
+        },
+        {
+          "edge_type": "success",
+          "from": "staging_pipeline_cleanse_death_data",
+          "to": "staging_pipeline_death_emptiness_check"
+        },
+        {
+          "edge_type": "success",
+          "from": "staging_pipeline_create_death_table",
+          "to": "staging_pipeline_load_data_from_ingestion"
+        },
+        {
+          "edge_type": "success",
+          "from": "staging_pipeline_create_plant_persist_sql_query",
+          "to": "staging_pipeline_store_plants_in_postgres"
+        },
+        {
+          "edge_type": "success",
+          "from": "staging_pipeline_create_power_plants_table",
+          "to": "staging_pipeline_create_plant_persist_sql_query"
+        },
+        {
+          "edge_type": "success",
+          "from": "staging_pipeline_death_emptiness_check",
+          "to": "staging_pipeline_staging_end"
+        },
+        {
+          "edge_type": "success",
+          "from": "staging_pipeline_death_emptiness_check",
+          "to": "staging_pipeline_store_deaths_in_postgres"
+        },
+        {
+          "edge_type": "success",
+          "from": "staging_pipeline_import_nuclear_clean_data",
+          "to": "staging_pipeline_import_thermal_clean_data"
+        },
+        {
+          "edge_type": "success",
+          "from": "staging_pipeline_import_thermal_clean_data",
+          "to": "staging_pipeline_create_power_plants_table"
+        },
+        {
+          "edge_type": "success",
+          "from": "staging_pipeline_load_data_from_ingestion",
+          "to": "staging_pipeline_cleanse_death_data"
+        },
+        {
+          "edge_type": "success",
+          "from": "staging_pipeline_store_deaths_in_postgres",
+          "to": "staging_pipeline_clean_tmp_death_files"
+        },
+        {
+          "edge_type": "success",
+          "from": "staging_pipeline_store_plants_in_postgres",
+          "to": "staging_pipeline_staging_end"
+        },
+        {
+          "edge_type": "success",
+          "from": "start_global",
+          "to": "ingestion_pipeline"
+        }
+      ],
+      "entry_points": [
+        "start_global"
+      ],
+      "ir_version": "1.0",
+      "metadata": {
+        "complexity": "high",
+        "domain": "general",
+        "generator": "llm",
+        "name": "global_dag",
+        "owner": "unknown"
+      },
+      "packaging": {
+        "strategy": "single_workflow"
+      },
+      "pipeline_id": "global_dag",
+      "runtime_style": "imperative",
+      "schedule": {
+        "catchup": false,
+        "cron": null,
+        "enabled": false,
+        "max_active_runs": null,
+        "timezone": null
+      },
+      "target": "airflow",
+      "target_version": "2.8",
+      "tasks": [
+        {
+          "category": "Custom",
+          "component_config": {
+            "description": "",
+            "parameters": {},
+            "script": null,
+            "script_language": "python",
+            "timeout": null
+          },
+          "description": "",
+          "execution_type": "python_script",
+          "executor_config": {
+            "custom_class": null,
+            "http_method": null,
+            "image": null,
+            "python_callable": null,
+            "sql_connection_id": null
+          },
+          "id": "start_global",
+          "integration_details": [],
+          "integrations_used": [],
+          "io_contract": {
+            "inputs": [],
+            "outputs": [
+              {
+                "direction": "output",
+                "format": "json",
+                "integration_id": null,
+                "kind": "object",
+                "name": "start_token",
+                "optional": null,
+                "path_pattern": null,
+                "schema_ref": null
+              }
+            ]
+          },
+          "name": "Start Global",
+          "operator": "PythonOperator",
+          "retry": {
+            "delay_seconds": 30,
+            "max_attempts": 1,
+            "strategy": "constant"
+          },
+          "script_language": "python"
+        },
+        {
+          "category": "Custom",
+          "component_config": {
+            "description": "",
+            "parameters": {},
+            "script": null,
+            "script_language": "python",
+            "timeout": null
+          },
+          "description": "",
+          "execution_type": "python_script",
+          "executor_config": {
+            "custom_class": null,
+            "http_method": null,
+            "image": null,
+            "python_callable": null,
+            "sql_connection_id": null
+          },
+          "id": "ingestion_pipeline",
+          "integration_details": [],
+          "integrations_used": [],
+          "io_contract": {
+            "inputs": [
+              {
+                "direction": "input",
+                "format": "json",
+                "integration_id": null,
+                "kind": "object",
+                "name": "ingestion_input_token",
+                "optional": null,
+                "path_pattern": null,
+                "schema_ref": null
+              }
+            ],
+            "outputs": [
+              {
+                "direction": "output",
+                "format": "json",
+                "integration_id": null,
+                "kind": "object",
+                "name": "ingestion_output_token",
+                "optional": null,
+                "path_pattern": null,
+                "schema_ref": null
+              }
+            ]
+          },
+          "name": "Ingestion Pipeline",
+          "operator": "PythonOperator",
+          "retry": {
+            "delay_seconds": 30,
+            "max_attempts": 1,
+            "strategy": "constant"
+          },
+          "script_language": "python"
+        },
+        {
+          "category": "Extractor",
+          "component_config": {
+            "description": "",
+            "parameters": {},
+            "script": null,
+            "script_language": "python",
+            "timeout": null
+          },
+          "description": "",
+          "execution_type": "bash",
+          "executor_config": {
+            "custom_class": null,
+            "http_method": null,
+            "image": null,
+            "python_callable": null,
+            "sql_connection_id": null
+          },
+          "id": "ingestion_pipeline_get_city_code_geo",
+          "integration_details": [
+            {
+              "auth_method": "none",
+              "base_path": "dags",
+              "base_url": null,
+              "database": null,
+              "host": null,
+              "id": "conn_filesystem",
+              "port": null,
+              "protocol": null,
+              "secret_ref": null,
+              "type": "filesystem"
+            }
+          ],
+          "integrations_used": [
+            "conn_filesystem"
+          ],
+          "io_contract": {
+            "inputs": [],
+            "outputs": [
+              {
+                "direction": "output",
+                "format": "csv",
+                "integration_id": "conn_filesystem",
+                "kind": "file",
+                "name": "city_geo_loc_csv",
+                "optional": null,
+                "path_pattern": null,
+                "schema_ref": null
+              }
+            ]
+          },
+          "name": "Get City Code Geo",
+          "operator": "PythonOperator",
+          "retry": {
+            "delay_seconds": 30,
+            "max_attempts": 1,
+            "strategy": "constant"
+          },
+          "script_language": "python"
+        },
+        {
+          "category": "Extractor",
+          "component_config": {
+            "description": "",
+            "parameters": {},
+            "script": null,
+            "script_language": "python",
+            "timeout": null
+          },
+          "description": "",
+          "execution_type": "python_script",
+          "executor_config": {
+            "custom_class": null,
+            "http_method": null,
+            "image": null,
+            "python_callable": null,
+            "sql_connection_id": null
+          },
+          "id": "ingestion_pipeline_get_death_resource_list",
+          "integration_details": [
+            {
+              "auth_method": "none",
+              "base_path": "dags",
+              "base_url": null,
+              "database": null,
+              "host": null,
+              "id": "conn_filesystem",
+              "port": null,
+              "protocol": null,
+              "secret_ref": null,
+              "type": "filesystem"
+            }
+          ],
+          "integrations_used": [
+            "conn_filesystem"
+          ],
+          "io_contract": {
+            "inputs": [],
+            "outputs": [
+              {
+                "direction": "output",
+                "format": "json",
+                "integration_id": "conn_filesystem",
+                "kind": "file",
+                "name": "death_resources_json",
+                "optional": null,
+                "path_pattern": null,
+                "schema_ref": null
+              }
+            ]
+          },
+          "name": "Get Death Resource List",
+          "operator": "PythonOperator",
+          "retry": {
+            "delay_seconds": 30,
+            "max_attempts": 1,
+            "strategy": "constant"
+          },
+          "script_language": "python"
+        },
+        {
+          "category": "Extractor",
+          "component_config": {
+            "description": "",
+            "parameters": {},
+            "script": null,
+            "script_language": "python",
+            "timeout": null
+          },
+          "description": "",
+          "execution_type": "bash",
+          "executor_config": {
+            "custom_class": null,
+            "http_method": null,
+            "image": null,
+            "python_callable": null,
+            "sql_connection_id": null
+          },
+          "id": "ingestion_pipeline_get_nuclear_json",
+          "integration_details": [
+            {
+              "auth_method": "none",
+              "base_path": "dags",
+              "base_url": null,
+              "database": null,
+              "host": null,
+              "id": "conn_filesystem",
+              "port": null,
+              "protocol": null,
+              "secret_ref": null,
+              "type": "filesystem"
+            }
+          ],
+          "integrations_used": [
+            "conn_filesystem"
+          ],
+          "io_contract": {
+            "inputs": [],
+            "outputs": [
+              {
+                "direction": "output",
+                "format": "json",
+                "integration_id": "conn_filesystem",
+                "kind": "file",
+                "name": "nuclear_plants_json",
+                "optional": null,
+                "path_pattern": null,
+                "schema_ref": null
+              }
+            ]
+          },
+          "name": "Get Nuclear JSON",
+          "operator": "PythonOperator",
+          "retry": {
+            "delay_seconds": 30,
+            "max_attempts": 1,
+            "strategy": "constant"
+          },
+          "script_language": "python"
+        },
+        {
+          "category": "Extractor",
+          "component_config": {
+            "description": "",
+            "parameters": {},
+            "script": null,
+            "script_language": "python",
+            "timeout": null
+          },
+          "description": "",
+          "execution_type": "bash",
+          "executor_config": {
+            "custom_class": null,
+            "http_method": null,
+            "image": null,
+            "python_callable": null,
+            "sql_connection_id": null
+          },
+          "id": "ingestion_pipeline_get_thermal_json",
+          "integration_details": [
+            {
+              "auth_method": "none",
+              "base_path": "dags",
+              "base_url": null,
+              "database": null,
+              "host": null,
+              "id": "conn_filesystem",
+              "port": null,
+              "protocol": null,
+              "secret_ref": null,
+              "type": "filesystem"
+            }
+          ],
+          "integrations_used": [
+            "conn_filesystem"
+          ],
+          "io_contract": {
+            "inputs": [],
+            "outputs": [
+              {
+                "direction": "output",
+                "format": "json",
+                "integration_id": "conn_filesystem",
+                "kind": "file",
+                "name": "thermal_plants_json",
+                "optional": null,
+                "path_pattern": null,
+                "schema_ref": null
+              }
+            ]
+          },
+          "name": "Get Thermal JSON",
+          "operator": "PythonOperator",
+          "retry": {
+            "delay_seconds": 30,
+            "max_attempts": 1,
+            "strategy": "constant"
+          },
+          "script_language": "python"
+        },
+        {
+          "category": "Custom",
+          "component_config": {
+            "description": "",
+            "parameters": {},
+            "script": null,
+            "script_language": "python",
+            "timeout": null
+          },
+          "description": "",
+          "execution_type": "python_script",
+          "executor_config": {
+            "custom_class": null,
+            "http_method": null,
+            "image": null,
+            "python_callable": null,
+            "sql_connection_id": null
+          },
+          "id": "staging_pipeline",
+          "integration_details": [],
+          "integrations_used": [],
+          "io_contract": {
+            "inputs": [
+              {
+                "direction": "input",
+                "format": "json",
+                "integration_id": null,
+                "kind": "object",
+                "name": "staging_input_token",
+                "optional": null,
+                "path_pattern": null,
+                "schema_ref": null
+              }
+            ],
+            "outputs": [
+              {
+                "direction": "output",
+                "format": "json",
+                "integration_id": null,
+                "kind": "object",
+                "name": "staging_output_token",
+                "optional": null,
+                "path_pattern": null,
+                "schema_ref": null
+              }
+            ]
+          },
+          "name": "Staging Pipeline",
+          "operator": "PythonOperator",
+          "retry": {
+            "delay_seconds": 30,
+            "max_attempts": 1,
+            "strategy": "constant"
+          },
+          "script_language": "python"
+        },
+        {
+          "category": "Extractor",
+          "component_config": {
+            "description": "",
+            "parameters": {},
+            "script": null,
+            "script_language": "python",
+            "timeout": null
+          },
+          "description": "",
+          "execution_type": "python_script",
+          "executor_config": {
+            "custom_class": null,
+            "http_method": null,
+            "image": null,
+            "python_callable": null,
+            "sql_connection_id": null
+          },
+          "id": "ingestion_pipeline_get_death_resources",
+          "integration_details": [
+            {
+              "auth_method": "none",
+              "base_path": "dags",
+              "base_url": null,
+              "database": null,
+              "host": null,
+              "id": "conn_filesystem",
+              "port": null,
+              "protocol": null,
+              "secret_ref": null,
+              "type": "filesystem"
+            }
+          ],
+          "integrations_used": [
+            "conn_filesystem"
+          ],
+          "io_contract": {
+            "inputs": [
+              {
+                "direction": "input",
+                "format": "json",
+                "integration_id": "conn_filesystem",
+                "kind": "file",
+                "name": "death_resources_json",
+                "optional": null,
+                "path_pattern": null,
+                "schema_ref": null
+              }
+            ],
+            "outputs": [
+              {
+                "direction": "output",
+                "format": "text",
+                "integration_id": "conn_filesystem",
+                "kind": "file",
+                "name": "death_txt_files",
+                "optional": null,
+                "path_pattern": null,
+                "schema_ref": null
+              }
+            ]
+          },
+          "name": "Get Death Resources",
+          "operator": "PythonOperator",
+          "retry": {
+            "delay_seconds": 30,
+            "max_attempts": 1,
+            "strategy": "constant"
+          },
+          "script_language": "python"
+        },
+        {
+          "category": "Transformer",
+          "component_config": {
+            "description": "",
+            "parameters": {},
+            "script": null,
+            "script_language": "python",
+            "timeout": null
+          },
+          "description": "",
+          "execution_type": "python_script",
+          "executor_config": {
+            "custom_class": null,
+            "http_method": null,
+            "image": null,
+            "python_callable": null,
+            "sql_connection_id": null
+          },
+          "id": "ingestion_pipeline_get_nuclear_data",
+          "integration_details": [
+            {
+              "auth_method": "none",
+              "base_path": "dags",
+              "base_url": null,
+              "database": null,
+              "host": null,
+              "id": "conn_filesystem",
+              "port": null,
+              "protocol": null,
+              "secret_ref": null,
+              "type": "filesystem"
+            }
+          ],
+          "integrations_used": [
+            "conn_filesystem"
+          ],
+          "io_contract": {
+            "inputs": [
+              {
+                "direction": "input",
+                "format": "json",
+                "integration_id": "conn_filesystem",
+                "kind": "file",
+                "name": "nuclear_plants_json",
+                "optional": null,
+                "path_pattern": null,
+                "schema_ref": null
+              }
+            ],
+            "outputs": [
+              {
+                "direction": "output",
+                "format": "csv",
+                "integration_id": "conn_filesystem",
+                "kind": "file",
+                "name": "nuclear_csv",
+                "optional": null,
+                "path_pattern": null,
+                "schema_ref": null
+              }
+            ]
+          },
+          "name": "Get Nuclear Data",
+          "operator": "PythonOperator",
+          "retry": {
+            "delay_seconds": 30,
+            "max_attempts": 1,
+            "strategy": "constant"
+          },
+          "script_language": "python"
+        },
+        {
+          "category": "Transformer",
+          "component_config": {
+            "description": "",
+            "parameters": {},
+            "script": null,
+            "script_language": "python",
+            "timeout": null
+          },
+          "description": "",
+          "execution_type": "python_script",
+          "executor_config": {
+            "custom_class": null,
+            "http_method": null,
+            "image": null,
+            "python_callable": null,
+            "sql_connection_id": null
+          },
+          "id": "ingestion_pipeline_get_thermal_data",
+          "integration_details": [
+            {
+              "auth_method": "none",
+              "base_path": "dags",
+              "base_url": null,
+              "database": null,
+              "host": null,
+              "id": "conn_filesystem",
+              "port": null,
+              "protocol": null,
+              "secret_ref": null,
+              "type": "filesystem"
+            }
+          ],
+          "integrations_used": [
+            "conn_filesystem"
+          ],
+          "io_contract": {
+            "inputs": [
+              {
+                "direction": "input",
+                "format": "json",
+                "integration_id": "conn_filesystem",
+                "kind": "file",
+                "name": "thermal_plants_json",
+                "optional": null,
+                "path_pattern": null,
+                "schema_ref": null
+              }
+            ],
+            "outputs": [
+              {
+                "direction": "output",
+                "format": "csv",
+                "integration_id": "conn_filesystem",
+                "kind": "file",
+                "name": "thermal_plants_csv",
+                "optional": null,
+                "path_pattern": null,
+                "schema_ref": null
+              }
+            ]
+          },
+          "name": "Get Thermal Data",
+          "operator": "PythonOperator",
+          "retry": {
+            "delay_seconds": 30,
+            "max_attempts": 1,
+            "strategy": "constant"
+          },
+          "script_language": "python"
+        },
+        {
+          "category": "Custom",
+          "component_config": {
+            "description": "",
+            "parameters": {},
+            "script": null,
+            "script_language": "python",
+            "timeout": null
+          },
+          "description": "",
+          "execution_type": "python_script",
+          "executor_config": {
+            "custom_class": null,
+            "http_method": null,
+            "image": null,
+            "python_callable": null,
+            "sql_connection_id": null
+          },
+          "id": "end_global",
+          "integration_details": [],
+          "integrations_used": [],
+          "io_contract": {
+            "inputs": [
+              {
+                "direction": "input",
+                "format": "json",
+                "integration_id": null,
+                "kind": "object",
+                "name": "completion_token",
+                "optional": null,
+                "path_pattern": null,
+                "schema_ref": null
+              }
+            ],
+            "outputs": []
+          },
+          "name": "End Global",
+          "operator": "PythonOperator",
+          "retry": {
+            "delay_seconds": 30,
+            "max_attempts": 1,
+            "strategy": "constant"
+          },
+          "script_language": "python"
+        },
+        {
+          "category": "Loader",
+          "component_config": {
+            "description": "",
+            "parameters": {},
+            "script": null,
+            "script_language": "python",
+            "timeout": null
+          },
+          "description": "",
+          "execution_type": "sql",
+          "executor_config": {
+            "custom_class": null,
+            "http_method": null,
+            "image": null,
+            "python_callable": null,
+            "sql_connection_id": null
+          },
+          "id": "staging_pipeline_create_death_table",
+          "integration_details": [
+            {
+              "auth_method": "none",
+              "base_path": "dags",
+              "base_url": null,
+              "database": null,
+              "host": null,
+              "id": "conn_filesystem",
+              "port": null,
+              "protocol": null,
+              "secret_ref": null,
+              "type": "filesystem"
+            },
+            {
+              "auth_method": "none",
+              "base_path": null,
+              "base_url": null,
+              "database": null,
+              "host": null,
+              "id": "conn_postgres",
+              "port": null,
+              "protocol": null,
+              "secret_ref": null,
+              "type": "database"
+            }
+          ],
+          "integrations_used": [
+            "conn_filesystem",
+            "conn_postgres"
+          ],
+          "io_contract": {
+            "inputs": [
+              {
+                "direction": "input",
+                "format": "sql",
+                "integration_id": "conn_filesystem",
+                "kind": "file",
+                "name": "create_death_table_sql",
+                "optional": null,
+                "path_pattern": null,
+                "schema_ref": null
+              }
+            ],
+            "outputs": [
+              {
+                "direction": "output",
+                "format": null,
+                "integration_id": "conn_postgres",
+                "kind": "table",
+                "name": "deaths_table",
+                "optional": null,
+                "path_pattern": null,
+                "schema_ref": null
+              }
+            ]
+          },
+          "name": "Create Death Table",
+          "operator": "PythonOperator",
+          "retry": {
+            "delay_seconds": 30,
+            "max_attempts": 1,
+            "strategy": "constant"
+          },
+          "script_language": "python"
+        },
+        {
+          "category": "Transformer",
+          "component_config": {
+            "description": "",
+            "parameters": {},
+            "script": null,
+            "script_language": "python",
+            "timeout": null
+          },
+          "description": "",
+          "execution_type": "python_script",
+          "executor_config": {
+            "custom_class": null,
+            "http_method": null,
+            "image": null,
+            "python_callable": null,
+            "sql_connection_id": null
+          },
+          "id": "staging_pipeline_import_nuclear_clean_data",
+          "integration_details": [
+            {
+              "auth_method": "none",
+              "base_path": "dags",
+              "base_url": null,
+              "database": null,
+              "host": null,
+              "id": "conn_filesystem",
+              "port": null,
+              "protocol": null,
+              "secret_ref": null,
+              "type": "filesystem"
+            }
+          ],
+          "integrations_used": [
+            "conn_filesystem"
+          ],
+          "io_contract": {
+            "inputs": [
+              {
+                "direction": "input",
+                "format": "csv",
+                "integration_id": "conn_filesystem",
+                "kind": "file",
+                "name": "nuclear_csv",
+                "optional": null,
+                "path_pattern": null,
+                "schema_ref": null
+              }
+            ],
+            "outputs": [
+              {
+                "direction": "output",
+                "format": "csv",
+                "integration_id": "conn_filesystem",
+                "kind": "file",
+                "name": "nuclear_clean_datas_csv",
+                "optional": null,
+                "path_pattern": null,
+                "schema_ref": null
+              }
+            ]
+          },
+          "name": "Import Nuclear Clean Data",
+          "operator": "PythonOperator",
+          "retry": {
+            "delay_seconds": 30,
+            "max_attempts": 1,
+            "strategy": "constant"
+          },
+          "script_language": "python"
+        },
+        {
+          "category": "Custom",
+          "component_config": {
+            "description": "",
+            "parameters": {},
+            "script": null,
+            "script_language": "python",
+            "timeout": null
+          },
+          "description": "",
+          "execution_type": "python_script",
+          "executor_config": {
+            "custom_class": null,
+            "http_method": null,
+            "image": null,
+            "python_callable": null,
+            "sql_connection_id": null
+          },
+          "id": "ingestion_pipeline_end",
+          "integration_details": [],
+          "integrations_used": [],
+          "io_contract": {
+            "inputs": [],
+            "outputs": [
+              {
+                "direction": "output",
+                "format": "json",
+                "integration_id": null,
+                "kind": "object",
+                "name": "ingestion_end_token",
+                "optional": null,
+                "path_pattern": null,
+                "schema_ref": null
+              }
+            ]
+          },
+          "name": "Ingestion End",
+          "operator": "PythonOperator",
+          "retry": {
+            "delay_seconds": 30,
+            "max_attempts": 1,
+            "strategy": "constant"
+          },
+          "script_language": "python"
+        },
+        {
+          "category": "Loader",
+          "component_config": {
+            "description": "",
+            "parameters": {},
+            "script": null,
+            "script_language": "python",
+            "timeout": null
+          },
+          "description": "",
+          "execution_type": "python_script",
+          "executor_config": {
+            "custom_class": null,
+            "http_method": null,
+            "image": null,
+            "python_callable": null,
+            "sql_connection_id": null
+          },
+          "id": "staging_pipeline_load_data_from_ingestion",
+          "integration_details": [
+            {
+              "auth_method": "none",
+              "base_path": "dags",
+              "base_url": null,
+              "database": null,
+              "host": null,
+              "id": "conn_filesystem",
+              "port": null,
+              "protocol": null,
+              "secret_ref": null,
+              "type": "filesystem"
+            },
+            {
+              "auth_method": "none",
+              "base_path": null,
+              "base_url": null,
+              "database": null,
+              "host": null,
+              "id": "conn_redis",
+              "port": null,
+              "protocol": null,
+              "secret_ref": null,
+              "type": "database"
+            }
+          ],
+          "integrations_used": [
+            "conn_filesystem",
+            "conn_redis"
+          ],
+          "io_contract": {
+            "inputs": [
+              {
+                "direction": "input",
+                "format": "text",
+                "integration_id": "conn_filesystem",
+                "kind": "file",
+                "name": "death_txt_files",
+                "optional": null,
+                "path_pattern": null,
+                "schema_ref": null
+              }
+            ],
+            "outputs": [
+              {
+                "direction": "output",
+                "format": null,
+                "integration_id": "conn_redis",
+                "kind": "object",
+                "name": "death_raw_redis_key",
+                "optional": null,
+                "path_pattern": null,
+                "schema_ref": null
+              },
+              {
+                "direction": "output",
+                "format": null,
+                "integration_id": "conn_redis",
+                "kind": "object",
+                "name": "imported_death_files_redis_key",
+                "optional": null,
+                "path_pattern": null,
+                "schema_ref": null
+              }
+            ]
+          },
+          "name": "Load Data From Ingestion",
+          "operator": "PythonOperator",
+          "retry": {
+            "delay_seconds": 30,
+            "max_attempts": 1,
+            "strategy": "constant"
+          },
+          "script_language": "python"
+        },
+        {
+          "category": "Transformer",
+          "component_config": {
+            "description": "",
+            "parameters": {},
+            "script": null,
+            "script_language": "python",
+            "timeout": null
+          },
+          "description": "",
+          "execution_type": "python_script",
+          "executor_config": {
+            "custom_class": null,
+            "http_method": null,
+            "image": null,
+            "python_callable": null,
+            "sql_connection_id": null
+          },
+          "id": "staging_pipeline_import_thermal_clean_data",
+          "integration_details": [
+            {
+              "auth_method": "none",
+              "base_path": "dags",
+              "base_url": null,
+              "database": null,
+              "host": null,
+              "id": "conn_filesystem",
+              "port": null,
+              "protocol": null,
+              "secret_ref": null,
+              "type": "filesystem"
+            }
+          ],
+          "integrations_used": [
+            "conn_filesystem"
+          ],
+          "io_contract": {
+            "inputs": [
+              {
+                "direction": "input",
+                "format": "csv",
+                "integration_id": "conn_filesystem",
+                "kind": "file",
+                "name": "thermal_plants_csv",
+                "optional": null,
+                "path_pattern": null,
+                "schema_ref": null
+              }
+            ],
+            "outputs": [
+              {
+                "direction": "output",
+                "format": "csv",
+                "integration_id": "conn_filesystem",
+                "kind": "file",
+                "name": "thermal_plants_clean_csv",
+                "optional": null,
+                "path_pattern": null,
+                "schema_ref": null
+              }
+            ]
+          },
+          "name": "Import Thermal Clean Data",
+          "operator": "PythonOperator",
+          "retry": {
+            "delay_seconds": 30,
+            "max_attempts": 1,
+            "strategy": "constant"
+          },
+          "script_language": "python"
+        },
+        {
+          "category": "Transformer",
+          "component_config": {
+            "description": "",
+            "parameters": {},
+            "script": null,
+            "script_language": "python",
+            "timeout": null
+          },
+          "description": "",
+          "execution_type": "python_script",
+          "executor_config": {
+            "custom_class": null,
+            "http_method": null,
+            "image": null,
+            "python_callable": null,
+            "sql_connection_id": null
+          },
+          "id": "staging_pipeline_cleanse_death_data",
+          "integration_details": [
+            {
+              "auth_method": "none",
+              "base_path": "dags",
+              "base_url": null,
+              "database": null,
+              "host": null,
+              "id": "conn_filesystem",
+              "port": null,
+              "protocol": null,
+              "secret_ref": null,
+              "type": "filesystem"
+            },
+            {
+              "auth_method": "none",
+              "base_path": null,
+              "base_url": null,
+              "database": null,
+              "host": null,
+              "id": "conn_redis",
+              "port": null,
+              "protocol": null,
+              "secret_ref": null,
+              "type": "database"
+            }
+          ],
+          "integrations_used": [
+            "conn_filesystem",
+            "conn_redis"
+          ],
+          "io_contract": {
+            "inputs": [
+              {
+                "direction": "input",
+                "format": null,
+                "integration_id": "conn_redis",
+                "kind": "object",
+                "name": "death_raw_redis_key",
+                "optional": null,
+                "path_pattern": null,
+                "schema_ref": null
+              },
+              {
+                "direction": "input",
+                "format": "csv",
+                "integration_id": "conn_filesystem",
+                "kind": "file",
+                "name": "city_geo_loc_csv",
+                "optional": null,
+                "path_pattern": null,
+                "schema_ref": null
+              }
+            ],
+            "outputs": [
+              {
+                "direction": "output",
+                "format": "sql",
+                "integration_id": "conn_filesystem",
+                "kind": "file",
+                "name": "death_insert_sql",
+                "optional": null,
+                "path_pattern": null,
+                "schema_ref": null
+              }
+            ]
+          },
+          "name": "Cleanse Death Data",
+          "operator": "PythonOperator",
+          "retry": {
+            "delay_seconds": 30,
+            "max_attempts": 1,
+            "strategy": "constant"
+          },
+          "script_language": "python"
+        },
+        {
+          "category": "Loader",
+          "component_config": {
+            "description": "",
+            "parameters": {},
+            "script": null,
+            "script_language": "python",
+            "timeout": null
+          },
+          "description": "",
+          "execution_type": "sql",
+          "executor_config": {
+            "custom_class": null,
+            "http_method": null,
+            "image": null,
+            "python_callable": null,
+            "sql_connection_id": null
+          },
+          "id": "staging_pipeline_create_power_plants_table",
+          "integration_details": [
+            {
+              "auth_method": "none",
+              "base_path": "dags",
+              "base_url": null,
+              "database": null,
+              "host": null,
+              "id": "conn_filesystem",
+              "port": null,
+              "protocol": null,
+              "secret_ref": null,
+              "type": "filesystem"
+            },
+            {
+              "auth_method": "none",
+              "base_path": null,
+              "base_url": null,
+              "database": null,
+              "host": null,
+              "id": "conn_postgres",
+              "port": null,
+              "protocol": null,
+              "secret_ref": null,
+              "type": "database"
+            }
+          ],
+          "integrations_used": [
+            "conn_filesystem",
+            "conn_postgres"
+          ],
+          "io_contract": {
+            "inputs": [
+              {
+                "direction": "input",
+                "format": "sql",
+                "integration_id": "conn_filesystem",
+                "kind": "file",
+                "name": "create_power_plant_table_sql",
+                "optional": null,
+                "path_pattern": null,
+                "schema_ref": null
+              }
+            ],
+            "outputs": [
+              {
+                "direction": "output",
+                "format": null,
+                "integration_id": "conn_postgres",
+                "kind": "table",
+                "name": "power_plants_table",
+                "optional": null,
+                "path_pattern": null,
+                "schema_ref": null
+              }
+            ]
+          },
+          "name": "Create Power Plants Table",
+          "operator": "PythonOperator",
+          "retry": {
+            "delay_seconds": 30,
+            "max_attempts": 1,
+            "strategy": "constant"
+          },
+          "script_language": "python"
+        },
+        {
+          "category": "QualityCheck",
+          "component_config": {
+            "description": "",
+            "parameters": {},
+            "script": null,
+            "script_language": "python",
+            "timeout": null
+          },
+          "description": "",
+          "execution_type": "python_script",
+          "executor_config": {
+            "custom_class": null,
+            "http_method": null,
+            "image": null,
+            "python_callable": null,
+            "sql_connection_id": null
+          },
+          "id": "staging_pipeline_death_emptiness_check",
+          "integration_details": [
+            {
+              "auth_method": "none",
+              "base_path": "dags",
+              "base_url": null,
+              "database": null,
+              "host": null,
+              "id": "conn_filesystem",
+              "port": null,
+              "protocol": null,
+              "secret_ref": null,
+              "type": "filesystem"
+            }
+          ],
+          "integrations_used": [
+            "conn_filesystem"
+          ],
+          "io_contract": {
+            "inputs": [
+              {
+                "direction": "input",
+                "format": "sql",
+                "integration_id": "conn_filesystem",
+                "kind": "file",
+                "name": "death_insert_sql",
+                "optional": null,
+                "path_pattern": null,
+                "schema_ref": null
+              }
+            ],
+            "outputs": [
+              {
+                "direction": "output",
+                "format": "json",
+                "integration_id": null,
+                "kind": "object",
+                "name": "death_check_token",
+                "optional": null,
+                "path_pattern": null,
+                "schema_ref": null
+              }
+            ]
+          },
+          "name": "Death Emptiness Check",
+          "operator": "PythonOperator",
+          "retry": {
+            "delay_seconds": 30,
+            "max_attempts": 1,
+            "strategy": "constant"
+          },
+          "script_language": "python"
+        },
+        {
+          "category": "Transformer",
+          "component_config": {
+            "description": "",
+            "parameters": {},
+            "script": null,
+            "script_language": "python",
+            "timeout": null
+          },
+          "description": "",
+          "execution_type": "python_script",
+          "executor_config": {
+            "custom_class": null,
+            "http_method": null,
+            "image": null,
+            "python_callable": null,
+            "sql_connection_id": null
+          },
+          "id": "staging_pipeline_create_plant_persist_sql_query",
+          "integration_details": [
+            {
+              "auth_method": "none",
+              "base_path": "dags",
+              "base_url": null,
+              "database": null,
+              "host": null,
+              "id": "conn_filesystem",
+              "port": null,
+              "protocol": null,
+              "secret_ref": null,
+              "type": "filesystem"
+            }
+          ],
+          "integrations_used": [
+            "conn_filesystem"
+          ],
+          "io_contract": {
+            "inputs": [
+              {
+                "direction": "input",
+                "format": "csv",
+                "integration_id": "conn_filesystem",
+                "kind": "file",
+                "name": "thermal_plants_clean_csv",
+                "optional": null,
+                "path_pattern": null,
+                "schema_ref": null
+              },
+              {
+                "direction": "input",
+                "format": "csv",
+                "integration_id": "conn_filesystem",
+                "kind": "file",
+                "name": "nuclear_clean_datas_csv",
+                "optional": null,
+                "path_pattern": null,
+                "schema_ref": null
+              }
+            ],
+            "outputs": [
+              {
+                "direction": "output",
+                "format": "sql",
+                "integration_id": "conn_filesystem",
+                "kind": "file",
+                "name": "plant_insert_sql",
+                "optional": null,
+                "path_pattern": null,
+                "schema_ref": null
+              }
+            ]
+          },
+          "name": "Create Plant Persist SQL Query",
+          "operator": "PythonOperator",
+          "retry": {
+            "delay_seconds": 30,
+            "max_attempts": 1,
+            "strategy": "constant"
+          },
+          "script_language": "python"
+        },
+        {
+          "category": "Loader",
+          "component_config": {
+            "description": "",
+            "parameters": {},
+            "script": null,
+            "script_language": "python",
+            "timeout": null
+          },
+          "description": "",
+          "execution_type": "sql",
+          "executor_config": {
+            "custom_class": null,
+            "http_method": null,
+            "image": null,
+            "python_callable": null,
+            "sql_connection_id": null
+          },
+          "id": "staging_pipeline_store_deaths_in_postgres",
+          "integration_details": [
+            {
+              "auth_method": "none",
+              "base_path": "dags",
+              "base_url": null,
+              "database": null,
+              "host": null,
+              "id": "conn_filesystem",
+              "port": null,
+              "protocol": null,
+              "secret_ref": null,
+              "type": "filesystem"
+            },
+            {
+              "auth_method": "none",
+              "base_path": null,
+              "base_url": null,
+              "database": null,
+              "host": null,
+              "id": "conn_postgres",
+              "port": null,
+              "protocol": null,
+              "secret_ref": null,
+              "type": "database"
+            }
+          ],
+          "integrations_used": [
+            "conn_filesystem",
+            "conn_postgres"
+          ],
+          "io_contract": {
+            "inputs": [
+              {
+                "direction": "input",
+                "format": "sql",
+                "integration_id": "conn_filesystem",
+                "kind": "file",
+                "name": "death_insert_sql",
+                "optional": null,
+                "path_pattern": null,
+                "schema_ref": null
+              }
+            ],
+            "outputs": [
+              {
+                "direction": "output",
+                "format": null,
+                "integration_id": "conn_postgres",
+                "kind": "table",
+                "name": "deaths_table",
+                "optional": null,
+                "path_pattern": null,
+                "schema_ref": null
+              }
+            ]
+          },
+          "name": "Store Deaths In Postgres",
+          "operator": "PythonOperator",
+          "retry": {
+            "delay_seconds": 30,
+            "max_attempts": 1,
+            "strategy": "constant"
+          },
+          "script_language": "python"
+        },
+        {
+          "category": "Loader",
+          "component_config": {
+            "description": "",
+            "parameters": {},
+            "script": null,
+            "script_language": "python",
+            "timeout": null
+          },
+          "description": "",
+          "execution_type": "sql",
+          "executor_config": {
+            "custom_class": null,
+            "http_method": null,
+            "image": null,
+            "python_callable": null,
+            "sql_connection_id": null
+          },
+          "id": "staging_pipeline_store_plants_in_postgres",
+          "integration_details": [
+            {
+              "auth_method": "none",
+              "base_path": "dags",
+              "base_url": null,
+              "database": null,
+              "host": null,
+              "id": "conn_filesystem",
+              "port": null,
+              "protocol": null,
+              "secret_ref": null,
+              "type": "filesystem"
+            },
+            {
+              "auth_method": "none",
+              "base_path": null,
+              "base_url": null,
+              "database": null,
+              "host": null,
+              "id": "conn_postgres",
+              "port": null,
+              "protocol": null,
+              "secret_ref": null,
+              "type": "database"
+            }
+          ],
+          "integrations_used": [
+            "conn_filesystem",
+            "conn_postgres"
+          ],
+          "io_contract": {
+            "inputs": [
+              {
+                "direction": "input",
+                "format": "sql",
+                "integration_id": "conn_filesystem",
+                "kind": "file",
+                "name": "plant_insert_sql",
+                "optional": null,
+                "path_pattern": null,
+                "schema_ref": null
+              }
+            ],
+            "outputs": [
+              {
+                "direction": "output",
+                "format": null,
+                "integration_id": "conn_postgres",
+                "kind": "table",
+                "name": "power_plants_table",
+                "optional": null,
+                "path_pattern": null,
+                "schema_ref": null
+              }
+            ]
+          },
+          "name": "Store Plants In Postgres",
+          "operator": "PythonOperator",
+          "retry": {
+            "delay_seconds": 30,
+            "max_attempts": 1,
+            "strategy": "constant"
+          },
+          "script_language": "python"
+        },
+        {
+          "category": "Transformer",
+          "component_config": {
+            "description": "",
+            "parameters": {},
+            "script": null,
+            "script_language": "python",
+            "timeout": null
+          },
+          "description": "",
+          "execution_type": "python_script",
+          "executor_config": {
+            "custom_class": null,
+            "http_method": null,
+            "image": null,
+            "python_callable": null,
+            "sql_connection_id": null
+          },
+          "id": "staging_pipeline_clean_tmp_death_files",
+          "integration_details": [
+            {
+              "auth_method": "none",
+              "base_path": "dags",
+              "base_url": null,
+              "database": null,
+              "host": null,
+              "id": "conn_filesystem",
+              "port": null,
+              "protocol": null,
+              "secret_ref": null,
+              "type": "filesystem"
+            },
+            {
+              "auth_method": "none",
+              "base_path": null,
+              "base_url": null,
+              "database": null,
+              "host": null,
+              "id": "conn_redis",
+              "port": null,
+              "protocol": null,
+              "secret_ref": null,
+              "type": "database"
+            }
+          ],
+          "integrations_used": [
+            "conn_filesystem",
+            "conn_redis"
+          ],
+          "io_contract": {
+            "inputs": [
+              {
+                "direction": "input",
+                "format": null,
+                "integration_id": "conn_redis",
+                "kind": "object",
+                "name": "death_raw_redis_key",
+                "optional": null,
+                "path_pattern": null,
+                "schema_ref": null
+              },
+              {
+                "direction": "input",
+                "format": "sql",
+                "integration_id": "conn_filesystem",
+                "kind": "file",
+                "name": "death_insert_sql",
+                "optional": null,
+                "path_pattern": null,
+                "schema_ref": null
+              }
+            ],
+            "outputs": [
+              {
+                "direction": "output",
+                "format": "json",
+                "integration_id": null,
+                "kind": "object",
+                "name": "cleaned_death_state",
+                "optional": null,
+                "path_pattern": null,
+                "schema_ref": null
+              }
+            ]
+          },
+          "name": "Clean Temp Death Files",
+          "operator": "PythonOperator",
+          "retry": {
+            "delay_seconds": 30,
+            "max_attempts": 1,
+            "strategy": "constant"
+          },
+          "script_language": "python"
+        },
+        {
+          "category": "Custom",
+          "component_config": {
+            "description": "",
+            "parameters": {},
+            "script": null,
+            "script_language": "python",
+            "timeout": null
+          },
+          "description": "",
+          "execution_type": "python_script",
+          "executor_config": {
+            "custom_class": null,
+            "http_method": null,
+            "image": null,
+            "python_callable": null,
+            "sql_connection_id": null
+          },
+          "id": "staging_pipeline_staging_end",
+          "integration_details": [],
+          "integrations_used": [],
+          "io_contract": {
+            "inputs": [],
+            "outputs": [
+              {
+                "direction": "output",
+                "format": "json",
+                "integration_id": null,
+                "kind": "object",
+                "name": "staging_end_token",
+                "optional": null,
+                "path_pattern": null,
+                "schema_ref": null
+              }
+            ]
+          },
+          "name": "Staging End",
+          "operator": "PythonOperator",
+          "retry": {
+            "delay_seconds": 30,
+            "max_attempts": 1,
+            "strategy": "constant"
+          },
+          "script_language": "python"
+        }
+      ]
+    },
+    "verification": {
+      "checks": [
+        "manifest_exists",
+        "manifest_keys",
+        "checksum_integrity",
+        "python_syntax"
+      ],
+      "errors": [],
+      "valid": true
+    }
+  }
+}

@@ -1,0 +1,554 @@
+pipeline_id,model_id,model_name,run_id,input_file,raw_output_file,validation_report_file,repaired_output_file,repaired_validation_report_file,opos_output_file,opos_compile_report_file,opos_validation_report_file,status,notes
+6587093polakornming__RiskAlertPM25__airvisual_pipeline_by_lat_long_review.py,gpt_oss_120b,openai/gpt-oss-120b,corpus02,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/6587093polakornming__RiskAlertPM25__airvisual_pipeline_by_lat_long_review.py.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/6587093polakornming__RiskAlertPM25__airvisual_pipeline_by_lat_long_review.py/gpt_oss_120b/corpus02/raw/generated.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/6587093polakornming__RiskAlertPM25__airvisual_pipeline_by_lat_long_review.py/gpt_oss_120b/corpus02/validation/raw_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/6587093polakornming__RiskAlertPM25__airvisual_pipeline_by_lat_long_review.py/gpt_oss_120b/corpus02/repaired/autofixed.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/6587093polakornming__RiskAlertPM25__airvisual_pipeline_by_lat_long_review.py/gpt_oss_120b/corpus02/validation/repaired_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/6587093polakornming__RiskAlertPM25__airvisual_pipeline_by_lat_long_review.py/gpt_oss_120b/corpus02/opos/compiled.opos.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/6587093polakornming__RiskAlertPM25__airvisual_pipeline_by_lat_long_review.py/gpt_oss_120b/corpus02/opos/compile_report.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/6587093polakornming__RiskAlertPM25__airvisual_pipeline_by_lat_long_review.py/gpt_oss_120b/corpus02/opos/validation_report.json,opos_valid,"{
+  ""summary"": {
+    ""valid"": true,
+    ""error_count"": 0,
+    ""warning_count"": 0,
+    ""schema_version"": ""1.0""
+  },
+  ""errors"": [],
+  ""warnings"": []
+}"
+6587093polakornming__RiskAlertPM25__mahidol_aqi_report_pipeline_alert.py,gpt_oss_120b,openai/gpt-oss-120b,corpus02,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/6587093polakornming__RiskAlertPM25__mahidol_aqi_report_pipeline_alert.py.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/6587093polakornming__RiskAlertPM25__mahidol_aqi_report_pipeline_alert.py/gpt_oss_120b/corpus02/raw/generated.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/6587093polakornming__RiskAlertPM25__mahidol_aqi_report_pipeline_alert.py/gpt_oss_120b/corpus02/validation/raw_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/6587093polakornming__RiskAlertPM25__mahidol_aqi_report_pipeline_alert.py/gpt_oss_120b/corpus02/repaired/autofixed.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/6587093polakornming__RiskAlertPM25__mahidol_aqi_report_pipeline_alert.py/gpt_oss_120b/corpus02/validation/repaired_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/6587093polakornming__RiskAlertPM25__mahidol_aqi_report_pipeline_alert.py/gpt_oss_120b/corpus02/opos/compiled.opos.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/6587093polakornming__RiskAlertPM25__mahidol_aqi_report_pipeline_alert.py/gpt_oss_120b/corpus02/opos/compile_report.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/6587093polakornming__RiskAlertPM25__mahidol_aqi_report_pipeline_alert.py/gpt_oss_120b/corpus02/opos/validation_report.json,opos_valid,"{
+  ""summary"": {
+    ""valid"": true,
+    ""error_count"": 0,
+    ""warning_count"": 0,
+    ""schema_version"": ""1.0""
+  },
+  ""errors"": [],
+  ""warnings"": []
+}"
+Ferlab-Ste-Justine__clin-pipelines-dags__etl_import_ensembl.py,gpt_oss_120b,openai/gpt-oss-120b,corpus03,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/Ferlab-Ste-Justine__clin-pipelines-dags__etl_import_ensembl.py.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/Ferlab-Ste-Justine__clin-pipelines-dags__etl_import_ensembl.py/gpt_oss_120b/corpus03/raw/generated.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/Ferlab-Ste-Justine__clin-pipelines-dags__etl_import_ensembl.py/gpt_oss_120b/corpus03/validation/raw_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/Ferlab-Ste-Justine__clin-pipelines-dags__etl_import_ensembl.py/gpt_oss_120b/corpus03/repaired/autofixed.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/Ferlab-Ste-Justine__clin-pipelines-dags__etl_import_ensembl.py/gpt_oss_120b/corpus03/validation/repaired_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/Ferlab-Ste-Justine__clin-pipelines-dags__etl_import_ensembl.py/gpt_oss_120b/corpus03/opos/compiled.opos.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/Ferlab-Ste-Justine__clin-pipelines-dags__etl_import_ensembl.py/gpt_oss_120b/corpus03/opos/compile_report.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/Ferlab-Ste-Justine__clin-pipelines-dags__etl_import_ensembl.py/gpt_oss_120b/corpus03/opos/validation_report.json,opos_valid,"{
+  ""summary"": {
+    ""valid"": true,
+    ""error_count"": 0,
+    ""warning_count"": 0,
+    ""schema_version"": ""1.0""
+  },
+  ""errors"": [],
+  ""warnings"": []
+}"
+Ferlab-Ste-Justine__clin-pipelines-dags__etl_import_mondo.py,gpt_oss_120b,openai/gpt-oss-120b,corpus03,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/Ferlab-Ste-Justine__clin-pipelines-dags__etl_import_mondo.py.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/Ferlab-Ste-Justine__clin-pipelines-dags__etl_import_mondo.py/gpt_oss_120b/corpus03/raw/generated.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/Ferlab-Ste-Justine__clin-pipelines-dags__etl_import_mondo.py/gpt_oss_120b/corpus03/validation/raw_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/Ferlab-Ste-Justine__clin-pipelines-dags__etl_import_mondo.py/gpt_oss_120b/corpus03/repaired/autofixed.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/Ferlab-Ste-Justine__clin-pipelines-dags__etl_import_mondo.py/gpt_oss_120b/corpus03/validation/repaired_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/Ferlab-Ste-Justine__clin-pipelines-dags__etl_import_mondo.py/gpt_oss_120b/corpus03/opos/compiled.opos.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/Ferlab-Ste-Justine__clin-pipelines-dags__etl_import_mondo.py/gpt_oss_120b/corpus03/opos/compile_report.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/Ferlab-Ste-Justine__clin-pipelines-dags__etl_import_mondo.py/gpt_oss_120b/corpus03/opos/validation_report.json,opos_valid,"{
+  ""summary"": {
+    ""valid"": true,
+    ""error_count"": 0,
+    ""warning_count"": 0,
+    ""schema_version"": ""1.0""
+  },
+  ""errors"": [],
+  ""warnings"": []
+}"
+HaydarovAkbar__airflow_dag__main.py,gpt_oss_120b,openai/gpt-oss-120b,corpus03,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/HaydarovAkbar__airflow_dag__main.py.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/HaydarovAkbar__airflow_dag__main.py/gpt_oss_120b/corpus03/raw/generated.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/HaydarovAkbar__airflow_dag__main.py/gpt_oss_120b/corpus03/validation/raw_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/HaydarovAkbar__airflow_dag__main.py/gpt_oss_120b/corpus03/repaired/autofixed.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/HaydarovAkbar__airflow_dag__main.py/gpt_oss_120b/corpus03/validation/repaired_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/HaydarovAkbar__airflow_dag__main.py/gpt_oss_120b/corpus03/opos/compiled.opos.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/HaydarovAkbar__airflow_dag__main.py/gpt_oss_120b/corpus03/opos/compile_report.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/HaydarovAkbar__airflow_dag__main.py/gpt_oss_120b/corpus03/opos/validation_report.json,opos_valid,"{
+  ""summary"": {
+    ""valid"": true,
+    ""error_count"": 0,
+    ""warning_count"": 0,
+    ""schema_version"": ""1.0""
+  },
+  ""errors"": [],
+  ""warnings"": []
+}"
+M4TTRX__data-eng-project__global_dag.py,gemma4_26b,google/gemma-4-26B-A4B-it,run01,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/M4TTRX__data-eng-project__global_dag.py.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/M4TTRX__data-eng-project__global_dag.py/gemma4_26b/run01/raw/generated.pipespec.json,,,,,,,missing_raw_output,"Generation failed: Failed to produce valid PipeSpec after 4 attempts. Last error summary: 281 schema error(s). First few:
+- /components/0/io_spec/0: 'direction' is a required property
+- /components/0/io_spec/0: 'format' is a required property
+- /components/0/io_spec/0: 'kind' is a required property
+- /components/0/io_spec/0: 'name' is a required property
+- /components/0/io_spec/0: Additional properties are not allowed ('type', 'value' were unexpected)
+- /components/1/io_spec/0: 'direction' is a required property
+- /components/1/io_spec/0: 'format' is a required property
+- /components/1/io_spec/0: 'kind' is a required property
+- /components/1/io_spec/0: 'name' is a required property
+- /components/1/io_spec/0: Additional properties are not allowed ('type', 'value' were unexpected)
+- /components/1/io_spec/1: 'direction' is a required property
+- /components/1/io_spec/1: 'format' is a required property
+- /components/1/io_spec/1: 'kind' is a required property
+- /components/1/io_spec/1: 'name' is a required property
+- /components/1/io_spec/1: Additional properties are not allowed ('type', 'value' were unexpected)
+- /components/2/io_spec/0: 'direction' is a required property
+- /components/2/io_spec/0: 'format' is a required property
+- /components/2/io_spec/0: 'kind' is a required property
+- /components/2/io_spec/0: 'name' is a required property
+- /components/2/io_spec/0: Additional properties are not allowed ('type', 'value' were unexpected)
+- /components/2/io_spec/1: 'direction' is a required property
+- /components/2/io_spec/1: 'format' is a required property
+- /components/2/io_spec/1: 'kind' is a required property
+- /components/2/io_spec/1: 'name' is a required property
+- /components/2/io_spec/1: Additional properties are not allowed ('type', 'value' were unexpected)
+- /components/3/io_spec/0: 'direction' is a required property
+- /components/3/io_spec/0: 'format' is a required property
+- /components/3/io_spec/0: 'kind' is a required property
+- /components/3/io_spec/0: 'name' is a required property
+- /components/3/io_spec/0: Additional properties are not allowed ('type', 'value' were unexpected)
+... plus 251 more errors"
+M4TTRX__data-eng-project__global_dag.py,glm47_flash,zai-org/GLM-4.7-Flash,run01,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/M4TTRX__data-eng-project__global_dag.py.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/M4TTRX__data-eng-project__global_dag.py/glm47_flash/run01/raw/generated.pipespec.json,,,,,,,missing_raw_output,"Generation failed: Failed to produce valid PipeSpec after 4 attempts. Last error summary: JSON parse error: No JSON object 
+found in model output."
+M4TTRX__data-eng-project__global_dag.py,gpt_oss_120b,openai/gpt-oss-120b,corpus01,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/M4TTRX__data-eng-project__global_dag.py.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/M4TTRX__data-eng-project__global_dag.py/gpt_oss_120b/corpus01/raw/generated.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/M4TTRX__data-eng-project__global_dag.py/gpt_oss_120b/corpus01/validation/raw_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/M4TTRX__data-eng-project__global_dag.py/gpt_oss_120b/corpus01/repaired/normalized_candidate.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/M4TTRX__data-eng-project__global_dag.py/gpt_oss_120b/corpus01/validation/repaired_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/M4TTRX__data-eng-project__global_dag.py/gpt_oss_120b/corpus01/opos/compiled.opos.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/M4TTRX__data-eng-project__global_dag.py/gpt_oss_120b/corpus01/opos/compile_report.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/M4TTRX__data-eng-project__global_dag.py/gpt_oss_120b/corpus01/opos/validation_report.json,opos_valid,"{
+  ""summary"": {
+    ""valid"": true,
+    ""error_count"": 0,
+    ""warning_count"": 0,
+    ""schema_version"": ""1.0""
+  },
+  ""errors"": [],
+  ""warnings"": []
+}"
+M4TTRX__data-eng-project__global_dag.py,gpt_oss_120b,openai/gpt-oss-120b,run01,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/M4TTRX__data-eng-project__global_dag.py.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/M4TTRX__data-eng-project__global_dag.py/gpt_oss_120b/run01/raw/generated.pipespec.json,,,,,,,missing_raw_output,"{
+  ""attempt"": 4,
+  ""validation"": ""parse_failure"",
+  ""finish_reason"": ""length"",
+  ""error"": ""Expecting ',' delimiter: line 501 column 10 (char 12816)"",
+  ""content_length"": 12862
+}"
+M4TTRX__data-eng-project__global_dag.py,gpt_oss_120b,openai/gpt-oss-120b,run02,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/M4TTRX__data-eng-project__global_dag.py.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/M4TTRX__data-eng-project__global_dag.py/gpt_oss_120b/run02/raw/generated.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/M4TTRX__data-eng-project__global_dag.py/gpt_oss_120b/run02/validation/raw_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/M4TTRX__data-eng-project__global_dag.py/gpt_oss_120b/run02/repaired/normalized_candidate.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/M4TTRX__data-eng-project__global_dag.py/gpt_oss_120b/run02/validation/repaired_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/M4TTRX__data-eng-project__global_dag.py/gpt_oss_120b/run02/opos/compiled.opos.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/M4TTRX__data-eng-project__global_dag.py/gpt_oss_120b/run02/opos/compile_report.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/M4TTRX__data-eng-project__global_dag.py/gpt_oss_120b/run02/opos/validation_report.json,opos_valid,"{
+  ""summary"": {
+    ""valid"": true,
+    ""error_count"": 0,
+    ""warning_count"": 0,
+    ""schema_version"": ""1.0""
+  },
+  ""errors"": [],
+  ""warnings"": []
+}"
+M4TTRX__data-eng-project__global_dag.py,qwen35_35b,Qwen/Qwen3.6-35B-A3B,run01,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/M4TTRX__data-eng-project__global_dag.py.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/M4TTRX__data-eng-project__global_dag.py/qwen35_35b/run01/raw/generated.pipespec.json,,,,,,,missing_raw_output,"Generation failed: Failed to produce valid PipeSpec after 4 attempts. Last error summary: JSON parse error: No JSON object 
+found in model output."
+Tezz1999__Covid-19-Realtime-Stream__hive_connection.py,gpt_oss_120b,openai/gpt-oss-120b,corpus03,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/Tezz1999__Covid-19-Realtime-Stream__hive_connection.py.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/Tezz1999__Covid-19-Realtime-Stream__hive_connection.py/gpt_oss_120b/corpus03/raw/generated.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/Tezz1999__Covid-19-Realtime-Stream__hive_connection.py/gpt_oss_120b/corpus03/validation/raw_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/Tezz1999__Covid-19-Realtime-Stream__hive_connection.py/gpt_oss_120b/corpus03/repaired/autofixed.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/Tezz1999__Covid-19-Realtime-Stream__hive_connection.py/gpt_oss_120b/corpus03/validation/repaired_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/Tezz1999__Covid-19-Realtime-Stream__hive_connection.py/gpt_oss_120b/corpus03/opos/compiled.opos.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/Tezz1999__Covid-19-Realtime-Stream__hive_connection.py/gpt_oss_120b/corpus03/opos/compile_report.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/Tezz1999__Covid-19-Realtime-Stream__hive_connection.py/gpt_oss_120b/corpus03/opos/validation_report.json,opos_valid,"{
+  ""summary"": {
+    ""valid"": true,
+    ""error_count"": 0,
+    ""warning_count"": 0,
+    ""schema_version"": ""1.0""
+  },
+  ""errors"": [],
+  ""warnings"": []
+}"
+bcgov__medis-scheduler__PCD-ETL.py,gpt_oss_120b,openai/gpt-oss-120b,corpus03,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/bcgov__medis-scheduler__PCD-ETL.py.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/bcgov__medis-scheduler__PCD-ETL.py/gpt_oss_120b/corpus03/raw/generated.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/bcgov__medis-scheduler__PCD-ETL.py/gpt_oss_120b/corpus03/validation/raw_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/bcgov__medis-scheduler__PCD-ETL.py/gpt_oss_120b/corpus03/repaired/autofixed.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/bcgov__medis-scheduler__PCD-ETL.py/gpt_oss_120b/corpus03/validation/repaired_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/bcgov__medis-scheduler__PCD-ETL.py/gpt_oss_120b/corpus03/opos/compiled.opos.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/bcgov__medis-scheduler__PCD-ETL.py/gpt_oss_120b/corpus03/opos/compile_report.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/bcgov__medis-scheduler__PCD-ETL.py/gpt_oss_120b/corpus03/opos/validation_report.json,opos_valid,"{
+  ""summary"": {
+    ""valid"": true,
+    ""error_count"": 0,
+    ""warning_count"": 0,
+    ""schema_version"": ""1.0""
+  },
+  ""errors"": [],
+  ""warnings"": []
+}"
+customer_data_quality_scoring_dag,gpt_oss_120b,openai/gpt-oss-120b,corpus01,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/customer_data_quality_scoring_dag.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/customer_data_quality_scoring_dag/gpt_oss_120b/corpus01/raw/generated.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/customer_data_quality_scoring_dag/gpt_oss_120b/corpus01/validation/raw_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/customer_data_quality_scoring_dag/gpt_oss_120b/corpus01/repaired/normalized_candidate.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/customer_data_quality_scoring_dag/gpt_oss_120b/corpus01/validation/repaired_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/customer_data_quality_scoring_dag/gpt_oss_120b/corpus01/opos/compiled.opos.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/customer_data_quality_scoring_dag/gpt_oss_120b/corpus01/opos/compile_report.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/customer_data_quality_scoring_dag/gpt_oss_120b/corpus01/opos/validation_report.json,opos_valid,"{
+  ""summary"": {
+    ""valid"": true,
+    ""error_count"": 0,
+    ""warning_count"": 0,
+    ""schema_version"": ""1.0""
+  },
+  ""errors"": [],
+  ""warnings"": []
+}"
+de_001_text_processing_keyword_extraction_from_documents,gpt_oss_120b,openai/gpt-oss-120b,corpus02,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/de_001_text_processing_keyword_extraction_from_documents.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/de_001_text_processing_keyword_extraction_from_documents/gpt_oss_120b/corpus02/raw/generated.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/de_001_text_processing_keyword_extraction_from_documents/gpt_oss_120b/corpus02/validation/raw_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/de_001_text_processing_keyword_extraction_from_documents/gpt_oss_120b/corpus02/repaired/autofixed.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/de_001_text_processing_keyword_extraction_from_documents/gpt_oss_120b/corpus02/validation/repaired_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/de_001_text_processing_keyword_extraction_from_documents/gpt_oss_120b/corpus02/opos/compiled.opos.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/de_001_text_processing_keyword_extraction_from_documents/gpt_oss_120b/corpus02/opos/compile_report.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/de_001_text_processing_keyword_extraction_from_documents/gpt_oss_120b/corpus02/opos/validation_report.json,opos_valid,"{
+  ""summary"": {
+    ""valid"": true,
+    ""error_count"": 0,
+    ""warning_count"": 0,
+    ""schema_version"": ""1.0""
+  },
+  ""errors"": [],
+  ""warnings"": []
+}"
+environmental_monitoring_pipeline,gpt_oss_120b,openai/gpt-oss-120b,corpus01,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/environmental_monitoring_pipeline.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/environmental_monitoring_pipeline/gpt_oss_120b/corpus01/raw/generated.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/environmental_monitoring_pipeline/gpt_oss_120b/corpus01/validation/raw_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/environmental_monitoring_pipeline/gpt_oss_120b/corpus01/repaired/normalized_candidate.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/environmental_monitoring_pipeline/gpt_oss_120b/corpus01/validation/repaired_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/environmental_monitoring_pipeline/gpt_oss_120b/corpus01/opos/compiled.opos.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/environmental_monitoring_pipeline/gpt_oss_120b/corpus01/opos/compile_report.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/environmental_monitoring_pipeline/gpt_oss_120b/corpus01/opos/validation_report.json,opos_valid,"{
+  ""summary"": {
+    ""valid"": true,
+    ""error_count"": 0,
+    ""warning_count"": 0,
+    ""schema_version"": ""1.0""
+  },
+  ""errors"": [],
+  ""warnings"": []
+}"
+hejnal__dataform-training__dataform_dag_dynamic_vars.py,gpt_oss_120b,openai/gpt-oss-120b,corpus03,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/hejnal__dataform-training__dataform_dag_dynamic_vars.py.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/hejnal__dataform-training__dataform_dag_dynamic_vars.py/gpt_oss_120b/corpus03/raw/generated.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/hejnal__dataform-training__dataform_dag_dynamic_vars.py/gpt_oss_120b/corpus03/validation/raw_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/hejnal__dataform-training__dataform_dag_dynamic_vars.py/gpt_oss_120b/corpus03/repaired/autofixed.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/hejnal__dataform-training__dataform_dag_dynamic_vars.py/gpt_oss_120b/corpus03/validation/repaired_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/hejnal__dataform-training__dataform_dag_dynamic_vars.py/gpt_oss_120b/corpus03/opos/compiled.opos.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/hejnal__dataform-training__dataform_dag_dynamic_vars.py/gpt_oss_120b/corpus03/opos/compile_report.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/hejnal__dataform-training__dataform_dag_dynamic_vars.py/gpt_oss_120b/corpus03/opos/validation_report.json,opos_valid,"{
+  ""summary"": {
+    ""valid"": true,
+    ""error_count"": 0,
+    ""warning_count"": 0,
+    ""schema_version"": ""1.0""
+  },
+  ""errors"": [],
+  ""warnings"": []
+}"
+keeyong__airflow-bootcamp__run_elt_error.py,gpt_oss_120b,openai/gpt-oss-120b,corpus03,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/keeyong__airflow-bootcamp__run_elt_error.py.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/keeyong__airflow-bootcamp__run_elt_error.py/gpt_oss_120b/corpus03/raw/generated.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/keeyong__airflow-bootcamp__run_elt_error.py/gpt_oss_120b/corpus03/validation/raw_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/keeyong__airflow-bootcamp__run_elt_error.py/gpt_oss_120b/corpus03/repaired/autofixed.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/keeyong__airflow-bootcamp__run_elt_error.py/gpt_oss_120b/corpus03/validation/repaired_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/keeyong__airflow-bootcamp__run_elt_error.py/gpt_oss_120b/corpus03/opos/compiled.opos.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/keeyong__airflow-bootcamp__run_elt_error.py/gpt_oss_120b/corpus03/opos/compile_report.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/keeyong__airflow-bootcamp__run_elt_error.py/gpt_oss_120b/corpus03/opos/validation_report.json,opos_valid,"{
+  ""summary"": {
+    ""valid"": true,
+    ""error_count"": 0,
+    ""warning_count"": 0,
+    ""schema_version"": ""1.0""
+  },
+  ""errors"": [],
+  ""warnings"": []
+}"
+medical_facility_accessibility_pipeline,gpt_oss_120b,openai/gpt-oss-120b,corpus02,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/medical_facility_accessibility_pipeline.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/medical_facility_accessibility_pipeline/gpt_oss_120b/corpus02/raw/generated.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/medical_facility_accessibility_pipeline/gpt_oss_120b/corpus02/validation/raw_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/medical_facility_accessibility_pipeline/gpt_oss_120b/corpus02/repaired/autofixed.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/medical_facility_accessibility_pipeline/gpt_oss_120b/corpus02/validation/repaired_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/medical_facility_accessibility_pipeline/gpt_oss_120b/corpus02/opos/compiled.opos.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/medical_facility_accessibility_pipeline/gpt_oss_120b/corpus02/opos/compile_report.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/medical_facility_accessibility_pipeline/gpt_oss_120b/corpus02/opos/validation_report.json,opos_valid,"{
+  ""summary"": {
+    ""valid"": true,
+    ""error_count"": 0,
+    ""warning_count"": 0,
+    ""schema_version"": ""1.0""
+  },
+  ""errors"": [],
+  ""warnings"": []
+}"
+multilingual_product_review_pipeline,gpt_oss_120b,openai/gpt-oss-120b,corpus01,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/multilingual_product_review_pipeline.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/multilingual_product_review_pipeline/gpt_oss_120b/corpus01/raw/generated.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/multilingual_product_review_pipeline/gpt_oss_120b/corpus01/validation/raw_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/multilingual_product_review_pipeline/gpt_oss_120b/corpus01/repaired/autofixed.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/multilingual_product_review_pipeline/gpt_oss_120b/corpus01/validation/repaired_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/multilingual_product_review_pipeline/gpt_oss_120b/corpus01/opos/compiled.opos.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/multilingual_product_review_pipeline/gpt_oss_120b/corpus01/opos/compile_report.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/multilingual_product_review_pipeline/gpt_oss_120b/corpus01/opos/validation_report.json,opos_valid,"{
+  ""summary"": {
+    ""valid"": true,
+    ""error_count"": 0,
+    ""warning_count"": 0,
+    ""schema_version"": ""1.0""
+  },
+  ""errors"": [],
+  ""warnings"": []
+}"
+nazzang49__gcp-tutorials__airflow_db_cleanup.py,gpt_oss_120b,openai/gpt-oss-120b,corpus03,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/nazzang49__gcp-tutorials__airflow_db_cleanup.py.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/nazzang49__gcp-tutorials__airflow_db_cleanup.py/gpt_oss_120b/corpus03/raw/generated.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/nazzang49__gcp-tutorials__airflow_db_cleanup.py/gpt_oss_120b/corpus03/validation/raw_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/nazzang49__gcp-tutorials__airflow_db_cleanup.py/gpt_oss_120b/corpus03/repaired/autofixed.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/nazzang49__gcp-tutorials__airflow_db_cleanup.py/gpt_oss_120b/corpus03/validation/repaired_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/nazzang49__gcp-tutorials__airflow_db_cleanup.py/gpt_oss_120b/corpus03/opos/compiled.opos.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/nazzang49__gcp-tutorials__airflow_db_cleanup.py/gpt_oss_120b/corpus03/opos/compile_report.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/nazzang49__gcp-tutorials__airflow_db_cleanup.py/gpt_oss_120b/corpus03/opos/validation_report.json,opos_valid,"{
+  ""summary"": {
+    ""valid"": true,
+    ""error_count"": 0,
+    ""warning_count"": 0,
+    ""schema_version"": ""1.0""
+  },
+  ""errors"": [],
+  ""warnings"": []
+}"
+peterbull__bodhi-cast__log_cleanup.py,gpt_oss_120b,openai/gpt-oss-120b,corpus03,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/peterbull__bodhi-cast__log_cleanup.py.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/peterbull__bodhi-cast__log_cleanup.py/gpt_oss_120b/corpus03/raw/generated.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/peterbull__bodhi-cast__log_cleanup.py/gpt_oss_120b/corpus03/validation/raw_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/peterbull__bodhi-cast__log_cleanup.py/gpt_oss_120b/corpus03/repaired/autofixed.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/peterbull__bodhi-cast__log_cleanup.py/gpt_oss_120b/corpus03/validation/repaired_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/peterbull__bodhi-cast__log_cleanup.py/gpt_oss_120b/corpus03/opos/compiled.opos.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/peterbull__bodhi-cast__log_cleanup.py/gpt_oss_120b/corpus03/opos/compile_report.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/peterbull__bodhi-cast__log_cleanup.py/gpt_oss_120b/corpus03/opos/validation_report.json,opos_valid,"{
+  ""summary"": {
+    ""valid"": true,
+    ""error_count"": 0,
+    ""warning_count"": 0,
+    ""schema_version"": ""1.0""
+  },
+  ""errors"": [],
+  ""warnings"": []
+}"
+procurement_supplier_validation_pipeline,gpt_oss_120b,openai/gpt-oss-120b,corpus02,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/procurement_supplier_validation_pipeline.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/procurement_supplier_validation_pipeline/gpt_oss_120b/corpus02/raw/generated.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/procurement_supplier_validation_pipeline/gpt_oss_120b/corpus02/validation/raw_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/procurement_supplier_validation_pipeline/gpt_oss_120b/corpus02/repaired/autofixed.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/procurement_supplier_validation_pipeline/gpt_oss_120b/corpus02/validation/repaired_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/procurement_supplier_validation_pipeline/gpt_oss_120b/corpus02/opos/compiled.opos.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/procurement_supplier_validation_pipeline/gpt_oss_120b/corpus02/opos/compile_report.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/procurement_supplier_validation_pipeline/gpt_oss_120b/corpus02/opos/validation_report.json,opos_valid,"{
+  ""summary"": {
+    ""valid"": true,
+    ""error_count"": 0,
+    ""warning_count"": 0,
+    ""schema_version"": ""1.0""
+  },
+  ""errors"": [],
+  ""warnings"": []
+}"
+sivajik34__magento-airflow__magento_customer_graphql.py,gpt_oss_120b,openai/gpt-oss-120b,corpus03,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/sivajik34__magento-airflow__magento_customer_graphql.py.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/sivajik34__magento-airflow__magento_customer_graphql.py/gpt_oss_120b/corpus03/raw/generated.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/sivajik34__magento-airflow__magento_customer_graphql.py/gpt_oss_120b/corpus03/validation/raw_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/sivajik34__magento-airflow__magento_customer_graphql.py/gpt_oss_120b/corpus03/repaired/autofixed.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/sivajik34__magento-airflow__magento_customer_graphql.py/gpt_oss_120b/corpus03/validation/repaired_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/sivajik34__magento-airflow__magento_customer_graphql.py/gpt_oss_120b/corpus03/opos/compiled.opos.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/sivajik34__magento-airflow__magento_customer_graphql.py/gpt_oss_120b/corpus03/opos/compile_report.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/sivajik34__magento-airflow__magento_customer_graphql.py/gpt_oss_120b/corpus03/opos/validation_report.json,opos_valid,"{
+  ""summary"": {
+    ""valid"": true,
+    ""error_count"": 0,
+    ""warning_count"": 0,
+    ""schema_version"": ""1.0""
+  },
+  ""errors"": [],
+  ""warnings"": []
+}"
+stikkireddy__databricks-reusable-job-clusters__example_dag.py,gpt_oss_120b,openai/gpt-oss-120b,corpus03,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/stikkireddy__databricks-reusable-job-clusters__example_dag.py.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/stikkireddy__databricks-reusable-job-clusters__example_dag.py/gpt_oss_120b/corpus03/raw/generated.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/stikkireddy__databricks-reusable-job-clusters__example_dag.py/gpt_oss_120b/corpus03/validation/raw_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/stikkireddy__databricks-reusable-job-clusters__example_dag.py/gpt_oss_120b/corpus03/repaired/autofixed.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/stikkireddy__databricks-reusable-job-clusters__example_dag.py/gpt_oss_120b/corpus03/validation/repaired_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/stikkireddy__databricks-reusable-job-clusters__example_dag.py/gpt_oss_120b/corpus03/opos/compiled.opos.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/stikkireddy__databricks-reusable-job-clusters__example_dag.py/gpt_oss_120b/corpus03/opos/compile_report.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/stikkireddy__databricks-reusable-job-clusters__example_dag.py/gpt_oss_120b/corpus03/opos/validation_report.json,opos_valid,"{
+  ""summary"": {
+    ""valid"": true,
+    ""error_count"": 0,
+    ""warning_count"": 0,
+    ""schema_version"": ""1.0""
+  },
+  ""errors"": [],
+  ""warnings"": []
+}"
+synthetic-generator-v2__synthetic_branch_merge_00_data_quality_gate.py,gpt_oss_120b,openai/gpt-oss-120b,corpus01,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/synthetic-generator-v2__synthetic_branch_merge_00_data_quality_gate.py.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_branch_merge_00_data_quality_gate.py/gpt_oss_120b/corpus01/raw/generated.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_branch_merge_00_data_quality_gate.py/gpt_oss_120b/corpus01/validation/raw_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_branch_merge_00_data_quality_gate.py/gpt_oss_120b/corpus01/repaired/repaired_llm.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_branch_merge_00_data_quality_gate.py/gpt_oss_120b/corpus01/validation/final_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_branch_merge_00_data_quality_gate.py/gpt_oss_120b/corpus01/opos/compiled.opos.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_branch_merge_00_data_quality_gate.py/gpt_oss_120b/corpus01/opos/compile_report.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_branch_merge_00_data_quality_gate.py/gpt_oss_120b/corpus01/opos/validation_report.json,opos_valid,"{
+  ""summary"": {
+    ""valid"": true,
+    ""error_count"": 0,
+    ""warning_count"": 0,
+    ""schema_version"": ""1.0""
+  },
+  ""errors"": [],
+  ""warnings"": []
+}"
+synthetic-generator-v2__synthetic_branch_merge_01_fraud_detection_triage.py,gpt_oss_120b,openai/gpt-oss-120b,corpus01,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/synthetic-generator-v2__synthetic_branch_merge_01_fraud_detection_triage.py.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_branch_merge_01_fraud_detection_triage.py/gpt_oss_120b/corpus01/raw/generated.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_branch_merge_01_fraud_detection_triage.py/gpt_oss_120b/corpus01/validation/raw_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_branch_merge_01_fraud_detection_triage.py/gpt_oss_120b/corpus01/repaired/autofixed.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_branch_merge_01_fraud_detection_triage.py/gpt_oss_120b/corpus01/validation/repaired_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_branch_merge_01_fraud_detection_triage.py/gpt_oss_120b/corpus01/opos/compiled.opos.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_branch_merge_01_fraud_detection_triage.py/gpt_oss_120b/corpus01/opos/compile_report.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_branch_merge_01_fraud_detection_triage.py/gpt_oss_120b/corpus01/opos/validation_report.json,opos_valid,"{
+  ""summary"": {
+    ""valid"": true,
+    ""error_count"": 0,
+    ""warning_count"": 0,
+    ""schema_version"": ""1.0""
+  },
+  ""errors"": [],
+  ""warnings"": []
+}"
+synthetic-generator-v2__synthetic_branch_merge_02_backup_strategy_selector.py,gpt_oss_120b,openai/gpt-oss-120b,corpus02,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/synthetic-generator-v2__synthetic_branch_merge_02_backup_strategy_selector.py.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_branch_merge_02_backup_strategy_selector.py/gpt_oss_120b/corpus02/raw/generated.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_branch_merge_02_backup_strategy_selector.py/gpt_oss_120b/corpus02/validation/raw_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_branch_merge_02_backup_strategy_selector.py/gpt_oss_120b/corpus02/repaired/autofixed.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_branch_merge_02_backup_strategy_selector.py/gpt_oss_120b/corpus02/validation/repaired_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_branch_merge_02_backup_strategy_selector.py/gpt_oss_120b/corpus02/opos/compiled.opos.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_branch_merge_02_backup_strategy_selector.py/gpt_oss_120b/corpus02/opos/compile_report.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_branch_merge_02_backup_strategy_selector.py/gpt_oss_120b/corpus02/opos/validation_report.json,opos_valid,"{
+  ""summary"": {
+    ""valid"": true,
+    ""error_count"": 0,
+    ""warning_count"": 0,
+    ""schema_version"": ""1.0""
+  },
+  ""errors"": [],
+  ""warnings"": []
+}"
+synthetic-generator-v2__synthetic_branch_merge_03_regulatory_report_router.py,gpt_oss_120b,openai/gpt-oss-120b,corpus01,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/synthetic-generator-v2__synthetic_branch_merge_03_regulatory_report_router.py.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_branch_merge_03_regulatory_report_router.py/gpt_oss_120b/corpus01/raw/generated.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_branch_merge_03_regulatory_report_router.py/gpt_oss_120b/corpus01/validation/raw_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_branch_merge_03_regulatory_report_router.py/gpt_oss_120b/corpus01/repaired/autofixed.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_branch_merge_03_regulatory_report_router.py/gpt_oss_120b/corpus01/validation/repaired_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_branch_merge_03_regulatory_report_router.py/gpt_oss_120b/corpus01/opos/compiled.opos.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_branch_merge_03_regulatory_report_router.py/gpt_oss_120b/corpus01/opos/compile_report.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_branch_merge_03_regulatory_report_router.py/gpt_oss_120b/corpus01/opos/validation_report.json,opos_valid,"{
+  ""summary"": {
+    ""valid"": true,
+    ""error_count"": 0,
+    ""warning_count"": 0,
+    ""schema_version"": ""1.0""
+  },
+  ""errors"": [],
+  ""warnings"": []
+}"
+synthetic-generator-v2__synthetic_branch_merge_05_content_moderation_pipeline.py,gpt_oss_120b,openai/gpt-oss-120b,corpus02,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/synthetic-generator-v2__synthetic_branch_merge_05_content_moderation_pipeline.py.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_branch_merge_05_content_moderation_pipeline.py/gpt_oss_120b/corpus02/raw/generated.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_branch_merge_05_content_moderation_pipeline.py/gpt_oss_120b/corpus02/validation/raw_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_branch_merge_05_content_moderation_pipeline.py/gpt_oss_120b/corpus02/repaired/autofixed.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_branch_merge_05_content_moderation_pipeline.py/gpt_oss_120b/corpus02/validation/repaired_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_branch_merge_05_content_moderation_pipeline.py/gpt_oss_120b/corpus02/opos/compiled.opos.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_branch_merge_05_content_moderation_pipeline.py/gpt_oss_120b/corpus02/opos/compile_report.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_branch_merge_05_content_moderation_pipeline.py/gpt_oss_120b/corpus02/opos/validation_report.json,opos_valid,"{
+  ""summary"": {
+    ""valid"": true,
+    ""error_count"": 0,
+    ""warning_count"": 0,
+    ""schema_version"": ""1.0""
+  },
+  ""errors"": [],
+  ""warnings"": []
+}"
+synthetic-generator-v2__synthetic_fan_out_fan_in_00_multi_region_e_commerce_analytics.py,gpt_oss_120b,openai/gpt-oss-120b,corpus01,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/synthetic-generator-v2__synthetic_fan_out_fan_in_00_multi_region_e_commerce_analytics.py.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_fan_in_00_multi_region_e_commerce_analytics.py/gpt_oss_120b/corpus01/raw/generated.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_fan_in_00_multi_region_e_commerce_analytics.py/gpt_oss_120b/corpus01/validation/raw_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_fan_in_00_multi_region_e_commerce_analytics.py/gpt_oss_120b/corpus01/repaired/normalized_candidate.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_fan_in_00_multi_region_e_commerce_analytics.py/gpt_oss_120b/corpus01/validation/repaired_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_fan_in_00_multi_region_e_commerce_analytics.py/gpt_oss_120b/corpus01/opos/compiled.opos.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_fan_in_00_multi_region_e_commerce_analytics.py/gpt_oss_120b/corpus01/opos/compile_report.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_fan_in_00_multi_region_e_commerce_analytics.py/gpt_oss_120b/corpus01/opos/validation_report.json,opos_valid,"{
+  ""summary"": {
+    ""valid"": true,
+    ""error_count"": 0,
+    ""warning_count"": 0,
+    ""schema_version"": ""1.0""
+  },
+  ""errors"": [],
+  ""warnings"": []
+}"
+synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py,gemma4_26b,google/gemma-4-26B-A4B-it,run01,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/gemma4_26b/run01/raw/generated.pipespec.json,,,,,,,missing_raw_output,"Generation failed: Failed to produce valid PipeSpec after 4 attempts. Last error summary: 167 schema error(s). First few:
+- /components/0: 'category' is a required property
+- /components/0: 'executor_type' is a required property
+- /components/0: 'id' is a required property
+- /components/0: Additional properties are not allowed ('mechanism' was unexpected)
+- /components/0/io_spec/0: 'direction' is a required property
+- /components/1: 'category' is a required property
+- /components/1: 'executor_type' is a required property
+- /components/1: 'id' is a required property
+- /components/1: Additional properties are not allowed ('mechanism' was unexpected)
+- /components/1/io_spec/0: 'direction' is a required property
+- /components/2: 'category' is a required property
+- /components/2: 'executor_type' is a required property
+- /components/2: 'id' is a required property
+- /components/2: Additional properties are not allowed ('mechanism' was unexpected)
+- /components/2/io_spec/0: 'direction' is a required property
+- /components/3: 'category' is a required property
+- /components/3: 'executor_type' is a required property
+- /components/3: 'id' is a required property
+- /components/3: Additional properties are not allowed ('mechanism' was unexpected)
+- /components/3/io_spec/0: 'direction' is a required property
+- /components/4: 'category' is a required property
+- /components/4: 'executor_type' is a required property
+- /components/4: 'id' is a required property
+- /components/4: Additional properties are not allowed ('mechanism' was unexpected)
+- /components/4/io_spec/0: 'direction' is a required property
+- /components/5: 'category' is a required property
+- /components/5: 'executor_type' is a required property
+- /components/5: 'id' is a required property
+- /components/5: Additional properties are not allowed ('mechanism' was unexpected)
+- /components/5/io_spec/0: 'direction' is a required property
+... plus 137 more errors"
+synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py,glm47_flash,zai-org/GLM-4.7-Flash,run01,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/glm47_flash/run01/raw/generated.pipespec.json,,,,,,,missing_raw_output,"Generation failed: Failed to produce valid PipeSpec after 4 attempts. Last error summary: JSON parse error: No JSON object 
+found in model output."
+synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py,gpt_oss_120b,openai/gpt-oss-120b,corpus01,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/gpt_oss_120b/corpus01/raw/generated.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/gpt_oss_120b/corpus01/validation/raw_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/gpt_oss_120b/corpus01/repaired/normalized_candidate.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/gpt_oss_120b/corpus01/validation/repaired_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/gpt_oss_120b/corpus01/opos/compiled.opos.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/gpt_oss_120b/corpus01/opos/compile_report.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/gpt_oss_120b/corpus01/opos/validation_report.json,opos_valid,"{
+  ""summary"": {
+    ""valid"": true,
+    ""error_count"": 0,
+    ""warning_count"": 0,
+    ""schema_version"": ""1.0""
+  },
+  ""errors"": [],
+  ""warnings"": []
+}"
+synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py,gpt_oss_120b,openai/gpt-oss-120b,run03,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/gpt_oss_120b/run03/raw/generated.pipespec.json,,,,,,,missing_raw_output,"{
+  ""attempt"": 4,
+  ""validation"": ""parse_failure"",
+  ""finish_reason"": ""length"",
+  ""error"": ""Expecting ',' delimiter: line 489 column 10 (char 12627)"",
+  ""content_length"": 12781
+}"
+synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py,gpt_oss_120b,openai/gpt-oss-120b,run04,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/gpt_oss_120b/run04/raw/generated.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/gpt_oss_120b/run04/validation/raw_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/gpt_oss_120b/run04/repaired/normalized_candidate.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/gpt_oss_120b/run04/validation/repaired_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/gpt_oss_120b/run04/opos/compiled.opos.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/gpt_oss_120b/run04/opos/compile_report.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/gpt_oss_120b/run04/opos/validation_report.json,opos_valid,"{
+  ""summary"": {
+    ""valid"": true,
+    ""error_count"": 0,
+    ""warning_count"": 0,
+    ""schema_version"": ""1.0""
+  },
+  ""errors"": [],
+  ""warnings"": []
+}"
+synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py,qwen35_35b,Qwen/Qwen3.6-35B-A3B,run01,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/qwen35_35b/run01/raw/generated.pipespec.json,,,,,,,missing_raw_output,"Generation failed: Failed to produce valid PipeSpec after 4 attempts. Last error summary: JSON parse error: No JSON object 
+found in model output."
+synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py,qwen35_35b,Qwen/Qwen3.6-35B-A3B,run02,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/qwen35_35b/run02/raw/generated.pipespec.json,,,,,,,missing_raw_output,Attempt 4 parse failure: No JSON object found in model output.
+synthetic-generator-v2__synthetic_fan_out_fan_in_03_retail_inventory_reconciliation.py,gpt_oss_120b,openai/gpt-oss-120b,corpus02,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/synthetic-generator-v2__synthetic_fan_out_fan_in_03_retail_inventory_reconciliation.py.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_fan_in_03_retail_inventory_reconciliation.py/gpt_oss_120b/corpus02/raw/generated.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_fan_in_03_retail_inventory_reconciliation.py/gpt_oss_120b/corpus02/validation/raw_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_fan_in_03_retail_inventory_reconciliation.py/gpt_oss_120b/corpus02/repaired/autofixed.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_fan_in_03_retail_inventory_reconciliation.py/gpt_oss_120b/corpus02/validation/repaired_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_fan_in_03_retail_inventory_reconciliation.py/gpt_oss_120b/corpus02/opos/compiled.opos.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_fan_in_03_retail_inventory_reconciliation.py/gpt_oss_120b/corpus02/opos/compile_report.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_fan_in_03_retail_inventory_reconciliation.py/gpt_oss_120b/corpus02/opos/validation_report.json,opos_valid,"{
+  ""summary"": {
+    ""valid"": true,
+    ""error_count"": 0,
+    ""warning_count"": 0,
+    ""schema_version"": ""1.0""
+  },
+  ""errors"": [],
+  ""warnings"": []
+}"
+synthetic-generator-v2__synthetic_fan_out_fan_in_06_financial_portfolio_rebalancing.py,gpt_oss_120b,openai/gpt-oss-120b,corpus02,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/synthetic-generator-v2__synthetic_fan_out_fan_in_06_financial_portfolio_rebalancing.py.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_fan_in_06_financial_portfolio_rebalancing.py/gpt_oss_120b/corpus02/raw/generated.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_fan_in_06_financial_portfolio_rebalancing.py/gpt_oss_120b/corpus02/validation/raw_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_fan_in_06_financial_portfolio_rebalancing.py/gpt_oss_120b/corpus02/repaired/autofixed.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_fan_in_06_financial_portfolio_rebalancing.py/gpt_oss_120b/corpus02/validation/repaired_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_fan_in_06_financial_portfolio_rebalancing.py/gpt_oss_120b/corpus02/opos/compiled.opos.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_fan_in_06_financial_portfolio_rebalancing.py/gpt_oss_120b/corpus02/opos/compile_report.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_fan_in_06_financial_portfolio_rebalancing.py/gpt_oss_120b/corpus02/opos/validation_report.json,opos_valid,"{
+  ""summary"": {
+    ""valid"": true,
+    ""error_count"": 0,
+    ""warning_count"": 0,
+    ""schema_version"": ""1.0""
+  },
+  ""errors"": [],
+  ""warnings"": []
+}"
+synthetic-generator-v2__synthetic_fan_out_only_00_multi_channel_marketing_campaign.py,gpt_oss_120b,openai/gpt-oss-120b,corpus01,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/synthetic-generator-v2__synthetic_fan_out_only_00_multi_channel_marketing_campaign.py.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_only_00_multi_channel_marketing_campaign.py/gpt_oss_120b/corpus01/raw/generated.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_only_00_multi_channel_marketing_campaign.py/gpt_oss_120b/corpus01/validation/raw_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_only_00_multi_channel_marketing_campaign.py/gpt_oss_120b/corpus01/repaired/autofixed.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_only_00_multi_channel_marketing_campaign.py/gpt_oss_120b/corpus01/validation/repaired_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_only_00_multi_channel_marketing_campaign.py/gpt_oss_120b/corpus01/opos/compiled.opos.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_only_00_multi_channel_marketing_campaign.py/gpt_oss_120b/corpus01/opos/compile_report.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_only_00_multi_channel_marketing_campaign.py/gpt_oss_120b/corpus01/opos/validation_report.json,opos_valid,"{
+  ""summary"": {
+    ""valid"": true,
+    ""error_count"": 0,
+    ""warning_count"": 0,
+    ""schema_version"": ""1.0""
+  },
+  ""errors"": [],
+  ""warnings"": []
+}"
+synthetic-generator-v2__synthetic_fan_out_only_01_data_replication_to_environments.py,gpt_oss_120b,openai/gpt-oss-120b,corpus01,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/synthetic-generator-v2__synthetic_fan_out_only_01_data_replication_to_environments.py.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_only_01_data_replication_to_environments.py/gpt_oss_120b/corpus01/raw/generated.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_only_01_data_replication_to_environments.py/gpt_oss_120b/corpus01/validation/raw_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_only_01_data_replication_to_environments.py/gpt_oss_120b/corpus01/repaired/autofixed.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_only_01_data_replication_to_environments.py/gpt_oss_120b/corpus01/validation/repaired_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_only_01_data_replication_to_environments.py/gpt_oss_120b/corpus01/opos/compiled.opos.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_only_01_data_replication_to_environments.py/gpt_oss_120b/corpus01/opos/compile_report.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_only_01_data_replication_to_environments.py/gpt_oss_120b/corpus01/opos/validation_report.json,opos_valid,"{
+  ""summary"": {
+    ""valid"": true,
+    ""error_count"": 0,
+    ""warning_count"": 0,
+    ""schema_version"": ""1.0""
+  },
+  ""errors"": [],
+  ""warnings"": []
+}"
+synthetic-generator-v2__synthetic_linear_01_report_generation.py,gpt_oss_120b,openai/gpt-oss-120b,corpus01,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/synthetic-generator-v2__synthetic_linear_01_report_generation.py.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_linear_01_report_generation.py/gpt_oss_120b/corpus01/raw/generated.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_linear_01_report_generation.py/gpt_oss_120b/corpus01/validation/raw_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_linear_01_report_generation.py/gpt_oss_120b/corpus01/repaired/autofixed.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_linear_01_report_generation.py/gpt_oss_120b/corpus01/validation/repaired_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_linear_01_report_generation.py/gpt_oss_120b/corpus01/opos/compiled.opos.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_linear_01_report_generation.py/gpt_oss_120b/corpus01/opos/compile_report.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_linear_01_report_generation.py/gpt_oss_120b/corpus01/opos/validation_report.json,opos_valid,"{
+  ""summary"": {
+    ""valid"": true,
+    ""error_count"": 0,
+    ""warning_count"": 0,
+    ""schema_version"": ""1.0""
+  },
+  ""errors"": [],
+  ""warnings"": []
+}"
+synthetic-generator-v2__synthetic_sensor_gated_00_upstream_etl_dependency.py,gpt_oss_120b,openai/gpt-oss-120b,corpus01,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/synthetic-generator-v2__synthetic_sensor_gated_00_upstream_etl_dependency.py.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_sensor_gated_00_upstream_etl_dependency.py/gpt_oss_120b/corpus01/raw/generated.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_sensor_gated_00_upstream_etl_dependency.py/gpt_oss_120b/corpus01/validation/raw_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_sensor_gated_00_upstream_etl_dependency.py/gpt_oss_120b/corpus01/repaired/normalized_candidate.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_sensor_gated_00_upstream_etl_dependency.py/gpt_oss_120b/corpus01/validation/repaired_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_sensor_gated_00_upstream_etl_dependency.py/gpt_oss_120b/corpus01/opos/compiled.opos.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_sensor_gated_00_upstream_etl_dependency.py/gpt_oss_120b/corpus01/opos/compile_report.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_sensor_gated_00_upstream_etl_dependency.py/gpt_oss_120b/corpus01/opos/validation_report.json,opos_valid,"{
+  ""summary"": {
+    ""valid"": true,
+    ""error_count"": 0,
+    ""warning_count"": 0,
+    ""schema_version"": ""1.0""
+  },
+  ""errors"": [],
+  ""warnings"": []
+}"
+synthetic-generator-v2__synthetic_sensor_gated_01_file_arrival_watcher.py,gpt_oss_120b,openai/gpt-oss-120b,corpus01,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/synthetic-generator-v2__synthetic_sensor_gated_01_file_arrival_watcher.py.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_sensor_gated_01_file_arrival_watcher.py/gpt_oss_120b/corpus01/raw/generated.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_sensor_gated_01_file_arrival_watcher.py/gpt_oss_120b/corpus01/validation/raw_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_sensor_gated_01_file_arrival_watcher.py/gpt_oss_120b/corpus01/repaired/repaired_llm.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_sensor_gated_01_file_arrival_watcher.py/gpt_oss_120b/corpus01/validation/final_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_sensor_gated_01_file_arrival_watcher.py/gpt_oss_120b/corpus01/opos/compiled.opos.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_sensor_gated_01_file_arrival_watcher.py/gpt_oss_120b/corpus01/opos/compile_report.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_sensor_gated_01_file_arrival_watcher.py/gpt_oss_120b/corpus01/opos/validation_report.json,opos_valid,"{
+  ""summary"": {
+    ""valid"": true,
+    ""error_count"": 0,
+    ""warning_count"": 0,
+    ""schema_version"": ""1.0""
+  },
+  ""errors"": [],
+  ""warnings"": []
+}"
+synthetic-generator-v2__synthetic_sensor_gated_02_database_partition_check.py,gpt_oss_120b,openai/gpt-oss-120b,corpus01,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/synthetic-generator-v2__synthetic_sensor_gated_02_database_partition_check.py.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_sensor_gated_02_database_partition_check.py/gpt_oss_120b/corpus01/raw/generated.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_sensor_gated_02_database_partition_check.py/gpt_oss_120b/corpus01/validation/raw_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_sensor_gated_02_database_partition_check.py/gpt_oss_120b/corpus01/repaired/autofixed.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_sensor_gated_02_database_partition_check.py/gpt_oss_120b/corpus01/validation/repaired_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_sensor_gated_02_database_partition_check.py/gpt_oss_120b/corpus01/opos/compiled.opos.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_sensor_gated_02_database_partition_check.py/gpt_oss_120b/corpus01/opos/compile_report.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_sensor_gated_02_database_partition_check.py/gpt_oss_120b/corpus01/opos/validation_report.json,opos_valid,"{
+  ""summary"": {
+    ""valid"": true,
+    ""error_count"": 0,
+    ""warning_count"": 0,
+    ""schema_version"": ""1.0""
+  },
+  ""errors"": [],
+  ""warnings"": []
+}"
+synthetic-generator-v2__synthetic_sensor_gated_03_ftp_drop_zone_monitor.py,gpt_oss_120b,openai/gpt-oss-120b,corpus02,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/synthetic-generator-v2__synthetic_sensor_gated_03_ftp_drop_zone_monitor.py.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_sensor_gated_03_ftp_drop_zone_monitor.py/gpt_oss_120b/corpus02/raw/generated.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_sensor_gated_03_ftp_drop_zone_monitor.py/gpt_oss_120b/corpus02/validation/raw_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_sensor_gated_03_ftp_drop_zone_monitor.py/gpt_oss_120b/corpus02/repaired/autofixed.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_sensor_gated_03_ftp_drop_zone_monitor.py/gpt_oss_120b/corpus02/validation/repaired_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_sensor_gated_03_ftp_drop_zone_monitor.py/gpt_oss_120b/corpus02/opos/compiled.opos.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_sensor_gated_03_ftp_drop_zone_monitor.py/gpt_oss_120b/corpus02/opos/compile_report.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_sensor_gated_03_ftp_drop_zone_monitor.py/gpt_oss_120b/corpus02/opos/validation_report.json,opos_valid,"{
+  ""summary"": {
+    ""valid"": true,
+    ""error_count"": 0,
+    ""warning_count"": 0,
+    ""schema_version"": ""1.0""
+  },
+  ""errors"": [],
+  ""warnings"": []
+}"
+synthetic-generator-v2__synthetic_staged_etl_00_healthcare_claims_processing.py,gpt_oss_120b,openai/gpt-oss-120b,corpus01,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/synthetic-generator-v2__synthetic_staged_etl_00_healthcare_claims_processing.py.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_staged_etl_00_healthcare_claims_processing.py/gpt_oss_120b/corpus01/raw/generated.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_staged_etl_00_healthcare_claims_processing.py/gpt_oss_120b/corpus01/validation/raw_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_staged_etl_00_healthcare_claims_processing.py/gpt_oss_120b/corpus01/repaired/repaired_llm.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_staged_etl_00_healthcare_claims_processing.py/gpt_oss_120b/corpus01/validation/final_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_staged_etl_00_healthcare_claims_processing.py/gpt_oss_120b/corpus01/opos/compiled.opos.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_staged_etl_00_healthcare_claims_processing.py/gpt_oss_120b/corpus01/opos/compile_report.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_staged_etl_00_healthcare_claims_processing.py/gpt_oss_120b/corpus01/opos/validation_report.json,opos_valid,"{
+  ""summary"": {
+    ""valid"": true,
+    ""error_count"": 0,
+    ""warning_count"": 0,
+    ""schema_version"": ""1.0""
+  },
+  ""errors"": [],
+  ""warnings"": []
+}"
+synthetic-generator-v2__synthetic_staged_etl_01_supply_chain_etl.py,gpt_oss_120b,openai/gpt-oss-120b,corpus01,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/synthetic-generator-v2__synthetic_staged_etl_01_supply_chain_etl.py.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_staged_etl_01_supply_chain_etl.py/gpt_oss_120b/corpus01/raw/generated.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_staged_etl_01_supply_chain_etl.py/gpt_oss_120b/corpus01/validation/raw_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_staged_etl_01_supply_chain_etl.py/gpt_oss_120b/corpus01/repaired/repaired_llm.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_staged_etl_01_supply_chain_etl.py/gpt_oss_120b/corpus01/validation/final_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_staged_etl_01_supply_chain_etl.py/gpt_oss_120b/corpus01/opos/compiled.opos.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_staged_etl_01_supply_chain_etl.py/gpt_oss_120b/corpus01/opos/compile_report.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_staged_etl_01_supply_chain_etl.py/gpt_oss_120b/corpus01/opos/validation_report.json,opos_valid,"{
+  ""summary"": {
+    ""valid"": true,
+    ""error_count"": 0,
+    ""warning_count"": 0,
+    ""schema_version"": ""1.0""
+  },
+  ""errors"": [],
+  ""warnings"": []
+}"
+synthetic_docker_pipeline_01_intertwino,gemma4_26b,google/gemma-4-26B-A4B-it,run01,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/synthetic_docker_pipeline_01_intertwino.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic_docker_pipeline_01_intertwino/gemma4_26b/run01/raw/generated.pipespec.json,,,,,,,missing_raw_output,"Generation failed: Failed to produce valid PipeSpec after 4 attempts. Last error summary: 101 schema error(s). First few:
+- /components/0: 'category' is a required property
+- /components/0: 'executor_type' is a required property
+- /components/0: 'id' is a required property
+- /components/0: Additional properties are not allowed ('parameters', 'type' were unexpected)
+- /components/1: 'category' is a required property
+- /components/1: 'executor_type' is a required property
+- /components/1: 'id' is a required property
+- /components/1: Additional properties are not allowed ('parameters', 'type' were unexpected)
+- /components/2: 'category' is a required property
+- /components/2: 'executor_type' is a required property
+- /components/2: 'id' is a required property
+- /components/2: Additional properties are not allowed ('parameters', 'type' were unexpected)
+- /components/3: 'category' is a required property
+- /components/3: 'executor_type' is a required property
+- /components/3: 'id' is a required property
+- /components/3: Additional properties are not allowed ('parameters', 'type' were unexpected)
+- /components/4: 'category' is a required property
+- /components/4: 'executor_type' is a required property
+- /components/4: 'id' is a required property
+- /components/4: Additional properties are not allowed ('parameters', 'type' were unexpected)
+- /flow_structure/edges/0: 'edge_type' is a required property
+- /flow_structure/edges/1: 'edge_type' is a required property
+- /flow_structure/edges/2: 'edge_type' is a required property
+- /flow_structure/edges/3: 'edge_type' is a required property
+- /flow_structure/nodes/column_extension: 'component_type_id' is a required property
+- /flow_structure/nodes/column_extension: 'kind' is a required property
+- /flow_structure/nodes/column_extension: 'next_nodes' is a required property
+- /flow_structure/nodes/column_extension: 'upstream_policy' is a required property
+- /flow_structure/nodes/column_extension: Additional properties are not allowed ('component' was unexpected)
+- /flow_structure/nodes/load_and_modify: 'component_type_id' is a required property
+... plus 71 more errors"
+synthetic_docker_pipeline_01_intertwino,glm47_flash,zai-org/GLM-4.7-Flash,run01,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/synthetic_docker_pipeline_01_intertwino.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic_docker_pipeline_01_intertwino/glm47_flash/run01/raw/generated.pipespec.json,,,,,,,missing_raw_output,"Generation failed: Failed to produce valid PipeSpec after 4 attempts. Last error summary: JSON parse error: No JSON object 
+found in model output."
+synthetic_docker_pipeline_01_intertwino,gpt_oss_120b,openai/gpt-oss-120b,corpus01,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/synthetic_docker_pipeline_01_intertwino.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic_docker_pipeline_01_intertwino/gpt_oss_120b/corpus01/raw/generated.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic_docker_pipeline_01_intertwino/gpt_oss_120b/corpus01/validation/raw_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic_docker_pipeline_01_intertwino/gpt_oss_120b/corpus01/repaired/autofixed.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic_docker_pipeline_01_intertwino/gpt_oss_120b/corpus01/validation/repaired_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic_docker_pipeline_01_intertwino/gpt_oss_120b/corpus01/opos/compiled.opos.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic_docker_pipeline_01_intertwino/gpt_oss_120b/corpus01/opos/compile_report.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic_docker_pipeline_01_intertwino/gpt_oss_120b/corpus01/opos/validation_report.json,opos_valid,"{
+  ""summary"": {
+    ""valid"": true,
+    ""error_count"": 0,
+    ""warning_count"": 0,
+    ""schema_version"": ""1.0""
+  },
+  ""errors"": [],
+  ""warnings"": []
+}"
+synthetic_docker_pipeline_01_intertwino,gpt_oss_120b,openai/gpt-oss-120b,run01,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/synthetic_docker_pipeline_01_intertwino.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic_docker_pipeline_01_intertwino/gpt_oss_120b/run01/raw/generated.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic_docker_pipeline_01_intertwino/gpt_oss_120b/run01/validation/raw_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic_docker_pipeline_01_intertwino/gpt_oss_120b/run01/repaired/autofixed.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic_docker_pipeline_01_intertwino/gpt_oss_120b/run01/validation/repaired_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic_docker_pipeline_01_intertwino/gpt_oss_120b/run01/opos/compiled.opos.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic_docker_pipeline_01_intertwino/gpt_oss_120b/run01/opos/compile_report.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic_docker_pipeline_01_intertwino/gpt_oss_120b/run01/opos/validation_report.json,opos_valid,"{
+  ""summary"": {
+    ""valid"": true,
+    ""error_count"": 0,
+    ""warning_count"": 0,
+    ""schema_version"": ""1.0""
+  },
+  ""errors"": [],
+  ""warnings"": []
+}"
+synthetic_docker_pipeline_01_intertwino,qwen35_35b,Qwen/Qwen3.6-35B-A3B,run01,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/synthetic_docker_pipeline_01_intertwino.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic_docker_pipeline_01_intertwino/qwen35_35b/run01/raw/generated.pipespec.json,,,,,,,missing_raw_output,"Generation failed: Failed to produce valid PipeSpec after 4 attempts. Last error summary: JSON parse error: Could not locate 
+a complete JSON object in model output."
+technoavengers-com__airflow-training-private__assignment_template.py,gpt_oss_120b,openai/gpt-oss-120b,corpus03,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/technoavengers-com__airflow-training-private__assignment_template.py.md,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/technoavengers-com__airflow-training-private__assignment_template.py/gpt_oss_120b/corpus03/raw/generated.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/technoavengers-com__airflow-training-private__assignment_template.py/gpt_oss_120b/corpus03/validation/raw_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/technoavengers-com__airflow-training-private__assignment_template.py/gpt_oss_120b/corpus03/repaired/autofixed.pipespec.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/technoavengers-com__airflow-training-private__assignment_template.py/gpt_oss_120b/corpus03/validation/repaired_validation.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/technoavengers-com__airflow-training-private__assignment_template.py/gpt_oss_120b/corpus03/opos/compiled.opos.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/technoavengers-com__airflow-training-private__assignment_template.py/gpt_oss_120b/corpus03/opos/compile_report.json,/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/technoavengers-com__airflow-training-private__assignment_template.py/gpt_oss_120b/corpus03/opos/validation_report.json,opos_valid,"{
+  ""summary"": {
+    ""valid"": true,
+    ""error_count"": 0,
+    ""warning_count"": 0,
+    ""schema_version"": ""1.0""
+  },
+  ""errors"": [],
+  ""warnings"": []
+}"

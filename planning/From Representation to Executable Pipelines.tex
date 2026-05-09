@@ -1,0 +1,44 @@
+\chapter{From Representation to Executable Pipelines}
+
+\section*{Chapter Goal}
+Show how formal design artifacts are transformed into executable workflows and what this reveals about reliable pipeline generation.
+
+\section*{Narrative Role}
+This chapter is where the toolbox turns design into operation. It connects abstract representations to actual orchestrator outputs, runnable scripts, and generated workflows.
+
+\section*{Core Claim}
+Reliable pipeline generation is best understood as a controlled transformation pipeline. Strong outputs come from explicit representations, deterministic mappings, bounded LLM use, and verification.
+
+\section*{Detailed Section Plan}
+\subsection*{1. Generation as Transformation}
+Introduce generation as a staged process rather than a single model output. Explain the separation of parsing, normalization, mapping, rendering, and verification.
+
+\subsection*{2. Deterministic and LLM-Assisted Generation}
+Explain when deterministic generation is sufficient and when bounded LLM assistance is useful. Connect this discussion to architecture choices in your tools.
+
+\subsection*{3. Multi-Orchestrator Projection}
+Discuss generation to Airflow, Prefect, Dagster, Kestra, and other targets. Explain why portability is a design concern, not only an implementation convenience. This is the natural place to describe \texttt{pipeline-codegen}.
+
+\subsection*{4. Notebook-to-Script and Notebook-to-DAG Paths}
+Discuss the generation path from notebooks to executable stages and DAGs. This is where DAG Builder and related work fit naturally as a toolbox route from notebook artifacts to runnable workflow artifacts.
+
+\subsection*{5. The SemT Enrichment Pipeline}
+Give the JoT pipeline a focused treatment here. Explain why it is an especially useful example of deterministic transformation for an uncommon enrichment-oriented workflow. The key route should be made explicit: SemT frontend interaction and SemT-py operations generate a complete enrichment notebook, and DAG Builder SemT mode converts that notebook into stage scripts and an Airflow DAG.
+
+\subsection*{6. Verification After Generation}
+Explain integrity checks, manifest checks, syntax checks, semantic validation, and the importance of post-generation quality gates.
+
+\section*{Running Examples in This Chapter}
+This should be one of the most example-rich chapters. It is the right place to return to the JoT enrichment pipeline in depth.
+
+\section*{Material to Reuse}
+\begin{itemize}
+  \item pipeline-codegen
+  \item DAG Builder
+  \item SemT-py and generated SemT notebooks
+  \item PipeSpec to OPOS and OPOS to target workflows
+  \item generation and verification notes from the implementation repositories
+\end{itemize}
+
+\section*{Expected Output of the Chapter}
+The reader should understand how a well-designed representation pipeline produces more reliable executable workflows than unconstrained generation alone.

@@ -1,0 +1,341 @@
+{
+  "pipespec_version": "1.0",
+  "metadata": {
+    "analysis_timestamp": "2024-06-01T12:00:00Z",
+    "source_file": "canonical_intent.md",
+    "llm_provider": "deepinfra",
+    "llm_model": "openai/gpt-oss-120b"
+  },
+  "pipeline_summary": {
+    "name": "keyword_extraction_pipeline",
+    "description": "Generate synthetic documents, clean and standardize them, extract keyword features, validate the processed data, and produce a final report.",
+    "flow_patterns": [
+      "dag"
+    ],
+    "task_executors": [
+      "python"
+    ],
+    "complexity": "medium"
+  },
+  "components": [
+    {
+      "id": "generate_documents",
+      "name": "Generate Documents",
+      "category": "Extractor",
+      "description": "Generate synthetic document data.",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "raw_documents",
+          "direction": "output",
+          "kind": "file",
+          "format": "parquet",
+          "path_pattern": "/tmp/airflow_processing/raw_documents.parquet",
+          "connection_id": "fs_tmp"
+        }
+      ],
+      "retry_policy": {
+        "max_attempts": 1,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      }
+    },
+    {
+      "id": "explore_data",
+      "name": "Explore Data",
+      "category": "QualityCheck",
+      "description": "Log exploration statistics of the raw document data.",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "raw_documents",
+          "direction": "input",
+          "kind": "file",
+          "format": "parquet",
+          "path_pattern": "/tmp/airflow_processing/raw_documents.parquet",
+          "connection_id": "fs_tmp"
+        }
+      ],
+      "retry_policy": {
+        "max_attempts": 1,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      }
+    },
+    {
+      "id": "clean_data",
+      "name": "Clean Data",
+      "category": "Transformer",
+      "description": "Clean and standardize the raw document data.",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "raw_documents",
+          "direction": "input",
+          "kind": "file",
+          "format": "parquet",
+          "path_pattern": "/tmp/airflow_processing/raw_documents.parquet",
+          "connection_id": "fs_tmp"
+        },
+        {
+          "name": "cleaned_documents",
+          "direction": "output",
+          "kind": "file",
+          "format": "parquet",
+          "path_pattern": "/tmp/airflow_processing/cleaned_documents.parquet",
+          "connection_id": "fs_tmp"
+        }
+      ],
+      "retry_policy": {
+        "max_attempts": 1,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      }
+    },
+    {
+      "id": "extract_features",
+      "name": "Extract Features",
+      "category": "Transformer",
+      "description": "Extract keyword features and related document metrics from the cleaned dataset.",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "cleaned_documents",
+          "direction": "input",
+          "kind": "file",
+          "format": "parquet",
+          "path_pattern": "/tmp/airflow_processing/cleaned_documents.parquet",
+          "connection_id": "fs_tmp"
+        },
+        {
+          "name": "processed_documents",
+          "direction": "output",
+          "kind": "file",
+          "format": "parquet",
+          "path_pattern": "/tmp/airflow_processing/processed_documents.parquet",
+          "connection_id": "fs_tmp"
+        }
+      ],
+      "retry_policy": {
+        "max_attempts": 1,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      }
+    },
+    {
+      "id": "validate_data",
+      "name": "Validate Data",
+      "category": "QualityCheck",
+      "description": "Validate processed data against business rules.",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "processed_documents",
+          "direction": "input",
+          "kind": "file",
+          "format": "parquet",
+          "path_pattern": "/tmp/airflow_processing/processed_documents.parquet",
+          "connection_id": "fs_tmp"
+        },
+        {
+          "name": "validation_results",
+          "direction": "output",
+          "kind": "object",
+          "format": "json",
+          "path_pattern": null,
+          "connection_id": null
+        }
+      ],
+      "retry_policy": {
+        "max_attempts": 1,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      }
+    },
+    {
+      "id": "save_and_report",
+      "name": "Save and Report",
+      "category": "Loader",
+      "description": "Export final results and generate the output report.",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "processed_documents",
+          "direction": "input",
+          "kind": "file",
+          "format": "parquet",
+          "path_pattern": "/tmp/airflow_processing/processed_documents.parquet",
+          "connection_id": "fs_tmp"
+        },
+        {
+          "name": "validation_results",
+          "direction": "input",
+          "kind": "object",
+          "format": "json",
+          "path_pattern": null,
+          "connection_id": null
+        },
+        {
+          "name": "final_output",
+          "direction": "output",
+          "kind": "file",
+          "format": "csv",
+          "path_pattern": "/tmp/airflow_processing/final_output_*.csv",
+          "connection_id": "fs_tmp"
+        }
+      ],
+      "retry_policy": {
+        "max_attempts": 1,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      }
+    }
+  ],
+  "flow_structure": {
+    "pattern": "dag",
+    "entry_points": [
+      "generate_documents"
+    ],
+    "nodes": {
+      "generate_documents": {
+        "kind": "Task",
+        "component_type_id": "generate_documents",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "explore_data",
+          "clean_data"
+        ]
+      },
+      "explore_data": {
+        "kind": "Task",
+        "component_type_id": "explore_data",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": []
+      },
+      "clean_data": {
+        "kind": "Task",
+        "component_type_id": "clean_data",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "extract_features"
+        ]
+      },
+      "extract_features": {
+        "kind": "Task",
+        "component_type_id": "extract_features",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "validate_data",
+          "save_and_report"
+        ]
+      },
+      "validate_data": {
+        "kind": "Task",
+        "component_type_id": "validate_data",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "save_and_report"
+        ]
+      },
+      "save_and_report": {
+        "kind": "Task",
+        "component_type_id": "save_and_report",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": []
+      }
+    },
+    "edges": [
+      {
+        "from": "generate_documents",
+        "to": "explore_data",
+        "edge_type": "success"
+      },
+      {
+        "from": "generate_documents",
+        "to": "clean_data",
+        "edge_type": "success"
+      },
+      {
+        "from": "clean_data",
+        "to": "extract_features",
+        "edge_type": "success"
+      },
+      {
+        "from": "extract_features",
+        "to": "validate_data",
+        "edge_type": "success"
+      },
+      {
+        "from": "extract_features",
+        "to": "save_and_report",
+        "edge_type": "success"
+      },
+      {
+        "from": "validate_data",
+        "to": "save_and_report",
+        "edge_type": "success"
+      }
+    ]
+  },
+  "parameters": {
+    "pipeline": {},
+    "schedule": {},
+    "execution": {},
+    "components": {},
+    "environment": {}
+  },
+  "integrations": {
+    "connections": [
+      {
+        "id": "fs_tmp",
+        "name": "Temporary Processing Filesystem",
+        "type": "filesystem",
+        "config": {
+          "base_path": "/tmp/airflow_processing"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "generate_documents",
+          "explore_data",
+          "clean_data",
+          "extract_features",
+          "save_and_report"
+        ],
+        "direction": "both",
+        "rate_limit": null,
+        "datasets": null
+      }
+    ],
+    "data_lineage": {
+      "sources": [],
+      "sinks": [],
+      "intermediate_datasets": []
+    }
+  }
+}

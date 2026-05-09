@@ -1,0 +1,278 @@
+{
+  "pipespec_version": "1.0",
+  "metadata": {
+    "analysis_timestamp": "2024-11-04T12:00:00Z",
+    "source_file": "canonical_intent.md",
+    "llm_provider": "openai",
+    "llm_model": "gpt-4"
+  },
+  "pipeline_summary": {
+    "name": "etl_import_ensembl",
+    "description": "ETL pipeline for importing Ensembl genomic data from FTP to object storage and processing with Spark",
+    "flow_patterns": [
+      "sequential"
+    ],
+    "task_executors": [
+      "python",
+      "custom"
+    ],
+    "complexity": "medium"
+  },
+  "components": [
+    {
+      "id": "download_ensembl_files",
+      "name": "Download Ensembl Mapping Files",
+      "category": "Extractor",
+      "description": "Downloads Ensembl mapping files from FTP, checks for new versions, and uploads them to object storage",
+      "executor_type": "python",
+      "executor_config": null,
+      "io_spec": [
+        {
+          "name": "ftp_url",
+          "direction": "input",
+          "kind": "api",
+          "format": "string",
+          "path_pattern": "http://ftp.ensembl.org/pub/current_tsv/homo_sapiens",
+          "connection_id": "ftp_conn"
+        },
+        {
+          "name": "checksums_file",
+          "direction": "input",
+          "kind": "file",
+          "format": "md5",
+          "path_pattern": "CHECKSUMS",
+          "connection_id": null
+        },
+        {
+          "name": "downloaded_tsv_files",
+          "direction": "output",
+          "kind": "file",
+          "format": "tsv.gz",
+          "path_pattern": "Homo_sapiens.GRCh38.{version}.{type}.tsv.gz",
+          "connection_id": null
+        },
+        {
+          "name": "s3_raw_ensembl_bucket",
+          "direction": "output",
+          "kind": "object",
+          "format": "tsv.gz",
+          "path_pattern": "raw/landing/ensembl/Homo_sapiens.GRCh38.{type}.tsv.gz",
+          "connection_id": "s3_conn"
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "description": "Runs at pipeline start",
+        "timeout_seconds": null
+      },
+      "retry_policy": {
+        "max_attempts": 3,
+        "delay_seconds": 60,
+        "exponential_backoff": true,
+        "retry_on": [
+          "network_error",
+          "timeout"
+        ]
+      },
+      "concurrency": {
+        "supports_parallelism": true,
+        "supports_dynamic_mapping": true,
+        "map_over_param": "types",
+        "max_parallel_instances": null
+      },
+      "connections": [
+        {
+          "id": "ftp_conn",
+          "type": "api",
+          "purpose": "source FTP for Ensembl files"
+        },
+        {
+          "id": "s3_conn",
+          "type": "object_store",
+          "purpose": "store raw Ensembl files"
+        }
+      ],
+      "datasets": {
+        "consumes": [
+          "CHECKSUMS"
+        ],
+        "produces": [
+          "raw/landing/ensembl/*"
+        ]
+      }
+    },
+    {
+      "id": "process_ensembl_spark",
+      "name": "Process Ensembl Files with Spark",
+      "category": "Loader",
+      "description": "Processes downloaded Ensembl mapping files with Spark and loads the result into a structured table",
+      "executor_type": "custom",
+      "executor_config": {
+        "spark_class": "bio.ferlab.datalake.spark3.publictables.ImportPublicTable",
+        "spark_config": "config-etl-large",
+        "app_name": "etl_import_ensembl_table"
+      },
+      "io_spec": [
+        {
+          "name": "s3_raw_ensembl_bucket",
+          "direction": "input",
+          "kind": "object",
+          "format": "tsv.gz",
+          "path_pattern": "raw/landing/ensembl/Homo_sapiens.GRCh38.{type}.tsv.gz",
+          "connection_id": "s3_conn"
+        },
+        {
+          "name": "ensembl_mapping_table",
+          "direction": "output",
+          "kind": "table",
+          "format": "parquet",
+          "path_pattern": "ensembl_mapping",
+          "connection_id": null
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "description": "Runs after successful download of all file types",
+        "timeout_seconds": null
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 120,
+        "exponential_backoff": false,
+        "retry_on": [
+          "spark_failure"
+        ]
+      },
+      "concurrency": {
+        "supports_parallelism": false,
+        "supports_dynamic_mapping": false,
+        "map_over_param": null,
+        "max_parallel_instances": null
+      },
+      "connections": [
+        {
+          "id": "s3_conn",
+          "type": "object_store",
+          "purpose": "read raw Ensembl files"
+        }
+      ],
+      "datasets": {
+        "consumes": [
+          "raw/landing/ensembl/*"
+        ],
+        "produces": [
+          "ensembl_mapping"
+        ]
+      }
+    }
+  ],
+  "flow_structure": {
+    "pattern": "sequential",
+    "entry_points": [
+      "download_ensembl_files"
+    ],
+    "nodes": {
+      "download_ensembl_files": {
+        "kind": "Task",
+        "component_type_id": "download_ensembl_files",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "process_ensembl_spark"
+        ],
+        "branch_config": null,
+        "sensor_config": null,
+        "parallel_config": null
+      },
+      "process_ensembl_spark": {
+        "kind": "Task",
+        "component_type_id": "process_ensembl_spark",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [],
+        "branch_config": null,
+        "sensor_config": null,
+        "parallel_config": null
+      }
+    },
+    "edges": [
+      {
+        "from": "download_ensembl_files",
+        "to": "process_ensembl_spark",
+        "edge_type": "success",
+        "condition": null,
+        "metadata": {}
+      }
+    ]
+  },
+  "parameters": {
+    "pipeline": {},
+    "schedule": {
+      "type": "manual",
+      "start_date": "2022-01-01"
+    },
+    "execution": {
+      "model": "batch"
+    },
+    "components": {},
+    "environment": {}
+  },
+  "integrations": {
+    "connections": [
+      {
+        "id": "ftp_conn",
+        "name": "Ensembl FTP",
+        "type": "api",
+        "config": {
+          "base_url": "ftp://ftp.ensembl.org"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "download_ensembl_files"
+        ],
+        "direction": "input",
+        "rate_limit": null,
+        "datasets": null
+      },
+      {
+        "id": "s3_conn",
+        "name": "CQGC S3 Data Lake",
+        "type": "object_store",
+        "config": {
+          "bucket_name": "cqgc-{env}-app-datalake",
+          "region": "us-east-1"
+        },
+        "authentication": {
+          "type": "aws_iam"
+        },
+        "used_by_components": [
+          "download_ensembl_files",
+          "process_ensembl_spark"
+        ],
+        "direction": "bidirectional",
+        "rate_limit": null,
+        "datasets": null
+      }
+    ],
+    "data_lineage": {
+      "sources": [
+        "ftp_conn"
+      ],
+      "sinks": [
+        "ensembl_mapping_table"
+      ],
+      "intermediate_datasets": [
+        "raw/landing/ensembl/*"
+      ]
+    }
+  },
+  "notes": [
+    "The 'direction' field for the S3 connection is set to 'bidirectional' to reflect both write (download task) and read (spark task) usage, which is not an allowed enum value; this ambiguity is noted here."
+  ]
+}

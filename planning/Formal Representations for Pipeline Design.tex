@@ -1,0 +1,42 @@
+\chapter{Formal Representations for Pipeline Design}
+
+\section*{Chapter Goal}
+Argue that explicit representations are central to the design of data pipelines and present the representations developed in the thesis.
+
+\section*{Narrative Role}
+This chapter is one of the conceptual anchors of the thesis. It explains how the toolbox moves from ambiguous intent and flexible generation into explicit and analyzable design artifacts.
+
+\section*{Core Claim}
+Formal representations make pipeline design clearer, more portable, more analyzable, and easier to transform into executable workflows. They separate understanding from execution.
+
+\section*{Detailed Section Plan}
+\subsection*{1. Why Representations Matter}
+Explain what representations do in the thesis and in the toolbox: they capture intent, normalize structure, support validation, and enable generation.
+
+\subsection*{2. PipeSpec}
+Present PipeSpec as a design-facing structured representation and as the handoff artifact between intent capture and later stages of the toolbox. Discuss the kind of information it captures and what it deliberately omits.
+
+\subsection*{3. OPOS}
+Present OPOS as a canonical abstraction layer that normalizes pipeline meaning before projection to orchestrator-specific outputs. Emphasize its role as the toolbox's portability layer.
+
+\subsection*{4. Design Tradeoffs}
+Discuss expressiveness versus determinism, portability versus specificity, and human readability versus machine enforceability.
+
+\subsection*{5. Validation at the Representation Level}
+Explain schema validation, semantic rules, determinism, and why representation-level checks matter before generation.
+
+\subsection*{6. Example Walkthrough}
+Show how one or more running examples move from informal intent into PipeSpec and then into OPOS or related formal structures.
+
+\section*{Running Examples in This Chapter}
+Use all three examples to show that the same representation strategy can support different pipeline classes, including enrichment-oriented pipelines.
+
+\section*{Material to Reuse}
+\begin{itemize}
+  \item PipeSpec documentation
+  \item OPOS technical design notes
+  \item compiler and validation contracts
+\end{itemize}
+
+\section*{Expected Output of the Chapter}
+The reader should understand why representation is not just an implementation detail, but a core component of effective pipeline design.

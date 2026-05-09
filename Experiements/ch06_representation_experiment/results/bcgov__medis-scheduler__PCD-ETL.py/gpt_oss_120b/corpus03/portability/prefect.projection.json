@@ -1,0 +1,11 @@
+{
+  "artifact_type": "stub_ir",
+  "content": {
+    "component_count": 24,
+    "pipeline_id": "pcd-etl",
+    "runtime_style": "imperative",
+    "target": "prefect"
+  },
+  "status": "ok",
+  "target": "prefect"
+}

@@ -1,0 +1,363 @@
+\chapter{Corpus, Running Cases, and Experimental Design}
+\label{ch:corpus-experiments}
+
+\section{Purpose of the Chapter}
+\label{sec:corpus-purpose}
+
+The lifecycle toolbox needs an empirical foundation: a corpus broad enough to expose pipeline diversity and cases detailed enough to support close representation, generation, validation, execution, and sustainability analysis. This chapter defines that foundation. It explains how the 40-pipeline corpus is used, why the three running cases were selected, how reference artifacts are constructed, and how later experiments are organized.
+
+The chapter has a methodological role: it prevents later results from appearing as disconnected demonstrations. Each later experiment is traceable back to a corpus item, a running case, a reference representation, a generated artifact, a validation report, or an execution report defined here. The corpus is therefore not only a collection of example pipelines. It is the empirical instrument used to test whether the thesis toolbox can handle realistic pipeline diversity. The three running cases provide depth; the 40-pipeline corpus provides breadth.
+
+\section{Role of the Corpus in the Thesis}
+\label{sec:corpus-role}
+
+The 40-pipeline corpus is used in four ways.
+
+\begin{enumerate}
+  \item It provides source material for understanding pipeline-design variation across original and synthetic workflows.
+  \item It provides test cases for representation coverage, especially whether PipeSpec and OPOS can express tasks, dependencies, inputs, outputs, parameters, integrations, schedules, and validation assumptions.
+  \item It provides examples for generation and validation experiments, where generated artifacts can be compared with source-derived references.
+  \item It provides aggregate evidence for the final design framework by showing which pipeline properties recur across the corpus.
+\end{enumerate}
+
+Figure~\ref{fig:corpus-experiment-flow} summarizes this logic by showing how corpus artifacts are turned into reference representations, generated outputs, validation evidence, and chapter-level results.
+
+\begin{figure}[htbp]
+  \centering
+  \small
+  \begin{tikzpicture}[
+    font=\small,
+    >=Latex,
+    box/.style={draw, rounded corners, align=center, text width=0.22\textwidth, minimum height=1.0cm, inner sep=5pt},
+    wide/.style={draw, rounded corners, align=center, text width=0.42\textwidth, minimum height=1.0cm, inner sep=5pt},
+    arrow/.style={->, thick}
+  ]
+    \node[box, fill=blue!8] (corpus) at (-4.2,1.2) {40-pipeline corpus\\breadth};
+    \node[box, fill=green!8] (cases) at (-4.2,-1.2) {Three running cases\\depth};
+    \node[wide, fill=yellow!12] (refs) at (0,0) {Reference artifacts\\tasks, edges, I/O, parameters, integrations, schedules, and assumptions};
+    \node[box, fill=orange!10] (repr) at (4.2,1.5) {PipeSpec and OPOS\\representation evidence};
+    \node[box, fill=orange!10] (gen) at (4.2,0) {Generated artifacts\\workflow outputs};
+    \node[box, fill=orange!10] (reports) at (4.2,-1.5) {Validation, execution, portability, and sustainability reports};
+    \node[wide, fill=red!8] (results) at (0,-3.3) {Chapter-level findings and final design framework};
+
+    \draw[arrow] (corpus) -- (refs);
+    \draw[arrow] (cases) -- (refs);
+    \draw[arrow] (refs) -- (repr);
+    \draw[arrow] (refs) -- (gen);
+    \draw[arrow] (refs) -- (reports);
+    \draw[arrow] (repr) |- (results);
+    \draw[arrow] (gen) |- (results);
+    \draw[arrow] (reports) |- (results);
+  \end{tikzpicture}
+  \caption{Role of the corpus in the thesis experimental design.}
+  \label{fig:corpus-experiment-flow}
+\end{figure}
+
+\section{Corpus Composition}
+\label{sec:corpus-composition}
+
+The corpus contains 40 pipeline specifications. The corpus profile separates them into 15 repository-derived original workflows and 25 synthetic workflows. The original workflows provide ecological realism because they expose practical assumptions, naming conventions, external dependencies, and implementation choices that appear in real workflow artifacts. The synthetic workflows provide controlled coverage because they include graph structures and integration patterns that may not appear frequently in the repository-derived subset.
+
+The corpus profile shows that the 40 pipelines cover seven topology families: branch/merge, fan-out only, fan-out/fan-in, linear, mixed, sensor-gated, and staged ETL. It also covers eight external-system categories: cloud services, databases, email/SMTP, FTP, filesystems, HTTP APIs, object storage, and other systems. The observed step-count range is 1 to 24 tasks. The structural complexity rubric assigns five pipelines to the simple class, 15 to the moderate class, 12 to the complex class, and eight to the very complex class.
+
+Table~\ref{tab:corpus-source-split} summarizes the source split used throughout the chapter.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Corpus composition by source type.}
+  \label{tab:corpus-source-split}
+  \small
+  \begin{tabular}{lrr}
+    \toprule
+    Source type & Count & Share \\
+    \midrule
+    Original & 15 & 37.5\% \\
+    Synthetic & 25 & 62.5\% \\
+    \midrule
+    Total & 40 & 100.0\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Table~\ref{tab:corpus-topology-coverage} reports topology coverage by source type. The original subset is dominated by linear workflows, with smaller coverage of fan-out/fan-in, branch/merge, mixed, and staged ETL forms. The synthetic subset intentionally expands the design space by adding branch/merge, fan-out-only, sensor-gated, staged ETL, and additional fan-out/fan-in examples.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Topology coverage by source type.}
+  \label{tab:corpus-topology-coverage}
+  \small
+  \begin{tabular}{llrr}
+    \toprule
+    Source type & Topology & Count & Share within source \\
+    \midrule
+    Original & Branch/merge & 1 & 6.7\% \\
+    Original & Fan-out/fan-in & 3 & 20.0\% \\
+    Original & Linear & 9 & 60.0\% \\
+    Original & Mixed & 1 & 6.7\% \\
+    Original & Staged ETL & 1 & 6.7\% \\
+    Synthetic & Branch/merge & 5 & 20.0\% \\
+    Synthetic & Fan-out only & 2 & 8.0\% \\
+    Synthetic & Fan-out/fan-in & 5 & 20.0\% \\
+    Synthetic & Linear & 7 & 28.0\% \\
+    Synthetic & Sensor-gated & 4 & 16.0\% \\
+    Synthetic & Staged ETL & 2 & 8.0\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The structural profile also shows why both source types are useful. Original workflows have a mean of 7.33 steps and a median of four steps, while synthetic workflows have a mean of 5.80 steps and a median of five steps. Original workflows have slightly higher average external-system breadth, while synthetic workflows have slightly higher average structural complexity. This supports the methodological reading of the corpus: original workflows contribute realism, and synthetic workflows contribute controlled structural augmentation.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Structural summary by source type.}
+  \label{tab:corpus-structural-summary}
+  \small
+  \begin{tabular}{lrrrrrr}
+    \toprule
+    Source & Pipelines & Mean steps & Median steps & Mean ext. sys. & Mean artifacts & Mean complexity \\
+    \midrule
+    Original & 15 & 7.33 & 4.00 & 2.40 & 4.33 & 3.40 \\
+    Synthetic & 25 & 5.80 & 5.00 & 2.12 & 3.72 & 3.96 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Table~\ref{tab:corpus-layer-coverage} reports information-layer coverage across the corpus. This table is especially important for the representation experiments because PipeSpec and OPOS will be evaluated partly by whether they preserve the structured information that is available in the source descriptions.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Information-layer coverage across the full corpus.}
+  \label{tab:corpus-layer-coverage}
+  \small
+  \begin{tabular}{lrrrrrr}
+    \toprule
+    Layer & All & All (\%) & Orig. & Orig. (\%) & Synth. & Synth. (\%) \\
+    \midrule
+    Scheduling & 27 & 67.5 & 7 & 46.7 & 20 & 80.0 \\
+    Control flow & 24 & 60.0 & 6 & 40.0 & 18 & 72.0 \\
+    Execution mechanism & 40 & 100.0 & 15 & 100.0 & 25 & 100.0 \\
+    Step parameters & 31 & 77.5 & 15 & 100.0 & 16 & 64.0 \\
+    External systems & 38 & 95.0 & 15 & 100.0 & 23 & 92.0 \\
+    Data artifacts & 36 & 90.0 & 12 & 80.0 & 24 & 96.0 \\
+    Environment / infra & 8 & 20.0 & 2 & 13.3 & 6 & 24.0 \\
+    Failure handling & 37 & 92.5 & 12 & 80.0 & 25 & 100.0 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Pipeline Name Standardization}
+\label{sec:corpus-name-standardization}
+
+The corpus contains implementation-oriented names such as repository paths, DAG identifiers, and generated filenames. These names are useful for provenance, but they are not ideal for a book-style thesis because they interrupt the argument and make cross-chapter references difficult to read. This thesis therefore uses a standardized thesis-specific name for each pipeline while preserving the original identifier in the corpus profile.
+
+The naming convention is descriptive rather than technical. Names identify the pipeline's domain and design role, for example \emph{Government Data Integration Pipeline}, \emph{Containerized Semantic Enrichment Pipeline}, and \emph{Climate Data Fusion Pipeline}. The full mapping is stored in \texttt{pipeline\_corpus\_profile\_20260411/thesis\_pipeline\_name\_mapping.md}. Later experiment outputs use these thesis names in tables and figures while retaining the original variant directory as provenance metadata.
+
+\section{Corpus Inventory}
+\label{sec:corpus-inventory}
+
+Table~\ref{tab:corpus-full-inventory} lists all 40 pipelines using the standardized thesis names. The descriptions are derived from the corresponding \texttt{C0\_FULL\_STRUCTURED.txt} file for each pipeline variant. This inventory is intentionally included in the chapter because it makes clear what the later corpus-wide representation experiments will actually cover.
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.09\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedleft\arraybackslash}p{0.04\textwidth}>{\raggedright\arraybackslash}p{0.10\textwidth}>{\raggedright\arraybackslash}p{0.31\textwidth}}
+  \caption{Full 40-pipeline corpus inventory using thesis-specific names.}
+  \label{tab:corpus-full-inventory} \\
+  \toprule
+  Thesis name & Source & Topology & Steps & Complexity & Description from structured corpus summary \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Thesis name & Source & Topology & Steps & Complexity & Description from structured corpus summary \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+AirVisual Local Air Quality Pipeline & Original & Linear & 3 & Moderate & Air quality data pipeline that fetches data from AirVisual API, processes JSON data, and loads into PostgreSQL database with ETL operations. \\
+Mahidol AQI Alert Pipeline & Original & Linear & 1 & Moderate & ETL pipeline that scrapes Mahidol University AQI data from website, processes it, loads to PostgreSQL database, and sends email alerts. \\
+Ensembl Genomic Data Import Pipeline & Original & Linear & 2 & Moderate & ETL pipeline for importing Ensembl genomic data from FTP to object storage and processing with Spark. \\
+Mondo Ontology Import Pipeline & Original & Linear & 6 & Complex & ETL pipeline for importing Mondo ontology data, normalizing terms using Spark, indexing to Elasticsearch, publishing results, and notifying users. \\
+Data Warehouse Segmentation Load Pipeline & Original & Mixed & 10 & Very complex & Main workflow for loading datasets from DWH L2 to L2 with segmentation processing and SAP integration. \\
+Government Data Integration Pipeline & Original & Staged ETL & 24 & Very complex & ETL pipeline for processing death records and power plant data from French government APIs, with ingestion, cleansing, and PostgreSQL loading. \\
+Hive COVID Data Loading Pipeline & Original & Linear & 2 & Simple & Executes Hive database operations including database creation, table creation, and data insertion. \\
+Healthcare PCD Data Integration Pipeline & Original & Fan-out/fan-in & 24 & Very complex & ETL pipeline for PCD data with multiple HTTP API calls and a Kubernetes job, ending with email notification. \\
+Customer Data Quality Scoring Pipeline & Synthetic & Fan-out/fan-in & 6 & Complex & Generates, cleans, and scores customer data quality. \\
+Document Keyword Extraction Pipeline & Synthetic & Linear & 6 & Moderate & ETL pipeline for document keyword extraction and validation using generated documents, cleansing, feature calculation, validation, and reporting. \\
+Environmental Risk Monitoring Pipeline & Synthetic & Linear & 7 & Complex & Integrates station locations with weather, land-use, and demographic data to calculate environmental risk scores. \\
+Cloud Dataform Transformation Pipeline & Original & Linear & 6 & Moderate & Data transformation pipeline using Google Cloud Dataform for parameter parsing, compilation, workflow invocation, and state monitoring. \\
+Snowflake ELT Alert Pipeline & Original & Linear & 1 & Simple & Builds ELT tables using SQL CTAS with Snowflake, validates data, and sends Slack alerts on failures. \\
+Medical Facility Accessibility Pipeline & Synthetic & Linear & 5 & Moderate & Geospatial analysis pipeline that geocodes medical facilities and calculates proximity to transport and residential zones. \\
+Multilingual Review Enrichment Pipeline & Synthetic & Linear & 5 & Moderate & Enriches product reviews with language detection and sentiment analysis. \\
+Airflow Metadata Cleanup Pipeline & Original & Fan-out/fan-in & 14 & Very complex & Periodically cleans old metadata entries from database tables to prevent metadata-store accumulation. \\
+Airflow Log Cleanup Pipeline & Original & Fan-out/fan-in & 2 & Moderate & Periodically cleans task logs to prevent excessive log growth. \\
+Supplier Entity Reconciliation Pipeline & Synthetic & Linear & 3 & Moderate & Validates and standardizes supplier data using Wikidata entity reconciliation. \\
+Magento Customer GraphQL Pipeline & Original & Linear & 3 & Simple & Creates a Magento customer, generates an authentication token, and retrieves customer information using GraphQL operations. \\
+Databricks Cluster Reuse Pipeline & Original & Branch/merge & 8 & Complex & Databricks notebook execution workflow with cluster reuse and branching logic. \\
+Customer Data Quality Gate Pipeline & Synthetic & Branch/merge & 6 & Complex & Data quality gate for customer CSV data that routes data based on quality scores. \\
+Fraud Detection Triage Pipeline & Synthetic & Branch/merge & 5 & Complex & Processes daily transaction batches, applies fraud risk scoring, routes transactions by threshold, and merges for final notification. \\
+Database Backup Strategy Selection Pipeline & Synthetic & Branch/merge & 6 & Complex & Selects database backup strategy based on day of week, using full backup on Saturday and incremental backup on weekdays. \\
+Regulatory Report Routing Pipeline & Synthetic & Branch/merge & 5 & Complex & Routes financial transaction data to regulatory reporting systems based on account type and archives reports. \\
+Content Moderation Routing Pipeline & Synthetic & Branch/merge & 5 & Complex & Scans user-generated content for toxicity and routes content according to moderation outcomes. \\
+Multi-Region Ecommerce Analytics Pipeline & Synthetic & Fan-out/fan-in & 11 & Very complex & Ingests regional sales data, converts currencies to USD, and generates a global revenue report. \\
+Climate Data Fusion Pipeline & Synthetic & Fan-out/fan-in & 11 & Very complex & Downloads and normalizes weather station data from five meteorological agencies, then merges the data into a unified climate dataset. \\
+Retail Inventory Reconciliation Pipeline & Synthetic & Fan-out/fan-in & 10 & Very complex & Reconciles retail inventory across warehouse systems by fetching CSVs, normalizing SKU formats, reconciling discrepancies, and reporting. \\
+Financial Portfolio Rebalancing Pipeline & Synthetic & Fan-out/fan-in & 12 & Complex & Fetches holdings from brokerage accounts, analyzes portfolios, aggregates results, calculates rebalancing trades, and generates trade orders. \\
+Multi-Channel Marketing Campaign Pipeline & Synthetic & Fan-out only & 4 & Moderate & Loads customer segments and triggers parallel email, SMS, and push notification campaigns. \\
+Environment Data Replication Pipeline & Synthetic & Fan-out only & 4 & Moderate & Dumps a production database snapshot and copies it to development, staging, and QA environments in parallel. \\
+Daily Sales Reporting Pipeline & Synthetic & Linear & 4 & Simple & Queries PostgreSQL, transforms results to CSV, generates a PDF chart, and emails the report. \\
+Executive Sales Dashboard Dependency Pipeline & Synthetic & Sensor-gated & 3 & Moderate & Waits for a daily sales aggregation workflow to complete, then loads data and generates an executive dashboard. \\
+File Arrival Transaction Loading Pipeline & Synthetic & Sensor-gated & 3 & Moderate & Monitors for transaction files, validates schema, and loads the data to PostgreSQL. \\
+Database Partition Incremental ETL Pipeline & Synthetic & Sensor-gated & 4 & Moderate & Waits for database partition availability, then extracts, transforms, and loads incremental orders data. \\
+FTP Vendor Inventory Processing Pipeline & Synthetic & Sensor-gated & 4 & Moderate & Monitors an FTP drop zone for vendor inventory files, downloads them, cleanses them, and merges them with internal inventory. \\
+Healthcare Claims Processing Pipeline & Synthetic & Staged ETL & 5 & Very complex & Staged healthcare claims pipeline with extraction, transformation, and loading phases. \\
+Supply Chain Shipment ETL Pipeline & Synthetic & Staged ETL & 6 & Complex & Three-stage ETL pipeline for supply chain shipment data with vendor ingestion, cleansing, normalization, database loading, and email notification. \\
+Containerized Semantic Enrichment Pipeline & Synthetic & Linear & 5 & Complex & Containerized data processing pipeline that ingests CSVs, performs reconciliation and weather enrichment, extends columns, and saves output. \\
+User API to PostgreSQL Loading Pipeline & Original & Linear & 4 & Simple & Fetches user data from an API, processes it, creates a PostgreSQL table, and inserts processed data. \\
+\end{longtable}
+\endgroup
+
+\section{The Three Running Cases}
+\label{sec:corpus-running-cases}
+
+The three running cases are selected to create a balance between realism, enrichment specificity, and controlled topology. They are not intended to represent all pipelines in the corpus. Instead, they act as recurring examples that make the later technical chapters easier to follow.
+
+Figure~\ref{fig:corpus-running-case-positioning} complements Table~\ref{tab:corpus-running-cases} by positioning the three cases within the wider corpus design space.
+
+\subsection{Government Data Integration Pipeline}
+\label{subsec:case-government-etl}
+
+The Government Data Integration Pipeline is an original corpus pipeline. It processes French government data about death records and power plants. The pipeline has nested ingestion and staging phases. In the ingestion phase, it downloads city geolocation data, nuclear plant metadata, thermal plant metadata, and death-record resources. In the staging phase, it cleans power-plant files, creates database tables, loads raw death records, generates SQL insertion files, conditionally checks whether death data should be stored, loads records into PostgreSQL, and cleans temporary artifacts.
+
+This case matters because it stresses ecological realism. It combines shell commands, Python callables, SQL tasks, files, generated SQL, Redis keys, PostgreSQL tables, API resources, and conditional behavior. For representation experiments, this case tests whether PipeSpec and OPOS can preserve nested stages, realistic external-system dependencies, and intermediate artifacts. For validation experiments, it provides useful examples of missing file references, database assumptions, and conditional graph behavior. For sustainability analysis, it raises questions about repeated downloads, temporary files, and data movement.
+
+\subsection{Containerized Semantic Enrichment Pipeline}
+\label{subsec:case-containerized-enrichment}
+
+The Containerized Semantic Enrichment Pipeline is the JoT/SemT-style enrichment case. It executes a linear sequence of Dockerized services. The pipeline loads and modifies CSV files, reconciles values using an enrichment service, enriches the reconciled data with OpenMeteo weather properties, extends the data with additional columns, and saves the final output.
+
+This case matters because enrichment pipelines are easily misrepresented if they are described only as generic ETL. Their semantics depend on operations such as loading, reconciliation, extension, weather enrichment, and export. The case also contains shared data mounts, service-specific API endpoints, operation parameters, and intermediate JSON artifacts. For the thesis, this case connects SemT-py, frontend-guided enrichment, notebook generation, DAG Builder SemT mode, and downstream workflow generation. For representation experiments, it tests whether semantic operations survive abstraction into PipeSpec and OPOS.
+
+\subsection{Climate Data Fusion Pipeline}
+\label{subsec:case-climate-fusion}
+
+The Climate Data Fusion Pipeline is a controlled synthetic fan-out/fan-in workflow. It downloads weather-station data from five meteorological agencies, normalizes each source independently, and merges the normalized files into a unified climate dataset. The expected topology is explicit: five download steps feed five normalization steps, and the five normalized outputs converge into one merge step.
+
+This case matters because it provides a clean structural test. It is especially useful for measuring edge preservation, branch preservation, join preservation, deterministic ordering, retry modeling, schedule modeling, and external API/FTP integration coverage. Unlike the government ETL case, it is less messy; unlike the enrichment case, it is less domain-specific. Its value is that the correct graph is easy to reason about, which makes it ideal for controlled representation and validation experiments.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Running cases and their experimental roles.}
+  \label{tab:corpus-running-cases}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}X}
+    \toprule
+    Case & Main design stress & Primary use in later chapters \\
+    \midrule
+    Government Data Integration Pipeline & Realistic mixed-mechanism ETL with nested stages and external systems. & Representation coverage, integration modeling, validation, and sustainability-relevant data movement. \\
+    Containerized Semantic Enrichment Pipeline & Domain-specific enrichment operations implemented through Dockerized services. & SemT route, operation preservation, notebook-to-DAG generation, and enrichment-specific representation. \\
+    Climate Data Fusion Pipeline & Controlled fan-out/fan-in graph with multiple external sources and one merge. & Edge preservation, graph validation, OPOS portability, retry and schedule modeling. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \small
+  \begin{tikzpicture}[
+    font=\small,
+    >=Latex,
+    axis/.style={->, thick},
+    case/.style={draw, rounded corners, align=center, inner sep=5pt, text width=0.23\textwidth},
+    label/.style={align=center}
+  ]
+    \draw[axis] (-4.8,-2.2) -- (4.8,-2.2) node[right] {Topology control};
+    \draw[axis] (-4.8,-2.2) -- (-4.8,2.4) node[above] {Real-world integration complexity};
+
+    \node[case, fill=blue!8] at (-3.0,1.4) {Government Data Integration\\high realism};
+    \node[case, fill=green!8] at (0.2,0.3) {Containerized Semantic Enrichment\\domain semantics};
+    \node[case, fill=orange!10] at (3.1,-0.9) {Climate Data Fusion\\controlled graph};
+
+    \node[label] at (-3.1,-2.8) {messy original\\workflow};
+    \node[label] at (3.2,-2.8) {controlled synthetic\\workflow};
+    \node[label, rotate=90] at (-5.55,1.0) {external systems, files, services, state};
+  \end{tikzpicture}
+  \caption{Position of the three running cases within the wider corpus design space.}
+  \label{fig:corpus-running-case-positioning}
+\end{figure}
+
+\section{Reference Artifacts}
+\label{sec:corpus-reference-artifacts}
+
+The experiments distinguish between source artifacts, reference artifacts, generated artifacts, and evaluation reports. This distinction is important because a generated workflow can be syntactically valid while still failing to preserve the intended pipeline meaning.
+
+For each running case, the thesis uses a manually reviewed reference package containing:
+
+\begin{enumerate}
+  \item a source-derived structured description of the pipeline;
+  \item a reference task/component list;
+  \item a reference dependency-edge list;
+  \item reference inputs, outputs, datasets, parameters, and integrations;
+  \item expected schedule, retry, and execution assumptions where available;
+  \item a reference PipeSpec document or annotation table;
+  \item a reference OPOS document or expected OPOS invariant table.
+\end{enumerate}
+
+For the 40-pipeline corpus, the reference package is lighter. It contains source-derived task counts, edge counts, topology family, integration types, data-artifact types, and expected representation fields. The detailed manually reviewed package is most important for the three running cases.
+
+\section{Experiment Families}
+\label{sec:corpus-experiment-families}
+
+Table~\ref{tab:corpus-experiment-families} shows how the corpus and running cases feed the later results chapters.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Experiment families supported by the corpus.}
+  \label{tab:corpus-experiment-families}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.20\textwidth}X}
+    \toprule
+    Experiment family & Main chapter & Corpus role \\
+    \midrule
+    Representation experiment & Chapter~\ref{ch:representation} & Three-case deep analysis plus 40-pipeline schema coverage. \\
+    Semantic validation mutation experiment & Chapter~\ref{ch:representation} and Chapter~\ref{ch:validation-execution-sustainability} & Controlled invalid variants of the three running cases. \\
+    OPOS portability experiment & Chapter~\ref{ch:representation} & Projection of common OPOS meaning into multiple target profiles. \\
+    Generation experiment & Chapter~\ref{ch:generation} & Comparison of text, notebook, and SemT enrichment routes. \\
+    Validation and execution experiment & Chapter~\ref{ch:validation-execution-sustainability} & Static checks, smoke checks, execution feedback, and failure analysis. \\
+    Sustainability-aware assessment & Chapter~\ref{ch:validation-execution-sustainability} & Static and runtime evidence about resource-sensitive design choices. \\
+    Cross-corpus design synthesis & Chapter~\ref{ch:framework} & Aggregate patterns used to derive design principles. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Result Artifact Inventory}
+\label{sec:corpus-result-artifacts}
+
+To keep the experiments reproducible, each experiment saves outputs in a predictable structure. The concrete directory layout can vary by implementation, but the artifact types remain stable.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Recommended result artifacts for corpus experiments.}
+  \label{tab:corpus-result-artifacts}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.28\textwidth}X}
+    \toprule
+    Artifact type & Purpose \\
+    \midrule
+    Reference annotation & Stores the expected tasks, edges, I/O, parameters, integrations, and domain operations. \\
+    Generated PipeSpec & Captures the design-facing representation produced from a source artifact or prompt. \\
+    Generated OPOS & Captures the canonical orchestration abstraction compiled from PipeSpec. \\
+    Validation report & Records schema validation, semantic validation, warnings, errors, and repair attempts. \\
+    Semantic diff report & Compares generated artifacts against the reference annotations. \\
+    Portability report & Records target-profile projection success and preservation of graph invariants. \\
+    Generation report & Records generated workflow artifacts, failure modes, and repair loops. \\
+    Execution report & Records runnable status, task status, outputs, duration, and runtime observations. \\
+    Sustainability report & Records static sustainability signals, energy estimates, emissions estimates, or runtime measurements. \\
+    Aggregate corpus table & Summarizes results across the 40-pipeline corpus. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Chapter Summary}
+\label{sec:corpus-summary}
+
+The corpus now has two jobs in the thesis. It supplies breadth through 40 pipelines and depth through the Government Data Integration, Containerized Semantic Enrichment, and Climate Data Fusion cases. With that evidence base fixed, the next methodological question is how language models can participate in the lifecycle without becoming the authority for pipeline meaning.

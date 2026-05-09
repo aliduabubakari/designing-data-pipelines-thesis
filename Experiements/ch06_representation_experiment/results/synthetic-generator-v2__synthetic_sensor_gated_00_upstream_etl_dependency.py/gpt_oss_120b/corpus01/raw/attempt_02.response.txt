@@ -1,0 +1,318 @@
+{
+  "pipespec_version": "1.0",
+  "metadata": {
+    "analysis_timestamp": "2024-10-07T12:00:00Z",
+    "source_file": "canonical_intent.md",
+    "llm_provider": "deepinfra",
+    "llm_model": "openai/gpt-oss-120b"
+  },
+  "pipeline_summary": {
+    "name": "executive_sales_dashboard",
+    "description": "Wait for an upstream daily sales aggregation workflow, then load its output and generate an executive dashboard.",
+    "flow_patterns": [
+      "dag"
+    ],
+    "task_executors": [
+      "python"
+    ],
+    "complexity": "medium"
+  },
+  "components": [
+    {
+      "id": "wait_for_sales_aggregation",
+      "name": "Wait for Sales Aggregation",
+      "category": "Sensor",
+      "description": "Wait for the upstream daily sales aggregation workflow to finish successfully.",
+      "executor_type": "python",
+      "executor_config": null,
+      "io_spec": [
+        {
+          "name": "external_workflow_completion",
+          "direction": "output",
+          "kind": "object",
+          "format": "json",
+          "connection_id": "external_workflow_conn"
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "description": "Entry point, no upstream dependencies",
+        "timeout_seconds": null
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      },
+      "concurrency": {
+        "supports_parallelism": false,
+        "supports_dynamic_mapping": false,
+        "map_over_param": null,
+        "max_parallel_instances": null
+      },
+      "connections": [
+        {
+          "id": "external_workflow_conn",
+          "type": "other",
+          "purpose": "Signal completion of upstream workflow"
+        }
+      ],
+      "datasets": {
+        "consumes": [],
+        "produces": [
+          "external_workflow_completion"
+        ]
+      }
+    },
+    {
+      "id": "load_sales_csv",
+      "name": "Load Sales CSV",
+      "category": "Extractor",
+      "description": "Load aggregated sales CSV data produced by the upstream workflow.",
+      "executor_type": "python",
+      "executor_config": null,
+      "io_spec": [
+        {
+          "name": "aggregated_sales_csv",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv",
+          "connection_id": null
+        },
+        {
+          "name": "validated_sales_data",
+          "direction": "output",
+          "kind": "table",
+          "format": "parquet",
+          "connection_id": null
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "description": "Runs after successful sensor",
+        "timeout_seconds": null
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      },
+      "concurrency": {
+        "supports_parallelism": false,
+        "supports_dynamic_mapping": false,
+        "map_over_param": null,
+        "max_parallel_instances": null
+      },
+      "connections": [],
+      "datasets": {
+        "consumes": [
+          "aggregated_sales_csv"
+        ],
+        "produces": [
+          "validated_sales_data"
+        ]
+      }
+    },
+    {
+      "id": "generate_dashboard",
+      "name": "Generate Dashboard",
+      "category": "Transformer",
+      "description": "Generate an executive dashboard from the validated sales data.",
+      "executor_type": "python",
+      "executor_config": null,
+      "io_spec": [
+        {
+          "name": "validated_sales_data",
+          "direction": "input",
+          "kind": "table",
+          "format": "parquet",
+          "connection_id": null
+        },
+        {
+          "name": "executive_dashboard",
+          "direction": "output",
+          "kind": "file",
+          "format": "pdf",
+          "connection_id": null
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "description": "Runs after CSV load",
+        "timeout_seconds": null
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      },
+      "concurrency": {
+        "supports_parallelism": false,
+        "supports_dynamic_mapping": false,
+        "map_over_param": null,
+        "max_parallel_instances": null
+      },
+      "connections": [],
+      "datasets": {
+        "consumes": [
+          "validated_sales_data"
+        ],
+        "produces": [
+          "executive_dashboard"
+        ]
+      }
+    }
+  ],
+  "flow_structure": {
+    "pattern": "dag",
+    "entry_points": [
+      "wait_for_sales_aggregation"
+    ],
+    "nodes": {
+      "wait_for_sales_aggregation": {
+        "kind": "Task",
+        "component_type_id": "wait_for_sales_aggregation",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "load_sales_csv"
+        ],
+        "branch_config": null,
+        "sensor_config": null,
+        "parallel_config": null
+      },
+      "load_sales_csv": {
+        "kind": "Task",
+        "component_type_id": "load_sales_csv",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "generate_dashboard"
+        ],
+        "branch_config": null,
+        "sensor_config": null,
+        "parallel_config": null
+      },
+      "generate_dashboard": {
+        "kind": "Task",
+        "component_type_id": "generate_dashboard",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [],
+        "branch_config": null,
+        "sensor_config": null,
+        "parallel_config": null
+      }
+    },
+    "edges": [
+      {
+        "from": "wait_for_sales_aggregation",
+        "to": "load_sales_csv",
+        "edge_type": "success",
+        "condition": null,
+        "metadata": {}
+      },
+      {
+        "from": "load_sales_csv",
+        "to": "generate_dashboard",
+        "edge_type": "success",
+        "condition": null,
+        "metadata": {}
+      }
+    ]
+  },
+  "parameters": {
+    "pipeline": {
+      "id": "synthetic-generator-v2__synthetic_sensor_gated_00_upstream_etl_dependency.py",
+      "name": "executive_sales_dashboard",
+      "purpose": "Wait for an upstream daily sales aggregation workflow, then load its output and generate an executive dashboard."
+    },
+    "schedule": {
+      "type": "cron",
+      "expression": "@daily",
+      "start_date": "2024-01-01",
+      "catchup": false
+    },
+    "execution": {
+      "model": "batch"
+    },
+    "components": {
+      "wait_for_sales_aggregation": {
+        "retries": 2,
+        "retry_delay_seconds": 300
+      },
+      "load_sales_csv": {
+        "retries": 2,
+        "retry_delay_seconds": 300
+      },
+      "generate_dashboard": {
+        "retries": 2,
+        "retry_delay_seconds": 300
+      }
+    },
+    "environment": {}
+  },
+  "integrations": {
+    "connections": [
+      {
+        "id": "external_workflow_conn",
+        "name": "External Workflow Completion Signal",
+        "type": "other",
+        "config": {
+          "description": "Signal indicating successful completion of the upstream daily_sales_aggregation workflow"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "wait_for_sales_aggregation"
+        ],
+        "direction": "input",
+        "rate_limit": null,
+        "datasets": null
+      }
+    ],
+    "data_lineage": {
+      "sources": [
+        {
+          "name": "daily_sales_aggregation",
+          "type": "workflow",
+          "description": "Upstream daily sales aggregation workflow producing aggregated_sales_csv"
+        }
+      ],
+      "sinks": [
+        {
+          "name": "executive_dashboard",
+          "type": "report",
+          "description": "Generated executive dashboard artifact"
+        }
+      ],
+      "intermediate_datasets": [
+        {
+          "name": "aggregated_sales_csv",
+          "type": "file",
+          "format": "csv"
+        },
+        {
+          "name": "validated_sales_data",
+          "type": "table",
+          "format": "parquet"
+        }
+      ]
+    }
+  },
+  "notes": [
+    "Protocol for interrogating the external workflow is unspecified; represented as a generic 'other' integration.",
+    "Dashboard publication or delivery destination is not specified.",
+    "Timezone, secrets, and resource settings are unknown."
+  ]
+}

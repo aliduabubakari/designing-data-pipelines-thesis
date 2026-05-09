@@ -1,0 +1,8 @@
+
+Generation completed (Non-reasoning).
+Pipeline:      canonical_intents
+Variant:       synthetic_docker_pipeline_01_intertwino
+Orchestrator:  dagster
+Tokens used:   17983
+Code file:     /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/stepfun-ai_Step-3.5-Flash/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00238/artifact.py
+Metadata file: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/stepfun-ai_Step-3.5-Flash/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00238/generation_metadata.json

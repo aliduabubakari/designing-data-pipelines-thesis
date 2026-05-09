@@ -1,0 +1,4 @@
+pipeline_id,run_id,task_f1,edge_f1,io_f1,integration_f1,task_precision,task_recall,edge_precision,edge_recall,io_precision,io_recall,integration_precision,integration_recall
+M4TTRX__data-eng-project__global_dag.py,run02,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000
+synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py,run04,1.0000,1.0000,0.8718,0.9091,1.0000,1.0000,1.0000,1.0000,1.0000,0.7727,1.0000,0.8333
+synthetic_docker_pipeline_01_intertwino,run01,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000

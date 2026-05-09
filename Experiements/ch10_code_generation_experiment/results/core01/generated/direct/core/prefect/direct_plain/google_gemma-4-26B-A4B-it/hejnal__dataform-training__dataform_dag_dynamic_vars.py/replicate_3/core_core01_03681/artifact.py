@@ -1,0 +1,127 @@
+from prefect import flow, task
+import time
+import logging
+
+# Configure logging
+logger = logging.getLogger(__name__)
+
+@task
+def parse_input_params(description_param: str, logical_date: str, git_commitish: str = "full-version"):
+    """
+    Parse input parameters and prepare compilation configuration.
+    """
+    logger.info(f"Parsing input params: description={description_param}, date={logical_date}, commitish={git_commitish}")
+    # In a real scenario, this would return a config object or dict
+    compilation_config = {
+        "description": description_param,
+        "logical_date": logical_date,
+        "git_commitish": git_commitish
+    }
+    return compilation_config
+
+@task
+def create_compilation_result(compilation_config: dict, project_id: str, region: str, repository_id: str):
+    """
+    Create Dataform compilation result with dynamic parameters.
+    """
+    logger.info(f"Creating compilation result in {project_id}/{region}/{repository_id} with config {compilation_config}")
+    # Mocking the creation of a compilation result name
+    compilation_result_name = f"compilation-{int(time.time())}"
+    return compilation_result_name
+
+@task
+def create_workflow_invocation(compilation_result_name: str, project_id: str, region: str, repository_id: str, asynchronous: bool, fully_refresh_incremental_tables_enabled: bool):
+    """
+    Create and trigger Dataform workflow invocation.
+    """
+    logger.info(f"Triggering workflow invocation for {compilation_result_name}. Async={asynchronous}, Full Refresh={fully_refresh_incremental_tables_enabled}")
+    # Mocking the creation of a workflow invocation name
+    workflow_invocation_name = f"invocation-{int(time.time())}"
+    return workflow_invocation_name
+
+@task
+def is_workflow_invocation_done(workflow_invocation_name: str, project_id: str, region: str, repository_id: str, expected_statuses: list):
+    """
+    Monitor Dataform workflow invocation completion status using a poll loop.
+    """
+    logger.info(f"Polling status for invocation: {workflow_invocation_name}")
+    
+    # Mocking the polling mechanism
+    # In production, this would call the Google Cloud Dataform API
+    statuses = ["RUNNING", "RUNNING", "SUCCEEDED"]
+    current_status = "RUNNING"
+    
+    for status in statuses:
+        current_status = status
+        logger.info(f"Current status of {workflow_invocation_name}: {current_status}")
+        if current_status in expected_statuses:
+            if current_status == "FAILED":
+                raise Exception(f"Workflow invocation {workflow_invocation_name} failed.")
+            logger.info(f"Workflow invocation {workflow_invocation_name} completed successfully.")
+            return True
+        time.sleep(1)  # Polling interval
+    
+    return False
+
+@flow(name="data-transformation-pipeline")
+def data_transformation_pipeline(description_param: str, logical_date: str):
+    """
+    Data transformation pipeline using Google Cloud Dataform for data processing.
+    
+    Note: This flow is designed for event-driven scheduling. 
+    To deploy, use `prefect deployment build` with an event trigger.
+    """
+    
+    # Constants derived from pipeline description
+    PROJECT_ID = "whejna-modelling-sandbox"
+    REGION = "europe-west3"
+    REPOSITORY_ID = "training-repo"
+    EXPECTED_STATUSES = ["SUCCEEDED", "FAILED"]
+
+    # 1. Start (Implicitly handled by flow entry)
+    
+    # 2. Parse Input Params
+    compilation_config = parse_input_params(
+        description_param=description_param,
+        logical_date=logical_date,
+        git_commitish="full-version"
+    )
+
+    # 3. Create Compilation Result
+    compilation_result_name = create_compilation_result(
+        compilation_config=compilation_config,
+        project_id=PROJECT_ID,
+        region=REGION,
+        repository_id=REPOSITORY_ID
+    )
+
+    # 4. Create Workflow Invocation
+    workflow_invocation_name = create_workflow_invocation(
+        compilation_result_name=compilation_result_name,
+        project_id=PROJECT_ID,
+        region=REGION,
+        repository_id=REPOSITORY_ID,
+        asynchronous=True,
+        fully_refresh_incremental_tables_enabled=True
+    )
+
+    # 5. Wait/Poll for completion
+    is_done = is_workflow_invocation_done(
+        workflow_invocation_name=workflow_invocation_name,
+        project_id=PROJECT_ID,
+        region=REGION,
+        repository_id=REPOSITORY_ID,
+        expected_statuses=EXPECTED_STATUSES
+    )
+
+    if is_done:
+        logger.info("Pipeline completed successfully.")
+    else:
+        logger.error("Pipeline failed to reach an expected status.")
+
+if __name__ == "__main__":
+    # Example execution
+    data_transformation_pipeline(
+        description_param="training-run",
+        logical_date="2023-10-27"
+    )

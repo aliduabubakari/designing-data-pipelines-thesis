@@ -1,0 +1,11 @@
+{
+  "artifact_type": "stub_ir",
+  "content": {
+    "component_count": 11,
+    "pipeline_id": "multi_region_ecommerce_analytics",
+    "runtime_style": "imperative",
+    "target": "dagster"
+  },
+  "status": "ok",
+  "target": "dagster"
+}

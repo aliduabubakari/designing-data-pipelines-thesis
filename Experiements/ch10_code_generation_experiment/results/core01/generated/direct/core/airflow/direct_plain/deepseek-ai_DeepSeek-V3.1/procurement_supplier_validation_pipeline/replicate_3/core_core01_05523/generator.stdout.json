@@ -1,0 +1,8 @@
+
+Generation completed (Non-reasoning).
+Pipeline:      canonical_intents
+Variant:       procurement_supplier_validation_pipeline
+Orchestrator:  airflow
+Tokens used:   1506
+Code file:     /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/airflow/direct_plain/deepseek-ai_DeepSeek-V3.1/procurement_supplier_validation_pipeline/replicate_3/core_core01_05523/artifact.py
+Metadata file: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/airflow/direct_plain/deepseek-ai_DeepSeek-V3.1/procurement_supplier_validation_pipeline/replicate_3/core_core01_05523/generation_metadata.json

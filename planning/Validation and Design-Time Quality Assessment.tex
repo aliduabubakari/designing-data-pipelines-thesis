@@ -1,0 +1,42 @@
+\chapter{Validation and Design-Time Quality Assessment}
+
+\section*{Chapter Goal}
+Explain how data pipelines can be evaluated before execution and why design-time quality assessment matters.
+
+\section*{Narrative Role}
+This chapter moves the toolbox from generation to scrutiny. It shows that effective design requires checking artifacts before they become expensive runtime liabilities.
+
+\section*{Core Claim}
+Validation is part of design. Pipelines should be assessed through schema checks, platform checks, static analyses, failure patterns, and workflow-aware quality gates before deployment.
+
+\section*{Detailed Section Plan}
+\subsection*{1. What Counts as Quality Before Execution}
+Define design-time quality dimensions such as structural correctness, platform compatibility, representation validity, and workflow-specific soundness.
+
+\subsection*{2. Schema and Semantic Validation}
+Discuss checks applied to formal representations and why these checks catch design flaws early.
+
+\subsection*{3. Orchestrator-Specific Compliance}
+Discuss import smoke tests, platform compliance, dry-run style checks, and other orchestrator-aware assessments.
+
+\subsection*{4. Failure Analysis}
+Use your failure-analysis work to categorize common pipeline defects. Explain how failure patterns reveal upstream weaknesses in descriptions, representations, or generation.
+
+\subsection*{5. Evaluation Tooling}
+Describe the role of tools such as \texttt{orcheval}. Present \texttt{orcheval} as the toolbox's validation and evaluation layer for generated workflow code. If OrchBench is used here, keep it selective and clearly tied to workflow-specific evaluation design.
+
+\subsection*{6. Design Implications}
+End with design lessons rather than only diagnostics. The chapter should explain how validation results inform better pipeline design.
+
+\section*{Running Examples in This Chapter}
+Run the three examples through the validation lens, highlighting both common and pipeline-specific issues.
+
+\section*{Material to Reuse}
+\begin{itemize}
+  \item failure-analysis paper
+  \item orcheval documentation and experiments
+  \item selected evaluation results where they directly support the design argument
+\end{itemize}
+
+\section*{Expected Output of the Chapter}
+The reader should understand that validation is not an external audit step, but an integral layer of the design lifecycle.

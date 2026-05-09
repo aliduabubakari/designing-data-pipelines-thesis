@@ -1,0 +1,345 @@
+{
+  "components": [
+    {
+      "category": "Custom",
+      "description": "Initialize the backup workflow.",
+      "executor_type": "custom",
+      "id": "start_backup_process",
+      "io_spec": [
+        {
+          "connection_id": null,
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "backup_strategy_branch"
+        }
+      ],
+      "name": "Start Backup Process"
+    },
+    {
+      "category": "Transformer",
+      "description": "Determine the day of week and choose the backup strategy.",
+      "executor_type": "python",
+      "id": "date_check_task",
+      "io_spec": [
+        {
+          "connection_id": null,
+          "direction": "input",
+          "format": "datetime",
+          "kind": "object",
+          "name": "execution_date"
+        },
+        {
+          "connection_id": null,
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "backup_strategy_branch"
+        }
+      ],
+      "name": "Date Check Task"
+    },
+    {
+      "category": "Extractor",
+      "connections": [
+        {
+          "id": "db_conn",
+          "purpose": "target database for backup",
+          "type": "database"
+        }
+      ],
+      "description": "Perform a full database backup.",
+      "executor_type": "bash",
+      "id": "full_backup_task",
+      "io_spec": [
+        {
+          "connection_id": null,
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "backup_strategy_branch"
+        },
+        {
+          "connection_id": null,
+          "direction": "output",
+          "format": "binary",
+          "kind": "file",
+          "name": "backup_file"
+        }
+      ],
+      "name": "Full Backup Task"
+    },
+    {
+      "category": "Extractor",
+      "connections": [
+        {
+          "id": "db_conn",
+          "purpose": "target database for backup",
+          "type": "database"
+        }
+      ],
+      "description": "Perform an incremental database backup.",
+      "executor_type": "bash",
+      "id": "incremental_backup_task",
+      "io_spec": [
+        {
+          "connection_id": null,
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "backup_strategy_branch"
+        },
+        {
+          "connection_id": null,
+          "direction": "output",
+          "format": "binary",
+          "kind": "file",
+          "name": "backup_file"
+        }
+      ],
+      "name": "Incremental Backup Task"
+    },
+    {
+      "category": "QualityCheck",
+      "description": "Verify backup integrity and completeness.",
+      "executor_type": "bash",
+      "id": "verify_backup_task",
+      "io_spec": [
+        {
+          "connection_id": null,
+          "direction": "input",
+          "format": "binary",
+          "kind": "file",
+          "name": "backup_file"
+        },
+        {
+          "connection_id": null,
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "verification_result"
+        }
+      ],
+      "name": "Verify Backup Task"
+    },
+    {
+      "category": "Notifier",
+      "description": "Finalize the backup workflow.",
+      "executor_type": "custom",
+      "id": "backup_complete",
+      "io_spec": [
+        {
+          "connection_id": null,
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "verification_result"
+        },
+        {
+          "connection_id": null,
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "completion_token"
+        }
+      ],
+      "name": "Backup Complete"
+    }
+  ],
+  "flow_structure": {
+    "edges": [
+      {
+        "edge_type": "success",
+        "from": "start_backup_process",
+        "to": "date_check_task"
+      },
+      {
+        "edge_type": "success",
+        "from": "date_check_task",
+        "to": "full_backup_task"
+      },
+      {
+        "edge_type": "success",
+        "from": "date_check_task",
+        "to": "incremental_backup_task"
+      },
+      {
+        "edge_type": "success",
+        "from": "full_backup_task",
+        "to": "verify_backup_task"
+      },
+      {
+        "edge_type": "success",
+        "from": "incremental_backup_task",
+        "to": "verify_backup_task"
+      },
+      {
+        "edge_type": "success",
+        "from": "verify_backup_task",
+        "to": "backup_complete"
+      }
+    ],
+    "entry_points": [
+      "start_backup_process"
+    ],
+    "nodes": {
+      "backup_complete": {
+        "component_type_id": "backup_complete",
+        "kind": "Task",
+        "next_nodes": [],
+        "upstream_policy": {
+          "timeout_seconds": null,
+          "type": "all_success"
+        }
+      },
+      "date_check_task": {
+        "component_type_id": "date_check_task",
+        "kind": "Task",
+        "next_nodes": [
+          "full_backup_task",
+          "incremental_backup_task"
+        ],
+        "upstream_policy": {
+          "timeout_seconds": null,
+          "type": "all_success"
+        }
+      },
+      "full_backup_task": {
+        "component_type_id": "full_backup_task",
+        "kind": "Task",
+        "next_nodes": [
+          "verify_backup_task"
+        ],
+        "upstream_policy": {
+          "timeout_seconds": null,
+          "type": "all_success"
+        }
+      },
+      "incremental_backup_task": {
+        "component_type_id": "incremental_backup_task",
+        "kind": "Task",
+        "next_nodes": [
+          "verify_backup_task"
+        ],
+        "upstream_policy": {
+          "timeout_seconds": null,
+          "type": "all_success"
+        }
+      },
+      "start_backup_process": {
+        "component_type_id": "start_backup_process",
+        "kind": "Task",
+        "next_nodes": [
+          "date_check_task"
+        ],
+        "upstream_policy": {
+          "timeout_seconds": null,
+          "type": "all_success"
+        }
+      },
+      "verify_backup_task": {
+        "component_type_id": "verify_backup_task",
+        "kind": "Task",
+        "next_nodes": [
+          "backup_complete"
+        ],
+        "upstream_policy": {
+          "timeout_seconds": null,
+          "type": "one_success"
+        }
+      }
+    },
+    "pattern": "dag"
+  },
+  "integrations": {
+    "connections": [
+      {
+        "authentication": {
+          "type": "unknown"
+        },
+        "config": {
+          "database": "protected_db",
+          "host": "db.example.com",
+          "port": 5432
+        },
+        "direction": "output",
+        "id": "db_conn",
+        "name": "Protected Database",
+        "type": "database",
+        "used_by_components": [
+          "full_backup_task",
+          "incremental_backup_task"
+        ]
+      }
+    ],
+    "data_lineage": {
+      "intermediate_datasets": [],
+      "sinks": [],
+      "sources": []
+    }
+  },
+  "metadata": {
+    "analysis_timestamp": "2024-11-04T12:00:00Z",
+    "llm_model": "gpt-4",
+    "llm_provider": "openai",
+    "source_file": "canonical_intent.md"
+  },
+  "parameters": {
+    "components": {},
+    "environment": {},
+    "execution": {
+      "model": {
+        "constraints": null,
+        "default": "batch",
+        "description": "Model",
+        "required": false,
+        "type": "string"
+      }
+    },
+    "pipeline": {},
+    "schedule": {
+      "catchup": {
+        "constraints": null,
+        "default": false,
+        "description": "Catchup",
+        "required": false,
+        "type": "boolean"
+      },
+      "expression": {
+        "constraints": null,
+        "default": "@daily",
+        "description": "Expression",
+        "required": false,
+        "type": "string"
+      },
+      "start_date": {
+        "constraints": null,
+        "default": "2024-01-01",
+        "description": "Start date",
+        "required": false,
+        "type": "datetime"
+      },
+      "type": {
+        "constraints": null,
+        "default": "cron",
+        "description": "Type",
+        "required": false,
+        "type": "string"
+      }
+    }
+  },
+  "pipeline_summary": {
+    "complexity": "medium",
+    "description": "Determine whether to run a full or incremental database backup, verify the resulting backup, and finalize the maintenance workflow.",
+    "flow_patterns": [
+      "dag"
+    ],
+    "name": "backup_strategy_selector",
+    "task_executors": [
+      "python",
+      "bash",
+      "custom"
+    ]
+  },
+  "pipespec_version": "1.0"
+}

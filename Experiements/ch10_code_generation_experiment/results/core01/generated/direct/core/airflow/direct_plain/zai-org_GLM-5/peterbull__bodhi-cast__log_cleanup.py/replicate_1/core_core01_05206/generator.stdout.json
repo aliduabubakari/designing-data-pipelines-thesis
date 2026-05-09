@@ -1,0 +1,8 @@
+
+Generation completed (Non-reasoning).
+Pipeline:      canonical_intents
+Variant:       peterbull__bodhi-cast__log_cleanup.py
+Orchestrator:  airflow
+Tokens used:   5400
+Code file:     /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/airflow/direct_plain/zai-org_GLM-5/peterbull__bodhi-cast__log_cleanup.py/replicate_1/core_core01_05206/artifact.py
+Metadata file: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/airflow/direct_plain/zai-org_GLM-5/peterbull__bodhi-cast__log_cleanup.py/replicate_1/core_core01_05206/generation_metadata.json

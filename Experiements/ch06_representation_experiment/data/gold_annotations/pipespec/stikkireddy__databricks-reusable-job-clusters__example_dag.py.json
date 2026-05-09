@@ -1,0 +1,430 @@
+{
+  "components": [
+    {
+      "category": "Custom",
+      "executor_type": "custom",
+      "id": "start_task",
+      "io_spec": [
+        {
+          "connection_id": null,
+          "direction": "input",
+          "format": "unknown",
+          "kind": "file",
+          "name": "unknown_input",
+          "path_pattern": null
+        }
+      ],
+      "name": "Start Task",
+      "retry_policy": {
+        "delay_seconds": 0,
+        "exponential_backoff": false,
+        "max_attempts": 1,
+        "retry_on": []
+      },
+      "upstream_policy": {
+        "description": "Initial task, no upstream dependencies.",
+        "type": "all_success"
+      }
+    },
+    {
+      "category": "Extractor",
+      "executor_type": "docker",
+      "id": "spark_jar_task",
+      "io_spec": [
+        {
+          "connection_id": "databricks_conn",
+          "direction": "input",
+          "format": "notebook",
+          "kind": "file",
+          "name": "notebook",
+          "path_pattern": "/Users/sri.tikkireddy@databricks.com/workflow-mirroring/helloworld"
+        }
+      ],
+      "name": "Spark Jar Task",
+      "retry_policy": {
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "max_attempts": 2,
+        "retry_on": [
+          "failure"
+        ]
+      },
+      "upstream_policy": {
+        "description": "Runs after start_task succeeds.",
+        "type": "all_success"
+      }
+    },
+    {
+      "category": "Custom",
+      "executor_type": "custom",
+      "id": "dummy_task_1",
+      "io_spec": [
+        {
+          "connection_id": null,
+          "direction": "input",
+          "format": "unknown",
+          "kind": "file",
+          "name": "unknown_input",
+          "path_pattern": null
+        }
+      ],
+      "name": "Dummy Task 1",
+      "retry_policy": {
+        "delay_seconds": 0,
+        "exponential_backoff": false,
+        "max_attempts": 1,
+        "retry_on": []
+      },
+      "upstream_policy": {
+        "description": "Runs after spark_jar_task succeeds.",
+        "type": "all_success"
+      }
+    },
+    {
+      "category": "Custom",
+      "executor_type": "python",
+      "id": "branch_task",
+      "io_spec": [
+        {
+          "connection_id": null,
+          "direction": "input",
+          "format": "unknown",
+          "kind": "file",
+          "name": "unknown_input",
+          "path_pattern": null
+        }
+      ],
+      "name": "Branch Task",
+      "retry_policy": {
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "max_attempts": 2,
+        "retry_on": [
+          "failure"
+        ]
+      },
+      "upstream_policy": {
+        "description": "Runs after dummy_task_1 succeeds.",
+        "type": "all_success"
+      }
+    },
+    {
+      "category": "Custom",
+      "executor_type": "custom",
+      "id": "dummy_task_3",
+      "io_spec": [
+        {
+          "connection_id": null,
+          "direction": "input",
+          "format": "unknown",
+          "kind": "file",
+          "name": "unknown_input",
+          "path_pattern": null
+        }
+      ],
+      "name": "Dummy Task 3",
+      "retry_policy": {
+        "delay_seconds": 0,
+        "exponential_backoff": false,
+        "max_attempts": 1,
+        "retry_on": []
+      },
+      "upstream_policy": {
+        "description": "Runs after branch_task takes alternative path.",
+        "type": "all_success"
+      }
+    },
+    {
+      "category": "Extractor",
+      "executor_type": "docker",
+      "id": "spark_jar_task_2",
+      "io_spec": [
+        {
+          "connection_id": "databricks_conn",
+          "direction": "input",
+          "format": "notebook",
+          "kind": "file",
+          "name": "notebook",
+          "path_pattern": "/Users/sri.tikkireddy@databricks.com/workflow-mirroring/helloworld"
+        }
+      ],
+      "name": "Spark Jar Task 2",
+      "retry_policy": {
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "max_attempts": 2,
+        "retry_on": [
+          "failure"
+        ]
+      },
+      "upstream_policy": {
+        "description": "Runs after branch_task selects this branch.",
+        "type": "all_success"
+      }
+    },
+    {
+      "category": "Custom",
+      "executor_type": "custom",
+      "id": "dummy_task_2",
+      "io_spec": [
+        {
+          "connection_id": null,
+          "direction": "input",
+          "format": "unknown",
+          "kind": "file",
+          "name": "unknown_input",
+          "path_pattern": null
+        }
+      ],
+      "name": "Dummy Task 2",
+      "retry_policy": {
+        "delay_seconds": 0,
+        "exponential_backoff": false,
+        "max_attempts": 1,
+        "retry_on": []
+      },
+      "upstream_policy": {
+        "description": "Runs after spark_jar_task_2 succeeds.",
+        "type": "all_success"
+      }
+    },
+    {
+      "category": "Custom",
+      "executor_type": "custom",
+      "id": "end_task",
+      "io_spec": [
+        {
+          "connection_id": null,
+          "direction": "input",
+          "format": "unknown",
+          "kind": "file",
+          "name": "unknown_input",
+          "path_pattern": null
+        }
+      ],
+      "name": "End Task",
+      "retry_policy": {
+        "delay_seconds": 0,
+        "exponential_backoff": false,
+        "max_attempts": 1,
+        "retry_on": []
+      },
+      "upstream_policy": {
+        "description": "Runs after dummy_task_2 or dummy_task_3 succeeds.",
+        "type": "all_success"
+      }
+    }
+  ],
+  "flow_structure": {
+    "edges": [
+      {
+        "edge_type": "success",
+        "from": "start_task",
+        "to": "spark_jar_task"
+      },
+      {
+        "edge_type": "success",
+        "from": "spark_jar_task",
+        "to": "dummy_task_1"
+      },
+      {
+        "edge_type": "success",
+        "from": "dummy_task_1",
+        "to": "branch_task"
+      },
+      {
+        "edge_type": "success",
+        "from": "branch_task",
+        "to": "dummy_task_3"
+      },
+      {
+        "edge_type": "success",
+        "from": "branch_task",
+        "to": "spark_jar_task_2"
+      },
+      {
+        "edge_type": "success",
+        "from": "spark_jar_task_2",
+        "to": "dummy_task_2"
+      },
+      {
+        "edge_type": "success",
+        "from": "dummy_task_2",
+        "to": "end_task"
+      },
+      {
+        "edge_type": "success",
+        "from": "dummy_task_3",
+        "to": "end_task"
+      }
+    ],
+    "entry_points": [
+      "start_task"
+    ],
+    "nodes": {
+      "branch_task": {
+        "component_type_id": "branch_task",
+        "kind": "Task",
+        "next_nodes": [
+          "dummy_task_3",
+          "spark_jar_task_2"
+        ],
+        "upstream_policy": {
+          "timeout_seconds": null,
+          "type": "all_success"
+        }
+      },
+      "dummy_task_1": {
+        "component_type_id": "dummy_task_1",
+        "kind": "Task",
+        "next_nodes": [
+          "branch_task"
+        ],
+        "upstream_policy": {
+          "timeout_seconds": null,
+          "type": "all_success"
+        }
+      },
+      "dummy_task_2": {
+        "component_type_id": "dummy_task_2",
+        "kind": "Task",
+        "next_nodes": [
+          "end_task"
+        ],
+        "upstream_policy": {
+          "timeout_seconds": null,
+          "type": "all_success"
+        }
+      },
+      "dummy_task_3": {
+        "component_type_id": "dummy_task_3",
+        "kind": "Task",
+        "next_nodes": [
+          "end_task"
+        ],
+        "upstream_policy": {
+          "timeout_seconds": null,
+          "type": "all_success"
+        }
+      },
+      "end_task": {
+        "component_type_id": "end_task",
+        "kind": "Task",
+        "next_nodes": [],
+        "upstream_policy": {
+          "timeout_seconds": null,
+          "type": "all_success"
+        }
+      },
+      "spark_jar_task": {
+        "component_type_id": "spark_jar_task",
+        "kind": "Task",
+        "next_nodes": [
+          "dummy_task_1"
+        ],
+        "upstream_policy": {
+          "timeout_seconds": null,
+          "type": "all_success"
+        }
+      },
+      "spark_jar_task_2": {
+        "component_type_id": "spark_jar_task_2",
+        "kind": "Task",
+        "next_nodes": [
+          "dummy_task_2"
+        ],
+        "upstream_policy": {
+          "timeout_seconds": null,
+          "type": "all_success"
+        }
+      },
+      "start_task": {
+        "component_type_id": "start_task",
+        "kind": "Task",
+        "next_nodes": [
+          "spark_jar_task"
+        ],
+        "upstream_policy": {
+          "timeout_seconds": null,
+          "type": "all_success"
+        }
+      }
+    },
+    "pattern": "dag"
+  },
+  "integrations": {
+    "connections": [
+      {
+        "authentication": {
+          "type": "none"
+        },
+        "config": {
+          "base_url": "https://adb-<workspace-id>.azuredatabricks.net",
+          "workspace": "databricks_default"
+        },
+        "direction": "input",
+        "id": "databricks_conn",
+        "name": "Databricks API",
+        "type": "api",
+        "used_by_components": [
+          "spark_jar_task",
+          "spark_jar_task_2"
+        ]
+      }
+    ],
+    "data_lineage": {
+      "intermediate_datasets": [],
+      "sinks": [],
+      "sources": []
+    }
+  },
+  "metadata": {
+    "analysis_timestamp": "2024-10-07T12:00:00Z",
+    "llm_model": "openai/gpt-4o",
+    "llm_provider": "deepinfra",
+    "source_file": "canonical_intent.md"
+  },
+  "parameters": {
+    "components": {},
+    "environment": {},
+    "execution": {
+      "model": {
+        "constraints": null,
+        "default": "batch",
+        "description": "Model",
+        "required": false,
+        "type": "string"
+      }
+    },
+    "pipeline": {},
+    "schedule": {
+      "start_date": {
+        "constraints": null,
+        "default": "2023-06-06",
+        "description": "Start date",
+        "required": false,
+        "type": "datetime"
+      },
+      "type": {
+        "constraints": null,
+        "default": "manual",
+        "description": "Type",
+        "required": false,
+        "type": "string"
+      }
+    }
+  },
+  "pipeline_summary": {
+    "complexity": "medium",
+    "description": "Databricks notebook execution workflow with reusable cluster configuration and conditional branching.",
+    "flow_patterns": [
+      "dag"
+    ],
+    "name": "test_dbx_aws_dag_reuse",
+    "task_executors": [
+      "docker",
+      "python"
+    ]
+  },
+  "pipespec_version": "1.0"
+}

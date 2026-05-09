@@ -1,0 +1,399 @@
+{
+  "schema_version": "2.0.0",
+  "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/google_gemma-4-26B-A4B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00061/artifact.py",
+  "orchestrator": "dagster",
+  "evaluation_timestamp": "2026-04-30T22:06:58.701791",
+  "alpha": 0.5,
+  "yaml_valid": true,
+  "static_analysis": {
+    "evaluation_type": "enhanced_static_analysis",
+    "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/google_gemma-4-26B-A4B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00061/artifact.py",
+    "orchestrator": "unknown",
+    "timestamp": "2026-04-30T22:06:58.207894",
+    "metadata": {
+      "SAT": 0.0,
+      "error": "Syntax error at line 1490: '(' was never closed"
+    },
+    "gates_passed": true,
+    "gate_checks": [],
+    "scores": {
+      "correctness": {
+        "name": "correctness",
+        "raw_score": 0.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {},
+        "issues": [
+          {
+            "severity": "critical",
+            "category": "syntax",
+            "message": "Syntax error: '(' was never closed",
+            "line": 1490,
+            "tool": null,
+            "details": {}
+          }
+        ]
+      },
+      "code_quality": {
+        "name": "code_quality",
+        "raw_score": 0.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {},
+        "issues": []
+      },
+      "best_practices": {
+        "name": "best_practices",
+        "raw_score": 0.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {},
+        "issues": []
+      },
+      "maintainability": {
+        "name": "maintainability",
+        "raw_score": 0.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {},
+        "issues": []
+      },
+      "robustness": {
+        "name": "robustness",
+        "raw_score": 0.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {},
+        "issues": []
+      },
+      "SAT": {
+        "name": "SAT",
+        "raw_score": 0.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "aggregation": "unweighted_mean"
+        },
+        "issues": [
+          {
+            "severity": "critical",
+            "category": "syntax",
+            "message": "Syntax error: '(' was never closed",
+            "line": 1490,
+            "tool": null,
+            "details": {}
+          }
+        ]
+      }
+    },
+    "issues": [
+      {
+        "severity": "critical",
+        "category": "syntax",
+        "message": "Syntax error: '(' was never closed",
+        "line": 1490,
+        "tool": null,
+        "details": {}
+      },
+      {
+        "severity": "critical",
+        "category": "syntax",
+        "message": "Syntax error: '(' was never closed",
+        "line": 1490,
+        "tool": null,
+        "details": {}
+      }
+    ],
+    "issue_summary": {
+      "total": 2,
+      "critical": 2,
+      "major": 0,
+      "minor": 0,
+      "info": 0
+    },
+    "overall_score": 0.0
+  },
+  "import_smoke": {
+    "evaluation_type": "import_smoke_test",
+    "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/google_gemma-4-26B-A4B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00061/artifact.py",
+    "orchestrator": "dagster",
+    "timestamp": "2026-04-30T22:06:58.272421",
+    "ok": false,
+    "stages": {
+      "compile_ok": false,
+      "import_exec_ok": false
+    },
+    "metadata": {
+      "python": "/Users/abubakarialidu/spec-matters/.venv-dagster-eval/bin/python",
+      "python_version": "3.10.13",
+      "smoke_env_flag": "PIPELINE_SMOKE_TEST=1",
+      "carbon_tracking_requested": false,
+      "carbon_scale_factor": 1.0
+    },
+    "error": {
+      "stage": "compile",
+      "error_type": "PyCompileError",
+      "message": "  File \"/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/google_gemma-4-26B-A4B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00061/artifact.py\", line 1490\n    @op(retries=1\n       ^\nSyntaxError: '(' was never closed\n",
+      "traceback": "Traceback (most recent call last):\n  File \"/Users/abubakarialidu/.pyenv/versions/3.10.13/lib/python3.10/py_compile.py\", line 144, in compile\n    code = loader.source_to_code(source_bytes, dfile or file,\n  File \"<frozen importlib._bootstrap_external>\", line 947, in source_to_code\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/google_gemma-4-26B-A4B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00061/artifact.py\", line 1490\n    @op(retries=1\n       ^\nSyntaxError: '(' was never closed\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/Users/abubakarialidu/orcheval/src/orcheval/import_smoke_test_cli.py\", line 137, in main\n    py_compile.compile(str(file_path), doraise=True)\n  File \"/Users/abubakarialidu/.pyenv/versions/3.10.13/lib/python3.10/py_compile.py\", line 150, in compile\n    raise py_exc\npy_compile.PyCompileError:   File \"/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/google_gemma-4-26B-A4B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00061/artifact.py\", line 1490\n    @op(retries=1\n       ^\nSyntaxError: '(' was never closed\n\n"
+    },
+    "_subprocess": {
+      "cmd": [
+        "/Users/abubakarialidu/spec-matters/.venv-dagster-eval/bin/python",
+        "-m",
+        "orcheval.import_smoke_test_cli",
+        "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/google_gemma-4-26B-A4B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00061/artifact.py",
+        "--orchestrator",
+        "dagster",
+        "--out",
+        "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/google_gemma-4-26B-A4B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00061/orcheval_reports/artifact.py.smoke_dagster.json",
+        "--carbon-measure-power-secs",
+        "1",
+        "--carbon-scale-factor",
+        "1.0"
+      ],
+      "module_name": "orcheval.import_smoke_test_cli",
+      "script_path": null,
+      "cwd": "/Users/abubakarialidu/orcheval",
+      "returncode": 0,
+      "timed_out": false,
+      "stdout_tail": "",
+      "stderr_tail": ""
+    }
+  },
+  "platform_compliance": {
+    "evaluation_type": "platform_compliance",
+    "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/google_gemma-4-26B-A4B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00061/artifact.py",
+    "orchestrator": "dagster",
+    "timestamp": "2026-04-30T22:06:58.629998",
+    "metadata": {
+      "error": "Syntax error at line 1490: '(' was never closed",
+      "warnings": [],
+      "PCT": 0.0,
+      "platform_gate_passed": false,
+      "Passed": false
+    },
+    "gates_passed": false,
+    "gate_checks": [
+      {
+        "name": "syntax_valid",
+        "passed": false,
+        "message": "Syntax error at line 1490: '(' was never closed",
+        "is_critical": true,
+        "details": {}
+      }
+    ],
+    "scores": {
+      "loadability": {
+        "name": "loadability",
+        "raw_score": 0.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {},
+        "issues": []
+      },
+      "structure_validity": {
+        "name": "structure_validity",
+        "raw_score": 0.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {},
+        "issues": []
+      },
+      "configuration_validity": {
+        "name": "configuration_validity",
+        "raw_score": 0.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {},
+        "issues": []
+      },
+      "task_validity": {
+        "name": "task_validity",
+        "raw_score": 0.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {},
+        "issues": []
+      },
+      "executability": {
+        "name": "executability",
+        "raw_score": 0.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {},
+        "issues": []
+      }
+    },
+    "issues": [],
+    "_subprocess": {
+      "cmd": [
+        "/Users/abubakarialidu/spec-matters/.venv-dagster-eval/bin/python",
+        "-m",
+        "orcheval.platform_compliance.pct_cli",
+        "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/google_gemma-4-26B-A4B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00061/artifact.py",
+        "--orchestrator",
+        "dagster",
+        "--out",
+        "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/google_gemma-4-26B-A4B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00061/orcheval_reports/artifact.py.pct_dagster.json",
+        "--knowledge-pack-mode",
+        "legacy",
+        "--orchestrator-version",
+        "1.8"
+      ],
+      "module_name": "orcheval.platform_compliance.pct_cli",
+      "script_path": null,
+      "cwd": "/Users/abubakarialidu/orcheval",
+      "returncode": 0,
+      "timed_out": false,
+      "stdout_tail": "Wrote: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/google_gemma-4-26B-A4B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00061/orcheval_reports/artifact.py.pct_dagster.json\n",
+      "stderr_tail": "INFO - Running PCT (penalty-free) for dagster: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/google_gemma-4-26B-A4B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00061/artifact.py\n"
+    },
+    "issue_summary": {
+      "total": 0,
+      "critical": 0,
+      "major": 0,
+      "minor": 0,
+      "info": 0
+    },
+    "overall_score": 0.0
+  },
+  "energy_evaluation": null,
+  "semantic_analysis": null,
+  "error_events": [
+    {
+      "source": "import_smoke",
+      "stage": "compile",
+      "error_type": "PyCompileError",
+      "missing_module": null,
+      "message": "  File \"/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/google_gemma-4-26B-A4B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00061/artifact.py\", line 1490\n    @op(retries=1\n       ^\nSyntaxError: '(' was never closed\n"
+    },
+    {
+      "source": "pct_gate",
+      "stage": "syntax_valid",
+      "error_type": "GateFailed",
+      "message": "Syntax error at line 1490: '(' was never closed"
+    }
+  ],
+  "warnings": [],
+  "summary": {
+    "static_score": 0.0,
+    "compliance_score": 0.0,
+    "combined_score": 0.0,
+    "platform_gate_passed": false,
+    "import_smoke_ok": false,
+    "execution_gate_passed": false,
+    "passed": false,
+    "passed_executable": false,
+    "issues": {
+      "total": 2,
+      "critical": 2,
+      "major": 0,
+      "minor": 0,
+      "info": 0
+    },
+    "import_smoke_error_type": "PyCompileError",
+    "import_smoke_missing_module": null,
+    "semantic_fidelity_oracle": null,
+    "semantic_fidelity_variant": null,
+    "semantic_issues": {
+      "total": 0,
+      "critical": 0,
+      "major": 0,
+      "minor": 0,
+      "info": 0
+    },
+    "energy_mode_used": null,
+    "energy_data_source": null,
+    "warnings_count": 0
+  },
+  "metadata": {
+    "evaluation_context": {
+      "target_orchestrator": "dagster",
+      "detected_orchestrator": "unknown",
+      "orchestrator_source": "explicit_argument",
+      "orchestrator_version": "1.8",
+      "controller_python": "/Users/abubakarialidu/.pyenv/versions/3.12.3/bin/python3",
+      "controller_python_version": "3.12.3",
+      "repo_root": "/Users/abubakarialidu/orcheval",
+      "artifacts_dir": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/google_gemma-4-26B-A4B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00061/orcheval_reports",
+      "pct_mode": "subprocess",
+      "dry_run_ephemeral_venv": false,
+      "dry_run_env": {
+        "enabled": false
+      },
+      "energy_requested": false,
+      "knowledge_pack_mode": "legacy",
+      "knowledge_pack": null,
+      "knowledge_pack_version": null,
+      "energy_mode_selected": "auto",
+      "energy_runtime_max_rows": 500,
+      "energy_runtime_max_tasks": 25,
+      "energy_runtime_timeout_s": 120,
+      "energy_seed": 1729,
+      "energy_execution_adapter": "representative",
+      "llm_provider": null,
+      "llm_model": null
+    }
+  },
+  "run_context": {
+    "pipeline_id": "canonical_intents",
+    "variant_stem": "M4TTRX__data-eng-project__global_dag.py",
+    "class_id": "M4TTRX",
+    "class_name": "_data-eng-project__global_dag.py",
+    "orchestrator": "dagster",
+    "provider": "deepinfra",
+    "model_key": "selected",
+    "model_name": "google/gemma-4-26B-A4B-it",
+    "generation_mode": "non_reasoning",
+    "prompt_sha256": "1df59d985389f82cb2ce835aa4cfba67f4a020b1c09f28c3f11d06ef5f212c44",
+    "strategy": "non_reasoning"
+  },
+  "generation": {
+    "token_usage_summary": {
+      "gen_input_tokens": 3854,
+      "gen_output_tokens": 16384,
+      "gen_total_tokens": 20238
+    },
+    "generation_metadata": {
+      "run_type": "non_reasoning",
+      "timestamp": "2026-04-30T11:55:26.337861",
+      "input_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/M4TTRX__data-eng-project__global_dag.py.md",
+      "pipeline_id": "canonical_intents",
+      "class_id": "M4TTRX",
+      "class_name": "_data-eng-project__global_dag.py",
+      "variant_stem": "M4TTRX__data-eng-project__global_dag.py",
+      "orchestrator": "dagster",
+      "model_info": {
+        "provider": "deepinfra",
+        "model_key": "selected",
+        "model_name": "google/gemma-4-26B-A4B-it",
+        "input_price_per_mtok": null,
+        "output_price_per_mtok": null,
+        "cached_input_price_per_mtok": null
+      },
+      "token_usage": {
+        "input_tokens": 3854,
+        "output_tokens": 16384,
+        "token_count_source": "provider_usage",
+        "token_count_quality": "exact",
+        "token_count_method": "response.usage.prompt_tokens_completion_tokens"
+      },
+      "prompt_sha256": "1df59d985389f82cb2ce835aa4cfba67f4a020b1c09f28c3f11d06ef5f212c44",
+      "prompt_chars": 12255,
+      "docker_based_detected": false,
+      "resolved_output_dir": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/google_gemma-4-26B-A4B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00061",
+      "resolved_output_filename": "artifact.py"
+    }
+  }
+}

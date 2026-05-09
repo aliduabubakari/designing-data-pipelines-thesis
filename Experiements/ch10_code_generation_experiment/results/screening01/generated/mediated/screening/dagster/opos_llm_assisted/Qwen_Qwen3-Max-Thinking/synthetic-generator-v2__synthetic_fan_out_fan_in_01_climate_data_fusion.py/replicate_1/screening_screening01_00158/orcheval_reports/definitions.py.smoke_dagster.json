@@ -1,0 +1,47 @@
+{
+  "evaluation_type": "import_smoke_test",
+  "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/dagster/opos_llm_assisted/Qwen_Qwen3-Max-Thinking/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00158/definitions.py",
+  "orchestrator": "dagster",
+  "timestamp": "2026-05-03T04:56:31.063508",
+  "ok": false,
+  "stages": {
+    "compile_ok": true,
+    "import_exec_ok": false
+  },
+  "metadata": {
+    "python": "/Users/abubakarialidu/spec-matters/.venv-dagster-eval/bin/python",
+    "python_version": "3.10.13",
+    "smoke_env_flag": "PIPELINE_SMOKE_TEST=1",
+    "carbon_tracking_requested": false,
+    "carbon_scale_factor": 1.0
+  },
+  "error": {
+    "stage": "import_exec",
+    "error_type": "ParameterCheckError",
+    "message": "Param \"retry_policy\" is not a RetryPolicy. Got {'max_retries': 2, 'delay': 300} which is type <class 'dict'>.",
+    "traceback": "Traceback (most recent call last):\n  File \"/Users/abubakarialidu/orcheval/src/orcheval/import_smoke_test_cli.py\", line 169, in main\n    spec.loader.exec_module(module)\n  File \"<frozen importlib._bootstrap_external>\", line 883, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/dagster/opos_llm_assisted/Qwen_Qwen3-Max-Thinking/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00158/definitions.py\", line 6, in <module>\n    def download_bom():\n  File \"/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster/_core/definitions/decorators/op_decorator.py\", line 123, in __call__\n    op_def = OpDefinition.dagster_internal_init(\n  File \"/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster/_core/definitions/op_definition.py\", line 213, in dagster_internal_init\n    return OpDefinition(\n  File \"/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster/_core/decorator_utils.py\", line 198, in wrapped_with_pre_call_fn\n    return fn(*args, **kwargs)\n  File \"/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster/_core/definitions/op_definition.py\", line 179, in __init__\n    self._retry_policy = check.opt_inst_param(retry_policy, \"retry_policy\", RetryPolicy)\n  File \"/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster_shared/check/functions.py\", line 694, in opt_inst_param\n    raise _param_type_mismatch_exception(obj, ttype, param_name, additional_message)\ndagster_shared.check.functions.ParameterCheckError: Param \"retry_policy\" is not a RetryPolicy. Got {'max_retries': 2, 'delay': 300} which is type <class 'dict'>.\n"
+  },
+  "_subprocess": {
+    "cmd": [
+      "/Users/abubakarialidu/spec-matters/.venv-dagster-eval/bin/python",
+      "-m",
+      "orcheval.import_smoke_test_cli",
+      "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/dagster/opos_llm_assisted/Qwen_Qwen3-Max-Thinking/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00158/definitions.py",
+      "--orchestrator",
+      "dagster",
+      "--out",
+      "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/dagster/opos_llm_assisted/Qwen_Qwen3-Max-Thinking/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00158/orcheval_reports/definitions.py.smoke_dagster.json",
+      "--carbon-measure-power-secs",
+      "1",
+      "--carbon-scale-factor",
+      "1.0"
+    ],
+    "module_name": "orcheval.import_smoke_test_cli",
+    "script_path": null,
+    "cwd": "/Users/abubakarialidu/orcheval",
+    "returncode": 0,
+    "timed_out": false,
+    "stdout_tail": "",
+    "stderr_tail": ""
+  }
+}

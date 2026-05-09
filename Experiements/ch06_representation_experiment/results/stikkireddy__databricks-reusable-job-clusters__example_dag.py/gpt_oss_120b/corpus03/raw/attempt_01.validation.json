@@ -1,0 +1,14 @@
+{
+  "ok": false,
+  "normalized_for_validation": true,
+  "errors": [
+    "/components/1/upstream_policy/description: None is not of type 'string'",
+    "/components/2/upstream_policy/description: None is not of type 'string'",
+    "/components/3/upstream_policy/description: None is not of type 'string'",
+    "/components/4/upstream_policy/description: None is not of type 'string'",
+    "/components/5/upstream_policy/description: None is not of type 'string'",
+    "/components/6/upstream_policy/description: None is not of type 'string'",
+    "/components/7/upstream_policy/description: None is not of type 'string'"
+  ],
+  "warnings": []
+}

@@ -1,0 +1,13 @@
+source_type,complexity_label,count,group_total,pct_within_source
+Original,Simple,4,15,26.7
+Original,Moderate,5,15,33.3
+Original,Complex,2,15,13.3
+Original,Very complex,4,15,26.7
+Synthetic,Simple,1,25,4.0
+Synthetic,Moderate,10,25,40.0
+Synthetic,Complex,10,25,40.0
+Synthetic,Very complex,4,25,16.0
+All,Simple,5,40,12.5
+All,Moderate,15,40,37.5
+All,Complex,12,40,30.0
+All,Very complex,8,40,20.0

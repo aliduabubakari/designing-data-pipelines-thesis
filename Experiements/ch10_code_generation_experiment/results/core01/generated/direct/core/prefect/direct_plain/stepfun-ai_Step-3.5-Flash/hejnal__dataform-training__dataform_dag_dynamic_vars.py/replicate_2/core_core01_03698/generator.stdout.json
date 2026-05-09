@@ -1,0 +1,8 @@
+
+Generation completed (Non-reasoning).
+Pipeline:      canonical_intents
+Variant:       hejnal__dataform-training__dataform_dag_dynamic_vars.py
+Orchestrator:  prefect
+Tokens used:   6186
+Code file:     /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/prefect/direct_plain/stepfun-ai_Step-3.5-Flash/hejnal__dataform-training__dataform_dag_dynamic_vars.py/replicate_2/core_core01_03698/artifact.py
+Metadata file: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/prefect/direct_plain/stepfun-ai_Step-3.5-Flash/hejnal__dataform-training__dataform_dag_dynamic_vars.py/replicate_2/core_core01_03698/generation_metadata.json

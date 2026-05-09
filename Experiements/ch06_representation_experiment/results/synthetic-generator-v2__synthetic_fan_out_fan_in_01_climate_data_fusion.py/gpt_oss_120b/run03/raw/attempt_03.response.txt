@@ -1,0 +1,388 @@
+{
+  "pipespec_version": "1.0",
+  "metadata": {
+    "analysis_timestamp": "2024-10-01T12:00:00Z",
+    "source_file": "canonical_intent.md",
+    "llm_provider": "openai",
+    "llm_model": "gpt-4"
+  },
+  "pipeline_summary": {
+    "name": "climate_data_fusion_pipeline",
+    "description": "Download weather-station data from five meteorological agencies, normalize each source independently, and merge the normalized outputs into one unified climate dataset.",
+    "flow_patterns": [
+      "dag"
+    ],
+    "task_executors": [
+      "python"
+    ],
+    "complexity": "medium"
+  },
+  "components": [
+    {
+      "id": "download_noaa",
+      "name": "Download NOAA Data",
+      "category": "Extractor",
+      "description": "Download NOAA weather-station CSV data via FTP.",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "noaa_data.csv",
+          "direction": "output",
+          "kind": "file",
+          "format": "csv",
+          "path_pattern": "noaa_data.csv",
+          "connection_id": "noaa_ftp"
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "timeout_seconds": null
+      },
+      "retry_policy": {
+        "max_attempts": 3,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      },
+      "connections": [
+        {
+          "id": "noaa_ftp",
+          "type": "filesystem",
+          "purpose": "source FTP download"
+        }
+      ]
+    },
+    {
+      "id": "download_ecmwf",
+      "name": "Download ECMWF Data",
+      "category": "Extractor",
+      "description": "Download ECMWF weather-station CSV data via HTTP API.",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "ecmwf_data.csv",
+          "direction": "output",
+          "kind": "file",
+          "format": "csv",
+          "path_pattern": "ecmwf_data.csv",
+          "connection_id": "ecmwf_api"
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "timeout_seconds": null
+      },
+      "retry_policy": {
+        "max_attempts": 3,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      },
+      "connections": [
+        {
+          "id": "ecmwf_api",
+          "type": "api",
+          "purpose": "source HTTP API"
+        }
+      ]
+    },
+    {
+      "id": "download_jma",
+      "name": "Download JMA Data",
+      "category": "Extractor",
+      "description": "Download JMA weather-station CSV data via HTTP API.",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "jma_data.csv",
+          "direction": "output",
+          "kind": "file",
+          "format": "csv",
+          "path_pattern": "jma_data.csv",
+          "connection_id": "jma_api"
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "timeout_seconds": null
+      },
+      "retry_policy": {
+        "max_attempts": 3,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      },
+      "connections": [
+        {
+          "id": "jma_api",
+          "type": "api",
+          "purpose": "source HTTP API"
+        }
+      ]
+    },
+    {
+      "id": "download_metoffice",
+      "name": "Download MetOffice Data",
+      "category": "Extractor",
+      "description": "Download MetOffice weather-station CSV data via HTTP API.",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "metoffice_data.csv",
+          "direction": "output",
+          "kind": "file",
+          "format": "csv",
+          "path_pattern": "metoffice_data.csv",
+          "connection_id": "metoffice_api"
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "timeout_seconds": null
+      },
+      "retry_policy": {
+        "max_attempts": 3,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      },
+      "connections": [
+        {
+          "id": "metoffice_api",
+          "type": "api",
+          "purpose": "source HTTP API"
+        }
+      ]
+    },
+    {
+      "id": "download_bom",
+      "name": "Download BOM Data",
+      "category": "Extractor",
+      "description": "Download BOM weather-station CSV data via HTTP API.",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "bom_data.csv",
+          "direction": "output",
+          "kind": "file",
+          "format": "csv",
+          "path_pattern": "bom_data.csv",
+          "connection_id": "bom_api"
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "timeout_seconds": null
+      },
+      "retry_policy": {
+        "max_attempts": 3,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      },
+      "connections": [
+        {
+          "id": "bom_api",
+          "type": "api",
+          "purpose": "source HTTP API"
+        }
+      ]
+    },
+    {
+      "id": "normalize_noaa",
+      "name": "Normalize NOAA Data",
+      "category": "Transformer",
+      "description": "Normalize NOAA data into the shared target format.",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "noaa_data.csv",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv",
+          "path_pattern": "noaa_data.csv",
+          "connection_id": null
+        },
+        {
+          "name": "normalized_noaa_data.csv",
+          "direction": "output",
+          "kind": "file",
+          "format": "csv",
+          "path_pattern": "normalized_noaa_data.csv",
+          "connection_id": null
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "timeout_seconds": null
+      },
+      "retry_policy": {
+        "max_attempts": 3,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      }
+    },
+    {
+      "id": "normalize_ecmwf",
+      "name": "Normalize ECMWF Data",
+      "category": "Transformer",
+      "description": "Normalize ECMWF data into the shared target format.",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "ecmwf_data.csv",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv",
+          "path_pattern": "ecmwf_data.csv",
+          "connection_id": null
+        },
+        {
+          "name": "normalized_ecmwf_data.csv",
+          "direction": "output",
+          "kind": "file",
+          "format": "csv",
+          "path_pattern": "normalized_ecmwf_data.csv",
+          "connection_id": null
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "timeout_seconds": null
+      },
+      "retry_policy": {
+        "max_attempts": 3,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      }
+    },
+    {
+      "id": "normalize_jma",
+      "name": "Normalize JMA Data",
+      "category": "Transformer",
+      "description": "Normalize JMA data into the shared target format.",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "jma_data.csv",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv",
+          "path_pattern": "jma_data.csv",
+          "connection_id": null
+        },
+        {
+          "name": "normalized_jma_data.csv",
+          "direction": "output",
+          "kind": "file",
+          "format": "csv",
+          "path_pattern": "normalized_jma_data.csv",
+          "connection_id": null
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "timeout_seconds": null
+      },
+      "retry_policy": {
+        "max_attempts": 3,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      }
+    },
+    {
+      "id": "normalize_metoffice",
+      "name": "Normalize MetOffice Data",
+      "category": "Transformer",
+      "description": "Normalize MetOffice data into the shared target format.",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "metoffice_data.csv",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv",
+          "path_pattern": "metoffice_data.csv",
+          "connection_id": null
+        },
+        {
+          "name": "normalized_metoffice_data.csv",
+          "direction": "output",
+          "kind": "file",
+          "format": "csv",
+          "path_pattern": "normalized_metoffice_data.csv",
+          "connection_id": null
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "timeout_seconds": null
+      },
+      "retry_policy": {
+        "max_attempts": 3,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      }
+    },
+    {
+      "id": "normalize_bom",
+      "name": "Normalize BOM Data",
+      "category": "Transformer",
+      "description": "Normalize BOM data into the shared target format.",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "bom_data.csv",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv",
+          "path_pattern": "bom_data.csv",
+          "connection_id": null
+        },
+        {
+          "name": "normalized_bom_data.csv",
+          "direction": "output",
+          "kind": "file",
+          "format": "csv",
+          "path_pattern": "normalized_bom_data.csv",
+          "connection_id": null
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "timeout_seconds": null
+      },
+      "retry_policy": {
+        "max_attempts": 3,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      }
+    },
+    {
+      "id": "merge_climate_data",
+      "name": "Merge Climate Data",
+      "category": "Loader",
+      "description": "Merge the normalized climate datasets into one unified output.",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "normalized_noaa_data.csv",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv",
+          "path_pattern": "normalized_noaa_data.csv",
+          "connection_id": null
+        },
+        {
+          "name": "normalized_ecmwf_data.csv",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv",
+          "path_pattern": "normalized_ecmwf_data.csv",
+          "connection_id": null
+        },

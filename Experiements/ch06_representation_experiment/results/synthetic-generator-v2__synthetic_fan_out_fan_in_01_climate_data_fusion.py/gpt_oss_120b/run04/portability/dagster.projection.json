@@ -1,0 +1,11 @@
+{
+  "artifact_type": "stub_ir",
+  "content": {
+    "component_count": 11,
+    "pipeline_id": "climate_data_fusion_pipeline",
+    "runtime_style": "imperative",
+    "target": "dagster"
+  },
+  "status": "ok",
+  "target": "dagster"
+}

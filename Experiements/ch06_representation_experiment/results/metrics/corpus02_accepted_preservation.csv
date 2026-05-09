@@ -1,0 +1,11 @@
+pipeline_id,run_id,task_f1,edge_f1,io_f1,integration_f1,task_precision,task_recall,edge_precision,edge_recall,io_precision,io_recall,integration_precision,integration_recall
+6587093polakornming__RiskAlertPM25__airvisual_pipeline_by_lat_long_review.py,corpus02,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000
+6587093polakornming__RiskAlertPM25__mahidol_aqi_report_pipeline_alert.py,corpus02,1.0000,0.0000,1.0000,1.0000,1.0000,1.0000,0.0000,0.0000,1.0000,1.0000,1.0000,1.0000
+de_001_text_processing_keyword_extraction_from_documents,corpus02,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000
+medical_facility_accessibility_pipeline,corpus02,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000
+procurement_supplier_validation_pipeline,corpus02,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000
+synthetic-generator-v2__synthetic_branch_merge_02_backup_strategy_selector.py,corpus02,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000
+synthetic-generator-v2__synthetic_branch_merge_05_content_moderation_pipeline.py,corpus02,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000
+synthetic-generator-v2__synthetic_fan_out_fan_in_03_retail_inventory_reconciliation.py,corpus02,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000
+synthetic-generator-v2__synthetic_fan_out_fan_in_06_financial_portfolio_rebalancing.py,corpus02,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000
+synthetic-generator-v2__synthetic_sensor_gated_03_ftp_drop_zone_monitor.py,corpus02,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000

@@ -1,0 +1,205 @@
+{
+  "pipespec_version": "1.0",
+  "metadata": {
+    "analysis_timestamp": "2024-10-30T12:00:00Z",
+    "source_file": "canonical_intent.md",
+    "llm_provider": "unknown",
+    "llm_model": "unknown"
+  },
+  "pipeline_summary": {
+    "name": "magento_graphql_customer",
+    "description": "Creates a Magento customer, generates authentication token, and retrieves customer information using GraphQL operations",
+    "flow_patterns": [
+      "sequential"
+    ],
+    "task_executors": [
+      "http"
+    ],
+    "complexity": "medium"
+  },
+  "components": [
+    {
+      "id": "create_customer",
+      "name": "Create Customer",
+      "category": "Loader",
+      "executor_type": "http",
+      "io_spec": [
+        {
+          "name": "customer_email",
+          "direction": "output",
+          "kind": "api",
+          "format": "json",
+          "connection_id": "magento_default"
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "description": "Runs as first task",
+        "timeout_seconds": null
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      }
+    },
+    {
+      "id": "generate_customer_token",
+      "name": "Generate Customer Token",
+      "category": "Extractor",
+      "executor_type": "http",
+      "io_spec": [
+        {
+          "name": "customer_email",
+          "direction": "input",
+          "kind": "api",
+          "format": "json",
+          "connection_id": "magento_default"
+        },
+        {
+          "name": "customer_token",
+          "direction": "output",
+          "kind": "api",
+          "format": "json",
+          "connection_id": "magento_default"
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "description": "Runs after create_customer succeeds",
+        "timeout_seconds": null
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      }
+    },
+    {
+      "id": "get_customer_info",
+      "name": "Get Customer Info",
+      "category": "Extractor",
+      "executor_type": "http",
+      "io_spec": [
+        {
+          "name": "customer_token",
+          "direction": "input",
+          "kind": "api",
+          "format": "json",
+          "connection_id": "magento_default"
+        },
+        {
+          "name": "customer_info",
+          "direction": "output",
+          "kind": "api",
+          "format": "json",
+          "connection_id": "magento_default"
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "description": "Runs after generate_customer_token succeeds",
+        "timeout_seconds": null
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      }
+    }
+  ],
+  "flow_structure": {
+    "pattern": "sequential",
+    "entry_points": [
+      "create_customer"
+    ],
+    "nodes": {
+      "create_customer": {
+        "kind": "Task",
+        "component_type_id": "create_customer",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "generate_customer_token"
+        ]
+      },
+      "generate_customer_token": {
+        "kind": "Task",
+        "component_type_id": "generate_customer_token",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "get_customer_info"
+        ]
+      },
+      "get_customer_info": {
+        "kind": "Task",
+        "component_type_id": "get_customer_info",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": []
+      }
+    },
+    "edges": [
+      {
+        "from": "create_customer",
+        "to": "generate_customer_token",
+        "edge_type": "success"
+      },
+      {
+        "from": "generate_customer_token",
+        "to": "get_customer_info",
+        "edge_type": "success"
+      }
+    ]
+  },
+  "parameters": {
+    "pipeline": {
+      "id": "sivajik34__magento-airflow__magento_customer_graphql.py",
+      "business_domain": "e-commerce"
+    },
+    "schedule": {
+      "type": "manual",
+      "start_date": "2024-08-22",
+      "catchup": false
+    },
+    "execution": {
+      "model": "batch"
+    },
+    "components": {},
+    "environment": {}
+  },
+  "integrations": {
+    "connections": [
+      {
+        "id": "magento_default",
+        "name": "Magento GraphQL API",
+        "type": "api",
+        "config": {},
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "create_customer",
+          "generate_customer_token",
+          "get_customer_info"
+        ],
+        "direction": "input"
+      }
+    ],
+    "data_lineage": {
+      "sources": [],
+      "sinks": [],
+      "intermediate_datasets": []
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "run_type": "opos_llm_assisted",
+  "timestamp": "2026-04-30T05:49:40.191796+00:00",
+  "input_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/opos/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py.json",
+  "pipeline_id": "synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py",
+  "orchestrator": "dagster",
+  "target_version": "1.8",
+  "model_info": {
+    "provider": "deepinfra",
+    "model_name": "google/gemma-4-31B-it",
+    "model_key": "google/gemma-4-31B-it"
+  },
+  "resolved_output_dir": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/dagster/opos_llm_assisted/google_gemma-4-31B-it/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00160",
+  "resolved_output_filename": "",
+  "code_file": ".",
+  "strategy": "opos_llm_assisted"
+}

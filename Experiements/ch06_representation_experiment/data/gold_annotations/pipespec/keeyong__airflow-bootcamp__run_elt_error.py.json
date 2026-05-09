@@ -1,0 +1,135 @@
+{
+  "components": [
+    {
+      "category": "Transformer",
+      "executor_type": "python",
+      "id": "runCTAS_mau_summary",
+      "io_spec": [
+        {
+          "connection_id": "snowflake_conn",
+          "direction": "input",
+          "format": "sql",
+          "kind": "table",
+          "name": "raw_data_session_timestamp"
+        },
+        {
+          "connection_id": "snowflake_conn",
+          "direction": "input",
+          "format": "sql",
+          "kind": "table",
+          "name": "raw_data_user_session_channel"
+        },
+        {
+          "connection_id": "snowflake_conn",
+          "direction": "output",
+          "format": "sql",
+          "kind": "table",
+          "name": "analytics_mau_summary"
+        }
+      ],
+      "name": "Run CTAS MAU Summary"
+    }
+  ],
+  "flow_structure": {
+    "edges": [],
+    "entry_points": [
+      "runCTAS_mau_summary"
+    ],
+    "nodes": {
+      "runCTAS_mau_summary": {
+        "component_type_id": "runCTAS_mau_summary",
+        "kind": "Task",
+        "next_nodes": [],
+        "upstream_policy": {
+          "timeout_seconds": null,
+          "type": "all_success"
+        }
+      }
+    },
+    "pattern": "sequential"
+  },
+  "integrations": {
+    "connections": [
+      {
+        "authentication": {
+          "type": "none"
+        },
+        "config": {},
+        "direction": "input",
+        "id": "snowflake_conn",
+        "name": "Snowflake",
+        "type": "database",
+        "used_by_components": [
+          "runCTAS_mau_summary"
+        ]
+      }
+    ],
+    "data_lineage": {
+      "intermediate_datasets": [],
+      "sinks": [],
+      "sources": []
+    }
+  },
+  "metadata": {
+    "analysis_timestamp": "2025-09-01T00:00:00Z",
+    "llm_model": "openai/gpt-oss-120b",
+    "llm_provider": "deepinfra",
+    "source_file": "canonical_intent.md"
+  },
+  "parameters": {
+    "components": {},
+    "environment": {},
+    "execution": {
+      "model": {
+        "constraints": null,
+        "default": "batch",
+        "description": "Model",
+        "required": false,
+        "type": "string"
+      }
+    },
+    "pipeline": {},
+    "schedule": {
+      "catchup": {
+        "constraints": null,
+        "default": false,
+        "description": "Catchup",
+        "required": false,
+        "type": "boolean"
+      },
+      "expression": {
+        "constraints": null,
+        "default": "@daily",
+        "description": "Expression",
+        "required": false,
+        "type": "string"
+      },
+      "start_date": {
+        "constraints": null,
+        "default": "2025-01-10",
+        "description": "Start date",
+        "required": false,
+        "type": "datetime"
+      },
+      "type": {
+        "constraints": null,
+        "default": "cron",
+        "description": "Type",
+        "required": false,
+        "type": "string"
+      }
+    }
+  },
+  "pipeline_summary": {
+    "complexity": "low",
+    "description": "Builds ELT tables using SQL CTAS with Snowflake, validates data, and sends Slack alerts on failures",
+    "flow_patterns": [
+      "sequential"
+    ],
+    "name": "RunELT_Alert",
+    "task_executors": [
+      "python"
+    ]
+  },
+  "pipespec_version": "1.0"
+}

@@ -1,0 +1,237 @@
+{
+  "components": [
+    {
+      "category": "Extractor",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "analyze_transactions",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "csv",
+          "integration_id": "fs_conn",
+          "kind": "file",
+          "name": "transaction_batch"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Analyze Transactions",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "risk_score"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Transformer",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "route_transaction",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "risk_score"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Route Transaction",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "routing_decision"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Transformer",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "route_to_auto_approve",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "routing_decision"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Route to Auto Approve",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "auto_approval_status"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Transformer",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "route_to_manual_review",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "routing_decision"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Route to Manual Review",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "manual_review_status"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Notifier",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "send_notification",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "manual_review_status"
+        },
+        {
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "auto_approval_status"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Send Notification",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "processing_complete_notification"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    }
+  ],
+  "description": "Process a daily transaction batch, compute risk scores, route transactions by risk decision, and converge both routes into a final notification step.",
+  "flow": {
+    "edges": [
+      {
+        "edge_type": "success",
+        "from": "analyze_transactions",
+        "to": "route_transaction"
+      },
+      {
+        "edge_type": "success",
+        "from": "route_to_auto_approve",
+        "to": "send_notification"
+      },
+      {
+        "edge_type": "success",
+        "from": "route_to_manual_review",
+        "to": "send_notification"
+      },
+      {
+        "edge_type": "success",
+        "from": "route_transaction",
+        "to": "route_to_auto_approve"
+      },
+      {
+        "edge_type": "success",
+        "from": "route_transaction",
+        "to": "route_to_manual_review"
+      }
+    ],
+    "entry_points": [
+      "analyze_transactions"
+    ],
+    "pattern": "dag"
+  },
+  "integrations": [
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "base_path": "/data/transactions",
+      "direction": "input",
+      "id": "fs_conn",
+      "name": "Filesystem Connection",
+      "type": "filesystem",
+      "used_by_components": [
+        "analyze_transactions"
+      ]
+    }
+  ],
+  "metadata": {
+    "complexity": "medium",
+    "created": "2024-11-04",
+    "domain": "general",
+    "generator": "llm",
+    "llm_model": "gpt-4",
+    "name": "fraud_detection_triage",
+    "owner": "unknown"
+  },
+  "opos_version": "1.0",
+  "pipeline_id": "fraud_detection_triage",
+  "provenance": {
+    "generated_at": "2024-11-04T12:00:00Z",
+    "generator_id": "openai",
+    "generator_version": "gpt-4",
+    "original_name": "fraud_detection_triage",
+    "source_file": "canonical_intent.md",
+    "source_type": "step1_json"
+  },
+  "schedule": {
+    "enabled": false
+  }
+}

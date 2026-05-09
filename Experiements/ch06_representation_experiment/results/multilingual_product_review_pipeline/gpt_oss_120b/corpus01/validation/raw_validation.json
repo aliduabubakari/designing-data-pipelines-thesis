@@ -1,0 +1,32 @@
+{
+  "report_version": "1.0",
+  "tool": "pipespec-validator",
+  "generated_at": "2026-04-26T20:15:33.002904Z",
+  "pipespec_schema_version": "1.0",
+  "pipespec_schema_id": "https://raw.githubusercontent.com/<org>/pipespec/main/schema/pipespec_schema_v1.json",
+  "source_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/multilingual_product_review_pipeline/gpt_oss_120b/corpus01/raw/generated.pipespec.json",
+  "ok": true,
+  "summary": {
+    "error_count": 0,
+    "warning_count": 0,
+    "hint_count": 0,
+    "llm_escalation_needed": false
+  },
+  "errors": [],
+  "warnings": [],
+  "hints": [],
+  "fix_actions": [],
+  "autofix_rounds": 1,
+  "post_autofix": {
+    "ok": true,
+    "summary": {
+      "error_count": 0,
+      "warning_count": 0,
+      "hint_count": 0,
+      "llm_escalation_needed": false
+    },
+    "errors": [],
+    "warnings": [],
+    "hints": []
+  }
+}

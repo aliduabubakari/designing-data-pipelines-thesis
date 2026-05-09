@@ -1,0 +1,11 @@
+{
+  "artifact_type": "stub_ir",
+  "content": {
+    "component_count": 6,
+    "pipeline_id": "supply_chain_shipment_etl",
+    "runtime_style": "imperative",
+    "target": "airflow"
+  },
+  "status": "ok",
+  "target": "airflow"
+}

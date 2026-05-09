@@ -1,0 +1,42 @@
+{
+  "evaluation_type": "import_smoke_test",
+  "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/mediated/core/airflow/opos_template/Qwen_Qwen3.6-35B-A3B/6587093polakornming__RiskAlertPM25__airvisual_pipeline_by_lat_long_review.py/replicate_1/core_core01_00055/pipeline.py",
+  "orchestrator": "airflow",
+  "timestamp": "2026-04-30T00:02:37.649062",
+  "ok": true,
+  "stages": {
+    "compile_ok": true,
+    "import_exec_ok": true
+  },
+  "metadata": {
+    "python": "/Users/abubakarialidu/spec-matters/.venv-airflow-eval/bin/python",
+    "python_version": "3.10.13",
+    "smoke_env_flag": "PIPELINE_SMOKE_TEST=1",
+    "carbon_tracking_requested": false,
+    "carbon_scale_factor": 1.0
+  },
+  "error": null,
+  "_subprocess": {
+    "cmd": [
+      "/Users/abubakarialidu/spec-matters/.venv-airflow-eval/bin/python",
+      "-m",
+      "orcheval.import_smoke_test_cli",
+      "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/mediated/core/airflow/opos_template/Qwen_Qwen3.6-35B-A3B/6587093polakornming__RiskAlertPM25__airvisual_pipeline_by_lat_long_review.py/replicate_1/core_core01_00055/pipeline.py",
+      "--orchestrator",
+      "airflow",
+      "--out",
+      "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/mediated/core/airflow/opos_template/Qwen_Qwen3.6-35B-A3B/6587093polakornming__RiskAlertPM25__airvisual_pipeline_by_lat_long_review.py/replicate_1/core_core01_00055/orcheval_reports/pipeline.py.smoke_airflow.json",
+      "--carbon-measure-power-secs",
+      "1",
+      "--carbon-scale-factor",
+      "1.0"
+    ],
+    "module_name": "orcheval.import_smoke_test_cli",
+    "script_path": null,
+    "cwd": "/Users/abubakarialidu/orcheval",
+    "returncode": 0,
+    "timed_out": false,
+    "stdout_tail": "",
+    "stderr_tail": "WARNING:root:OSError while attempting to symlink the latest log directory\n"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "ok": false,
+  "errors": [
+    "/components/0/io_spec/0/name: 'claims.csv' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/1/io_spec/0/name: 'providers.csv' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/3/io_spec/1/name: 'healthcare_analytics.claims_fact' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/3/io_spec/2/name: 'healthcare_analytics.providers_dim' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/parameters/environment/notes: 'Specific warehouse and BI product details unknown; timezone, secrets, and resource settings unknown.' is not of type 'object'",
+    "/parameters/execution/model: 'batch' is not of type 'object'",
+    "/parameters/schedule/catchup: False is not of type 'object'",
+    "/parameters/schedule/expression: '@daily' is not of type 'object'",
+    "/parameters/schedule/type: 'cron' is not of type 'object'"
+  ],
+  "warnings": []
+}

@@ -1,0 +1,33 @@
+{
+  "ok": false,
+  "errors": [
+    "/parameters/execution/default_retry_policy: 'default' is a required property",
+    "/parameters/execution/default_retry_policy: 'description' is a required property",
+    "/parameters/execution/default_retry_policy: 'required' is a required property",
+    "/parameters/execution/default_retry_policy: 'type' is a required property",
+    "/parameters/execution/default_retry_policy: Additional properties are not allowed ('retries', 'retry_delay_seconds' were unexpected)",
+    "/parameters/pipeline/execution_model: 'batch' is not of type 'object'",
+    "/parameters/pipeline/id: 'synthetic-generator-v2__synthetic_branch_merge_03_regulatory_report_router.py' is not of type 'object'",
+    "/parameters/schedule/catchup: 'default' is a required property",
+    "/parameters/schedule/catchup: 'description' is a required property",
+    "/parameters/schedule/catchup: 'required' is a required property",
+    "/parameters/schedule/catchup: 'type' is a required property",
+    "/parameters/schedule/catchup: Additional properties are not allowed ('value' was unexpected)",
+    "/parameters/schedule/expression: 'default' is a required property",
+    "/parameters/schedule/expression: 'description' is a required property",
+    "/parameters/schedule/expression: 'required' is a required property",
+    "/parameters/schedule/expression: 'type' is a required property",
+    "/parameters/schedule/expression: Additional properties are not allowed ('value' was unexpected)",
+    "/parameters/schedule/start_date: 'default' is a required property",
+    "/parameters/schedule/start_date: 'description' is a required property",
+    "/parameters/schedule/start_date: 'required' is a required property",
+    "/parameters/schedule/start_date: 'type' is a required property",
+    "/parameters/schedule/start_date: Additional properties are not allowed ('value' was unexpected)",
+    "/parameters/schedule/type: 'default' is a required property",
+    "/parameters/schedule/type: 'description' is a required property",
+    "/parameters/schedule/type: 'required' is a required property",
+    "/parameters/schedule/type: 'type' is a required property",
+    "/parameters/schedule/type: Additional properties are not allowed ('value' was unexpected)"
+  ],
+  "warnings": []
+}

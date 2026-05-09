@@ -1,0 +1,8 @@
+
+Generation completed (Non-reasoning).
+Pipeline:      canonical_intents
+Variant:       M4TTRX__data-eng-project__global_dag.py
+Orchestrator:  prefect
+Tokens used:   5999
+Code file:     /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/Qwen_Qwen3-Max-Thinking/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00032/artifact.py
+Metadata file: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/Qwen_Qwen3-Max-Thinking/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00032/generation_metadata.json

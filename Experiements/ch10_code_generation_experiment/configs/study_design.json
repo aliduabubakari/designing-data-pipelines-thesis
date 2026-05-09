@@ -1,0 +1,31 @@
+{
+  "screening": {
+    "pipeline_scope": "pilots",
+    "targets": ["airflow", "prefect", "dagster"],
+    "methods": ["direct_plain", "opos_llm_assisted"],
+    "replicates": 1,
+    "model_selector": "all_screening_eligible"
+  },
+  "core": {
+    "pipeline_scope": "all40",
+    "targets": ["airflow", "prefect", "dagster"],
+    "methods": ["direct_plain", "direct_taxonomy_guided", "opos_template", "opos_llm_assisted"],
+    "replicates": 3,
+    "model_selector": "stratified_core_subset"
+  },
+  "portability_extension": {
+    "pipeline_scope": "all40",
+    "targets": ["kestra"],
+    "methods": ["opos_template", "opos_llm_assisted"],
+    "replicates": 3,
+    "model_selector": "stratified_core_subset"
+  },
+  "selection_policy": {
+    "families": ["qwen", "gemma", "deepseek", "glm", "step", "llama", "mistral"],
+    "tiers": ["small", "medium", "large", "frontier"],
+    "prefer_one_dense_and_one_moe_per_family": true,
+    "max_models_per_family": 2,
+    "max_total_core_models": 12
+  }
+}
+

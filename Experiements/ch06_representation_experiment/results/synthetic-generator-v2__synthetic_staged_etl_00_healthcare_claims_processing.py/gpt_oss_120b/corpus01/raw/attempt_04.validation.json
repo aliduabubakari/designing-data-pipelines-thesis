@@ -1,0 +1,8 @@
+{
+  "ok": false,
+  "errors": [
+    "/: Additional properties are not allowed ('notes' was unexpected)",
+    "/parameters/execution/model: Additional properties are not allowed ('enum' was unexpected)"
+  ],
+  "warnings": []
+}

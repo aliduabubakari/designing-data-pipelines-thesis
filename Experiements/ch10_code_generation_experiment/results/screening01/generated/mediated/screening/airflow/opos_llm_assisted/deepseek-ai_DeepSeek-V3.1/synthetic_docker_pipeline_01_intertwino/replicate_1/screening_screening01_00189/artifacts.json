@@ -1,0 +1,19 @@
+{
+  "checksums": {
+    "pipeline.py": "88fc50bb478d00f5348792a4421d490142e76925a561a5c8ef5852937a93327b"
+  },
+  "effective_target_version": "2.8",
+  "entrypoint": "pipeline.py",
+  "files": [
+    "pipeline.py"
+  ],
+  "kb_backfill_job_id": null,
+  "kb_context_source": "disabled_by_flag",
+  "kb_context_target_version": "2.8",
+  "kb_pack_id": null,
+  "mode": "llm-assisted",
+  "pipeline_id": "pipeline_execution_dag",
+  "requested_target_version": "2.8",
+  "target": "airflow",
+  "target_version": "2.8"
+}

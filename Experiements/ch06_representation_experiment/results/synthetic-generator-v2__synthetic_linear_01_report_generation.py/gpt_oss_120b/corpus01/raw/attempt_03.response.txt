@@ -1,0 +1,425 @@
+{
+  "pipespec_version": "1.0",
+  "metadata": {
+    "analysis_timestamp": "2024-11-01T12:00:00Z",
+    "source_file": "canonical_intent.md",
+    "llm_provider": "openai",
+    "llm_model": "gpt-4o"
+  },
+  "pipeline_summary": {
+    "name": "daily_sales_report",
+    "description": "Linear reporting pipeline generating daily sales CSV, PDF chart, and emailing to management.",
+    "flow_patterns": [
+      "sequential"
+    ],
+    "task_executors": [
+      "sql",
+      "python",
+      "email"
+    ],
+    "complexity": "low"
+  },
+  "components": [
+    {
+      "id": "query_sales_data",
+      "name": "Query Sales Data",
+      "category": "Extractor",
+      "description": "Query the daily sales data from PostgreSQL.",
+      "executor_type": "sql",
+      "executor_config": null,
+      "io_spec": [
+        {
+          "name": "sales",
+          "direction": "input",
+          "kind": "table",
+          "format": "sql",
+          "connection_id": "postgres_default"
+        },
+        {
+          "name": "daily_sales_query_results",
+          "direction": "output",
+          "kind": "table",
+          "format": "json",
+          "connection_id": null
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "description": null,
+        "timeout_seconds": null
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      },
+      "concurrency": {
+        "supports_parallelism": false,
+        "supports_dynamic_mapping": false,
+        "map_over_param": null,
+        "max_parallel_instances": null
+      },
+      "connections": [
+        {
+          "id": "postgres_default",
+          "type": "database",
+          "purpose": "source database"
+        }
+      ],
+      "datasets": {
+        "consumes": [
+          "sales"
+        ],
+        "produces": [
+          "daily_sales_query_results"
+        ]
+      }
+    },
+    {
+      "id": "transform_to_csv",
+      "name": "Transform to CSV",
+      "category": "Transformer",
+      "description": "Transform the query results into CSV format.",
+      "executor_type": "python",
+      "executor_config": null,
+      "io_spec": [
+        {
+          "name": "daily_sales_query_results",
+          "direction": "input",
+          "kind": "table",
+          "format": "json",
+          "connection_id": null
+        },
+        {
+          "name": "sales_report_csv",
+          "direction": "output",
+          "kind": "file",
+          "format": "csv",
+          "connection_id": null
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "description": null,
+        "timeout_seconds": null
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      },
+      "concurrency": {
+        "supports_parallelism": false,
+        "supports_dynamic_mapping": false,
+        "map_over_param": null,
+        "max_parallel_instances": null
+      },
+      "connections": [],
+      "datasets": {
+        "consumes": [
+          "daily_sales_query_results"
+        ],
+        "produces": [
+          "sales_report_csv"
+        ]
+      }
+    },
+    {
+      "id": "generate_pdf_chart",
+      "name": "Generate PDF Chart",
+      "category": "Transformer",
+      "description": "Generate a PDF chart from the sales CSV.",
+      "executor_type": "python",
+      "executor_config": null,
+      "io_spec": [
+        {
+          "name": "sales_report_csv",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv",
+          "connection_id": null
+        },
+        {
+          "name": "sales_chart_pdf",
+          "direction": "output",
+          "kind": "file",
+          "format": "pdf",
+          "connection_id": null
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "description": null,
+        "timeout_seconds": null
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      },
+      "concurrency": {
+        "supports_parallelism": false,
+        "supports_dynamic_mapping": false,
+        "map_over_param": null,
+        "max_parallel_instances": null
+      },
+      "connections": [],
+      "datasets": {
+        "consumes": [
+          "sales_report_csv"
+        ],
+        "produces": [
+          "sales_chart_pdf"
+        ]
+      }
+    },
+    {
+      "id": "email_sales_report",
+      "name": "Email Sales Report",
+      "category": "Notifier",
+      "description": "Email the daily sales report artifacts to management.",
+      "executor_type": "email",
+      "executor_config": null,
+      "io_spec": [
+        {
+          "name": "sales_report_csv",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv",
+          "connection_id": null
+        },
+        {
+          "name": "sales_chart_pdf",
+          "direction": "input",
+          "kind": "file",
+          "format": "pdf",
+          "connection_id": null
+        },
+        {
+          "name": "management_email_sent",
+          "direction": "output",
+          "kind": "object",
+          "format": "notification",
+          "connection_id": "email_service"
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "description": null,
+        "timeout_seconds": null
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      },
+      "concurrency": {
+        "supports_parallelism": false,
+        "supports_dynamic_mapping": false,
+        "map_over_param": null,
+        "max_parallel_instances": null
+      },
+      "connections": [
+        {
+          "id": "email_service",
+          "type": "smtp",
+          "purpose": "email delivery"
+        }
+      ],
+      "datasets": {
+        "consumes": [
+          "sales_report_csv",
+          "sales_chart_pdf"
+        ],
+        "produces": [
+          "management_email_sent"
+        ]
+      }
+    }
+  ],
+  "flow_structure": {
+    "pattern": "sequential",
+    "entry_points": [
+      "query_sales_data"
+    ],
+    "nodes": {
+      "query_sales_data": {
+        "kind": "Task",
+        "component_type_id": "query_sales_data",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "transform_to_csv"
+        ],
+        "branch_config": null,
+        "sensor_config": null,
+        "parallel_config": null
+      },
+      "transform_to_csv": {
+        "kind": "Task",
+        "component_type_id": "transform_to_csv",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "generate_pdf_chart"
+        ],
+        "branch_config": null,
+        "sensor_config": null,
+        "parallel_config": null
+      },
+      "generate_pdf_chart": {
+        "kind": "Task",
+        "component_type_id": "generate_pdf_chart",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "email_sales_report"
+        ],
+        "branch_config": null,
+        "sensor_config": null,
+        "parallel_config": null
+      },
+      "email_sales_report": {
+        "kind": "Task",
+        "component_type_id": "email_sales_report",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [],
+        "branch_config": null,
+        "sensor_config": null,
+        "parallel_config": null
+      }
+    },
+    "edges": [
+      {
+        "from": "query_sales_data",
+        "to": "transform_to_csv",
+        "edge_type": "success",
+        "condition": null,
+        "metadata": {}
+      },
+      {
+        "from": "transform_to_csv",
+        "to": "generate_pdf_chart",
+        "edge_type": "success",
+        "condition": null,
+        "metadata": {}
+      },
+      {
+        "from": "generate_pdf_chart",
+        "to": "email_sales_report",
+        "edge_type": "success",
+        "condition": null,
+        "metadata": {}
+      }
+    ]
+  },
+  "parameters": {
+    "pipeline": {
+      "pipeline_id": {
+        "value": "synthetic-generator-v2__synthetic_linear_01_report_generation.py"
+      },
+      "name": {
+        "value": "daily_sales_report"
+      },
+      "purpose": {
+        "value": "Generate and deliver daily sales report."
+      },
+      "execution_model": {
+        "value": "batch"
+      },
+      "topology_pattern": {
+        "value": "linear"
+      },
+      "business_domain": {
+        "value": "sales"
+      },
+      "description": {
+        "value": "Linear reporting pipeline generating daily sales CSV, PDF chart, and emailing to management."
+      }
+    },
+    "schedule": {
+      "type": {
+        "value": "cron"
+      },
+      "expression": {
+        "value": "@daily"
+      },
+      "start_date": {
+        "value": "2024-01-01"
+      },
+      "catchup": {
+        "value": false
+      }
+    },
+    "execution": {
+      "default_retries": {
+        "value": 2
+      },
+      "retry_delay_seconds": {
+        "value": 300
+      }
+    },
+    "components": {},
+    "environment": {}
+  },
+  "integrations": {
+    "connections": [
+      {
+        "id": "postgres_default",
+        "name": "PostgreSQL Default",
+        "type": "database",
+        "config": {
+          "host": "unknown",
+          "port": 5432,
+          "database": "unknown",
+          "schema": "public"
+        },
+        "authentication": {
+          "type": "unknown"
+        },
+        "used_by_components": [
+          "query_sales_data"
+        ],
+        "direction": "input",
+        "rate_limit": null,
+        "datasets": null
+      },
+      {
+        "id": "email_service",
+        "name": "Email Service",
+        "type": "smtp",
+        "config": {
+          "smtp_server": "unknown",
+          "port": 587
+        },
+        "authentication": {
+          "type": "unknown"
+        },
+        "used_by_components": [
+          "email_sales_report"
+        ],
+        "direction": "output",
+        "rate_limit": null,
+        "datasets": null
+      }
+    ],
+    "data_lineage": {
+      "sources": [],
+      "sinks": [],
+      "intermediate_datasets": []
+    }
+  }
+}

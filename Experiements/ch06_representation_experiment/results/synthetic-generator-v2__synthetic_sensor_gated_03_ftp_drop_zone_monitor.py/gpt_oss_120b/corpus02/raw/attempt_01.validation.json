@@ -1,0 +1,8 @@
+{
+  "ok": false,
+  "normalized_for_validation": true,
+  "errors": [
+    "/integrations/data_lineage/intermediate_datasets/1: {'id': None, 'artifact': 'cleansed_vendor_data'} is not of type 'string'"
+  ],
+  "warnings": []
+}

@@ -1,0 +1,94 @@
+{
+  "evaluation_type": "platform_compliance",
+  "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/prefect/opos_llm_assisted/stepfun-ai_Step-3.5-Flash/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00056/flow.py",
+  "orchestrator": "prefect",
+  "timestamp": "2026-05-03T04:55:29.698648",
+  "metadata": {
+    "error": "Syntax error at line 25: unterminated string literal (detected at line 25)",
+    "warnings": [],
+    "PCT": 0.0,
+    "platform_gate_passed": false,
+    "Passed": false
+  },
+  "gates_passed": false,
+  "gate_checks": [
+    {
+      "name": "syntax_valid",
+      "passed": false,
+      "message": "Syntax error at line 25: unterminated string literal (detected at line 25)",
+      "is_critical": true,
+      "details": {}
+    }
+  ],
+  "scores": {
+    "loadability": {
+      "name": "loadability",
+      "raw_score": 0.0,
+      "weight": 1.0,
+      "penalties_applied": 0.0,
+      "error": null,
+      "details": {},
+      "issues": []
+    },
+    "structure_validity": {
+      "name": "structure_validity",
+      "raw_score": 0.0,
+      "weight": 1.0,
+      "penalties_applied": 0.0,
+      "error": null,
+      "details": {},
+      "issues": []
+    },
+    "configuration_validity": {
+      "name": "configuration_validity",
+      "raw_score": 0.0,
+      "weight": 1.0,
+      "penalties_applied": 0.0,
+      "error": null,
+      "details": {},
+      "issues": []
+    },
+    "task_validity": {
+      "name": "task_validity",
+      "raw_score": 0.0,
+      "weight": 1.0,
+      "penalties_applied": 0.0,
+      "error": null,
+      "details": {},
+      "issues": []
+    },
+    "executability": {
+      "name": "executability",
+      "raw_score": 0.0,
+      "weight": 1.0,
+      "penalties_applied": 0.0,
+      "error": null,
+      "details": {},
+      "issues": []
+    }
+  },
+  "issues": [],
+  "_subprocess": {
+    "cmd": [
+      "/Users/abubakarialidu/spec-matters/.venv-prefect-eval/bin/python",
+      "-m",
+      "orcheval.platform_compliance.pct_cli",
+      "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/prefect/opos_llm_assisted/stepfun-ai_Step-3.5-Flash/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00056/flow.py",
+      "--orchestrator",
+      "prefect",
+      "--out",
+      "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/prefect/opos_llm_assisted/stepfun-ai_Step-3.5-Flash/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00056/orcheval_reports/flow.py.pct_prefect.json",
+      "--knowledge-pack-mode",
+      "legacy",
+      "--orchestrator-version",
+      "3.x"
+    ],
+    "module_name": "orcheval.platform_compliance.pct_cli",
+    "script_path": null,
+    "cwd": "/Users/abubakarialidu/orcheval",
+    "returncode": 0,
+    "timed_out": false,
+    "stdout_tail": "Wrote: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/prefect/opos_llm_assisted/stepfun-ai_Step-3.5-Flash/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00056/orcheval_reports/flow.py.pct_prefect.json\n",
+    "stderr_tail": "INFO - Running PCT (penalty-free) for prefect: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/prefect/opos_llm_assisted/stepfun-ai_Step-3.5-Flash/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00056/flow.py\n"
+  }
+}

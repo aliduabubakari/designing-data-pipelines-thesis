@@ -1,0 +1,380 @@
+{
+  "schema_version": "2.0.0",
+  "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/google_gemma-4-26B-A4B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00019/pipeline.py",
+  "orchestrator": "airflow",
+  "evaluation_timestamp": "2026-05-03T04:54:54.882563",
+  "alpha": 0.5,
+  "yaml_valid": true,
+  "static_analysis": {
+    "evaluation_type": "enhanced_static_analysis",
+    "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/google_gemma-4-26B-A4B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00019/pipeline.py",
+    "orchestrator": "unknown",
+    "timestamp": "2026-05-03T04:54:54.450611",
+    "metadata": {
+      "SAT": 0.0,
+      "error": "Syntax error at line 275: unexpected character after line continuation character"
+    },
+    "gates_passed": true,
+    "gate_checks": [],
+    "scores": {
+      "correctness": {
+        "name": "correctness",
+        "raw_score": 0.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {},
+        "issues": [
+          {
+            "severity": "critical",
+            "category": "syntax",
+            "message": "Syntax error: unexpected character after line continuation character",
+            "line": 275,
+            "tool": null,
+            "details": {}
+          }
+        ]
+      },
+      "code_quality": {
+        "name": "code_quality",
+        "raw_score": 0.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {},
+        "issues": []
+      },
+      "best_practices": {
+        "name": "best_practices",
+        "raw_score": 0.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {},
+        "issues": []
+      },
+      "maintainability": {
+        "name": "maintainability",
+        "raw_score": 0.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {},
+        "issues": []
+      },
+      "robustness": {
+        "name": "robustness",
+        "raw_score": 0.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {},
+        "issues": []
+      },
+      "SAT": {
+        "name": "SAT",
+        "raw_score": 0.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "aggregation": "unweighted_mean"
+        },
+        "issues": [
+          {
+            "severity": "critical",
+            "category": "syntax",
+            "message": "Syntax error: unexpected character after line continuation character",
+            "line": 275,
+            "tool": null,
+            "details": {}
+          }
+        ]
+      }
+    },
+    "issues": [
+      {
+        "severity": "critical",
+        "category": "syntax",
+        "message": "Syntax error: unexpected character after line continuation character",
+        "line": 275,
+        "tool": null,
+        "details": {}
+      },
+      {
+        "severity": "critical",
+        "category": "syntax",
+        "message": "Syntax error: unexpected character after line continuation character",
+        "line": 275,
+        "tool": null,
+        "details": {}
+      }
+    ],
+    "issue_summary": {
+      "total": 2,
+      "critical": 2,
+      "major": 0,
+      "minor": 0,
+      "info": 0
+    },
+    "overall_score": 0.0
+  },
+  "import_smoke": {
+    "evaluation_type": "import_smoke_test",
+    "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/google_gemma-4-26B-A4B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00019/pipeline.py",
+    "orchestrator": "airflow",
+    "timestamp": "2026-05-03T04:54:54.508832",
+    "ok": false,
+    "stages": {
+      "compile_ok": false,
+      "import_exec_ok": false
+    },
+    "metadata": {
+      "python": "/Users/abubakarialidu/spec-matters/.venv-airflow-eval/bin/python",
+      "python_version": "3.10.13",
+      "smoke_env_flag": "PIPELINE_SMOKE_TEST=1",
+      "carbon_tracking_requested": false,
+      "carbon_scale_factor": 1.0
+    },
+    "error": {
+      "stage": "compile",
+      "error_type": "PyCompileError",
+      "message": "  File \"/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/google_gemma-4-26B-A4B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00019/pipeline.py\", line 275\n    values = ', '.join([f\"'{str(v).replace(\\\"'\\\", \\\"''\\\")}'\" if isinstance(v, str) else str(v) for v in row.values])\n                                                             ^^\nSyntaxError: f-string expression part cannot include a backslash\n",
+      "traceback": "Traceback (most recent call last):\n  File \"/Users/abubakarialidu/.pyenv/versions/3.10.13/lib/python3.10/py_compile.py\", line 144, in compile\n    code = loader.source_to_code(source_bytes, dfile or file,\n  File \"<frozen importlib._bootstrap_external>\", line 947, in source_to_code\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/google_gemma-4-26B-A4B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00019/pipeline.py\", line 275\n    values = ', '.join([f\"'{str(v).replace(\\\"'\\\", \\\"''\\\")}'\" if isinstance(v, str) else str(v) for v in row.values])\n                                                             ^^\nSyntaxError: f-string expression part cannot include a backslash\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/Users/abubakarialidu/orcheval/src/orcheval/import_smoke_test_cli.py\", line 137, in main\n    py_compile.compile(str(file_path), doraise=True)\n  File \"/Users/abubakarialidu/.pyenv/versions/3.10.13/lib/python3.10/py_compile.py\", line 150, in compile\n    raise py_exc\npy_compile.PyCompileError:   File \"/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/google_gemma-4-26B-A4B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00019/pipeline.py\", line 275\n    values = ', '.join([f\"'{str(v).replace(\\\"'\\\", \\\"''\\\")}'\" if isinstance(v, str) else str(v) for v in row.values])\n                                                             ^^\nSyntaxError: f-string expression part cannot include a backslash\n\n"
+    },
+    "_subprocess": {
+      "cmd": [
+        "/Users/abubakarialidu/spec-matters/.venv-airflow-eval/bin/python",
+        "-m",
+        "orcheval.import_smoke_test_cli",
+        "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/google_gemma-4-26B-A4B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00019/pipeline.py",
+        "--orchestrator",
+        "airflow",
+        "--out",
+        "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/google_gemma-4-26B-A4B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00019/orcheval_reports/pipeline.py.smoke_airflow.json",
+        "--carbon-measure-power-secs",
+        "1",
+        "--carbon-scale-factor",
+        "1.0"
+      ],
+      "module_name": "orcheval.import_smoke_test_cli",
+      "script_path": null,
+      "cwd": "/Users/abubakarialidu/orcheval",
+      "returncode": 0,
+      "timed_out": false,
+      "stdout_tail": "",
+      "stderr_tail": ""
+    }
+  },
+  "platform_compliance": {
+    "evaluation_type": "platform_compliance",
+    "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/google_gemma-4-26B-A4B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00019/pipeline.py",
+    "orchestrator": "airflow",
+    "timestamp": "2026-05-03T04:54:54.841527",
+    "metadata": {
+      "error": "Syntax error at line 275: f-string expression part cannot include a backslash",
+      "warnings": [],
+      "PCT": 0.0,
+      "platform_gate_passed": false,
+      "Passed": false
+    },
+    "gates_passed": false,
+    "gate_checks": [
+      {
+        "name": "syntax_valid",
+        "passed": false,
+        "message": "Syntax error at line 275: f-string expression part cannot include a backslash",
+        "is_critical": true,
+        "details": {}
+      }
+    ],
+    "scores": {
+      "loadability": {
+        "name": "loadability",
+        "raw_score": 0.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {},
+        "issues": []
+      },
+      "structure_validity": {
+        "name": "structure_validity",
+        "raw_score": 0.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {},
+        "issues": []
+      },
+      "configuration_validity": {
+        "name": "configuration_validity",
+        "raw_score": 0.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {},
+        "issues": []
+      },
+      "task_validity": {
+        "name": "task_validity",
+        "raw_score": 0.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {},
+        "issues": []
+      },
+      "executability": {
+        "name": "executability",
+        "raw_score": 0.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {},
+        "issues": []
+      }
+    },
+    "issues": [],
+    "_subprocess": {
+      "cmd": [
+        "/Users/abubakarialidu/spec-matters/.venv-airflow-eval/bin/python",
+        "-m",
+        "orcheval.platform_compliance.pct_cli",
+        "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/google_gemma-4-26B-A4B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00019/pipeline.py",
+        "--orchestrator",
+        "airflow",
+        "--out",
+        "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/google_gemma-4-26B-A4B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00019/orcheval_reports/pipeline.py.pct_airflow.json",
+        "--knowledge-pack-mode",
+        "legacy",
+        "--orchestrator-version",
+        "2.8"
+      ],
+      "module_name": "orcheval.platform_compliance.pct_cli",
+      "script_path": null,
+      "cwd": "/Users/abubakarialidu/orcheval",
+      "returncode": 0,
+      "timed_out": false,
+      "stdout_tail": "[\u001b[34m2026-05-03T04:54:54.840+0200\u001b[0m] {\u001b[34mpct_base.py:\u001b[0m167} INFO\u001b[0m - Running PCT (penalty-free) for airflow: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/google_gemma-4-26B-A4B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00019/pipeline.py\u001b[0m\nWrote: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/google_gemma-4-26B-A4B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00019/orcheval_reports/pipeline.py.pct_airflow.json\n",
+      "stderr_tail": ""
+    },
+    "issue_summary": {
+      "total": 0,
+      "critical": 0,
+      "major": 0,
+      "minor": 0,
+      "info": 0
+    },
+    "overall_score": 0.0
+  },
+  "energy_evaluation": null,
+  "semantic_analysis": null,
+  "error_events": [
+    {
+      "source": "import_smoke",
+      "stage": "compile",
+      "error_type": "PyCompileError",
+      "missing_module": null,
+      "message": "  File \"/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/google_gemma-4-26B-A4B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00019/pipeline.py\", line 275\n    values = ', '.join([f\"'{str(v).replace(\\\"'\\\", \\\"''\\\")}'\" if isinstance(v, str) else str(v) for v in row.values])\n                                                             ^^\nSyntaxError: f-s"
+    },
+    {
+      "source": "pct_gate",
+      "stage": "syntax_valid",
+      "error_type": "GateFailed",
+      "message": "Syntax error at line 275: f-string expression part cannot include a backslash"
+    }
+  ],
+  "warnings": [],
+  "summary": {
+    "static_score": 0.0,
+    "compliance_score": 0.0,
+    "combined_score": 0.0,
+    "platform_gate_passed": false,
+    "import_smoke_ok": false,
+    "execution_gate_passed": false,
+    "passed": false,
+    "passed_executable": false,
+    "issues": {
+      "total": 2,
+      "critical": 2,
+      "major": 0,
+      "minor": 0,
+      "info": 0
+    },
+    "import_smoke_error_type": "PyCompileError",
+    "import_smoke_missing_module": null,
+    "semantic_fidelity_oracle": null,
+    "semantic_fidelity_variant": null,
+    "semantic_issues": {
+      "total": 0,
+      "critical": 0,
+      "major": 0,
+      "minor": 0,
+      "info": 0
+    },
+    "energy_mode_used": null,
+    "energy_data_source": null,
+    "warnings_count": 0
+  },
+  "metadata": {
+    "evaluation_context": {
+      "target_orchestrator": "airflow",
+      "detected_orchestrator": "unknown",
+      "orchestrator_source": "explicit_argument",
+      "orchestrator_version": "2.8",
+      "controller_python": "/Users/abubakarialidu/.pyenv/versions/3.12.3/bin/python3",
+      "controller_python_version": "3.12.3",
+      "repo_root": "/Users/abubakarialidu/orcheval",
+      "artifacts_dir": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/google_gemma-4-26B-A4B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00019/orcheval_reports",
+      "pct_mode": "subprocess",
+      "dry_run_ephemeral_venv": false,
+      "dry_run_env": {
+        "enabled": false
+      },
+      "energy_requested": false,
+      "knowledge_pack_mode": "legacy",
+      "knowledge_pack": null,
+      "knowledge_pack_version": null,
+      "energy_mode_selected": "auto",
+      "energy_runtime_max_rows": 500,
+      "energy_runtime_max_tasks": 25,
+      "energy_runtime_timeout_s": 120,
+      "energy_seed": 1729,
+      "energy_execution_adapter": "representative",
+      "llm_provider": null,
+      "llm_model": null
+    }
+  },
+  "run_context": {
+    "pipeline_id": "M4TTRX__data-eng-project__global_dag.py",
+    "variant_stem": "replicate_1",
+    "class_name": "1",
+    "orchestrator": "airflow",
+    "provider": "deepinfra",
+    "model_key": "google/gemma-4-26B-A4B-it",
+    "model_name": "google/gemma-4-26B-A4B-it",
+    "generation_mode": "opos_llm_assisted",
+    "strategy": "opos_llm_assisted"
+  },
+  "generation": {
+    "token_usage_summary": {},
+    "generation_metadata": {
+      "run_type": "opos_llm_assisted",
+      "timestamp": "2026-04-30T05:49:08.853105+00:00",
+      "input_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/opos/M4TTRX__data-eng-project__global_dag.py.json",
+      "pipeline_id": "M4TTRX__data-eng-project__global_dag.py",
+      "orchestrator": "airflow",
+      "target_version": "2.8",
+      "model_info": {
+        "provider": "deepinfra",
+        "model_name": "google/gemma-4-26B-A4B-it",
+        "model_key": "google/gemma-4-26B-A4B-it"
+      },
+      "resolved_output_dir": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/google_gemma-4-26B-A4B-it/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00019",
+      "resolved_output_filename": "",
+      "code_file": ".",
+      "strategy": "opos_llm_assisted"
+    }
+  }
+}

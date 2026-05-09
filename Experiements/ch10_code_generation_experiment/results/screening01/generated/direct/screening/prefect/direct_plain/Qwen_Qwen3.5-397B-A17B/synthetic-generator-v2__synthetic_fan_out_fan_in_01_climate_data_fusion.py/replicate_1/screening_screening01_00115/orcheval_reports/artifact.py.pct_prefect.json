@@ -1,0 +1,347 @@
+{
+  "evaluation_type": "platform_compliance",
+  "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/Qwen_Qwen3.5-397B-A17B/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00115/artifact.py",
+  "orchestrator": "prefect",
+  "timestamp": "2026-04-30T22:07:53.259574",
+  "metadata": {
+    "file_size_bytes": 7558,
+    "line_count": 210,
+    "knowledge_pack": {
+      "mode_selected": "legacy",
+      "mode_effective": "legacy",
+      "status": "legacy_bypass",
+      "applied": false,
+      "orchestrator": "prefect",
+      "orchestrator_version": "3.x",
+      "resolved_version": null,
+      "pack_id": null,
+      "pack_version": null,
+      "schema_version": null,
+      "pack_path": null,
+      "source": "none",
+      "capabilities": {},
+      "rule_params": {},
+      "uncertainty": [],
+      "errors": []
+    },
+    "warnings": [],
+    "PCT": 7.9,
+    "platform_gate_passed": true,
+    "Passed": true,
+    "PCT_dimensions": {
+      "loadability": 7.0,
+      "structure_validity": 8.0,
+      "configuration_validity": 5.0,
+      "task_validity": 9.5,
+      "executability": 10.0
+    }
+  },
+  "gates_passed": true,
+  "gate_checks": [
+    {
+      "name": "syntax_valid",
+      "passed": true,
+      "message": "Code has valid Python syntax",
+      "is_critical": true,
+      "details": {}
+    },
+    {
+      "name": "minimum_structure",
+      "passed": true,
+      "message": "Has minimum pipeline structure",
+      "is_critical": true,
+      "details": {
+        "has_flow": true,
+        "has_tasks": true,
+        "flow_tokens": [
+          "@flow"
+        ],
+        "task_tokens": [
+          "@task",
+          "def "
+        ],
+        "provenance": {
+          "flow_tokens": {
+            "check_id": "pct.prefect.minimum_structure.flow_tokens",
+            "rule_source": "core",
+            "capability_refs": [
+              "supports_flow_task_decorators"
+            ],
+            "knowledge_pack_applied": false,
+            "resolution_status": "legacy_bypass",
+            "pack_id": null,
+            "pack_version": null
+          },
+          "task_tokens": {
+            "check_id": "pct.prefect.minimum_structure.task_tokens",
+            "rule_source": "core",
+            "capability_refs": [
+              "supports_flow_task_decorators"
+            ],
+            "knowledge_pack_applied": false,
+            "resolution_status": "legacy_bypass",
+            "pack_id": null,
+            "pack_version": null
+          }
+        }
+      }
+    },
+    {
+      "name": "critical_imports",
+      "passed": true,
+      "message": "Found 7 imports",
+      "is_critical": true,
+      "details": {}
+    }
+  ],
+  "scores": {
+    "loadability": {
+      "name": "loadability",
+      "raw_score": 7.0,
+      "weight": 1.0,
+      "penalties_applied": 0.0,
+      "error": null,
+      "details": {
+        "imports": {
+          "total_imports": 7,
+          "standard_lib": 3,
+          "third_party": 4
+        },
+        "platform_load": {
+          "prefect_available": true,
+          "prefect_version": "3.6.18",
+          "module_loadable": false,
+          "flows_found": [],
+          "tasks_found": [],
+          "python_executable": "/Users/abubakarialidu/spec-matters/.venv-prefect-eval/bin/python",
+          "python_version": "3.10.13",
+          "sys_path_head": [
+            "/Users/abubakarialidu/orcheval",
+            "/Users/abubakarialidu/orcheval/src",
+            "/Users/abubakarialidu/.pyenv/versions/3.10.13/lib/python310.zip",
+            "/Users/abubakarialidu/.pyenv/versions/3.10.13/lib/python3.10",
+            "/Users/abubakarialidu/.pyenv/versions/3.10.13/lib/python3.10/lib-dynload",
+            "/Users/abubakarialidu/spec-matters/.venv-prefect-eval/lib/python3.10/site-packages"
+          ],
+          "temp_module_path": "/var/folders/tj/464jl5ls75l9zfnpxmsx2lrh0000gn/T/tmpmj8xv88u.py",
+          "exception": {
+            "stage": "exec_module",
+            "error_type": "TypeError",
+            "message": "task() got an unexpected keyword argument 'retry_delay'",
+            "traceback": "Traceback (most recent call last):\n  File \"/Users/abubakarialidu/orcheval/src/orcheval/platform_compliance/prefect_compliance.py\", line 148, in _check_platform_load\n    spec.loader.exec_module(module)\n  File \"<frozen importlib._bootstrap_external>\", line 883, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"/var/folders/tj/464jl5ls75l9zfnpxmsx2lrh0000gn/T/tmpmj8xv88u.py\", line 19, in <module>\n    @task(**RETRY_POLICY)\nTypeError: task() got an unexpected keyword argument 'retry_delay'\n",
+            "traceback_tail": "Traceback (most recent call last):\n  File \"/Users/abubakarialidu/orcheval/src/orcheval/platform_compliance/prefect_compliance.py\", line 148, in _check_platform_load\n    spec.loader.exec_module(module)\n  File \"<frozen importlib._bootstrap_external>\", line 883, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"/var/folders/tj/464jl5ls75l9zfnpxmsx2lrh0000gn/T/tmpmj8xv88u.py\", line 19, in <module>\n    @task(**RETRY_POLICY)\nTypeError: task() got an unexpected keyword argument 'retry_delay'\n"
+          }
+        },
+        "module_structure": {
+          "has_functions": true,
+          "has_classes": false,
+          "function_count": 12,
+          "class_count": 0,
+          "has_main_guard": true
+        },
+        "_safe_dimension_eval": {
+          "ok": true
+        }
+      },
+      "issues": [
+        {
+          "severity": "major",
+          "category": "platform",
+          "message": "Load error: TypeError: task() got an unexpected keyword argument 'retry_delay'",
+          "line": null,
+          "tool": null,
+          "details": {
+            "stage": "exec_module",
+            "error_type": "TypeError",
+            "message": "task() got an unexpected keyword argument 'retry_delay'",
+            "traceback": "Traceback (most recent call last):\n  File \"/Users/abubakarialidu/orcheval/src/orcheval/platform_compliance/prefect_compliance.py\", line 148, in _check_platform_load\n    spec.loader.exec_module(module)\n  File \"<frozen importlib._bootstrap_external>\", line 883, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"/var/folders/tj/464jl5ls75l9zfnpxmsx2lrh0000gn/T/tmpmj8xv88u.py\", line 19, in <module>\n    @task(**RETRY_POLICY)\nTypeError: task() got an unexpected keyword argument 'retry_delay'\n",
+            "traceback_tail": "Traceback (most recent call last):\n  File \"/Users/abubakarialidu/orcheval/src/orcheval/platform_compliance/prefect_compliance.py\", line 148, in _check_platform_load\n    spec.loader.exec_module(module)\n  File \"<frozen importlib._bootstrap_external>\", line 883, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"/var/folders/tj/464jl5ls75l9zfnpxmsx2lrh0000gn/T/tmpmj8xv88u.py\", line 19, in <module>\n    @task(**RETRY_POLICY)\nTypeError: task() got an unexpected keyword argument 'retry_delay'\n"
+          }
+        }
+      ]
+    },
+    "structure_validity": {
+      "name": "structure_validity",
+      "raw_score": 8.0,
+      "weight": 1.0,
+      "penalties_applied": 0.0,
+      "error": null,
+      "details": {
+        "constructs": {
+          "has_flow": true,
+          "has_tasks": true,
+          "flow_count": 1,
+          "task_count": 11
+        },
+        "dependency_graph": {
+          "has_dependencies": false,
+          "dependency_count": 0
+        },
+        "orphan_check": {
+          "task_count": 12,
+          "orphan_count": 0
+        },
+        "_safe_dimension_eval": {
+          "ok": true
+        }
+      },
+      "issues": [
+        {
+          "severity": "major",
+          "category": "structure",
+          "message": "Multiple tasks (12) but no dependencies defined",
+          "line": null,
+          "tool": null,
+          "details": {}
+        }
+      ]
+    },
+    "configuration_validity": {
+      "name": "configuration_validity",
+      "raw_score": 5.0,
+      "weight": 1.0,
+      "penalties_applied": 0.0,
+      "error": null,
+      "details": {
+        "schedule": {
+          "has_schedule": false,
+          "has_deployment": true,
+          "schedule_type": null
+        },
+        "default_args": {
+          "has_task_runner": false,
+          "has_log_prints": false,
+          "has_result_storage": false
+        },
+        "connections": {
+          "connection_count": 0,
+          "has_connections": false
+        },
+        "security": {
+          "hardcoded_secrets": false,
+          "uses_env_vars": false
+        },
+        "_safe_dimension_eval": {
+          "ok": true
+        }
+      },
+      "issues": []
+    },
+    "task_validity": {
+      "name": "task_validity",
+      "raw_score": 9.5,
+      "weight": 1.0,
+      "penalties_applied": 0.0,
+      "error": null,
+      "details": {
+        "definitions": {
+          "task_count": 11,
+          "flow_count": 1,
+          "has_docstrings": true,
+          "has_names": true
+        },
+        "operator_usage": {
+          "uses_flow_decorator": true,
+          "uses_task_decorator": true,
+          "has_proper_imports": true
+        },
+        "parameters": {
+          "has_task_ids": true,
+          "has_retries": true,
+          "has_timeouts": false
+        },
+        "_safe_dimension_eval": {
+          "ok": true
+        }
+      },
+      "issues": []
+    },
+    "executability": {
+      "name": "executability",
+      "raw_score": 10.0,
+      "weight": 1.0,
+      "penalties_applied": 0.0,
+      "error": null,
+      "details": {
+        "dryrun": {
+          "prefect_available": true,
+          "can_validate": true,
+          "test_patterns": [
+            "@flow",
+            "def "
+          ],
+          "provenance": {
+            "check_id": "pct.prefect.dryrun.test_patterns",
+            "rule_source": "core",
+            "capability_refs": [
+              "supports_flow_runtime_invocation"
+            ],
+            "knowledge_pack_applied": false,
+            "resolution_status": "legacy_bypass",
+            "pack_id": null,
+            "pack_version": null
+          }
+        },
+        "runtime_safety": {
+          "bare_except_count": 0
+        },
+        "external_deps": {
+          "requires_docker": false,
+          "requires_network": true,
+          "requires_filesystem": false
+        },
+        "_safe_dimension_eval": {
+          "ok": true
+        }
+      },
+      "issues": []
+    }
+  },
+  "issues": [
+    {
+      "severity": "major",
+      "category": "platform",
+      "message": "Load error: TypeError: task() got an unexpected keyword argument 'retry_delay'",
+      "line": null,
+      "tool": null,
+      "details": {
+        "stage": "exec_module",
+        "error_type": "TypeError",
+        "message": "task() got an unexpected keyword argument 'retry_delay'",
+        "traceback": "Traceback (most recent call last):\n  File \"/Users/abubakarialidu/orcheval/src/orcheval/platform_compliance/prefect_compliance.py\", line 148, in _check_platform_load\n    spec.loader.exec_module(module)\n  File \"<frozen importlib._bootstrap_external>\", line 883, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"/var/folders/tj/464jl5ls75l9zfnpxmsx2lrh0000gn/T/tmpmj8xv88u.py\", line 19, in <module>\n    @task(**RETRY_POLICY)\nTypeError: task() got an unexpected keyword argument 'retry_delay'\n",
+        "traceback_tail": "Traceback (most recent call last):\n  File \"/Users/abubakarialidu/orcheval/src/orcheval/platform_compliance/prefect_compliance.py\", line 148, in _check_platform_load\n    spec.loader.exec_module(module)\n  File \"<frozen importlib._bootstrap_external>\", line 883, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"/var/folders/tj/464jl5ls75l9zfnpxmsx2lrh0000gn/T/tmpmj8xv88u.py\", line 19, in <module>\n    @task(**RETRY_POLICY)\nTypeError: task() got an unexpected keyword argument 'retry_delay'\n"
+      }
+    },
+    {
+      "severity": "major",
+      "category": "structure",
+      "message": "Multiple tasks (12) but no dependencies defined",
+      "line": null,
+      "tool": null,
+      "details": {}
+    }
+  ],
+  "_subprocess": {
+    "cmd": [
+      "/Users/abubakarialidu/spec-matters/.venv-prefect-eval/bin/python",
+      "-m",
+      "orcheval.platform_compliance.pct_cli",
+      "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/Qwen_Qwen3.5-397B-A17B/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00115/artifact.py",
+      "--orchestrator",
+      "prefect",
+      "--out",
+      "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/Qwen_Qwen3.5-397B-A17B/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00115/orcheval_reports/artifact.py.pct_prefect.json",
+      "--knowledge-pack-mode",
+      "legacy",
+      "--orchestrator-version",
+      "3.x"
+    ],
+    "module_name": "orcheval.platform_compliance.pct_cli",
+    "script_path": null,
+    "cwd": "/Users/abubakarialidu/orcheval",
+    "returncode": 0,
+    "timed_out": false,
+    "stdout_tail": "Wrote: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/Qwen_Qwen3.5-397B-A17B/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00115/orcheval_reports/artifact.py.pct_prefect.json\n",
+    "stderr_tail": "INFO - Running PCT (penalty-free) for prefect: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/Qwen_Qwen3.5-397B-A17B/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00115/artifact.py\n"
+  }
+}

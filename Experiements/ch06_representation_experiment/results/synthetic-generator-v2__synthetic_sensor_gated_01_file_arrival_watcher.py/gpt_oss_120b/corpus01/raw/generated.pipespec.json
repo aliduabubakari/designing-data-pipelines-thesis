@@ -1,0 +1,226 @@
+{
+  "components": [
+    {
+      "category": "Sensor",
+      "executor_type": "python",
+      "id": "wait_for_file",
+      "io_spec": [
+        {
+          "connection_id": "fs_conn",
+          "direction": "input",
+          "format": "csv",
+          "kind": "file",
+          "name": "transactions_file",
+          "path_pattern": "/data/incoming/transactions_{{ ds_nodash }}.csv"
+        },
+        {
+          "connection_id": "fs_conn",
+          "direction": "output",
+          "format": "csv",
+          "kind": "file",
+          "name": "transactions_file",
+          "path_pattern": "/data/incoming/transactions_{{ ds_nodash }}.csv"
+        }
+      ],
+      "name": "Wait for File",
+      "retry_policy": {
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "max_attempts": 2,
+        "retry_on": []
+      },
+      "upstream_policy": {
+        "description": "No upstream dependencies; entry point.",
+        "type": "all_success"
+      }
+    },
+    {
+      "category": "Transformer",
+      "executor_type": "python",
+      "id": "validate_schema",
+      "io_spec": [
+        {
+          "connection_id": "fs_conn",
+          "direction": "input",
+          "format": "csv",
+          "kind": "file",
+          "name": "transactions_file"
+        },
+        {
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "schema_validation_result"
+        }
+      ],
+      "name": "Validate Schema",
+      "notes": "Validation rule set not specified.",
+      "retry_policy": {
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "max_attempts": 2,
+        "retry_on": []
+      },
+      "upstream_policy": {
+        "description": "Runs after file is detected.",
+        "type": "all_success"
+      }
+    },
+    {
+      "category": "Loader",
+      "executor_type": "python",
+      "id": "load_db",
+      "io_spec": [
+        {
+          "connection_id": "fs_conn",
+          "direction": "input",
+          "format": "csv",
+          "kind": "file",
+          "name": "transactions_file"
+        },
+        {
+          "connection_id": "db_conn",
+          "direction": "output",
+          "format": "sql",
+          "kind": "table",
+          "name": "transactions_table"
+        }
+      ],
+      "name": "Load to DB",
+      "notes": "Load strategy not specified.",
+      "retry_policy": {
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "max_attempts": 2,
+        "retry_on": []
+      },
+      "upstream_policy": {
+        "description": "Runs after schema validation succeeds.",
+        "type": "all_success"
+      }
+    }
+  ],
+  "flow_structure": {
+    "edges": [
+      {
+        "edge_type": "success",
+        "from": "wait_for_file",
+        "to": "validate_schema"
+      },
+      {
+        "edge_type": "success",
+        "from": "validate_schema",
+        "to": "load_db"
+      }
+    ],
+    "entry_points": [
+      "wait_for_file"
+    ],
+    "nodes": {
+      "load_db": {
+        "component_type_id": "load_db",
+        "kind": "Task",
+        "next_nodes": [],
+        "upstream_policy": {
+          "type": "all_success"
+        }
+      },
+      "validate_schema": {
+        "component_type_id": "validate_schema",
+        "kind": "Task",
+        "next_nodes": [
+          "load_db"
+        ],
+        "upstream_policy": {
+          "type": "all_success"
+        }
+      },
+      "wait_for_file": {
+        "component_type_id": "wait_for_file",
+        "kind": "Task",
+        "next_nodes": [
+          "validate_schema"
+        ],
+        "upstream_policy": {
+          "type": "all_success"
+        }
+      }
+    },
+    "pattern": "dag"
+  },
+  "integrations": {
+    "connections": [
+      {
+        "authentication": {
+          "type": "none"
+        },
+        "config": {
+          "base_path": "/data/incoming"
+        },
+        "direction": "input",
+        "id": "fs_conn",
+        "name": "Filesystem",
+        "type": "filesystem",
+        "used_by_components": [
+          "wait_for_file",
+          "validate_schema",
+          "load_db"
+        ]
+      },
+      {
+        "authentication": {
+          "type": "unknown"
+        },
+        "config": {
+          "database": "postgres",
+          "host": "localhost",
+          "port": 5432
+        },
+        "direction": "output",
+        "id": "db_conn",
+        "name": "PostgreSQL",
+        "type": "database",
+        "used_by_components": [
+          "load_db"
+        ]
+      }
+    ],
+    "data_lineage": {
+      "intermediate_datasets": [],
+      "sinks": [],
+      "sources": []
+    }
+  },
+  "metadata": {
+    "analysis_timestamp": "2024-11-04T12:00:00Z",
+    "llm_model": "gpt-4",
+    "llm_provider": "openai",
+    "source_file": "canonical_intent.md"
+  },
+  "parameters": {
+    "components": {},
+    "environment": {},
+    "execution": {
+      "model": "batch"
+    },
+    "pipeline": {},
+    "schedule": {
+      "catchup": false,
+      "expression": "@daily",
+      "start_date": "2024-01-01",
+      "type": "cron"
+    }
+  },
+  "pipeline_summary": {
+    "complexity": "medium",
+    "description": "Wait for a dated transaction file to arrive, validate its schema, and load the validated data into PostgreSQL.",
+    "flow_patterns": [
+      "dag"
+    ],
+    "name": "file_arrival_watcher",
+    "task_executors": [
+      "python"
+    ]
+  },
+  "pipespec_version": "1.0"
+}

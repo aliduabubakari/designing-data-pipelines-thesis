@@ -1,0 +1,17 @@
+{
+  "ok": false,
+  "errors": [
+    "/components/1: Additional properties are not allowed ('notes' was unexpected)",
+    "/components/2: Additional properties are not allowed ('notes' was unexpected)",
+    "/components/2/io_spec/1/name: 'public.transactions' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/integrations/data_lineage/intermediate_datasets/0: {'name': 'schema_validation_result', 'type': 'object'} is not of type 'string'",
+    "/integrations/data_lineage/sinks/0: {'name': 'public.transactions', 'type': 'table', 'location': 'PostgreSQL public.transactions'} is not of type 'string'",
+    "/integrations/data_lineage/sources/0: {'name': 'transactions_file', 'type': 'file', 'location': '/data/incoming/transactions_{{ ds_nodash }}.csv'} is not of type 'string'",
+    "/parameters/execution/model: 'batch' is not of type 'object'",
+    "/parameters/schedule/catchup: False is not of type 'object'",
+    "/parameters/schedule/expression: '@daily' is not of type 'object'",
+    "/parameters/schedule/start_date: '2024-01-01' is not of type 'object'",
+    "/parameters/schedule/type: 'cron' is not of type 'object'"
+  ],
+  "warnings": []
+}

@@ -1,0 +1,17 @@
+{
+  "experiment_id": "screening_screening01_00013",
+  "run_id": "screening01",
+  "target": "airflow",
+  "method_id": "direct_plain",
+  "route_family": "direct",
+  "model_id": "zai-org/GLM-5.1",
+  "pipeline_id": "M4TTRX__data-eng-project__global_dag.py",
+  "replicate": "1",
+  "status": "skipped_generation_failed",
+  "started_at": "2026-04-30T20:06:11.227738+00:00",
+  "finished_at": "2026-04-30T20:06:11.228026+00:00",
+  "duration_s": 0.0,
+  "artifact_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/airflow/direct_plain/zai-org_GLM-5.1/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00013/artifact.py",
+  "evaluation_file": "",
+  "passed_executable": false
+}

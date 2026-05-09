@@ -1,0 +1,510 @@
+{
+  "components": [
+    {
+      "category": "Custom",
+      "executor_type": "custom",
+      "id": "start_pipeline",
+      "io_spec": [
+        {
+          "connection_id": null,
+          "direction": "output",
+          "format": "txt",
+          "kind": "file",
+          "name": "pipeline_start_signal"
+        }
+      ],
+      "name": "Start Pipeline"
+    },
+    {
+      "category": "Extractor",
+      "executor_type": "python",
+      "id": "ingest_us_east",
+      "io_spec": [
+        {
+          "connection_id": "regional_sales_db",
+          "direction": "input",
+          "format": "sql",
+          "kind": "table",
+          "name": "regional_sales_db"
+        },
+        {
+          "connection_id": null,
+          "direction": "output",
+          "format": "csv",
+          "kind": "file",
+          "name": "sales_data_US-East"
+        }
+      ],
+      "name": "Ingest US East"
+    },
+    {
+      "category": "Extractor",
+      "executor_type": "python",
+      "id": "ingest_us_west",
+      "io_spec": [
+        {
+          "connection_id": "regional_sales_db",
+          "direction": "input",
+          "format": "sql",
+          "kind": "table",
+          "name": "regional_sales_db"
+        },
+        {
+          "connection_id": null,
+          "direction": "output",
+          "format": "csv",
+          "kind": "file",
+          "name": "sales_data_US-West"
+        }
+      ],
+      "name": "Ingest US West"
+    },
+    {
+      "category": "Extractor",
+      "executor_type": "python",
+      "id": "ingest_eu",
+      "io_spec": [
+        {
+          "connection_id": "regional_sales_db",
+          "direction": "input",
+          "format": "sql",
+          "kind": "table",
+          "name": "regional_sales_db"
+        },
+        {
+          "connection_id": null,
+          "direction": "output",
+          "format": "csv",
+          "kind": "file",
+          "name": "sales_data_EU"
+        }
+      ],
+      "name": "Ingest EU"
+    },
+    {
+      "category": "Extractor",
+      "executor_type": "python",
+      "id": "ingest_apac",
+      "io_spec": [
+        {
+          "connection_id": "regional_sales_db",
+          "direction": "input",
+          "format": "sql",
+          "kind": "table",
+          "name": "regional_sales_db"
+        },
+        {
+          "connection_id": null,
+          "direction": "output",
+          "format": "csv",
+          "kind": "file",
+          "name": "sales_data_APAC"
+        }
+      ],
+      "name": "Ingest APAC"
+    },
+    {
+      "category": "Transformer",
+      "executor_type": "python",
+      "id": "convert_currency_us_east",
+      "io_spec": [
+        {
+          "connection_id": null,
+          "direction": "input",
+          "format": "csv",
+          "kind": "file",
+          "name": "sales_data_US-East"
+        },
+        {
+          "connection_id": null,
+          "direction": "output",
+          "format": "csv",
+          "kind": "file",
+          "name": "converted_data_US-East"
+        }
+      ],
+      "name": "Convert Currency US East"
+    },
+    {
+      "category": "Transformer",
+      "executor_type": "python",
+      "id": "convert_currency_us_west",
+      "io_spec": [
+        {
+          "connection_id": null,
+          "direction": "input",
+          "format": "csv",
+          "kind": "file",
+          "name": "sales_data_US-West"
+        },
+        {
+          "connection_id": null,
+          "direction": "output",
+          "format": "csv",
+          "kind": "file",
+          "name": "converted_data_US-West"
+        }
+      ],
+      "name": "Convert Currency US West"
+    },
+    {
+      "category": "Transformer",
+      "executor_type": "python",
+      "id": "convert_currency_eu",
+      "io_spec": [
+        {
+          "connection_id": null,
+          "direction": "input",
+          "format": "csv",
+          "kind": "file",
+          "name": "sales_data_EU"
+        },
+        {
+          "connection_id": null,
+          "direction": "output",
+          "format": "csv",
+          "kind": "file",
+          "name": "converted_data_EU"
+        }
+      ],
+      "name": "Convert Currency EU"
+    },
+    {
+      "category": "Transformer",
+      "executor_type": "python",
+      "id": "convert_currency_apac",
+      "io_spec": [
+        {
+          "connection_id": null,
+          "direction": "input",
+          "format": "csv",
+          "kind": "file",
+          "name": "sales_data_APAC"
+        },
+        {
+          "connection_id": null,
+          "direction": "output",
+          "format": "csv",
+          "kind": "file",
+          "name": "converted_data_APAC"
+        }
+      ],
+      "name": "Convert Currency APAC"
+    },
+    {
+      "category": "Loader",
+      "executor_type": "python",
+      "id": "aggregate_global_revenue",
+      "io_spec": [
+        {
+          "connection_id": null,
+          "direction": "input",
+          "format": "csv",
+          "kind": "file",
+          "name": "converted_data_US-East"
+        },
+        {
+          "connection_id": null,
+          "direction": "input",
+          "format": "csv",
+          "kind": "file",
+          "name": "converted_data_US-West"
+        },
+        {
+          "connection_id": null,
+          "direction": "input",
+          "format": "csv",
+          "kind": "file",
+          "name": "converted_data_EU"
+        },
+        {
+          "connection_id": null,
+          "direction": "input",
+          "format": "csv",
+          "kind": "file",
+          "name": "converted_data_APAC"
+        },
+        {
+          "connection_id": null,
+          "direction": "output",
+          "format": "csv",
+          "kind": "file",
+          "name": "global_revenue_report"
+        }
+      ],
+      "name": "Aggregate Global Revenue"
+    },
+    {
+      "category": "Custom",
+      "executor_type": "custom",
+      "id": "end_pipeline",
+      "io_spec": [
+        {
+          "connection_id": null,
+          "direction": "input",
+          "format": "csv",
+          "kind": "file",
+          "name": "global_revenue_report"
+        },
+        {
+          "connection_id": null,
+          "direction": "output",
+          "format": "txt",
+          "kind": "file",
+          "name": "pipeline_end_signal"
+        }
+      ],
+      "name": "End Pipeline"
+    }
+  ],
+  "flow_structure": {
+    "edges": [
+      {
+        "edge_type": "success",
+        "from": "start_pipeline",
+        "to": "ingest_us_east"
+      },
+      {
+        "edge_type": "success",
+        "from": "start_pipeline",
+        "to": "ingest_us_west"
+      },
+      {
+        "edge_type": "success",
+        "from": "start_pipeline",
+        "to": "ingest_eu"
+      },
+      {
+        "edge_type": "success",
+        "from": "start_pipeline",
+        "to": "ingest_apac"
+      },
+      {
+        "edge_type": "success",
+        "from": "ingest_us_east",
+        "to": "convert_currency_us_east"
+      },
+      {
+        "edge_type": "success",
+        "from": "ingest_us_west",
+        "to": "convert_currency_us_west"
+      },
+      {
+        "edge_type": "success",
+        "from": "ingest_eu",
+        "to": "convert_currency_eu"
+      },
+      {
+        "edge_type": "success",
+        "from": "ingest_apac",
+        "to": "convert_currency_apac"
+      },
+      {
+        "edge_type": "success",
+        "from": "convert_currency_us_east",
+        "to": "aggregate_global_revenue"
+      },
+      {
+        "edge_type": "success",
+        "from": "convert_currency_us_west",
+        "to": "aggregate_global_revenue"
+      },
+      {
+        "edge_type": "success",
+        "from": "convert_currency_eu",
+        "to": "aggregate_global_revenue"
+      },
+      {
+        "edge_type": "success",
+        "from": "convert_currency_apac",
+        "to": "aggregate_global_revenue"
+      },
+      {
+        "edge_type": "success",
+        "from": "aggregate_global_revenue",
+        "to": "end_pipeline"
+      }
+    ],
+    "entry_points": [
+      "start_pipeline"
+    ],
+    "nodes": {
+      "aggregate_global_revenue": {
+        "component_type_id": "aggregate_global_revenue",
+        "kind": "Task",
+        "next_nodes": [
+          "end_pipeline"
+        ],
+        "upstream_policy": {
+          "type": "all_success"
+        }
+      },
+      "convert_currency_apac": {
+        "component_type_id": "convert_currency_apac",
+        "kind": "Task",
+        "next_nodes": [
+          "aggregate_global_revenue"
+        ],
+        "upstream_policy": {
+          "type": "all_success"
+        }
+      },
+      "convert_currency_eu": {
+        "component_type_id": "convert_currency_eu",
+        "kind": "Task",
+        "next_nodes": [
+          "aggregate_global_revenue"
+        ],
+        "upstream_policy": {
+          "type": "all_success"
+        }
+      },
+      "convert_currency_us_east": {
+        "component_type_id": "convert_currency_us_east",
+        "kind": "Task",
+        "next_nodes": [
+          "aggregate_global_revenue"
+        ],
+        "upstream_policy": {
+          "type": "all_success"
+        }
+      },
+      "convert_currency_us_west": {
+        "component_type_id": "convert_currency_us_west",
+        "kind": "Task",
+        "next_nodes": [
+          "aggregate_global_revenue"
+        ],
+        "upstream_policy": {
+          "type": "all_success"
+        }
+      },
+      "end_pipeline": {
+        "component_type_id": "end_pipeline",
+        "kind": "Task",
+        "next_nodes": [],
+        "upstream_policy": {
+          "type": "all_success"
+        }
+      },
+      "ingest_apac": {
+        "component_type_id": "ingest_apac",
+        "kind": "Task",
+        "next_nodes": [
+          "convert_currency_apac"
+        ],
+        "upstream_policy": {
+          "type": "all_success"
+        }
+      },
+      "ingest_eu": {
+        "component_type_id": "ingest_eu",
+        "kind": "Task",
+        "next_nodes": [
+          "convert_currency_eu"
+        ],
+        "upstream_policy": {
+          "type": "all_success"
+        }
+      },
+      "ingest_us_east": {
+        "component_type_id": "ingest_us_east",
+        "kind": "Task",
+        "next_nodes": [
+          "convert_currency_us_east"
+        ],
+        "upstream_policy": {
+          "type": "all_success"
+        }
+      },
+      "ingest_us_west": {
+        "component_type_id": "ingest_us_west",
+        "kind": "Task",
+        "next_nodes": [
+          "convert_currency_us_west"
+        ],
+        "upstream_policy": {
+          "type": "all_success"
+        }
+      },
+      "start_pipeline": {
+        "component_type_id": "start_pipeline",
+        "kind": "Task",
+        "next_nodes": [
+          "ingest_us_east",
+          "ingest_us_west",
+          "ingest_eu",
+          "ingest_apac"
+        ],
+        "upstream_policy": {
+          "type": "all_success"
+        }
+      }
+    },
+    "pattern": "dag"
+  },
+  "integrations": {
+    "connections": [
+      {
+        "authentication": {
+          "type": "none"
+        },
+        "config": {
+          "database": "regional_sales",
+          "host": "db.example.com",
+          "port": 5432
+        },
+        "direction": "input",
+        "id": "regional_sales_db",
+        "name": "Regional Sales Databases",
+        "type": "database",
+        "used_by_components": [
+          "ingest_us_east",
+          "ingest_us_west",
+          "ingest_eu",
+          "ingest_apac"
+        ]
+      }
+    ],
+    "data_lineage": {
+      "intermediate_datasets": [],
+      "sinks": [],
+      "sources": []
+    }
+  },
+  "metadata": {
+    "analysis_timestamp": "2024-10-01T12:00:00Z",
+    "llm_model": "gpt-4o",
+    "llm_provider": "openai",
+    "source_file": "canonical_intent.md"
+  },
+  "parameters": {
+    "components": {},
+    "environment": {},
+    "execution": {
+      "mode": "batch"
+    },
+    "pipeline": {
+      "id": "synthetic-generator-v2__synthetic_fan_out_fan_in_00_multi_region_e_commerce_analytics.py",
+      "name": "multi_region_ecommerce_analytics"
+    },
+    "schedule": {
+      "catchup": false,
+      "expression": "@daily",
+      "type": "cron"
+    }
+  },
+  "pipeline_summary": {
+    "complexity": "medium",
+    "description": "Ingest regional sales data in parallel, convert each region to USD, aggregate all converted datasets, and emit one global revenue report.",
+    "flow_patterns": [
+      "dag"
+    ],
+    "name": "multi_region_ecommerce_analytics",
+    "task_executors": [
+      "python",
+      "custom"
+    ]
+  },
+  "pipespec_version": "1.0"
+}

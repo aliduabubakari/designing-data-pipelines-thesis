@@ -1,0 +1,360 @@
+{
+  "components": [
+    {
+      "category": "Sensor",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "wait_for_l2_full_load",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "sql",
+          "integration_id": "dwh_db",
+          "kind": "table",
+          "name": "dwh_flag"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Wait for L2 Full Load",
+      "outputs": [],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Extractor",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "get_load_id",
+      "inputs": [],
+      "integrations_used": [],
+      "name": "Generate Load Identifier",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "load_id"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Transformer",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "workflow_registration",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "load_id"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Register Workflow Session",
+      "outputs": [],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Sensor",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "wait_for_success_end",
+      "inputs": [
+        {
+          "direction": "input",
+          "kind": "file",
+          "name": "unknown_input"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Wait for Success End",
+      "outputs": [],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Custom",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "run_sys_kill_all_session_pg",
+      "inputs": [
+        {
+          "direction": "input",
+          "kind": "file",
+          "name": "unknown_input"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Trigger Session Cleanup Workflow",
+      "outputs": [],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Custom",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "load_ds_client_segmentation",
+      "inputs": [
+        {
+          "direction": "input",
+          "kind": "file",
+          "name": "unknown_input"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Trigger Client Segmentation Load",
+      "outputs": [],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Custom",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "run_wf_data_preparation_for_reports",
+      "inputs": [
+        {
+          "direction": "input",
+          "kind": "file",
+          "name": "unknown_input"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Trigger Data Preparation for Reports",
+      "outputs": [],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Transformer",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "send_flg_to_sap",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "sql",
+          "integration_id": "dwh_db",
+          "kind": "table",
+          "name": "client_segmentation_table"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Send Completion Flag to SAP",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "integration_id": "sap_api",
+          "kind": "api",
+          "name": "sap_flag"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Transformer",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "end",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "load_id"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Finalize Workflow Session",
+      "outputs": [],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Notifier",
+      "executor": {
+        "type": "email"
+      },
+      "id": "email_on_failure",
+      "inputs": [
+        {
+          "direction": "input",
+          "kind": "file",
+          "name": "unknown_input"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Failure Notification Email",
+      "outputs": [],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    }
+  ],
+  "description": "Main workflow for loading datasets from DWH L2 to L2 with segmentation processing and SAP integration",
+  "flow": {
+    "edges": [
+      {
+        "edge_type": "success",
+        "from": "end",
+        "to": "email_on_failure"
+      },
+      {
+        "edge_type": "success",
+        "from": "get_load_id",
+        "to": "workflow_registration"
+      },
+      {
+        "edge_type": "success",
+        "from": "load_ds_client_segmentation",
+        "to": "send_flg_to_sap"
+      },
+      {
+        "edge_type": "success",
+        "from": "run_sys_kill_all_session_pg",
+        "to": "load_ds_client_segmentation"
+      },
+      {
+        "edge_type": "success",
+        "from": "run_sys_kill_all_session_pg",
+        "to": "run_wf_data_preparation_for_reports"
+      },
+      {
+        "edge_type": "success",
+        "from": "run_wf_data_preparation_for_reports",
+        "to": "end"
+      },
+      {
+        "edge_type": "success",
+        "from": "send_flg_to_sap",
+        "to": "end"
+      },
+      {
+        "edge_type": "success",
+        "from": "wait_for_l2_full_load",
+        "to": "get_load_id"
+      },
+      {
+        "edge_type": "success",
+        "from": "wait_for_success_end",
+        "to": "run_sys_kill_all_session_pg"
+      },
+      {
+        "edge_type": "success",
+        "from": "workflow_registration",
+        "to": "wait_for_success_end"
+      }
+    ],
+    "entry_points": [
+      "wait_for_l2_full_load"
+    ],
+    "pattern": "dag"
+  },
+  "integrations": [
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "direction": "input",
+      "id": "dwh_db",
+      "name": "DWH Database",
+      "type": "database",
+      "used_by_components": [
+        "send_flg_to_sap",
+        "wait_for_l2_full_load"
+      ]
+    },
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "base_url": "https://sap.example.com/api",
+      "direction": "output",
+      "id": "sap_api",
+      "name": "SAP System",
+      "type": "api",
+      "used_by_components": [
+        "send_flg_to_sap"
+      ]
+    }
+  ],
+  "metadata": {
+    "complexity": "medium",
+    "created": "2024-11-01",
+    "domain": "general",
+    "generator": "llm",
+    "llm_model": "gpt-4o",
+    "name": "WF_MAIN_DATASETS_LOAD_L2_TO_L2",
+    "owner": "unknown"
+  },
+  "opos_version": "1.0",
+  "pipeline_id": "wf_main_datasets_load_l2_to_l2",
+  "provenance": {
+    "generated_at": "2024-11-01T12:00:00Z",
+    "generator_id": "openai",
+    "generator_version": "gpt-4o",
+    "original_name": "WF_MAIN_DATASETS_LOAD_L2_TO_L2",
+    "source_file": "canonical_intent.md",
+    "source_type": "step1_json"
+  },
+  "schedule": {
+    "catchup": false,
+    "enabled": false,
+    "start_date": "2024-12-22T00:00:00Z"
+  }
+}

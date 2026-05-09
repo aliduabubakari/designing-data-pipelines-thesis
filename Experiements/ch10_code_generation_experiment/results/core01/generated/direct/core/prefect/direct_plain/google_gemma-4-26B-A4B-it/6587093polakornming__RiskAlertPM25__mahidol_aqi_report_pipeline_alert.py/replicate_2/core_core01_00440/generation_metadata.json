@@ -1,0 +1,30 @@
+{
+  "run_type": "non_reasoning",
+  "timestamp": "2026-05-03T15:26:22.633756",
+  "input_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/6587093polakornming__RiskAlertPM25__mahidol_aqi_report_pipeline_alert.py.md",
+  "pipeline_id": "canonical_intents",
+  "class_id": "6587093polakornming",
+  "class_name": "_RiskAlertPM25__mahidol_aqi_report_pipeline_alert.py",
+  "variant_stem": "6587093polakornming__RiskAlertPM25__mahidol_aqi_report_pipeline_alert.py",
+  "orchestrator": "prefect",
+  "model_info": {
+    "provider": "deepinfra",
+    "model_key": "selected",
+    "model_name": "google/gemma-4-26B-A4B-it",
+    "input_price_per_mtok": null,
+    "output_price_per_mtok": null,
+    "cached_input_price_per_mtok": null
+  },
+  "token_usage": {
+    "input_tokens": 997,
+    "output_tokens": 1482,
+    "token_count_source": "provider_usage",
+    "token_count_quality": "exact",
+    "token_count_method": "response.usage.prompt_tokens_completion_tokens"
+  },
+  "prompt_sha256": "ed8e394491412a93de9e4185ebf96385f3116ebde1f7e193d56c819218462a15",
+  "prompt_chars": 2031,
+  "docker_based_detected": false,
+  "resolved_output_dir": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/prefect/direct_plain/google_gemma-4-26B-A4B-it/6587093polakornming__RiskAlertPM25__mahidol_aqi_report_pipeline_alert.py/replicate_2/core_core01_00440",
+  "resolved_output_filename": "artifact.py"
+}

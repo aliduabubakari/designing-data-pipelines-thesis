@@ -1,0 +1,246 @@
+{
+  "pipespec_version": "1.0",
+  "metadata": {
+    "analysis_timestamp": "2024-10-07T12:00:00Z",
+    "source_file": "canonical_intent.md",
+    "llm_provider": "openai",
+    "llm_model": "gpt-4"
+  },
+  "pipeline_summary": {
+    "name": "data-transformation-pipeline",
+    "description": "Data transformation pipeline using Google Cloud Dataform for data processing with parameter parsing, compilation, workflow invocation, and state monitoring",
+    "flow_patterns": [
+      "sequential"
+    ],
+    "task_executors": [
+      "python"
+    ]
+  },
+  "components": [
+    {
+      "id": "start",
+      "name": "Start",
+      "category": "Custom",
+      "executor_type": "custom",
+      "io_spec": []
+    },
+    {
+      "id": "parse_input_params",
+      "name": "Parse Input Parameters",
+      "category": "Extractor",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "description_param",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "logical_date",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "compilation_result",
+          "direction": "output",
+          "kind": "object",
+          "format": "json"
+        }
+      ]
+    },
+    {
+      "id": "create_compilation_result",
+      "name": "Create Compilation Result",
+      "category": "Transformer",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "compilation_result",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "compilation_result_name",
+          "direction": "output",
+          "kind": "object",
+          "format": "json"
+        }
+      ]
+    },
+    {
+      "id": "create_workflow_invocation",
+      "name": "Create Workflow Invocation",
+      "category": "Loader",
+      "executor_type": "custom",
+      "io_spec": [
+        {
+          "name": "compilation_result_name",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "workflow_invocation_name",
+          "direction": "output",
+          "kind": "object",
+          "format": "json"
+        }
+      ]
+    },
+    {
+      "id": "is_workflow_invocation_done",
+      "name": "Monitor Workflow Invocation",
+      "category": "Sensor",
+      "executor_type": "custom",
+      "io_spec": [
+        {
+          "name": "workflow_invocation_name",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "name": "End",
+      "category": "Custom",
+      "executor_type": "custom",
+      "io_spec": []
+    }
+  ],
+  "flow_structure": {
+    "pattern": "sequential",
+    "entry_points": [
+      "start"
+    ],
+    "nodes": {
+      "start": {
+        "kind": "Task",
+        "component_type_id": "start",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": [
+          "parse_input_params"
+        ]
+      },
+      "parse_input_params": {
+        "kind": "Task",
+        "component_type_id": "parse_input_params",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": [
+          "create_compilation_result"
+        ]
+      },
+      "create_compilation_result": {
+        "kind": "Task",
+        "component_type_id": "create_compilation_result",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": [
+          "create_workflow_invocation"
+        ]
+      },
+      "create_workflow_invocation": {
+        "kind": "Task",
+        "component_type_id": "create_workflow_invocation",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": [
+          "is_workflow_invocation_done"
+        ]
+      },
+      "is_workflow_invocation_done": {
+        "kind": "Task",
+        "component_type_id": "is_workflow_invocation_done",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": [
+          "end"
+        ]
+      },
+      "end": {
+        "kind": "Task",
+        "component_type_id": "end",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": []
+      }
+    },
+    "edges": [
+      {
+        "from": "start",
+        "to": "parse_input_params",
+        "edge_type": "success"
+      },
+      {
+        "from": "parse_input_params",
+        "to": "create_compilation_result",
+        "edge_type": "success"
+      },
+      {
+        "from": "create_compilation_result",
+        "to": "create_workflow_invocation",
+        "edge_type": "success"
+      },
+      {
+        "from": "create_workflow_invocation",
+        "to": "is_workflow_invocation_done",
+        "edge_type": "success"
+      },
+      {
+        "from": "is_workflow_invocation_done",
+        "to": "end",
+        "edge_type": "success"
+      }
+    ]
+  },
+  "parameters": {
+    "pipeline": {},
+    "schedule": {
+      "type": "event_driven",
+      "catchup": false
+    },
+    "execution": {},
+    "components": {},
+    "environment": {}
+  },
+  "integrations": {
+    "connections": [
+      {
+        "id": "gcp_dataform",
+        "name": "Google Cloud Dataform",
+        "type": "api",
+        "config": {
+          "project_id": "whejna-modelling-sandbox",
+          "region": "europe-west3",
+          "repository_id": "training-repo"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "create_compilation_result",
+          "create_workflow_invocation",
+          "is_workflow_invocation_done"
+        ],
+        "direction": "input"
+      }
+    ],
+    "data_lineage": {
+      "sources": [],
+      "sinks": [],
+      "intermediate_datasets": []
+    }
+  }
+}

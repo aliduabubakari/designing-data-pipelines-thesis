@@ -1,0 +1,165 @@
+{
+  "pipespec_version": "1.0",
+  "metadata": {
+    "analysis_timestamp": "2024-11-01T12:00:00Z",
+    "source_file": "canonical_intent.md",
+    "llm_provider": "openai",
+    "llm_model": "gpt-4"
+  },
+  "pipeline_summary": {
+    "name": "etl_import_ensembl",
+    "description": "ETL pipeline for importing Ensembl genomic data from FTP to object storage and processing with Spark",
+    "flow_patterns": [
+      "sequential"
+    ],
+    "task_executors": [
+      "python",
+      "custom"
+    ],
+    "complexity": "medium"
+  },
+  "components": [
+    {
+      "id": "download_ensembl_files",
+      "name": "Download Ensembl Mapping Files",
+      "category": "Extractor",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "ftp_url",
+          "direction": "input",
+          "kind": "api",
+          "format": "url",
+          "connection_id": "ftp_ensembl"
+        },
+        {
+          "name": "checksums",
+          "direction": "input",
+          "kind": "file",
+          "format": "md5"
+        },
+        {
+          "name": "downloaded_files",
+          "direction": "output",
+          "kind": "file",
+          "format": "tsv.gz",
+          "connection_id": "s3_storage"
+        },
+        {
+          "name": "s3_bucket",
+          "direction": "output",
+          "kind": "object",
+          "format": "s3",
+          "connection_id": "s3_storage"
+        }
+      ]
+    },
+    {
+      "id": "process_ensembl_files",
+      "name": "Process Ensembl Files with Spark",
+      "category": "Transformer",
+      "executor_type": "custom",
+      "io_spec": [
+        {
+          "name": "input_files",
+          "direction": "input",
+          "kind": "object",
+          "format": "s3",
+          "connection_id": "s3_storage"
+        },
+        {
+          "name": "output_table",
+          "direction": "output",
+          "kind": "table",
+          "format": "parquet"
+        }
+      ]
+    }
+  ],
+  "flow_structure": {
+    "pattern": "sequential",
+    "entry_points": [
+      "download_ensembl_files"
+    ],
+    "nodes": {
+      "download_ensembl_files": {
+        "kind": "Task",
+        "component_type_id": "download_ensembl_files",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "process_ensembl_files"
+        ]
+      },
+      "process_ensembl_files": {
+        "kind": "Task",
+        "component_type_id": "process_ensembl_files",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": []
+      }
+    },
+    "edges": [
+      {
+        "from": "download_ensembl_files",
+        "to": "process_ensembl_files",
+        "edge_type": "success"
+      }
+    ]
+  },
+  "parameters": {
+    "pipeline": {},
+    "schedule": {
+      "type": "manual",
+      "start_date": "2022-01-01"
+    },
+    "execution": {},
+    "components": {},
+    "environment": {}
+  },
+  "integrations": {
+    "connections": [
+      {
+        "id": "ftp_ensembl",
+        "name": "Ensembl FTP",
+        "type": "api",
+        "config": {
+          "base_url": "ftp://ftp.ensembl.org/pub/current_tsv/homo_sapiens"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "download_ensembl_files"
+        ],
+        "direction": "input"
+      },
+      {
+        "id": "s3_storage",
+        "name": "S3 Data Lake",
+        "type": "object_store",
+        "config": {
+          "bucket": "cqgc-{env}-app-datalake",
+          "prefix": "raw/landing/ensembl/"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "download_ensembl_files",
+          "process_ensembl_files"
+        ],
+        "direction": "both"
+      }
+    ],
+    "data_lineage": {
+      "sources": [],
+      "sinks": [],
+      "intermediate_datasets": []
+    }
+  }
+}

@@ -1,0 +1,397 @@
+{
+  "experiment_id": "core_core01_00055",
+  "phase": "core",
+  "run_id": "core01",
+  "pipeline_id": "6587093polakornming__RiskAlertPM25__airvisual_pipeline_by_lat_long_review.py",
+  "target": "airflow",
+  "target_version": "2.8",
+  "method_id": "opos_template",
+  "route_family": "mediated",
+  "model_id": "Qwen/Qwen3.6-35B-A3B",
+  "replicate": "1",
+  "status": "generated",
+  "started_at": "2026-04-29T21:59:32.820823+00:00",
+  "finished_at": "2026-04-29T21:59:33.280228+00:00",
+  "duration_s": 0.459,
+  "generator_exit_code": 0,
+  "timed_out": false,
+  "output_dir": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/mediated/core/airflow/opos_template/Qwen_Qwen3.6-35B-A3B/6587093polakornming__RiskAlertPM25__airvisual_pipeline_by_lat_long_review.py/replicate_1/core_core01_00055",
+  "artifact_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/mediated/core/airflow/opos_template/Qwen_Qwen3.6-35B-A3B/6587093polakornming__RiskAlertPM25__airvisual_pipeline_by_lat_long_review.py/replicate_1/core_core01_00055/pipeline.py",
+  "metadata_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/mediated/core/airflow/opos_template/Qwen_Qwen3.6-35B-A3B/6587093polakornming__RiskAlertPM25__airvisual_pipeline_by_lat_long_review.py/replicate_1/core_core01_00055/generation_metadata.json",
+  "manifest_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/mediated/core/airflow/opos_template/Qwen_Qwen3.6-35B-A3B/6587093polakornming__RiskAlertPM25__airvisual_pipeline_by_lat_long_review.py/replicate_1/core_core01_00055/artifacts.json",
+  "stdout_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/mediated/core/airflow/opos_template/Qwen_Qwen3.6-35B-A3B/6587093polakornming__RiskAlertPM25__airvisual_pipeline_by_lat_long_review.py/replicate_1/core_core01_00055/generator.stdout.json",
+  "stderr_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/mediated/core/airflow/opos_template/Qwen_Qwen3.6-35B-A3B/6587093polakornming__RiskAlertPM25__airvisual_pipeline_by_lat_long_review.py/replicate_1/core_core01_00055/generator.stderr.log",
+  "input_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/opos/6587093polakornming__RiskAlertPM25__airvisual_pipeline_by_lat_long_review.py.json",
+  "generator_payload": {
+    "bundle": {
+      "checksums": {
+        "pipeline.py": "1275d729d75c3e4f941ac8b3b507b4314580427fd4f9277ea9279d99e19151d0"
+      },
+      "effective_target_version": "2.8",
+      "entrypoint": "pipeline.py",
+      "files": [
+        "pipeline.py"
+      ],
+      "kb_backfill_job_id": null,
+      "kb_context_source": "disabled",
+      "kb_context_target_version": "2.8",
+      "kb_pack_id": null,
+      "mode": "template",
+      "pipeline_id": "airvisual_pipeline_lat_long_v1",
+      "requested_target_version": "2.8",
+      "target": "airflow",
+      "target_version": "2.8"
+    },
+    "kb": {
+      "kb_backfill_job_id": null,
+      "kb_context_source": "disabled",
+      "kb_context_target_version": "2.8",
+      "kb_pack_id": null
+    },
+    "mapping_report": {
+      "decisions": [
+        "profile=airflow@2.8",
+        "packaging=single_workflow",
+        "task_count=3"
+      ],
+      "warnings": []
+    },
+    "target_ir": {
+      "description": "Fetch hourly air-quality data from the AirVisual API for a fixed location, validate the JSON payload, and load transformed facts and dimensions into PostgreSQL.",
+      "diagnostics": {
+        "decisions": [
+          "profile=airflow@2.8",
+          "packaging=single_workflow",
+          "task_count=3"
+        ],
+        "warnings": []
+      },
+      "edges": [
+        {
+          "edge_type": "success",
+          "from": "get_airvisual_data_hourly",
+          "to": "read_data_airvisual"
+        },
+        {
+          "edge_type": "success",
+          "from": "read_data_airvisual",
+          "to": "load_data_airvisual_to_postgresql"
+        }
+      ],
+      "entry_points": [
+        "get_airvisual_data_hourly"
+      ],
+      "ir_version": "1.0",
+      "metadata": {
+        "complexity": "low",
+        "domain": "general",
+        "generator": "llm",
+        "name": "airvisual_pipeline_lat_long_v1",
+        "owner": "unknown"
+      },
+      "packaging": {
+        "strategy": "single_workflow"
+      },
+      "pipeline_id": "airvisual_pipeline_lat_long_v1",
+      "runtime_style": "imperative",
+      "schedule": {
+        "catchup": null,
+        "cron": null,
+        "enabled": false,
+        "max_active_runs": null,
+        "timezone": null
+      },
+      "target": "airflow",
+      "target_version": "2.8",
+      "tasks": [
+        {
+          "category": "Extractor",
+          "component_config": {
+            "description": "",
+            "parameters": {},
+            "script": null,
+            "script_language": "python",
+            "timeout": null
+          },
+          "description": "",
+          "execution_type": "python_script",
+          "executor_config": {
+            "custom_class": null,
+            "http_method": null,
+            "image": null,
+            "python_callable": null,
+            "sql_connection_id": null
+          },
+          "id": "get_airvisual_data_hourly",
+          "integration_details": [
+            {
+              "auth_method": "none",
+              "base_path": null,
+              "base_url": null,
+              "database": null,
+              "host": null,
+              "id": "local_fs",
+              "port": null,
+              "protocol": null,
+              "secret_ref": null,
+              "type": "filesystem"
+            }
+          ],
+          "integrations_used": [
+            "local_fs"
+          ],
+          "io_contract": {
+            "inputs": [
+              {
+                "direction": "input",
+                "format": null,
+                "integration_id": "local_fs",
+                "kind": "file",
+                "name": "config_file",
+                "optional": null,
+                "path_pattern": "config/config.conf",
+                "schema_ref": null
+              }
+            ],
+            "outputs": [
+              {
+                "direction": "output",
+                "format": "json",
+                "integration_id": "local_fs",
+                "kind": "file",
+                "name": "raw_json",
+                "optional": null,
+                "path_pattern": "/opt/airflow/data/tmp_airvisual.json",
+                "schema_ref": null
+              }
+            ]
+          },
+          "name": "Get AirVisual Data Hourly",
+          "operator": "PythonOperator",
+          "retry": {
+            "delay_seconds": 300,
+            "max_attempts": 3,
+            "retry_on": [],
+            "strategy": "constant"
+          },
+          "script_language": "python"
+        },
+        {
+          "category": "Transformer",
+          "component_config": {
+            "description": "",
+            "parameters": {},
+            "script": null,
+            "script_language": "python",
+            "timeout": null
+          },
+          "description": "",
+          "execution_type": "python_script",
+          "executor_config": {
+            "custom_class": null,
+            "http_method": null,
+            "image": null,
+            "python_callable": null,
+            "sql_connection_id": null
+          },
+          "id": "read_data_airvisual",
+          "integration_details": [
+            {
+              "auth_method": "none",
+              "base_path": null,
+              "base_url": null,
+              "database": null,
+              "host": null,
+              "id": "local_fs",
+              "port": null,
+              "protocol": null,
+              "secret_ref": null,
+              "type": "filesystem"
+            }
+          ],
+          "integrations_used": [
+            "local_fs"
+          ],
+          "io_contract": {
+            "inputs": [
+              {
+                "direction": "input",
+                "format": "json",
+                "integration_id": "local_fs",
+                "kind": "file",
+                "name": "raw_json",
+                "optional": null,
+                "path_pattern": "/opt/airflow/data/tmp_airvisual.json",
+                "schema_ref": null
+              }
+            ],
+            "outputs": [
+              {
+                "direction": "output",
+                "format": "json",
+                "integration_id": "local_fs",
+                "kind": "object",
+                "name": "validated_data",
+                "optional": null,
+                "path_pattern": "validated_airvisual_data",
+                "schema_ref": null
+              }
+            ]
+          },
+          "name": "Read and Validate AirVisual Data",
+          "operator": "PythonOperator",
+          "retry": {
+            "delay_seconds": 30,
+            "max_attempts": 1,
+            "strategy": "constant"
+          },
+          "script_language": "python"
+        },
+        {
+          "category": "Loader",
+          "component_config": {
+            "description": "",
+            "parameters": {},
+            "script": null,
+            "script_language": "python",
+            "timeout": null
+          },
+          "description": "",
+          "execution_type": "python_script",
+          "executor_config": {
+            "custom_class": null,
+            "http_method": null,
+            "image": null,
+            "python_callable": null,
+            "sql_connection_id": null
+          },
+          "id": "load_data_airvisual_to_postgresql",
+          "integration_details": [
+            {
+              "auth_method": "none",
+              "base_path": null,
+              "base_url": null,
+              "database": null,
+              "host": null,
+              "id": "local_fs",
+              "port": null,
+              "protocol": null,
+              "secret_ref": null,
+              "type": "filesystem"
+            },
+            {
+              "auth_method": "none",
+              "base_path": null,
+              "base_url": null,
+              "database": null,
+              "host": null,
+              "id": "postgres_conn",
+              "port": null,
+              "protocol": null,
+              "secret_ref": null,
+              "type": "database"
+            }
+          ],
+          "integrations_used": [
+            "local_fs",
+            "postgres_conn"
+          ],
+          "io_contract": {
+            "inputs": [
+              {
+                "direction": "input",
+                "format": "json",
+                "integration_id": "local_fs",
+                "kind": "object",
+                "name": "validated_data",
+                "optional": null,
+                "path_pattern": "validated_airvisual_data",
+                "schema_ref": null
+              },
+              {
+                "direction": "input",
+                "format": "json",
+                "integration_id": "local_fs",
+                "kind": "file",
+                "name": "pollution_mapping",
+                "optional": null,
+                "path_pattern": "/opt/airflow/config/mapping_main_pollution.json",
+                "schema_ref": null
+              },
+              {
+                "direction": "input",
+                "format": "json",
+                "integration_id": "local_fs",
+                "kind": "file",
+                "name": "weather_code_mapping",
+                "optional": null,
+                "path_pattern": "/opt/airflow/config/mapping_weather_code.json",
+                "schema_ref": null
+              }
+            ],
+            "outputs": [
+              {
+                "direction": "output",
+                "format": "sql",
+                "integration_id": "postgres_conn",
+                "kind": "table",
+                "name": "factairvisualtable",
+                "optional": null,
+                "path_pattern": "factairvisualtable",
+                "schema_ref": null
+              },
+              {
+                "direction": "output",
+                "format": "sql",
+                "integration_id": "postgres_conn",
+                "kind": "table",
+                "name": "dimDateTimeTable",
+                "optional": null,
+                "path_pattern": "dimDateTimeTable",
+                "schema_ref": null
+              },
+              {
+                "direction": "output",
+                "format": "sql",
+                "integration_id": "postgres_conn",
+                "kind": "table",
+                "name": "dimLocationTable",
+                "optional": null,
+                "path_pattern": "dimLocationTable",
+                "schema_ref": null
+              },
+              {
+                "direction": "output",
+                "format": "sql",
+                "integration_id": "postgres_conn",
+                "kind": "table",
+                "name": "dimMainPollutionTable",
+                "optional": null,
+                "path_pattern": "dimMainPollutionTable",
+                "schema_ref": null
+              }
+            ]
+          },
+          "name": "Load AirVisual Data to PostgreSQL",
+          "operator": "PythonOperator",
+          "retry": {
+            "delay_seconds": 30,
+            "max_attempts": 1,
+            "strategy": "constant"
+          },
+          "script_language": "python"
+        }
+      ]
+    },
+    "verification": {
+      "checks": [
+        "manifest_exists",
+        "manifest_keys",
+        "checksum_integrity",
+        "python_syntax"
+      ],
+      "errors": [],
+      "valid": true
+    }
+  }
+}

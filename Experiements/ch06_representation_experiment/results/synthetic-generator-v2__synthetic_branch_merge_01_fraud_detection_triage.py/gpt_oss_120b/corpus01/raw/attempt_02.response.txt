@@ -1,0 +1,259 @@
+{
+  "pipespec_version": "1.0",
+  "metadata": {
+    "analysis_timestamp": "2024-11-04T12:00:00Z",
+    "source_file": "canonical_intent.md",
+    "llm_provider": "openai",
+    "llm_model": "gpt-4"
+  },
+  "pipeline_summary": {
+    "name": "fraud_detection_triage",
+    "description": "Process a daily transaction batch, compute risk scores, route transactions by risk decision, and converge both routes into a final notification step.",
+    "flow_patterns": [
+      "dag"
+    ],
+    "task_executors": [
+      "python"
+    ],
+    "complexity": "medium"
+  },
+  "components": [
+    {
+      "id": "analyze_transactions",
+      "name": "Analyze Transactions",
+      "category": "Extractor",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "transaction_batch",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv",
+          "connection_id": "fs_conn"
+        },
+        {
+          "name": "risk_score",
+          "direction": "output",
+          "kind": "object",
+          "format": "json",
+          "connection_id": null
+        }
+      ]
+    },
+    {
+      "id": "route_transaction",
+      "name": "Route Transaction",
+      "category": "Transformer",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "risk_score",
+          "direction": "input",
+          "kind": "object",
+          "format": "json",
+          "connection_id": null
+        },
+        {
+          "name": "routing_decision",
+          "direction": "output",
+          "kind": "object",
+          "format": "json",
+          "connection_id": null
+        }
+      ]
+    },
+    {
+      "id": "route_to_manual_review",
+      "name": "Route to Manual Review",
+      "category": "Transformer",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "routing_decision",
+          "direction": "input",
+          "kind": "object",
+          "format": "json",
+          "connection_id": null
+        },
+        {
+          "name": "manual_review_status",
+          "direction": "output",
+          "kind": "object",
+          "format": "json",
+          "connection_id": null
+        }
+      ]
+    },
+    {
+      "id": "route_to_auto_approve",
+      "name": "Route to Auto Approve",
+      "category": "Transformer",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "routing_decision",
+          "direction": "input",
+          "kind": "object",
+          "format": "json",
+          "connection_id": null
+        },
+        {
+          "name": "auto_approval_status",
+          "direction": "output",
+          "kind": "object",
+          "format": "json",
+          "connection_id": null
+        }
+      ]
+    },
+    {
+      "id": "send_notification",
+      "name": "Send Notification",
+      "category": "Notifier",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "manual_review_status",
+          "direction": "input",
+          "kind": "object",
+          "format": "json",
+          "connection_id": null
+        },
+        {
+          "name": "auto_approval_status",
+          "direction": "input",
+          "kind": "object",
+          "format": "json",
+          "connection_id": null
+        },
+        {
+          "name": "processing_complete_notification",
+          "direction": "output",
+          "kind": "object",
+          "format": "json",
+          "connection_id": null
+        }
+      ]
+    }
+  ],
+  "flow_structure": {
+    "pattern": "dag",
+    "entry_points": [
+      "analyze_transactions"
+    ],
+    "nodes": {
+      "analyze_transactions": {
+        "kind": "Task",
+        "component_type_id": "analyze_transactions",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "route_transaction"
+        ]
+      },
+      "route_transaction": {
+        "kind": "Task",
+        "component_type_id": "route_transaction",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "route_to_manual_review",
+          "route_to_auto_approve"
+        ]
+      },
+      "route_to_manual_review": {
+        "kind": "Task",
+        "component_type_id": "route_to_manual_review",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "send_notification"
+        ]
+      },
+      "route_to_auto_approve": {
+        "kind": "Task",
+        "component_type_id": "route_to_auto_approve",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "send_notification"
+        ]
+      },
+      "send_notification": {
+        "kind": "Task",
+        "component_type_id": "send_notification",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": []
+      }
+    },
+    "edges": [
+      {
+        "from": "analyze_transactions",
+        "to": "route_transaction",
+        "edge_type": "success"
+      },
+      {
+        "from": "route_transaction",
+        "to": "route_to_manual_review",
+        "edge_type": "success"
+      },
+      {
+        "from": "route_transaction",
+        "to": "route_to_auto_approve",
+        "edge_type": "success"
+      },
+      {
+        "from": "route_to_manual_review",
+        "to": "send_notification",
+        "edge_type": "success"
+      },
+      {
+        "from": "route_to_auto_approve",
+        "to": "send_notification",
+        "edge_type": "success"
+      }
+    ]
+  },
+  "parameters": {
+    "pipeline": {},
+    "schedule": {},
+    "execution": {},
+    "components": {},
+    "environment": {}
+  },
+  "integrations": {
+    "connections": [
+      {
+        "id": "fs_conn",
+        "name": "Filesystem Connection",
+        "type": "filesystem",
+        "config": {
+          "base_path": "/data/transactions"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "analyze_transactions"
+        ],
+        "direction": "input"
+      }
+    ],
+    "data_lineage": {
+      "sources": [],
+      "sinks": [],
+      "intermediate_datasets": []
+    }
+  }
+}

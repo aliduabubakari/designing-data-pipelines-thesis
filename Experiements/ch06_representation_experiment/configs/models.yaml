@@ -1,0 +1,24 @@
+provider: deepinfra_openai_compatible
+base_url: https://api.deepinfra.com/v1/openai
+default_generation:
+  temperature: 0.0
+  top_p: 1.0
+  max_completion_tokens: 4096
+  response_format: json_object
+models:
+  - id: gpt_oss_120b
+    model_name: openai/gpt-oss-120b
+    role: large_reasoning_candidate
+    enabled: true
+  - id: qwen35_35b
+    model_name: Qwen/Qwen3.6-35B-A3B
+    role: strong_primary
+    enabled: true
+  - id: gemma4_26b
+    model_name: google/gemma-4-26B-A4B-it
+    role: instruct_baseline
+    enabled: true
+  - id: glm47_flash
+    model_name: zai-org/GLM-4.7-Flash
+    role: fast_baseline
+    enabled: true

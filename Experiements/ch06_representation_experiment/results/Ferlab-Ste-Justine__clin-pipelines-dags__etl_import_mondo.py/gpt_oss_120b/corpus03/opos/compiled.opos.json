@@ -1,0 +1,306 @@
+{
+  "components": [
+    {
+      "category": "Custom",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "params_validate",
+      "inputs": [
+        {
+          "direction": "input",
+          "kind": "object",
+          "name": "color"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Validate Parameters",
+      "outputs": [],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Extractor",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "download_mondo_terms",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "integration_id": "github_conn",
+          "kind": "api",
+          "name": "github_api"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Download Mondo Terms",
+      "outputs": [
+        {
+          "direction": "output",
+          "kind": "file",
+          "name": "mondo_file"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Transformer",
+      "executor": {
+        "type": "custom"
+      },
+      "id": "normalized_mondo_terms",
+      "inputs": [
+        {
+          "direction": "input",
+          "kind": "file",
+          "name": "base_obo"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Normalize Mondo Terms",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "parquet",
+          "integration_id": "s3_conn",
+          "kind": "object",
+          "name": "processed_terms"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Loader",
+      "executor": {
+        "type": "custom"
+      },
+      "id": "index_mondo_terms",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "parquet",
+          "integration_id": "s3_conn",
+          "kind": "object",
+          "name": "processed_terms"
+        },
+        {
+          "direction": "input",
+          "format": "json",
+          "kind": "file",
+          "name": "index_template"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Index Mondo Terms",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "integration_id": "es_conn",
+          "kind": "object",
+          "name": "es_index"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Loader",
+      "executor": {
+        "type": "custom"
+      },
+      "id": "publish_mondo",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "integration_id": "es_conn",
+          "kind": "object",
+          "name": "es_index"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Publish Mondo Data",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "integration_id": "es_conn",
+          "kind": "object",
+          "name": "published_data"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Notifier",
+      "executor": {
+        "type": "http_request"
+      },
+      "id": "slack",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "integration_id": "es_conn",
+          "kind": "object",
+          "name": "published_data"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Slack Notification",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "integration_id": "slack_conn",
+          "kind": "api",
+          "name": "slack_message"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    }
+  ],
+  "description": "ETL pipeline for importing Mondo ontology data: downloads OBO file, normalizes terms with Spark, indexes to Elasticsearch, publishes results, and sends a Slack notification. Includes version checking to skip processing if data is up-to-date.",
+  "flow": {
+    "edges": [
+      {
+        "edge_type": "success",
+        "from": "download_mondo_terms",
+        "to": "normalized_mondo_terms"
+      },
+      {
+        "edge_type": "success",
+        "from": "index_mondo_terms",
+        "to": "publish_mondo"
+      },
+      {
+        "edge_type": "success",
+        "from": "normalized_mondo_terms",
+        "to": "index_mondo_terms"
+      },
+      {
+        "edge_type": "success",
+        "from": "params_validate",
+        "to": "download_mondo_terms"
+      },
+      {
+        "edge_type": "success",
+        "from": "publish_mondo",
+        "to": "slack"
+      }
+    ],
+    "entry_points": [
+      "params_validate"
+    ],
+    "pattern": "sequential"
+  },
+  "integrations": [
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "direction": "input",
+      "id": "es_conn",
+      "name": "Elasticsearch",
+      "type": "database",
+      "used_by_components": [
+        "index_mondo_terms",
+        "publish_mondo",
+        "slack"
+      ]
+    },
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "base_url": "https://github.com/monarch-initiative/mondo/releases",
+      "direction": "input",
+      "id": "github_conn",
+      "name": "GitHub Mondo Releases",
+      "type": "api",
+      "used_by_components": [
+        "download_mondo_terms"
+      ]
+    },
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "direction": "input",
+      "id": "s3_conn",
+      "name": "S3 Data Lake",
+      "type": "object_store",
+      "used_by_components": [
+        "index_mondo_terms",
+        "normalized_mondo_terms",
+        "publish_mondo"
+      ]
+    },
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "direction": "output",
+      "id": "slack_conn",
+      "name": "Slack Webhook",
+      "type": "custom",
+      "used_by_components": [
+        "slack"
+      ]
+    }
+  ],
+  "metadata": {
+    "complexity": "medium",
+    "created": "2024-06-01",
+    "domain": "general",
+    "generator": "llm",
+    "llm_model": "gpt-4",
+    "name": "etl_import_mondo",
+    "owner": "unknown"
+  },
+  "opos_version": "1.0",
+  "pipeline_id": "etl_import_mondo",
+  "provenance": {
+    "generated_at": "2024-06-01T12:00:00Z",
+    "generator_id": "openai",
+    "generator_version": "gpt-4",
+    "original_name": "etl_import_mondo",
+    "source_file": "canonical_intent.md",
+    "source_type": "step1_json"
+  },
+  "schedule": {
+    "enabled": false,
+    "start_date": "2022-01-01T00:00:00Z"
+  }
+}

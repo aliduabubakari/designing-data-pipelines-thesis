@@ -1,0 +1,912 @@
+{
+  "schema_version": "2.0.0",
+  "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/Qwen_Qwen3-Max-Thinking/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00186/pipeline.py",
+  "orchestrator": "airflow",
+  "evaluation_timestamp": "2026-05-03T04:56:44.938348",
+  "alpha": 0.5,
+  "yaml_valid": true,
+  "static_analysis": {
+    "evaluation_type": "enhanced_static_analysis",
+    "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/Qwen_Qwen3-Max-Thinking/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00186/pipeline.py",
+    "orchestrator": "airflow",
+    "timestamp": "2026-05-03T04:56:43.528811",
+    "metadata": {
+      "file_size_bytes": 5725,
+      "line_count": 143,
+      "tools": {
+        "pylint_available": true,
+        "radon_available": true,
+        "bandit_available": true
+      },
+      "SAT": 6.4833333333333325,
+      "SAT_dimensions": {
+        "correctness": 10.0,
+        "code_quality": 4.25,
+        "best_practices": 3.333333333333333,
+        "maintainability": 8.333333333333334,
+        "robustness": 6.5
+      }
+    },
+    "gates_passed": true,
+    "gate_checks": [],
+    "scores": {
+      "correctness": {
+        "name": "correctness",
+        "raw_score": 10.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "syntax_subscore": 10.0,
+          "import_subscore": 10.0,
+          "structure_subscore": 10.0,
+          "semantic_subscore": null
+        },
+        "issues": []
+      },
+      "code_quality": {
+        "name": "code_quality",
+        "raw_score": 4.25,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "style": {
+            "tool": "flake8",
+            "available": true,
+            "violations": 43,
+            "violations_per_100_lines": 30.069930069930066,
+            "sample": [
+              "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/Qwen_Qwen3-Max-Thinking/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00186/pipeline.py:5:67: E231 missing whitespace after ','",
+              "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/Qwen_Qwen3-Max-Thinking/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00186/pipeline.py:5:69: E231 missing whitespace after ','",
+              "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/Qwen_Qwen3-Max-Thinking/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00186/pipeline.py:5:80: E501 line too long (110 > 79 characters)",
+              "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/Qwen_Qwen3-Max-Thinking/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00186/pipeline.py:9:9: F401 'os' imported but unused",
+              "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/Qwen_Qwen3-Max-Thinking/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00186/pipeline.py:11:1: W293 blank line contains whitespace"
+            ]
+          },
+          "lint": {
+            "tool": "pylint",
+            "available": true,
+            "message_counts": {
+              "convention": 45,
+              "error": 2,
+              "warning": 17
+            }
+          },
+          "docs": {
+            "coverage_ratio": 0.0,
+            "undocumented_functions": [
+              "_fn_load_and_modify",
+              "_fn_reconciliation",
+              "_fn_openmeteo_extension",
+              "_fn_column_extension",
+              "_fn_save"
+            ]
+          },
+          "naming": {
+            "total_named_entities": 5,
+            "naming_violations": 0
+          }
+        },
+        "issues": [
+          {
+            "severity": "minor",
+            "category": "style",
+            "message": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/Qwen_Qwen3-Max-Thinking/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00186/pipeline.py:5:67: E231 missing whitespace after ','",
+            "line": null,
+            "tool": "flake8",
+            "details": {}
+          },
+          {
+            "severity": "minor",
+            "category": "style",
+            "message": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/Qwen_Qwen3-Max-Thinking/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00186/pipeline.py:5:69: E231 missing whitespace after ','",
+            "line": null,
+            "tool": "flake8",
+            "details": {}
+          },
+          {
+            "severity": "minor",
+            "category": "style",
+            "message": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/Qwen_Qwen3-Max-Thinking/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00186/pipeline.py:5:80: E501 line too long (110 > 79 characters)",
+            "line": null,
+            "tool": "flake8",
+            "details": {}
+          },
+          {
+            "severity": "minor",
+            "category": "lint",
+            "message": "[line-too-long] Line too long (110/100)",
+            "line": 5,
+            "tool": "pylint",
+            "details": {}
+          },
+          {
+            "severity": "minor",
+            "category": "lint",
+            "message": "[trailing-whitespace] Trailing whitespace",
+            "line": 11,
+            "tool": "pylint",
+            "details": {}
+          },
+          {
+            "severity": "minor",
+            "category": "lint",
+            "message": "[trailing-whitespace] Trailing whitespace",
+            "line": 14,
+            "tool": "pylint",
+            "details": {}
+          },
+          {
+            "severity": "minor",
+            "category": "documentation",
+            "message": "No docstrings found",
+            "line": null,
+            "tool": null,
+            "details": {}
+          }
+        ]
+      },
+      "best_practices": {
+        "name": "best_practices",
+        "raw_score": 3.333333333333333,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "orchestrator": "airflow",
+          "criteria": {
+            "uses_default_args": false,
+            "declares_dependencies": true,
+            "externalizes_config": false,
+            "sets_task_id": true,
+            "sets_retries": false,
+            "sets_timeouts": false
+          }
+        },
+        "issues": [
+          {
+            "severity": "info",
+            "category": "best_practices",
+            "message": "Missing best-practice signal: uses_default_args",
+            "line": null,
+            "tool": null,
+            "details": {}
+          },
+          {
+            "severity": "info",
+            "category": "best_practices",
+            "message": "Missing best-practice signal: externalizes_config",
+            "line": null,
+            "tool": null,
+            "details": {}
+          },
+          {
+            "severity": "info",
+            "category": "best_practices",
+            "message": "Missing best-practice signal: sets_retries",
+            "line": null,
+            "tool": null,
+            "details": {}
+          },
+          {
+            "severity": "info",
+            "category": "best_practices",
+            "message": "Missing best-practice signal: sets_timeouts",
+            "line": null,
+            "tool": null,
+            "details": {}
+          }
+        ]
+      },
+      "maintainability": {
+        "name": "maintainability",
+        "raw_score": 8.333333333333334,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "complexity": {
+            "tool": "radon",
+            "available": true,
+            "avg_complexity": 3.0,
+            "max_complexity": 4,
+            "count": 5
+          },
+          "config_externalization": {
+            "criteria": {
+              "externalizes_config": false,
+              "no_obvious_literal_secrets": true
+            },
+            "uses_env_vars": false,
+            "has_literal_secret_pattern": false
+          },
+          "organization": {
+            "criteria": {
+              "reasonable_line_length": true,
+              "has_some_comments": true
+            },
+            "long_lines_over_120": 0,
+            "comment_ratio": 0.11188811188811189
+          }
+        },
+        "issues": []
+      },
+      "robustness": {
+        "name": "robustness",
+        "raw_score": 6.5,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "error_handling": {
+            "try_blocks": 0,
+            "function_defs": 5
+          },
+          "retries": {
+            "found_patterns": []
+          },
+          "timeouts": {
+            "found_patterns": []
+          },
+          "security": {
+            "tool": "bandit",
+            "available": true,
+            "counts": {
+              "high": 0,
+              "medium": 0,
+              "low": 0
+            }
+          }
+        },
+        "issues": [
+          {
+            "severity": "info",
+            "category": "error_handling",
+            "message": "No try/except found in function bodies",
+            "line": null,
+            "tool": null,
+            "details": {}
+          },
+          {
+            "severity": "info",
+            "category": "robustness",
+            "message": "No retry configuration signals detected",
+            "line": null,
+            "tool": null,
+            "details": {}
+          },
+          {
+            "severity": "info",
+            "category": "robustness",
+            "message": "No timeout configuration signals detected",
+            "line": null,
+            "tool": null,
+            "details": {}
+          }
+        ]
+      },
+      "SAT": {
+        "name": "SAT",
+        "raw_score": 6.4833333333333325,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "aggregation": "unweighted_mean",
+          "dimensions": [
+            "correctness",
+            "code_quality",
+            "best_practices",
+            "maintainability",
+            "robustness"
+          ]
+        },
+        "issues": []
+      }
+    },
+    "issues": [
+      {
+        "severity": "minor",
+        "category": "style",
+        "message": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/Qwen_Qwen3-Max-Thinking/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00186/pipeline.py:5:67: E231 missing whitespace after ','",
+        "line": null,
+        "tool": "flake8",
+        "details": {}
+      },
+      {
+        "severity": "minor",
+        "category": "style",
+        "message": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/Qwen_Qwen3-Max-Thinking/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00186/pipeline.py:5:69: E231 missing whitespace after ','",
+        "line": null,
+        "tool": "flake8",
+        "details": {}
+      },
+      {
+        "severity": "minor",
+        "category": "style",
+        "message": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/Qwen_Qwen3-Max-Thinking/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00186/pipeline.py:5:80: E501 line too long (110 > 79 characters)",
+        "line": null,
+        "tool": "flake8",
+        "details": {}
+      },
+      {
+        "severity": "minor",
+        "category": "lint",
+        "message": "[line-too-long] Line too long (110/100)",
+        "line": 5,
+        "tool": "pylint",
+        "details": {}
+      },
+      {
+        "severity": "minor",
+        "category": "lint",
+        "message": "[trailing-whitespace] Trailing whitespace",
+        "line": 11,
+        "tool": "pylint",
+        "details": {}
+      },
+      {
+        "severity": "minor",
+        "category": "lint",
+        "message": "[trailing-whitespace] Trailing whitespace",
+        "line": 14,
+        "tool": "pylint",
+        "details": {}
+      },
+      {
+        "severity": "minor",
+        "category": "documentation",
+        "message": "No docstrings found",
+        "line": null,
+        "tool": null,
+        "details": {}
+      },
+      {
+        "severity": "info",
+        "category": "best_practices",
+        "message": "Missing best-practice signal: uses_default_args",
+        "line": null,
+        "tool": null,
+        "details": {}
+      },
+      {
+        "severity": "info",
+        "category": "best_practices",
+        "message": "Missing best-practice signal: externalizes_config",
+        "line": null,
+        "tool": null,
+        "details": {}
+      },
+      {
+        "severity": "info",
+        "category": "best_practices",
+        "message": "Missing best-practice signal: sets_retries",
+        "line": null,
+        "tool": null,
+        "details": {}
+      },
+      {
+        "severity": "info",
+        "category": "best_practices",
+        "message": "Missing best-practice signal: sets_timeouts",
+        "line": null,
+        "tool": null,
+        "details": {}
+      },
+      {
+        "severity": "info",
+        "category": "error_handling",
+        "message": "No try/except found in function bodies",
+        "line": null,
+        "tool": null,
+        "details": {}
+      },
+      {
+        "severity": "info",
+        "category": "robustness",
+        "message": "No retry configuration signals detected",
+        "line": null,
+        "tool": null,
+        "details": {}
+      },
+      {
+        "severity": "info",
+        "category": "robustness",
+        "message": "No timeout configuration signals detected",
+        "line": null,
+        "tool": null,
+        "details": {}
+      }
+    ],
+    "issue_summary": {
+      "total": 14,
+      "critical": 0,
+      "major": 0,
+      "minor": 7,
+      "info": 7
+    },
+    "overall_score": 6.4833333333333325
+  },
+  "import_smoke": {
+    "evaluation_type": "import_smoke_test",
+    "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/Qwen_Qwen3-Max-Thinking/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00186/pipeline.py",
+    "orchestrator": "airflow",
+    "timestamp": "2026-05-03T04:56:43.843687",
+    "ok": true,
+    "stages": {
+      "compile_ok": true,
+      "import_exec_ok": true
+    },
+    "metadata": {
+      "python": "/Users/abubakarialidu/spec-matters/.venv-airflow-eval/bin/python",
+      "python_version": "3.10.13",
+      "smoke_env_flag": "PIPELINE_SMOKE_TEST=1",
+      "carbon_tracking_requested": false,
+      "carbon_scale_factor": 1.0
+    },
+    "error": null,
+    "_subprocess": {
+      "cmd": [
+        "/Users/abubakarialidu/spec-matters/.venv-airflow-eval/bin/python",
+        "-m",
+        "orcheval.import_smoke_test_cli",
+        "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/Qwen_Qwen3-Max-Thinking/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00186/pipeline.py",
+        "--orchestrator",
+        "airflow",
+        "--out",
+        "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/Qwen_Qwen3-Max-Thinking/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00186/orcheval_reports/pipeline.py.smoke_airflow.json",
+        "--carbon-measure-power-secs",
+        "1",
+        "--carbon-scale-factor",
+        "1.0"
+      ],
+      "module_name": "orcheval.import_smoke_test_cli",
+      "script_path": null,
+      "cwd": "/Users/abubakarialidu/orcheval",
+      "returncode": 0,
+      "timed_out": false,
+      "stdout_tail": "",
+      "stderr_tail": ""
+    }
+  },
+  "platform_compliance": {
+    "evaluation_type": "platform_compliance",
+    "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/Qwen_Qwen3-Max-Thinking/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00186/pipeline.py",
+    "orchestrator": "airflow",
+    "timestamp": "2026-05-03T04:56:44.685653",
+    "metadata": {
+      "file_size_bytes": 5725,
+      "line_count": 143,
+      "knowledge_pack": {
+        "mode_selected": "legacy",
+        "mode_effective": "legacy",
+        "status": "legacy_bypass",
+        "applied": false,
+        "orchestrator": "airflow",
+        "orchestrator_version": "2.8",
+        "resolved_version": null,
+        "pack_id": null,
+        "pack_version": null,
+        "schema_version": null,
+        "pack_path": null,
+        "source": "none",
+        "capabilities": {},
+        "rule_params": {},
+        "uncertainty": [],
+        "errors": []
+      },
+      "warnings": [],
+      "PCT": 8.7,
+      "platform_gate_passed": true,
+      "Passed": true,
+      "PCT_dimensions": {
+        "loadability": 9.5,
+        "structure_validity": 10.0,
+        "configuration_validity": 6.5,
+        "task_validity": 8.0,
+        "executability": 9.5
+      }
+    },
+    "gates_passed": true,
+    "gate_checks": [
+      {
+        "name": "syntax_valid",
+        "passed": true,
+        "message": "Code has valid Python syntax",
+        "is_critical": true,
+        "details": {}
+      },
+      {
+        "name": "minimum_structure",
+        "passed": true,
+        "message": "Has minimum pipeline structure",
+        "is_critical": true,
+        "details": {
+          "has_dag": true,
+          "has_tasks": true,
+          "dag_tokens": [
+            "dag(",
+            "with dag",
+            "@dag"
+          ],
+          "task_tokens": [
+            "operator(",
+            "@task"
+          ],
+          "provenance": {
+            "dag_tokens": {
+              "check_id": "pct.airflow.minimum_structure.dag_tokens",
+              "rule_source": "core",
+              "capability_refs": [
+                "supports_classic_operators",
+                "supports_taskflow"
+              ],
+              "knowledge_pack_applied": false,
+              "resolution_status": "legacy_bypass",
+              "pack_id": null,
+              "pack_version": null
+            },
+            "task_tokens": {
+              "check_id": "pct.airflow.minimum_structure.task_tokens",
+              "rule_source": "core",
+              "capability_refs": [
+                "supports_classic_operators",
+                "supports_taskflow"
+              ],
+              "knowledge_pack_applied": false,
+              "resolution_status": "legacy_bypass",
+              "pack_id": null,
+              "pack_version": null
+            }
+          }
+        }
+      },
+      {
+        "name": "critical_imports",
+        "passed": true,
+        "message": "Found 20 imports",
+        "is_critical": true,
+        "details": {}
+      }
+    ],
+    "scores": {
+      "loadability": {
+        "name": "loadability",
+        "raw_score": 9.5,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "imports": {
+            "total_imports": 7,
+            "standard_lib": 4,
+            "third_party": 3
+          },
+          "platform_load": {
+            "airflow_available": true,
+            "airflow_version": "2.8.4",
+            "module_loadable": true,
+            "dags_found": [
+              "dag"
+            ],
+            "tasks_found": [
+              "task_0",
+              "task_1",
+              "task_2",
+              "task_3",
+              "task_4"
+            ],
+            "python_executable": "/Users/abubakarialidu/spec-matters/.venv-airflow-eval/bin/python",
+            "python_version": "3.10.13",
+            "sys_path_head": [
+              "/Users/abubakarialidu/orcheval",
+              "/Users/abubakarialidu/orcheval/src",
+              "/Users/abubakarialidu/.pyenv/versions/3.10.13/lib/python310.zip",
+              "/Users/abubakarialidu/.pyenv/versions/3.10.13/lib/python3.10",
+              "/Users/abubakarialidu/.pyenv/versions/3.10.13/lib/python3.10/lib-dynload",
+              "/Users/abubakarialidu/spec-matters/.venv-airflow-eval/lib/python3.10/site-packages",
+              "/Users/abubakarialidu/orcheval/.airflow_home_eval/dags",
+              "/Users/abubakarialidu/orcheval/.airflow_home_eval/config",
+              "/Users/abubakarialidu/orcheval/.airflow_home_eval/plugins"
+            ],
+            "temp_module_path": "/var/folders/tj/464jl5ls75l9zfnpxmsx2lrh0000gn/T/tmprsdgaqio.py",
+            "exception": null
+          },
+          "module_structure": {
+            "has_functions": true,
+            "has_classes": false,
+            "function_count": 5,
+            "class_count": 0,
+            "has_main_guard": false
+          },
+          "_safe_dimension_eval": {
+            "ok": true
+          }
+        },
+        "issues": []
+      },
+      "structure_validity": {
+        "name": "structure_validity",
+        "raw_score": 10.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "constructs": {
+            "has_dag_definition": true,
+            "has_tasks": true,
+            "dag_count": 1,
+            "task_count": 5,
+            "uses_context_manager": true,
+            "uses_taskflow": false
+          },
+          "dependency_graph": {
+            "has_dependencies": true,
+            "dependency_count": 4
+          },
+          "orphan_check": {
+            "task_count": 5,
+            "orphan_count": 0
+          },
+          "_safe_dimension_eval": {
+            "ok": true
+          }
+        },
+        "issues": []
+      },
+      "configuration_validity": {
+        "name": "configuration_validity",
+        "raw_score": 6.5,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "schedule": {
+            "has_schedule": true,
+            "schedule_type": "cron",
+            "has_start_date": true,
+            "has_catchup": true
+          },
+          "default_args": {
+            "has_default_args": false,
+            "has_owner": false,
+            "has_retries": false,
+            "has_retry_delay": false,
+            "has_email_config": false
+          },
+          "connections": {
+            "connection_count": 0,
+            "has_connections": false
+          },
+          "security": {
+            "hardcoded_secrets": false,
+            "uses_env_vars": false
+          },
+          "_safe_dimension_eval": {
+            "ok": true
+          }
+        },
+        "issues": [
+          {
+            "severity": "minor",
+            "category": "configuration",
+            "message": "No default_args defined",
+            "line": null,
+            "tool": null,
+            "details": {}
+          }
+        ]
+      },
+      "task_validity": {
+        "name": "task_validity",
+        "raw_score": 8.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "definitions": {
+            "operator_count": 5,
+            "taskflow_count": 0,
+            "has_task_ids": true,
+            "has_python_callable": true
+          },
+          "operator_usage": {
+            "operator_types": [
+              "PythonOperator"
+            ],
+            "has_proper_imports": true,
+            "uses_standard_operators": true
+          },
+          "parameters": {
+            "has_task_ids": true,
+            "has_retries": false,
+            "has_timeouts": false
+          },
+          "_safe_dimension_eval": {
+            "ok": true
+          }
+        },
+        "issues": []
+      },
+      "executability": {
+        "name": "executability",
+        "raw_score": 9.5,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "dryrun": {
+            "airflow_available": true,
+            "can_test": true,
+            "has_test_mode": false,
+            "test_patterns": [
+              "test_mode=True",
+              "is_paused_upon_creation=True",
+              "dag.test()"
+            ],
+            "provenance": {
+              "check_id": "pct.airflow.dryrun.test_patterns",
+              "rule_source": "core",
+              "capability_refs": [
+                "supports_dag_test"
+              ],
+              "knowledge_pack_applied": false,
+              "resolution_status": "legacy_bypass",
+              "pack_id": null,
+              "pack_version": null
+            }
+          },
+          "runtime_safety": {
+            "bare_except_count": 0
+          },
+          "external_deps": {
+            "requires_docker": false,
+            "requires_network": false,
+            "requires_filesystem": false
+          },
+          "_safe_dimension_eval": {
+            "ok": true
+          }
+        },
+        "issues": []
+      }
+    },
+    "issues": [
+      {
+        "severity": "minor",
+        "category": "configuration",
+        "message": "No default_args defined",
+        "line": null,
+        "tool": null,
+        "details": {}
+      }
+    ],
+    "_subprocess": {
+      "cmd": [
+        "/Users/abubakarialidu/spec-matters/.venv-airflow-eval/bin/python",
+        "-m",
+        "orcheval.platform_compliance.pct_cli",
+        "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/Qwen_Qwen3-Max-Thinking/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00186/pipeline.py",
+        "--orchestrator",
+        "airflow",
+        "--out",
+        "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/Qwen_Qwen3-Max-Thinking/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00186/orcheval_reports/pipeline.py.pct_airflow.json",
+        "--knowledge-pack-mode",
+        "legacy",
+        "--orchestrator-version",
+        "2.8"
+      ],
+      "module_name": "orcheval.platform_compliance.pct_cli",
+      "script_path": null,
+      "cwd": "/Users/abubakarialidu/orcheval",
+      "returncode": 0,
+      "timed_out": false,
+      "stdout_tail": "[\u001b[34m2026-05-03T04:56:44.684+0200\u001b[0m] {\u001b[34mpct_base.py:\u001b[0m167} INFO\u001b[0m - Running PCT (penalty-free) for airflow: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/Qwen_Qwen3-Max-Thinking/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00186/pipeline.py\u001b[0m\nWrote: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/Qwen_Qwen3-Max-Thinking/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00186/orcheval_reports/pipeline.py.pct_airflow.json\n",
+      "stderr_tail": ""
+    },
+    "issue_summary": {
+      "total": 1,
+      "critical": 0,
+      "major": 0,
+      "minor": 1,
+      "info": 0
+    },
+    "overall_score": 8.7
+  },
+  "energy_evaluation": null,
+  "semantic_analysis": null,
+  "error_events": [],
+  "warnings": [],
+  "summary": {
+    "static_score": 6.4833,
+    "compliance_score": 8.7,
+    "combined_score": 7.5917,
+    "platform_gate_passed": true,
+    "import_smoke_ok": true,
+    "execution_gate_passed": true,
+    "passed": true,
+    "passed_executable": true,
+    "issues": {
+      "total": 15,
+      "critical": 0,
+      "major": 0,
+      "minor": 8,
+      "info": 7
+    },
+    "import_smoke_error_type": null,
+    "import_smoke_missing_module": null,
+    "semantic_fidelity_oracle": null,
+    "semantic_fidelity_variant": null,
+    "semantic_issues": {
+      "total": 0,
+      "critical": 0,
+      "major": 0,
+      "minor": 0,
+      "info": 0
+    },
+    "energy_mode_used": null,
+    "energy_data_source": null,
+    "warnings_count": 0
+  },
+  "metadata": {
+    "evaluation_context": {
+      "target_orchestrator": "airflow",
+      "detected_orchestrator": "airflow",
+      "orchestrator_source": "explicit_argument",
+      "orchestrator_version": "2.8",
+      "controller_python": "/Users/abubakarialidu/.pyenv/versions/3.12.3/bin/python3",
+      "controller_python_version": "3.12.3",
+      "repo_root": "/Users/abubakarialidu/orcheval",
+      "artifacts_dir": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/Qwen_Qwen3-Max-Thinking/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00186/orcheval_reports",
+      "pct_mode": "subprocess",
+      "dry_run_ephemeral_venv": false,
+      "dry_run_env": {
+        "enabled": false
+      },
+      "energy_requested": false,
+      "knowledge_pack_mode": "legacy",
+      "knowledge_pack": null,
+      "knowledge_pack_version": null,
+      "energy_mode_selected": "auto",
+      "energy_runtime_max_rows": 500,
+      "energy_runtime_max_tasks": 25,
+      "energy_runtime_timeout_s": 120,
+      "energy_seed": 1729,
+      "energy_execution_adapter": "representative",
+      "llm_provider": null,
+      "llm_model": null
+    }
+  },
+  "run_context": {
+    "pipeline_id": "synthetic_docker_pipeline_01_intertwino",
+    "variant_stem": "replicate_1",
+    "class_name": "1",
+    "orchestrator": "airflow",
+    "provider": "deepinfra",
+    "model_key": "Qwen/Qwen3-Max-Thinking",
+    "model_name": "Qwen/Qwen3-Max-Thinking",
+    "generation_mode": "opos_llm_assisted",
+    "strategy": "opos_llm_assisted"
+  },
+  "generation": {
+    "token_usage_summary": {},
+    "generation_metadata": {
+      "run_type": "opos_llm_assisted",
+      "timestamp": "2026-04-30T05:49:48.968772+00:00",
+      "input_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/opos/synthetic_docker_pipeline_01_intertwino.json",
+      "pipeline_id": "synthetic_docker_pipeline_01_intertwino",
+      "orchestrator": "airflow",
+      "target_version": "2.8",
+      "model_info": {
+        "provider": "deepinfra",
+        "model_name": "Qwen/Qwen3-Max-Thinking",
+        "model_key": "Qwen/Qwen3-Max-Thinking"
+      },
+      "resolved_output_dir": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/Qwen_Qwen3-Max-Thinking/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00186",
+      "resolved_output_filename": "",
+      "code_file": ".",
+      "strategy": "opos_llm_assisted"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "ok": false,
+  "errors": [
+    "/components/0/io_spec/0/name: 'raw_customers.parquet' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/1/io_spec/0/name: 'raw_customers.parquet' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/2/io_spec/0/name: 'raw_customers.parquet' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/2/io_spec/1/name: 'cleaned_customers.parquet' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/3/io_spec/0/name: 'cleaned_customers.parquet' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/4/io_spec/0/name: 'cleaned_customers.parquet' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/4/io_spec/1/name: 'final_customers.parquet' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/5/io_spec/1/name: 'final_customers.parquet' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/5/io_spec/2/name: 'cleaned_customers_*.csv' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/5/io_spec/3/name: 'dq_report_*.json' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'"
+  ],
+  "warnings": []
+}

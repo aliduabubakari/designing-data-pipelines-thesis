@@ -1,0 +1,12 @@
+{
+  "ok": false,
+  "normalized_for_validation": true,
+  "errors": [
+    "/components/2/io_spec/2/kind: 'bucket' is not one of ['file', 'table', 'api', 'object', 'stream']",
+    "/components/3/io_spec/0/kind: 'bucket' is not one of ['file', 'table', 'api', 'object', 'stream']",
+    "/components/3/io_spec/3/kind: 'database' is not one of ['file', 'table', 'api', 'object', 'stream']",
+    "/components/4/io_spec/1/kind: 'database' is not one of ['file', 'table', 'api', 'object', 'stream']",
+    "/metadata: Additional properties are not allowed ('notes' was unexpected)"
+  ],
+  "warnings": []
+}

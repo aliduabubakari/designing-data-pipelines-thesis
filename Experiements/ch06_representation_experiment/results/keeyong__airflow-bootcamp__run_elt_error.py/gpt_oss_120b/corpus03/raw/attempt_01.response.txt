@@ -1,0 +1,147 @@
+{
+  "pipespec_version": "1.0",
+  "metadata": {
+    "analysis_timestamp": "2025-11-04T12:00:00Z",
+    "source_file": "canonical_intent.md",
+    "llm_provider": "openai",
+    "llm_model": "gpt-4o"
+  },
+  "pipeline_summary": {
+    "name": "RunELT_Alert",
+    "description": "Builds ELT tables using Snowflake CTAS, validates data, and sends Slack alerts on failures",
+    "flow_patterns": [
+      "sequential"
+    ],
+    "task_executors": [
+      "python"
+    ],
+    "complexity": "medium",
+    "notes": [
+      "Validation and Slack alert steps are mentioned in the purpose but not explicitly defined in the intent; they are assumed to be part of the CTAS task or handled externally."
+    ]
+  },
+  "components": [
+    {
+      "id": "runCTAS_mau_summary",
+      "name": "Run CTAS MAU Summary",
+      "category": "Transformer",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "raw_data.session_timestamp",
+          "direction": "input",
+          "kind": "table",
+          "format": "sql",
+          "connection_id": "snowflake_conn"
+        },
+        {
+          "name": "raw_data.user_session_channel",
+          "direction": "input",
+          "kind": "table",
+          "format": "sql",
+          "connection_id": "snowflake_conn"
+        },
+        {
+          "name": "analytics.mau_summary",
+          "direction": "output",
+          "kind": "table",
+          "format": "sql",
+          "connection_id": "snowflake_conn"
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "description": "Runs after any required upstream tasks (none in this linear pipeline)",
+        "timeout_seconds": null
+      },
+      "retry_policy": {
+        "max_attempts": 1,
+        "delay_seconds": 0,
+        "exponential_backoff": false,
+        "retry_on": []
+      },
+      "concurrency": {
+        "supports_parallelism": false,
+        "supports_dynamic_mapping": false,
+        "map_over_param": null,
+        "max_parallel_instances": null
+      }
+    }
+  ],
+  "flow_structure": {
+    "pattern": "sequential",
+    "entry_points": [
+      "runCTAS_mau_summary"
+    ],
+    "nodes": {
+      "runCTAS_mau_summary": {
+        "kind": "Task",
+        "component_type_id": "runCTAS_mau_summary",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": []
+      }
+    },
+    "edges": []
+  },
+  "parameters": {
+    "pipeline": {},
+    "schedule": {
+      "type": "cron",
+      "expression": "@daily",
+      "start_date": "2025-01-10",
+      "catchup": false
+    },
+    "execution": {
+      "model": "batch"
+    },
+    "components": {},
+    "environment": {}
+  },
+  "integrations": {
+    "connections": [
+      {
+        "id": "snowflake_conn",
+        "name": "Snowflake",
+        "type": "database",
+        "config": {
+          "warehouse": "COMPUTE_WH",
+          "database": "ANALYTICS",
+          "schema": "PUBLIC"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "runCTAS_mau_summary"
+        ],
+        "direction": "input"
+      },
+      {
+        "id": "slack_api",
+        "name": "Slack",
+        "type": "api",
+        "config": {
+          "base_url": "https://slack.com/api"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [],
+        "direction": "output"
+      }
+    ],
+    "data_lineage": {
+      "sources": [
+        "raw_data.session_timestamp",
+        "raw_data.user_session_channel"
+      ],
+      "sinks": [
+        "analytics.mau_summary"
+      ],
+      "intermediate_datasets": []
+    }
+  }
+}

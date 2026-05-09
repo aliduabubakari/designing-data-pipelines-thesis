@@ -1,0 +1,961 @@
+{
+  "schema_version": "2.0.0",
+  "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/Qwen_Qwen3.5-122B-A10B/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00030/artifact.py",
+  "orchestrator": "prefect",
+  "evaluation_timestamp": "2026-04-30T22:06:20.969784",
+  "alpha": 0.5,
+  "yaml_valid": true,
+  "static_analysis": {
+    "evaluation_type": "enhanced_static_analysis",
+    "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/Qwen_Qwen3.5-122B-A10B/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00030/artifact.py",
+    "orchestrator": "prefect",
+    "timestamp": "2026-04-30T22:06:18.637366",
+    "metadata": {
+      "file_size_bytes": 11728,
+      "line_count": 293,
+      "tools": {
+        "pylint_available": true,
+        "radon_available": true,
+        "bandit_available": true
+      },
+      "SAT": 8.05,
+      "SAT_dimensions": {
+        "correctness": 10.0,
+        "code_quality": 5.875,
+        "best_practices": 8.0,
+        "maintainability": 10.0,
+        "robustness": 6.375
+      }
+    },
+    "gates_passed": true,
+    "gate_checks": [],
+    "scores": {
+      "correctness": {
+        "name": "correctness",
+        "raw_score": 10.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "syntax_subscore": 10.0,
+          "import_subscore": 10.0,
+          "structure_subscore": 10.0,
+          "semantic_subscore": null
+        },
+        "issues": []
+      },
+      "code_quality": {
+        "name": "code_quality",
+        "raw_score": 5.875,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "style": {
+            "tool": "flake8",
+            "available": true,
+            "violations": 67,
+            "violations_per_100_lines": 22.866894197952217,
+            "sample": [
+              "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/Qwen_Qwen3.5-122B-A10B/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00030/artifact.py:8:1: F401 'typing.Dict' imported but unused",
+              "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/Qwen_Qwen3.5-122B-A10B/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00030/artifact.py:8:1: F401 'typing.Any' imported but unused",
+              "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/Qwen_Qwen3.5-122B-A10B/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00030/artifact.py:8:1: F401 'typing.Optional' imported but unused",
+              "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/Qwen_Qwen3.5-122B-A10B/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00030/artifact.py:15:80: E501 line too long (93 > 79 characters)",
+              "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/Qwen_Qwen3.5-122B-A10B/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00030/artifact.py:25:1: E302 expected 2 blank lines, found 1"
+            ]
+          },
+          "lint": {
+            "tool": "pylint",
+            "available": true,
+            "message_counts": {
+              "convention": 25,
+              "error": 3,
+              "warning": 26,
+              "refactor": 1
+            }
+          },
+          "docs": {
+            "coverage_ratio": 0.95,
+            "undocumented_functions": []
+          },
+          "naming": {
+            "total_named_entities": 19,
+            "naming_violations": 0
+          }
+        },
+        "issues": [
+          {
+            "severity": "minor",
+            "category": "style",
+            "message": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/Qwen_Qwen3.5-122B-A10B/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00030/artifact.py:8:1: F401 'typing.Dict' imported but unused",
+            "line": null,
+            "tool": "flake8",
+            "details": {}
+          },
+          {
+            "severity": "minor",
+            "category": "style",
+            "message": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/Qwen_Qwen3.5-122B-A10B/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00030/artifact.py:8:1: F401 'typing.Any' imported but unused",
+            "line": null,
+            "tool": "flake8",
+            "details": {}
+          },
+          {
+            "severity": "minor",
+            "category": "style",
+            "message": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/Qwen_Qwen3.5-122B-A10B/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00030/artifact.py:8:1: F401 'typing.Optional' imported but unused",
+            "line": null,
+            "tool": "flake8",
+            "details": {}
+          },
+          {
+            "severity": "minor",
+            "category": "lint",
+            "message": "[line-too-long] Line too long (139/100)",
+            "line": 28,
+            "tool": "pylint",
+            "details": {}
+          },
+          {
+            "severity": "minor",
+            "category": "lint",
+            "message": "[line-too-long] Line too long (111/100)",
+            "line": 110,
+            "tool": "pylint",
+            "details": {}
+          },
+          {
+            "severity": "minor",
+            "category": "lint",
+            "message": "[line-too-long] Line too long (117/100)",
+            "line": 121,
+            "tool": "pylint",
+            "details": {}
+          }
+        ]
+      },
+      "best_practices": {
+        "name": "best_practices",
+        "raw_score": 8.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "orchestrator": "prefect",
+          "criteria": {
+            "has_flow": true,
+            "has_task": true,
+            "externalizes_config": true,
+            "uses_retries": true,
+            "uses_timeout": false
+          }
+        },
+        "issues": [
+          {
+            "severity": "info",
+            "category": "best_practices",
+            "message": "Missing best-practice signal: uses_timeout",
+            "line": null,
+            "tool": null,
+            "details": {}
+          }
+        ]
+      },
+      "maintainability": {
+        "name": "maintainability",
+        "raw_score": 10.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "complexity": {
+            "tool": "radon",
+            "available": true,
+            "avg_complexity": 1.2105263157894737,
+            "max_complexity": 3,
+            "count": 19
+          },
+          "config_externalization": {
+            "criteria": {
+              "externalizes_config": true,
+              "no_obvious_literal_secrets": true
+            },
+            "uses_env_vars": true,
+            "has_literal_secret_pattern": false
+          },
+          "organization": {
+            "criteria": {
+              "reasonable_line_length": true,
+              "has_some_comments": true
+            },
+            "long_lines_over_120": 1,
+            "comment_ratio": 0.07849829351535836
+          }
+        },
+        "issues": []
+      },
+      "robustness": {
+        "name": "robustness",
+        "raw_score": 6.375,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "error_handling": {
+            "try_blocks": 0,
+            "function_defs": 19
+          },
+          "retries": {
+            "found_patterns": [
+              "retries=",
+              "retry_delay_seconds="
+            ]
+          },
+          "timeouts": {
+            "found_patterns": []
+          },
+          "security": {
+            "tool": "bandit",
+            "available": true,
+            "counts": {
+              "high": 0,
+              "medium": 1,
+              "low": 4
+            }
+          }
+        },
+        "issues": [
+          {
+            "severity": "info",
+            "category": "error_handling",
+            "message": "No try/except found in function bodies",
+            "line": null,
+            "tool": null,
+            "details": {}
+          },
+          {
+            "severity": "info",
+            "category": "robustness",
+            "message": "No timeout configuration signals detected",
+            "line": null,
+            "tool": null,
+            "details": {}
+          },
+          {
+            "severity": "major",
+            "category": "security",
+            "message": "[B404] Consider possible security implications associated with the subprocess module.",
+            "line": 3,
+            "tool": "bandit",
+            "details": {}
+          },
+          {
+            "severity": "major",
+            "category": "security",
+            "message": "[B603] subprocess call - check for execution of untrusted input.",
+            "line": 31,
+            "tool": "bandit",
+            "details": {}
+          },
+          {
+            "severity": "major",
+            "category": "security",
+            "message": "[B603] subprocess call - check for execution of untrusted input.",
+            "line": 40,
+            "tool": "bandit",
+            "details": {}
+          }
+        ]
+      },
+      "SAT": {
+        "name": "SAT",
+        "raw_score": 8.05,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "aggregation": "unweighted_mean",
+          "dimensions": [
+            "correctness",
+            "code_quality",
+            "best_practices",
+            "maintainability",
+            "robustness"
+          ]
+        },
+        "issues": []
+      }
+    },
+    "issues": [
+      {
+        "severity": "minor",
+        "category": "style",
+        "message": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/Qwen_Qwen3.5-122B-A10B/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00030/artifact.py:8:1: F401 'typing.Dict' imported but unused",
+        "line": null,
+        "tool": "flake8",
+        "details": {}
+      },
+      {
+        "severity": "minor",
+        "category": "style",
+        "message": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/Qwen_Qwen3.5-122B-A10B/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00030/artifact.py:8:1: F401 'typing.Any' imported but unused",
+        "line": null,
+        "tool": "flake8",
+        "details": {}
+      },
+      {
+        "severity": "minor",
+        "category": "style",
+        "message": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/Qwen_Qwen3.5-122B-A10B/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00030/artifact.py:8:1: F401 'typing.Optional' imported but unused",
+        "line": null,
+        "tool": "flake8",
+        "details": {}
+      },
+      {
+        "severity": "minor",
+        "category": "lint",
+        "message": "[line-too-long] Line too long (139/100)",
+        "line": 28,
+        "tool": "pylint",
+        "details": {}
+      },
+      {
+        "severity": "minor",
+        "category": "lint",
+        "message": "[line-too-long] Line too long (111/100)",
+        "line": 110,
+        "tool": "pylint",
+        "details": {}
+      },
+      {
+        "severity": "minor",
+        "category": "lint",
+        "message": "[line-too-long] Line too long (117/100)",
+        "line": 121,
+        "tool": "pylint",
+        "details": {}
+      },
+      {
+        "severity": "info",
+        "category": "best_practices",
+        "message": "Missing best-practice signal: uses_timeout",
+        "line": null,
+        "tool": null,
+        "details": {}
+      },
+      {
+        "severity": "info",
+        "category": "error_handling",
+        "message": "No try/except found in function bodies",
+        "line": null,
+        "tool": null,
+        "details": {}
+      },
+      {
+        "severity": "info",
+        "category": "robustness",
+        "message": "No timeout configuration signals detected",
+        "line": null,
+        "tool": null,
+        "details": {}
+      },
+      {
+        "severity": "major",
+        "category": "security",
+        "message": "[B404] Consider possible security implications associated with the subprocess module.",
+        "line": 3,
+        "tool": "bandit",
+        "details": {}
+      },
+      {
+        "severity": "major",
+        "category": "security",
+        "message": "[B603] subprocess call - check for execution of untrusted input.",
+        "line": 31,
+        "tool": "bandit",
+        "details": {}
+      },
+      {
+        "severity": "major",
+        "category": "security",
+        "message": "[B603] subprocess call - check for execution of untrusted input.",
+        "line": 40,
+        "tool": "bandit",
+        "details": {}
+      }
+    ],
+    "issue_summary": {
+      "total": 12,
+      "critical": 0,
+      "major": 3,
+      "minor": 6,
+      "info": 3
+    },
+    "overall_score": 8.05
+  },
+  "import_smoke": {
+    "evaluation_type": "import_smoke_test",
+    "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/Qwen_Qwen3.5-122B-A10B/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00030/artifact.py",
+    "orchestrator": "prefect",
+    "timestamp": "2026-04-30T22:06:19.008576",
+    "ok": false,
+    "stages": {
+      "compile_ok": true,
+      "import_exec_ok": false
+    },
+    "metadata": {
+      "python": "/Users/abubakarialidu/spec-matters/.venv-prefect-eval/bin/python",
+      "python_version": "3.10.13",
+      "smoke_env_flag": "PIPELINE_SMOKE_TEST=1",
+      "carbon_tracking_requested": false,
+      "carbon_scale_factor": 1.0
+    },
+    "error": {
+      "stage": "import_exec",
+      "error_type": "ImportError",
+      "message": "cannot import name 'wait' from 'prefect' (/Users/abubakarialidu/spec-matters/.venv-prefect-eval/lib/python3.10/site-packages/prefect/__init__.py)",
+      "traceback": "Traceback (most recent call last):\n  File \"/Users/abubakarialidu/orcheval/src/orcheval/import_smoke_test_cli.py\", line 169, in main\n    spec.loader.exec_module(module)\n  File \"<frozen importlib._bootstrap_external>\", line 883, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/Qwen_Qwen3.5-122B-A10B/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00030/artifact.py\", line 7, in <module>\n    from prefect import flow, task, wait\nImportError: cannot import name 'wait' from 'prefect' (/Users/abubakarialidu/spec-matters/.venv-prefect-eval/lib/python3.10/site-packages/prefect/__init__.py)\n"
+    },
+    "_subprocess": {
+      "cmd": [
+        "/Users/abubakarialidu/spec-matters/.venv-prefect-eval/bin/python",
+        "-m",
+        "orcheval.import_smoke_test_cli",
+        "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/Qwen_Qwen3.5-122B-A10B/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00030/artifact.py",
+        "--orchestrator",
+        "prefect",
+        "--out",
+        "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/Qwen_Qwen3.5-122B-A10B/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00030/orcheval_reports/artifact.py.smoke_prefect.json",
+        "--carbon-measure-power-secs",
+        "1",
+        "--carbon-scale-factor",
+        "1.0"
+      ],
+      "module_name": "orcheval.import_smoke_test_cli",
+      "script_path": null,
+      "cwd": "/Users/abubakarialidu/orcheval",
+      "returncode": 0,
+      "timed_out": false,
+      "stdout_tail": "",
+      "stderr_tail": ""
+    }
+  },
+  "platform_compliance": {
+    "evaluation_type": "platform_compliance",
+    "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/Qwen_Qwen3.5-122B-A10B/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00030/artifact.py",
+    "orchestrator": "prefect",
+    "timestamp": "2026-04-30T22:06:20.486881",
+    "metadata": {
+      "file_size_bytes": 11728,
+      "line_count": 293,
+      "knowledge_pack": {
+        "mode_selected": "legacy",
+        "mode_effective": "legacy",
+        "status": "legacy_bypass",
+        "applied": false,
+        "orchestrator": "prefect",
+        "orchestrator_version": "3.x",
+        "resolved_version": null,
+        "pack_id": null,
+        "pack_version": null,
+        "schema_version": null,
+        "pack_path": null,
+        "source": "none",
+        "capabilities": {},
+        "rule_params": {},
+        "uncertainty": [],
+        "errors": []
+      },
+      "warnings": [],
+      "PCT": 7.6,
+      "platform_gate_passed": true,
+      "Passed": true,
+      "PCT_dimensions": {
+        "loadability": 7.0,
+        "structure_validity": 8.0,
+        "configuration_validity": 4.5,
+        "task_validity": 9.5,
+        "executability": 9.0
+      }
+    },
+    "gates_passed": true,
+    "gate_checks": [
+      {
+        "name": "syntax_valid",
+        "passed": true,
+        "message": "Code has valid Python syntax",
+        "is_critical": true,
+        "details": {}
+      },
+      {
+        "name": "minimum_structure",
+        "passed": true,
+        "message": "Has minimum pipeline structure",
+        "is_critical": true,
+        "details": {
+          "has_flow": true,
+          "has_tasks": true,
+          "flow_tokens": [
+            "@flow"
+          ],
+          "task_tokens": [
+            "@task",
+            "def "
+          ],
+          "provenance": {
+            "flow_tokens": {
+              "check_id": "pct.prefect.minimum_structure.flow_tokens",
+              "rule_source": "core",
+              "capability_refs": [
+                "supports_flow_task_decorators"
+              ],
+              "knowledge_pack_applied": false,
+              "resolution_status": "legacy_bypass",
+              "pack_id": null,
+              "pack_version": null
+            },
+            "task_tokens": {
+              "check_id": "pct.prefect.minimum_structure.task_tokens",
+              "rule_source": "core",
+              "capability_refs": [
+                "supports_flow_task_decorators"
+              ],
+              "knowledge_pack_applied": false,
+              "resolution_status": "legacy_bypass",
+              "pack_id": null,
+              "pack_version": null
+            }
+          }
+        }
+      },
+      {
+        "name": "critical_imports",
+        "passed": true,
+        "message": "Found 8 imports",
+        "is_critical": true,
+        "details": {}
+      }
+    ],
+    "scores": {
+      "loadability": {
+        "name": "loadability",
+        "raw_score": 7.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "imports": {
+            "total_imports": 8,
+            "standard_lib": 4,
+            "third_party": 4
+          },
+          "platform_load": {
+            "prefect_available": true,
+            "prefect_version": "3.6.18",
+            "module_loadable": false,
+            "flows_found": [],
+            "tasks_found": [],
+            "python_executable": "/Users/abubakarialidu/spec-matters/.venv-prefect-eval/bin/python",
+            "python_version": "3.10.13",
+            "sys_path_head": [
+              "/Users/abubakarialidu/orcheval",
+              "/Users/abubakarialidu/orcheval/src",
+              "/Users/abubakarialidu/.pyenv/versions/3.10.13/lib/python310.zip",
+              "/Users/abubakarialidu/.pyenv/versions/3.10.13/lib/python3.10",
+              "/Users/abubakarialidu/.pyenv/versions/3.10.13/lib/python3.10/lib-dynload",
+              "/Users/abubakarialidu/spec-matters/.venv-prefect-eval/lib/python3.10/site-packages"
+            ],
+            "temp_module_path": "/var/folders/tj/464jl5ls75l9zfnpxmsx2lrh0000gn/T/tmpuuujx0jh.py",
+            "exception": {
+              "stage": "exec_module",
+              "error_type": "ImportError",
+              "message": "cannot import name 'wait' from 'prefect' (/Users/abubakarialidu/spec-matters/.venv-prefect-eval/lib/python3.10/site-packages/prefect/__init__.py)",
+              "traceback": "Traceback (most recent call last):\n  File \"/Users/abubakarialidu/orcheval/src/orcheval/platform_compliance/prefect_compliance.py\", line 148, in _check_platform_load\n    spec.loader.exec_module(module)\n  File \"<frozen importlib._bootstrap_external>\", line 883, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"/var/folders/tj/464jl5ls75l9zfnpxmsx2lrh0000gn/T/tmpuuujx0jh.py\", line 7, in <module>\n    from prefect import flow, task, wait\nImportError: cannot import name 'wait' from 'prefect' (/Users/abubakarialidu/spec-matters/.venv-prefect-eval/lib/python3.10/site-packages/prefect/__init__.py)\n",
+              "traceback_tail": "Traceback (most recent call last):\n  File \"/Users/abubakarialidu/orcheval/src/orcheval/platform_compliance/prefect_compliance.py\", line 148, in _check_platform_load\n    spec.loader.exec_module(module)\n  File \"<frozen importlib._bootstrap_external>\", line 883, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"/var/folders/tj/464jl5ls75l9zfnpxmsx2lrh0000gn/T/tmpuuujx0jh.py\", line 7, in <module>\n    from prefect import flow, task, wait\nImportError: cannot import name 'wait' from 'prefect' (/Users/abubakarialidu/spec-matters/.venv-prefect-eval/lib/python3.10/site-packages/prefect/__init__.py)\n"
+            }
+          },
+          "module_structure": {
+            "has_functions": true,
+            "has_classes": false,
+            "function_count": 19,
+            "class_count": 0,
+            "has_main_guard": true
+          },
+          "_safe_dimension_eval": {
+            "ok": true
+          }
+        },
+        "issues": [
+          {
+            "severity": "major",
+            "category": "platform",
+            "message": "Load error: ImportError: cannot import name 'wait' from 'prefect' (/Users/abubakarialidu/spec-matters/.venv-prefect-eval/lib/python3.10/site-packages/prefect/__init__.py)",
+            "line": null,
+            "tool": null,
+            "details": {
+              "stage": "exec_module",
+              "error_type": "ImportError",
+              "message": "cannot import name 'wait' from 'prefect' (/Users/abubakarialidu/spec-matters/.venv-prefect-eval/lib/python3.10/site-packages/prefect/__init__.py)",
+              "traceback": "Traceback (most recent call last):\n  File \"/Users/abubakarialidu/orcheval/src/orcheval/platform_compliance/prefect_compliance.py\", line 148, in _check_platform_load\n    spec.loader.exec_module(module)\n  File \"<frozen importlib._bootstrap_external>\", line 883, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"/var/folders/tj/464jl5ls75l9zfnpxmsx2lrh0000gn/T/tmpuuujx0jh.py\", line 7, in <module>\n    from prefect import flow, task, wait\nImportError: cannot import name 'wait' from 'prefect' (/Users/abubakarialidu/spec-matters/.venv-prefect-eval/lib/python3.10/site-packages/prefect/__init__.py)\n",
+              "traceback_tail": "Traceback (most recent call last):\n  File \"/Users/abubakarialidu/orcheval/src/orcheval/platform_compliance/prefect_compliance.py\", line 148, in _check_platform_load\n    spec.loader.exec_module(module)\n  File \"<frozen importlib._bootstrap_external>\", line 883, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"/var/folders/tj/464jl5ls75l9zfnpxmsx2lrh0000gn/T/tmpuuujx0jh.py\", line 7, in <module>\n    from prefect import flow, task, wait\nImportError: cannot import name 'wait' from 'prefect' (/Users/abubakarialidu/spec-matters/.venv-prefect-eval/lib/python3.10/site-packages/prefect/__init__.py)\n"
+            }
+          }
+        ]
+      },
+      "structure_validity": {
+        "name": "structure_validity",
+        "raw_score": 8.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "constructs": {
+            "has_flow": true,
+            "has_tasks": true,
+            "flow_count": 1,
+            "task_count": 18
+          },
+          "dependency_graph": {
+            "has_dependencies": false,
+            "dependency_count": 0
+          },
+          "orphan_check": {
+            "task_count": 19,
+            "orphan_count": 0
+          },
+          "_safe_dimension_eval": {
+            "ok": true
+          }
+        },
+        "issues": [
+          {
+            "severity": "major",
+            "category": "structure",
+            "message": "Multiple tasks (19) but no dependencies defined",
+            "line": null,
+            "tool": null,
+            "details": {}
+          }
+        ]
+      },
+      "configuration_validity": {
+        "name": "configuration_validity",
+        "raw_score": 4.5,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "schedule": {
+            "has_schedule": false,
+            "has_deployment": true,
+            "schedule_type": null
+          },
+          "default_args": {
+            "has_task_runner": false,
+            "has_log_prints": false,
+            "has_result_storage": false
+          },
+          "connections": {
+            "connection_count": 0,
+            "has_connections": false
+          },
+          "security": {
+            "hardcoded_secrets": false,
+            "uses_env_vars": true
+          },
+          "_safe_dimension_eval": {
+            "ok": true
+          }
+        },
+        "issues": [
+          {
+            "severity": "major",
+            "category": "configuration",
+            "message": "Hardcoded DB connection string detected",
+            "line": null,
+            "tool": null,
+            "details": {}
+          }
+        ]
+      },
+      "task_validity": {
+        "name": "task_validity",
+        "raw_score": 9.5,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "definitions": {
+            "task_count": 18,
+            "flow_count": 1,
+            "has_docstrings": true,
+            "has_names": true
+          },
+          "operator_usage": {
+            "uses_flow_decorator": true,
+            "uses_task_decorator": true,
+            "has_proper_imports": true
+          },
+          "parameters": {
+            "has_task_ids": true,
+            "has_retries": true,
+            "has_timeouts": false
+          },
+          "_safe_dimension_eval": {
+            "ok": true
+          }
+        },
+        "issues": []
+      },
+      "executability": {
+        "name": "executability",
+        "raw_score": 9.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "dryrun": {
+            "prefect_available": true,
+            "can_validate": true,
+            "test_patterns": [
+              "@flow",
+              "def "
+            ],
+            "provenance": {
+              "check_id": "pct.prefect.dryrun.test_patterns",
+              "rule_source": "core",
+              "capability_refs": [
+                "supports_flow_runtime_invocation"
+              ],
+              "knowledge_pack_applied": false,
+              "resolution_status": "legacy_bypass",
+              "pack_id": null,
+              "pack_version": null
+            }
+          },
+          "runtime_safety": {
+            "bare_except_count": 0
+          },
+          "external_deps": {
+            "requires_docker": false,
+            "requires_network": true,
+            "requires_filesystem": false
+          },
+          "_safe_dimension_eval": {
+            "ok": true
+          }
+        },
+        "issues": [
+          {
+            "severity": "major",
+            "category": "runtime",
+            "message": "Potential division by zero",
+            "line": null,
+            "tool": null,
+            "details": {}
+          }
+        ]
+      }
+    },
+    "issues": [
+      {
+        "severity": "major",
+        "category": "platform",
+        "message": "Load error: ImportError: cannot import name 'wait' from 'prefect' (/Users/abubakarialidu/spec-matters/.venv-prefect-eval/lib/python3.10/site-packages/prefect/__init__.py)",
+        "line": null,
+        "tool": null,
+        "details": {
+          "stage": "exec_module",
+          "error_type": "ImportError",
+          "message": "cannot import name 'wait' from 'prefect' (/Users/abubakarialidu/spec-matters/.venv-prefect-eval/lib/python3.10/site-packages/prefect/__init__.py)",
+          "traceback": "Traceback (most recent call last):\n  File \"/Users/abubakarialidu/orcheval/src/orcheval/platform_compliance/prefect_compliance.py\", line 148, in _check_platform_load\n    spec.loader.exec_module(module)\n  File \"<frozen importlib._bootstrap_external>\", line 883, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"/var/folders/tj/464jl5ls75l9zfnpxmsx2lrh0000gn/T/tmpuuujx0jh.py\", line 7, in <module>\n    from prefect import flow, task, wait\nImportError: cannot import name 'wait' from 'prefect' (/Users/abubakarialidu/spec-matters/.venv-prefect-eval/lib/python3.10/site-packages/prefect/__init__.py)\n",
+          "traceback_tail": "Traceback (most recent call last):\n  File \"/Users/abubakarialidu/orcheval/src/orcheval/platform_compliance/prefect_compliance.py\", line 148, in _check_platform_load\n    spec.loader.exec_module(module)\n  File \"<frozen importlib._bootstrap_external>\", line 883, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"/var/folders/tj/464jl5ls75l9zfnpxmsx2lrh0000gn/T/tmpuuujx0jh.py\", line 7, in <module>\n    from prefect import flow, task, wait\nImportError: cannot import name 'wait' from 'prefect' (/Users/abubakarialidu/spec-matters/.venv-prefect-eval/lib/python3.10/site-packages/prefect/__init__.py)\n"
+        }
+      },
+      {
+        "severity": "major",
+        "category": "structure",
+        "message": "Multiple tasks (19) but no dependencies defined",
+        "line": null,
+        "tool": null,
+        "details": {}
+      },
+      {
+        "severity": "major",
+        "category": "configuration",
+        "message": "Hardcoded DB connection string detected",
+        "line": null,
+        "tool": null,
+        "details": {}
+      },
+      {
+        "severity": "major",
+        "category": "runtime",
+        "message": "Potential division by zero",
+        "line": null,
+        "tool": null,
+        "details": {}
+      }
+    ],
+    "_subprocess": {
+      "cmd": [
+        "/Users/abubakarialidu/spec-matters/.venv-prefect-eval/bin/python",
+        "-m",
+        "orcheval.platform_compliance.pct_cli",
+        "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/Qwen_Qwen3.5-122B-A10B/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00030/artifact.py",
+        "--orchestrator",
+        "prefect",
+        "--out",
+        "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/Qwen_Qwen3.5-122B-A10B/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00030/orcheval_reports/artifact.py.pct_prefect.json",
+        "--knowledge-pack-mode",
+        "legacy",
+        "--orchestrator-version",
+        "3.x"
+      ],
+      "module_name": "orcheval.platform_compliance.pct_cli",
+      "script_path": null,
+      "cwd": "/Users/abubakarialidu/orcheval",
+      "returncode": 0,
+      "timed_out": false,
+      "stdout_tail": "Wrote: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/Qwen_Qwen3.5-122B-A10B/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00030/orcheval_reports/artifact.py.pct_prefect.json\n",
+      "stderr_tail": "INFO - Running PCT (penalty-free) for prefect: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/Qwen_Qwen3.5-122B-A10B/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00030/artifact.py\n"
+    },
+    "issue_summary": {
+      "total": 4,
+      "critical": 0,
+      "major": 4,
+      "minor": 0,
+      "info": 0
+    },
+    "overall_score": 7.6
+  },
+  "energy_evaluation": null,
+  "semantic_analysis": null,
+  "error_events": [
+    {
+      "source": "import_smoke",
+      "stage": "import_exec",
+      "error_type": "ImportError",
+      "missing_module": null,
+      "message": "cannot import name 'wait' from 'prefect' (/Users/abubakarialidu/spec-matters/.venv-prefect-eval/lib/python3.10/site-packages/prefect/__init__.py)"
+    },
+    {
+      "source": "pct_platform_load_exception",
+      "stage": "exec_module",
+      "error_type": "ImportError",
+      "missing_module": null,
+      "message": "cannot import name 'wait' from 'prefect' (/Users/abubakarialidu/spec-matters/.venv-prefect-eval/lib/python3.10/site-packages/prefect/__init__.py)"
+    }
+  ],
+  "warnings": [],
+  "summary": {
+    "static_score": 8.05,
+    "compliance_score": 7.6,
+    "combined_score": 0.0,
+    "platform_gate_passed": true,
+    "import_smoke_ok": false,
+    "execution_gate_passed": false,
+    "passed": false,
+    "passed_executable": false,
+    "issues": {
+      "total": 16,
+      "critical": 0,
+      "major": 7,
+      "minor": 6,
+      "info": 3
+    },
+    "import_smoke_error_type": "ImportError",
+    "import_smoke_missing_module": null,
+    "semantic_fidelity_oracle": null,
+    "semantic_fidelity_variant": null,
+    "semantic_issues": {
+      "total": 0,
+      "critical": 0,
+      "major": 0,
+      "minor": 0,
+      "info": 0
+    },
+    "energy_mode_used": null,
+    "energy_data_source": null,
+    "warnings_count": 0
+  },
+  "metadata": {
+    "evaluation_context": {
+      "target_orchestrator": "prefect",
+      "detected_orchestrator": "prefect",
+      "orchestrator_source": "explicit_argument",
+      "orchestrator_version": "3.x",
+      "controller_python": "/Users/abubakarialidu/.pyenv/versions/3.12.3/bin/python3",
+      "controller_python_version": "3.12.3",
+      "repo_root": "/Users/abubakarialidu/orcheval",
+      "artifacts_dir": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/Qwen_Qwen3.5-122B-A10B/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00030/orcheval_reports",
+      "pct_mode": "subprocess",
+      "dry_run_ephemeral_venv": false,
+      "dry_run_env": {
+        "enabled": false
+      },
+      "energy_requested": false,
+      "knowledge_pack_mode": "legacy",
+      "knowledge_pack": null,
+      "knowledge_pack_version": null,
+      "energy_mode_selected": "auto",
+      "energy_runtime_max_rows": 500,
+      "energy_runtime_max_tasks": 25,
+      "energy_runtime_timeout_s": 120,
+      "energy_seed": 1729,
+      "energy_execution_adapter": "representative",
+      "llm_provider": null,
+      "llm_model": null
+    }
+  },
+  "run_context": {
+    "pipeline_id": "canonical_intents",
+    "variant_stem": "M4TTRX__data-eng-project__global_dag.py",
+    "class_id": "M4TTRX",
+    "class_name": "_data-eng-project__global_dag.py",
+    "orchestrator": "prefect",
+    "provider": "deepinfra",
+    "model_key": "selected",
+    "model_name": "Qwen/Qwen3.5-122B-A10B",
+    "generation_mode": "non_reasoning",
+    "prompt_sha256": "1df59d985389f82cb2ce835aa4cfba67f4a020b1c09f28c3f11d06ef5f212c44",
+    "strategy": "non_reasoning"
+  },
+  "generation": {
+    "token_usage_summary": {
+      "gen_input_tokens": 3410,
+      "gen_output_tokens": 7185,
+      "gen_total_tokens": 10595
+    },
+    "generation_metadata": {
+      "run_type": "non_reasoning",
+      "timestamp": "2026-04-30T10:54:49.417378",
+      "input_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/M4TTRX__data-eng-project__global_dag.py.md",
+      "pipeline_id": "canonical_intents",
+      "class_id": "M4TTRX",
+      "class_name": "_data-eng-project__global_dag.py",
+      "variant_stem": "M4TTRX__data-eng-project__global_dag.py",
+      "orchestrator": "prefect",
+      "model_info": {
+        "provider": "deepinfra",
+        "model_key": "selected",
+        "model_name": "Qwen/Qwen3.5-122B-A10B",
+        "input_price_per_mtok": null,
+        "output_price_per_mtok": null,
+        "cached_input_price_per_mtok": null
+      },
+      "token_usage": {
+        "input_tokens": 3410,
+        "output_tokens": 7185,
+        "token_count_source": "provider_usage",
+        "token_count_quality": "exact",
+        "token_count_method": "response.usage.prompt_tokens_completion_tokens"
+      },
+      "prompt_sha256": "1df59d985389f82cb2ce835aa4cfba67f4a020b1c09f28c3f11d06ef5f212c44",
+      "prompt_chars": 12255,
+      "docker_based_detected": false,
+      "resolved_output_dir": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/Qwen_Qwen3.5-122B-A10B/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00030",
+      "resolved_output_filename": "artifact.py"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "checksums": {
+    "flow.py": "dc8f87f3f3eeda40278115294b561f45e73cd49423804b1a1271ca503862c3b0"
+  },
+  "effective_target_version": "3.x",
+  "entrypoint": "flow.py",
+  "files": [
+    "flow.py"
+  ],
+  "kb_backfill_job_id": null,
+  "kb_context_source": "disabled_by_flag",
+  "kb_context_target_version": "3.x",
+  "kb_pack_id": null,
+  "mode": "llm-assisted",
+  "pipeline_id": "climate_data_fusion_pipeline",
+  "requested_target_version": "3.x",
+  "target": "prefect",
+  "target_version": "3.x"
+}

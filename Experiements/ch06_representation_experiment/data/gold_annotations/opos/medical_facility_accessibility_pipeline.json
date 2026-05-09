@@ -1,0 +1,289 @@
+{
+  "components": [
+    {
+      "category": "Extractor",
+      "executor": {
+        "type": "container"
+      },
+      "id": "load_and_modify_facilities",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "csv",
+          "integration_id": "fs_local",
+          "kind": "file",
+          "name": "facilities_csv"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Load and Modify Facilities",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "integration_id": "fs_local",
+          "kind": "file",
+          "name": "table_data_2_json"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 0,
+        "max_attempts": 1,
+        "retry_on": [],
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Reconciliator",
+      "executor": {
+        "type": "container"
+      },
+      "id": "geocode_facilities",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "integration_id": "fs_local",
+          "kind": "file",
+          "name": "table_data_2_json"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Geocode Facilities",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "integration_id": "fs_local",
+          "kind": "file",
+          "name": "reconciled_table_2_json"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 0,
+        "max_attempts": 1,
+        "retry_on": [],
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Transformer",
+      "executor": {
+        "type": "container"
+      },
+      "id": "calc_distance_public_transport",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "integration_id": "fs_local",
+          "kind": "file",
+          "name": "reconciled_table_2_json"
+        },
+        {
+          "direction": "input",
+          "integration_id": "fs_local",
+          "kind": "file",
+          "name": "transport_stops_geojson"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Calculate Distance to Public Transport",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "integration_id": "fs_local",
+          "kind": "file",
+          "name": "distance_pt_2_json"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 0,
+        "max_attempts": 1,
+        "retry_on": [],
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Transformer",
+      "executor": {
+        "type": "container"
+      },
+      "id": "calc_distance_residential",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "integration_id": "fs_local",
+          "kind": "file",
+          "name": "distance_pt_2_json"
+        },
+        {
+          "direction": "input",
+          "integration_id": "fs_local",
+          "kind": "file",
+          "name": "residential_areas_geojson"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Calculate Distance to Residential Zones",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "integration_id": "fs_local",
+          "kind": "file",
+          "name": "column_extended_2_json"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 0,
+        "max_attempts": 1,
+        "retry_on": [],
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Loader",
+      "executor": {
+        "type": "container"
+      },
+      "id": "save_accessibility_data",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "integration_id": "fs_local",
+          "kind": "file",
+          "name": "column_extended_2_json"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Save Accessibility Data",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "csv",
+          "integration_id": "fs_local",
+          "kind": "file",
+          "name": "enriched_data_2_csv"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 0,
+        "max_attempts": 1,
+        "retry_on": [],
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    }
+  ],
+  "description": "Format medical facility data, geocode facility addresses, compute distance to public transport and residential zones, and save an enriched accessibility dataset.",
+  "flow": {
+    "edges": [
+      {
+        "edge_type": "success",
+        "from": "calc_distance_public_transport",
+        "to": "calc_distance_residential"
+      },
+      {
+        "edge_type": "success",
+        "from": "calc_distance_residential",
+        "to": "save_accessibility_data"
+      },
+      {
+        "edge_type": "success",
+        "from": "geocode_facilities",
+        "to": "calc_distance_public_transport"
+      },
+      {
+        "edge_type": "success",
+        "from": "load_and_modify_facilities",
+        "to": "geocode_facilities"
+      }
+    ],
+    "entry_points": [
+      "load_and_modify_facilities"
+    ],
+    "pattern": "sequential"
+  },
+  "integrations": [
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "base_path": "/tmp/medical/data",
+      "direction": "input",
+      "id": "fs_local",
+      "name": "Local Filesystem",
+      "type": "filesystem",
+      "used_by_components": [
+        "calc_distance_public_transport",
+        "calc_distance_residential",
+        "geocode_facilities",
+        "load_and_modify_facilities",
+        "save_accessibility_data"
+      ]
+    },
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "base_url": "https://geocode.hereapi.com",
+      "direction": "input",
+      "id": "here_api",
+      "name": "HERE Maps API",
+      "type": "api",
+      "used_by_components": [
+        "geocode_facilities"
+      ]
+    }
+  ],
+  "metadata": {
+    "complexity": "medium",
+    "created": "2024-06-01",
+    "domain": "general",
+    "generator": "llm",
+    "llm_model": "gpt-4",
+    "name": "medical_facility_accessibility_v1",
+    "owner": "unknown"
+  },
+  "opos_version": "1.0",
+  "parameters": {
+    "business_domain": {
+      "default": "urban_planning",
+      "description": "Business domain",
+      "required": false,
+      "type": "STRING"
+    },
+    "execution_model": {
+      "default": "batch",
+      "description": "Execution model",
+      "required": false,
+      "type": "STRING"
+    },
+    "id": {
+      "default": "medical_facility_accessibility_pipeline",
+      "description": "Id",
+      "required": false,
+      "type": "STRING"
+    }
+  },
+  "pipeline_id": "medical_facility_accessibility_v1",
+  "provenance": {
+    "generated_at": "2024-06-01T00:00:00Z",
+    "generator_id": "openai",
+    "generator_version": "gpt-4",
+    "original_name": "medical_facility_accessibility_v1",
+    "source_file": "canonical_intent.md",
+    "source_type": "step1_json"
+  },
+  "schedule": {
+    "enabled": false
+  }
+}

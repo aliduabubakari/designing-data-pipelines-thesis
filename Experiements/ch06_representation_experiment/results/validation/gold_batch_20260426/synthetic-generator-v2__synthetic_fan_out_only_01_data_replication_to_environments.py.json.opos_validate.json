@@ -1,0 +1,26 @@
+{
+  "summary": {
+    "valid": true,
+    "error_count": 0,
+    "warning_count": 3,
+    "schema_version": "1.0"
+  },
+  "errors": [],
+  "warnings": [
+    {
+      "code": "SEM010",
+      "message": "category 'Loader' incompatible with executor 'bash'",
+      "path": "$.components[1]"
+    },
+    {
+      "code": "SEM010",
+      "message": "category 'Loader' incompatible with executor 'bash'",
+      "path": "$.components[2]"
+    },
+    {
+      "code": "SEM010",
+      "message": "category 'Loader' incompatible with executor 'bash'",
+      "path": "$.components[3]"
+    }
+  ]
+}

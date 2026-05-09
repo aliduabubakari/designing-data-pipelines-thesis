@@ -1,0 +1,168 @@
+{
+  "components": [
+    {
+      "category": "Notifier",
+      "executor_type": "python",
+      "id": "alert_email",
+      "io_spec": [
+        {
+          "connection_id": "fs_local",
+          "direction": "input",
+          "format": "json",
+          "kind": "file",
+          "name": "tmp_mahidol"
+        },
+        {
+          "connection_id": "fs_local",
+          "direction": "input",
+          "format": "txt",
+          "kind": "file",
+          "name": "pm25_alert_emails"
+        },
+        {
+          "connection_id": "fs_local",
+          "direction": "input",
+          "format": "conf",
+          "kind": "file",
+          "name": "config"
+        },
+        {
+          "connection_id": "smtp_gmail",
+          "direction": "output",
+          "format": "email",
+          "kind": "object",
+          "name": "email_alert"
+        }
+      ],
+      "name": "Alert Email"
+    }
+  ],
+  "flow_structure": {
+    "edges": [],
+    "entry_points": [
+      "alert_email"
+    ],
+    "nodes": {
+      "alert_email": {
+        "component_type_id": "alert_email",
+        "kind": "Task",
+        "next_nodes": [],
+        "upstream_policy": {
+          "timeout_seconds": null,
+          "type": "all_success"
+        }
+      }
+    },
+    "pattern": "sequential"
+  },
+  "integrations": {
+    "connections": [
+      {
+        "authentication": {
+          "type": "none"
+        },
+        "config": {
+          "base_path": "/opt/airflow"
+        },
+        "direction": "input",
+        "id": "fs_local",
+        "name": "Local Filesystem",
+        "type": "filesystem",
+        "used_by_components": [
+          "alert_email"
+        ]
+      },
+      {
+        "authentication": {
+          "type": "none"
+        },
+        "config": {
+          "host": "smtp.gmail.com",
+          "port": 587,
+          "use_tls": true
+        },
+        "direction": "output",
+        "id": "smtp_gmail",
+        "name": "Gmail SMTP",
+        "type": "smtp",
+        "used_by_components": [
+          "alert_email"
+        ]
+      }
+    ],
+    "data_lineage": {
+      "intermediate_datasets": [],
+      "sinks": [
+        "email_alert"
+      ],
+      "sources": [
+        "/opt/airflow/data/tmp_mahidol.json",
+        "/opt/airflow/config/pm25_alert_emails.txt",
+        "/opt/airflow/config/config.conf"
+      ]
+    }
+  },
+  "metadata": {
+    "analysis_timestamp": "2025-04-01T12:00:00Z",
+    "llm_model": "openai/gpt-oss-120b",
+    "llm_provider": "deepinfra",
+    "source_file": "canonical_intent.md"
+  },
+  "parameters": {
+    "components": {},
+    "environment": {},
+    "execution": {
+      "model": {
+        "constraints": null,
+        "default": "batch",
+        "description": "Model",
+        "required": false,
+        "type": "string"
+      }
+    },
+    "pipeline": {
+      "id": {
+        "constraints": null,
+        "default": "6587093polakornming__RiskAlertPM25__mahidol_aqi_report_pipeline_alert.py",
+        "description": "Id",
+        "required": false,
+        "type": "string"
+      }
+    },
+    "schedule": {
+      "catchup": {
+        "constraints": null,
+        "default": false,
+        "description": "Catchup",
+        "required": false,
+        "type": "boolean"
+      },
+      "start_date": {
+        "constraints": null,
+        "default": "2025-03-20",
+        "description": "Start date",
+        "required": false,
+        "type": "datetime"
+      },
+      "type": {
+        "constraints": null,
+        "default": "manual",
+        "description": "Type",
+        "required": false,
+        "type": "string"
+      }
+    }
+  },
+  "pipeline_summary": {
+    "complexity": "low",
+    "description": "Send AQI-based email alerts using prepared Mahidol AQI data and local notification configuration.",
+    "flow_patterns": [
+      "sequential"
+    ],
+    "name": "mahidl_aqi_pipeline_v2_alert_1",
+    "task_executors": [
+      "python"
+    ]
+  },
+  "pipespec_version": "1.0"
+}

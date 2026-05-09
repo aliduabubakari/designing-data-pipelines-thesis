@@ -1,0 +1,23 @@
+{
+  "ok": false,
+  "errors": [
+    "/integrations/data_lineage/intermediate_datasets/0: {'id': 'ingest_data', 'type': 'object'} is not of type 'string'",
+    "/integrations/data_lineage/intermediate_datasets/1: {'id': 'quality_decision', 'type': 'object'} is not of type 'string'",
+    "/integrations/data_lineage/intermediate_datasets/2: {'id': 'production_load_status', 'type': 'object'} is not of type 'string'",
+    "/integrations/data_lineage/intermediate_datasets/3: {'id': 'quarantine_status', 'type': 'object'} is not of type 'string'",
+    "/integrations/data_lineage/intermediate_datasets/4: {'id': 'quality_alert_confirmation', 'type': 'object'} is not of type 'string'",
+    "/integrations/data_lineage/sinks/0: {'id': 'cleanup_status', 'type': 'object'} is not of type 'string'",
+    "/integrations/data_lineage/sources/0: {'id': 'raw_customer_csv', 'type': 'file', 'connection_id': 'fs_conn'} is not of type 'string'",
+    "/parameters/execution/default_retry_policy: 'default' is a required property",
+    "/parameters/execution/default_retry_policy: 'description' is a required property",
+    "/parameters/execution/default_retry_policy: 'required' is a required property",
+    "/parameters/execution/default_retry_policy: 'type' is a required property",
+    "/parameters/execution/default_retry_policy: Additional properties are not allowed ('delay_seconds', 'max_attempts' were unexpected)",
+    "/parameters/schedule/catchup: False is not of type 'object'",
+    "/parameters/schedule/expression: '@daily' is not of type 'object'",
+    "/parameters/schedule/start_date: '2024-01-01' is not of type 'object'",
+    "/parameters/schedule/type: 'cron' is not of type 'object'",
+    "/pipeline_summary: Additional properties are not allowed ('notes' was unexpected)"
+  ],
+  "warnings": []
+}

@@ -1,0 +1,14 @@
+{
+  "ok": false,
+  "errors": [
+    "/parameters/execution/retry_policy: 'default' is a required property",
+    "/parameters/execution/retry_policy: 'description' is a required property",
+    "/parameters/execution/retry_policy: 'required' is a required property",
+    "/parameters/execution/retry_policy: 'type' is a required property",
+    "/parameters/execution/retry_policy: Additional properties are not allowed ('default_delay_seconds', 'default_max_attempts' were unexpected)",
+    "/parameters/schedule/catchup: False is not of type 'object'",
+    "/parameters/schedule/expression: None is not of type 'object'",
+    "/parameters/schedule/type: 'manual' is not of type 'object'"
+  ],
+  "warnings": []
+}

@@ -1,0 +1,30 @@
+{
+  "run_type": "non_reasoning",
+  "timestamp": "2026-05-03T20:55:01.445737",
+  "input_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/Ferlab-Ste-Justine__clin-pipelines-dags__etl_import_mondo.py.md",
+  "pipeline_id": "canonical_intents",
+  "class_id": "Ferlab-Ste-Justine",
+  "class_name": "_clin-pipelines-dags__etl_import_mondo.py",
+  "variant_stem": "Ferlab-Ste-Justine__clin-pipelines-dags__etl_import_mondo.py",
+  "orchestrator": "prefect",
+  "model_info": {
+    "provider": "deepinfra",
+    "model_key": "selected",
+    "model_name": "zai-org/GLM-5",
+    "input_price_per_mtok": null,
+    "output_price_per_mtok": null,
+    "cached_input_price_per_mtok": null
+  },
+  "token_usage": {
+    "input_tokens": 1185,
+    "output_tokens": 6830,
+    "token_count_source": "provider_usage",
+    "token_count_quality": "exact",
+    "token_count_method": "response.usage.prompt_tokens_completion_tokens"
+  },
+  "prompt_sha256": "8c0929aaaaeb09fe2e031a466864bde9c3c3b7b144801942cc27239ff0cb2fb5",
+  "prompt_chars": 3069,
+  "docker_based_detected": false,
+  "resolved_output_dir": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/prefect/direct_plain/zai-org_GLM-5/Ferlab-Ste-Justine__clin-pipelines-dags__etl_import_mondo.py/replicate_2/core_core01_01103",
+  "resolved_output_filename": "artifact.py"
+}

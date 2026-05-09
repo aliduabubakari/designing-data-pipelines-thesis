@@ -1,0 +1,494 @@
+{
+  "components": [
+    {
+      "category": "Extractor",
+      "executor_type": "docker",
+      "id": "load_and_modify_stations",
+      "io_spec": [
+        {
+          "connection_id": "fs_local",
+          "direction": "input",
+          "format": "csv",
+          "kind": "file",
+          "name": "stations_csv"
+        },
+        {
+          "connection_id": "fs_local",
+          "direction": "output",
+          "format": "json",
+          "kind": "file",
+          "name": "table_data_2_json"
+        }
+      ],
+      "name": "Load and Modify Stations",
+      "retry_policy": {
+        "delay_seconds": 0,
+        "exponential_backoff": false,
+        "max_attempts": 1,
+        "retry_on": []
+      },
+      "upstream_policy": {
+        "type": "all_success"
+      }
+    },
+    {
+      "category": "Reconciliator",
+      "executor_type": "docker",
+      "id": "geocode_stations",
+      "io_spec": [
+        {
+          "connection_id": "fs_local",
+          "direction": "input",
+          "format": "json",
+          "kind": "file",
+          "name": "table_data_2_json"
+        },
+        {
+          "connection_id": "fs_local",
+          "direction": "output",
+          "format": "json",
+          "kind": "file",
+          "name": "reconciled_table_2_json"
+        }
+      ],
+      "name": "Geocode Stations",
+      "retry_policy": {
+        "delay_seconds": 0,
+        "exponential_backoff": false,
+        "max_attempts": 1,
+        "retry_on": []
+      },
+      "upstream_policy": {
+        "type": "all_success"
+      }
+    },
+    {
+      "category": "Transformer",
+      "executor_type": "docker",
+      "id": "fetch_historical_weather",
+      "io_spec": [
+        {
+          "connection_id": "fs_local",
+          "direction": "input",
+          "format": "json",
+          "kind": "file",
+          "name": "reconciled_table_2_json"
+        },
+        {
+          "connection_id": "fs_local",
+          "direction": "output",
+          "format": "json",
+          "kind": "file",
+          "name": "open_meteo_2_json"
+        }
+      ],
+      "name": "Fetch Historical Weather",
+      "retry_policy": {
+        "delay_seconds": 0,
+        "exponential_backoff": false,
+        "max_attempts": 1,
+        "retry_on": []
+      },
+      "upstream_policy": {
+        "type": "all_success"
+      }
+    },
+    {
+      "category": "Transformer",
+      "executor_type": "docker",
+      "id": "classify_land_use",
+      "io_spec": [
+        {
+          "connection_id": "fs_local",
+          "direction": "input",
+          "format": "json",
+          "kind": "file",
+          "name": "open_meteo_2_json"
+        },
+        {
+          "connection_id": "fs_local",
+          "direction": "output",
+          "format": "json",
+          "kind": "file",
+          "name": "land_use_2_json"
+        }
+      ],
+      "name": "Classify Land Use",
+      "retry_policy": {
+        "delay_seconds": 0,
+        "exponential_backoff": false,
+        "max_attempts": 1,
+        "retry_on": []
+      },
+      "upstream_policy": {
+        "type": "all_success"
+      }
+    },
+    {
+      "category": "Transformer",
+      "executor_type": "docker",
+      "id": "fetch_population_density",
+      "io_spec": [
+        {
+          "connection_id": "fs_local",
+          "direction": "input",
+          "format": "json",
+          "kind": "file",
+          "name": "land_use_2_json"
+        },
+        {
+          "connection_id": "fs_local",
+          "direction": "output",
+          "format": "json",
+          "kind": "file",
+          "name": "pop_density_2_json"
+        }
+      ],
+      "name": "Fetch Population Density",
+      "retry_policy": {
+        "delay_seconds": 0,
+        "exponential_backoff": false,
+        "max_attempts": 1,
+        "retry_on": []
+      },
+      "upstream_policy": {
+        "type": "all_success"
+      }
+    },
+    {
+      "category": "Transformer",
+      "executor_type": "docker",
+      "id": "calculate_risk_score",
+      "io_spec": [
+        {
+          "connection_id": "fs_local",
+          "direction": "input",
+          "format": "json",
+          "kind": "file",
+          "name": "pop_density_2_json"
+        },
+        {
+          "connection_id": "fs_local",
+          "direction": "output",
+          "format": "json",
+          "kind": "file",
+          "name": "column_extended_2_json"
+        }
+      ],
+      "name": "Calculate Risk Score",
+      "retry_policy": {
+        "delay_seconds": 0,
+        "exponential_backoff": false,
+        "max_attempts": 1,
+        "retry_on": []
+      },
+      "upstream_policy": {
+        "type": "all_success"
+      }
+    },
+    {
+      "category": "Loader",
+      "executor_type": "docker",
+      "id": "save_environmental_dataset",
+      "io_spec": [
+        {
+          "connection_id": "fs_local",
+          "direction": "input",
+          "format": "json",
+          "kind": "file",
+          "name": "column_extended_2_json"
+        },
+        {
+          "connection_id": "fs_local",
+          "direction": "output",
+          "format": "csv",
+          "kind": "file",
+          "name": "enriched_data_2_csv"
+        }
+      ],
+      "name": "Save Environmental Dataset",
+      "retry_policy": {
+        "delay_seconds": 0,
+        "exponential_backoff": false,
+        "max_attempts": 1,
+        "retry_on": []
+      },
+      "upstream_policy": {
+        "type": "all_success"
+      }
+    }
+  ],
+  "flow_structure": {
+    "edges": [
+      {
+        "edge_type": "success",
+        "from": "load_and_modify_stations",
+        "to": "geocode_stations"
+      },
+      {
+        "edge_type": "success",
+        "from": "geocode_stations",
+        "to": "fetch_historical_weather"
+      },
+      {
+        "edge_type": "success",
+        "from": "fetch_historical_weather",
+        "to": "classify_land_use"
+      },
+      {
+        "edge_type": "success",
+        "from": "classify_land_use",
+        "to": "fetch_population_density"
+      },
+      {
+        "edge_type": "success",
+        "from": "fetch_population_density",
+        "to": "calculate_risk_score"
+      },
+      {
+        "edge_type": "success",
+        "from": "calculate_risk_score",
+        "to": "save_environmental_dataset"
+      }
+    ],
+    "entry_points": [
+      "load_and_modify_stations"
+    ],
+    "nodes": {
+      "calculate_risk_score": {
+        "component_type_id": "calculate_risk_score",
+        "kind": "Task",
+        "next_nodes": [
+          "save_environmental_dataset"
+        ],
+        "upstream_policy": {
+          "type": "all_success"
+        }
+      },
+      "classify_land_use": {
+        "component_type_id": "classify_land_use",
+        "kind": "Task",
+        "next_nodes": [
+          "fetch_population_density"
+        ],
+        "upstream_policy": {
+          "type": "all_success"
+        }
+      },
+      "fetch_historical_weather": {
+        "component_type_id": "fetch_historical_weather",
+        "kind": "Task",
+        "next_nodes": [
+          "classify_land_use"
+        ],
+        "upstream_policy": {
+          "type": "all_success"
+        }
+      },
+      "fetch_population_density": {
+        "component_type_id": "fetch_population_density",
+        "kind": "Task",
+        "next_nodes": [
+          "calculate_risk_score"
+        ],
+        "upstream_policy": {
+          "type": "all_success"
+        }
+      },
+      "geocode_stations": {
+        "component_type_id": "geocode_stations",
+        "kind": "Task",
+        "next_nodes": [
+          "fetch_historical_weather"
+        ],
+        "upstream_policy": {
+          "type": "all_success"
+        }
+      },
+      "load_and_modify_stations": {
+        "component_type_id": "load_and_modify_stations",
+        "kind": "Task",
+        "next_nodes": [
+          "geocode_stations"
+        ],
+        "upstream_policy": {
+          "type": "all_success"
+        }
+      },
+      "save_environmental_dataset": {
+        "component_type_id": "save_environmental_dataset",
+        "kind": "Task",
+        "next_nodes": [],
+        "upstream_policy": {
+          "type": "all_success"
+        }
+      }
+    },
+    "pattern": "sequential"
+  },
+  "integrations": {
+    "connections": [
+      {
+        "authentication": {
+          "type": "none"
+        },
+        "config": {
+          "root_path": "/data"
+        },
+        "direction": "input",
+        "id": "fs_local",
+        "name": "Local Filesystem",
+        "type": "filesystem",
+        "used_by_components": [
+          "load_and_modify_stations",
+          "geocode_stations",
+          "fetch_historical_weather",
+          "classify_land_use",
+          "fetch_population_density",
+          "calculate_risk_score",
+          "save_environmental_dataset"
+        ]
+      },
+      {
+        "authentication": {
+          "type": "none"
+        },
+        "config": {
+          "base_url": "https://geocode.here.com"
+        },
+        "direction": "input",
+        "id": "here_geocode",
+        "name": "HERE Geocoding API",
+        "type": "api",
+        "used_by_components": [
+          "geocode_stations"
+        ]
+      },
+      {
+        "authentication": {
+          "type": "none"
+        },
+        "config": {
+          "base_url": "https://api.open-meteo.com"
+        },
+        "direction": "input",
+        "id": "open_meteo",
+        "name": "OpenMeteo API",
+        "type": "api",
+        "used_by_components": [
+          "fetch_historical_weather"
+        ]
+      },
+      {
+        "authentication": {
+          "type": "none"
+        },
+        "config": {
+          "base_url": "https://api.geoapify.com"
+        },
+        "direction": "input",
+        "id": "geoapify",
+        "name": "Geoapify API",
+        "type": "api",
+        "used_by_components": [
+          "classify_land_use"
+        ]
+      },
+      {
+        "authentication": {
+          "type": "none"
+        },
+        "config": {
+          "base_url": "https://api.worldpop.org"
+        },
+        "direction": "input",
+        "id": "worldpop",
+        "name": "WorldPop API",
+        "type": "api",
+        "used_by_components": [
+          "fetch_population_density"
+        ]
+      }
+    ],
+    "data_lineage": {
+      "intermediate_datasets": [],
+      "sinks": [],
+      "sources": []
+    }
+  },
+  "metadata": {
+    "analysis_timestamp": "2024-06-01T12:00:00Z",
+    "llm_model": "openai/gpt-oss-120b",
+    "llm_provider": "deepinfra",
+    "source_file": "canonical_intent.md"
+  },
+  "parameters": {
+    "components": {},
+    "environment": {},
+    "execution": {
+      "default_retries": {
+        "default": 1,
+        "description": "Number of retry attempts for tasks",
+        "required": true,
+        "type": "integer"
+      }
+    },
+    "pipeline": {
+      "business_domain": {
+        "constraints": null,
+        "default": "environmental_monitoring",
+        "description": "Business domain",
+        "required": false,
+        "type": "string"
+      },
+      "description": {
+        "constraints": null,
+        "default": "Enrich station data with context and compute risk scores.",
+        "description": "Description",
+        "required": false,
+        "type": "string"
+      },
+      "execution_model": {
+        "constraints": null,
+        "default": "batch",
+        "description": "Execution model",
+        "required": false,
+        "type": "string"
+      },
+      "id": {
+        "constraints": null,
+        "default": "environmental_monitoring_pipeline",
+        "description": "Id",
+        "required": false,
+        "type": "string"
+      },
+      "name": {
+        "constraints": null,
+        "default": "environmental_monitoring_network_v1",
+        "description": "Name",
+        "required": false,
+        "type": "string"
+      },
+      "topology_pattern": {
+        "constraints": null,
+        "default": "linear",
+        "description": "Topology pattern",
+        "required": false,
+        "type": "string"
+      }
+    },
+    "schedule": {}
+  },
+  "pipeline_summary": {
+    "complexity": "medium",
+    "description": "Enrich station data with geocoding, weather, land-use, and demographic context, then compute environmental risk scores and save a final dataset.",
+    "flow_patterns": [
+      "sequential"
+    ],
+    "name": "environmental_monitoring_network_v1",
+    "task_executors": [
+      "docker"
+    ]
+  },
+  "pipespec_version": "1.0"
+}

@@ -1,0 +1,104 @@
+{
+  "pipespec_version": "1.0",
+  "metadata": {
+    "analysis_timestamp": "2025-09-01T00:00:00Z",
+    "source_file": "canonical_intent.md",
+    "llm_provider": "deepinfra",
+    "llm_model": "openai/gpt-oss-120b"
+  },
+  "pipeline_summary": {
+    "name": "RunELT_Alert",
+    "description": "Builds ELT tables using SQL CTAS with Snowflake, validates data, and sends Slack alerts on failures",
+    "flow_patterns": [
+      "sequential"
+    ],
+    "task_executors": [
+      "python"
+    ]
+  },
+  "components": [
+    {
+      "id": "runCTAS_mau_summary",
+      "name": "Run CTAS MAU Summary",
+      "category": "Transformer",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "raw_data.session_timestamp",
+          "direction": "input",
+          "kind": "table",
+          "format": "sql",
+          "connection_id": "snowflake_conn"
+        },
+        {
+          "name": "raw_data.user_session_channel",
+          "direction": "input",
+          "kind": "table",
+          "format": "sql",
+          "connection_id": "snowflake_conn"
+        },
+        {
+          "name": "analytics.mau_summary",
+          "direction": "output",
+          "kind": "table",
+          "format": "sql",
+          "connection_id": "snowflake_conn"
+        }
+      ]
+    }
+  ],
+  "flow_structure": {
+    "pattern": "sequential",
+    "entry_points": [
+      "runCTAS_mau_summary"
+    ],
+    "nodes": {
+      "runCTAS_mau_summary": {
+        "kind": "Task",
+        "component_type_id": "runCTAS_mau_summary",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": []
+      }
+    },
+    "edges": []
+  },
+  "parameters": {
+    "pipeline": {},
+    "schedule": {
+      "type": "cron",
+      "expression": "@daily",
+      "start_date": "2025-01-10",
+      "catchup": false
+    },
+    "execution": {
+      "model": "batch"
+    },
+    "components": {},
+    "environment": {}
+  },
+  "integrations": {
+    "connections": [
+      {
+        "id": "snowflake_conn",
+        "name": "Snowflake",
+        "type": "database",
+        "config": {},
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "runCTAS_mau_summary"
+        ],
+        "direction": "input"
+      }
+    ],
+    "data_lineage": {
+      "sources": [],
+      "sinks": [],
+      "intermediate_datasets": []
+    }
+  }
+}

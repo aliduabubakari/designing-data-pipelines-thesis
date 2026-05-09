@@ -1,0 +1,239 @@
+{
+  "components": [
+    {
+      "category": "Sensor",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "wait_for_ftp_file",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "csv",
+          "integration_id": "ftp_conn",
+          "kind": "file",
+          "name": "vendor_inventory_csv"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Wait for FTP File",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "file_detected"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Extractor",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "download_vendor_file",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "csv",
+          "integration_id": "ftp_conn",
+          "kind": "file",
+          "name": "vendor_inventory_csv"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Download Vendor File",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "csv",
+          "integration_id": "local_fs_conn",
+          "kind": "file",
+          "name": "tmp_vendor_inventory_csv"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Transformer",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "cleanse_vendor_data",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "csv",
+          "integration_id": "local_fs_conn",
+          "kind": "file",
+          "name": "tmp_vendor_inventory_csv"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Cleanse Vendor Data",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "cleansed_vendor_data"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Loader",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "merge_with_internal_inventory",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "cleansed_vendor_data"
+        },
+        {
+          "direction": "input",
+          "format": "sql",
+          "integration_id": "internal_db_conn",
+          "kind": "table",
+          "name": "internal_inventory"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Merge with Internal Inventory",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "sql",
+          "integration_id": "internal_db_conn",
+          "kind": "table",
+          "name": "updated_internal_inventory"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    }
+  ],
+  "description": "Wait for a vendor inventory file on FTP, download it, cleanse the vendor data, and merge it with internal inventory records.",
+  "flow": {
+    "edges": [
+      {
+        "edge_type": "success",
+        "from": "cleanse_vendor_data",
+        "to": "merge_with_internal_inventory"
+      },
+      {
+        "edge_type": "success",
+        "from": "download_vendor_file",
+        "to": "cleanse_vendor_data"
+      },
+      {
+        "edge_type": "success",
+        "from": "wait_for_ftp_file",
+        "to": "download_vendor_file"
+      }
+    ],
+    "entry_points": [
+      "wait_for_ftp_file"
+    ],
+    "pattern": "dag"
+  },
+  "integrations": [
+    {
+      "authentication": {
+        "method": "basic"
+      },
+      "direction": "input",
+      "id": "ftp_conn",
+      "name": "FTP Server",
+      "protocol": "ftp",
+      "type": "filesystem",
+      "used_by_components": [
+        "download_vendor_file",
+        "wait_for_ftp_file"
+      ]
+    },
+    {
+      "authentication": {
+        "method": "basic"
+      },
+      "direction": "input",
+      "id": "internal_db_conn",
+      "name": "Internal Inventory Database",
+      "type": "database",
+      "used_by_components": [
+        "merge_with_internal_inventory"
+      ]
+    },
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "base_path": "/tmp",
+      "direction": "input",
+      "id": "local_fs_conn",
+      "name": "Local Filesystem",
+      "type": "filesystem",
+      "used_by_components": [
+        "cleanse_vendor_data",
+        "download_vendor_file"
+      ]
+    }
+  ],
+  "metadata": {
+    "complexity": "medium",
+    "created": "2024-10-07",
+    "domain": "general",
+    "generator": "llm",
+    "llm_model": "gpt-4",
+    "name": "ftp_vendor_inventory_processor",
+    "owner": "unknown"
+  },
+  "opos_version": "1.0",
+  "parameters": {
+    "model": {
+      "default": "batch",
+      "description": "Model",
+      "required": false,
+      "type": "STRING"
+    }
+  },
+  "pipeline_id": "ftp_vendor_inventory_processor",
+  "provenance": {
+    "generated_at": "2024-10-07T12:00:00Z",
+    "generator_id": "openai",
+    "generator_version": "gpt-4",
+    "original_name": "ftp_vendor_inventory_processor",
+    "source_file": "canonical_intent.md",
+    "source_type": "step1_json"
+  },
+  "schedule": {
+    "catchup": false,
+    "cron": "@daily",
+    "enabled": true,
+    "start_date": "2024-01-01T00:00:00Z"
+  }
+}

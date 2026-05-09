@@ -1,0 +1,950 @@
+{
+  "schema_version": "2.0.0",
+  "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/airflow/direct_plain/deepseek-ai_DeepSeek-V4-Pro/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00010/artifact.py",
+  "orchestrator": "airflow",
+  "evaluation_timestamp": "2026-04-30T22:06:08.259570",
+  "alpha": 0.5,
+  "yaml_valid": true,
+  "static_analysis": {
+    "evaluation_type": "enhanced_static_analysis",
+    "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/airflow/direct_plain/deepseek-ai_DeepSeek-V4-Pro/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00010/artifact.py",
+    "orchestrator": "airflow",
+    "timestamp": "2026-04-30T22:06:06.374155",
+    "metadata": {
+      "file_size_bytes": 18930,
+      "line_count": 496,
+      "tools": {
+        "pylint_available": true,
+        "radon_available": true,
+        "bandit_available": true
+      },
+      "SAT": 6.991666666666667,
+      "SAT_dimensions": {
+        "correctness": 10.0,
+        "code_quality": 5.875,
+        "best_practices": 5.0,
+        "maintainability": 7.833333333333333,
+        "robustness": 6.25
+      }
+    },
+    "gates_passed": true,
+    "gate_checks": [],
+    "scores": {
+      "correctness": {
+        "name": "correctness",
+        "raw_score": 10.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "syntax_subscore": 10.0,
+          "import_subscore": 10.0,
+          "structure_subscore": 10.0,
+          "semantic_subscore": null
+        },
+        "issues": []
+      },
+      "code_quality": {
+        "name": "code_quality",
+        "raw_score": 5.875,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "style": {
+            "tool": "flake8",
+            "available": true,
+            "violations": 55,
+            "violations_per_100_lines": 11.088709677419354,
+            "sample": [
+              "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/airflow/direct_plain/deepseek-ai_DeepSeek-V4-Pro/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00010/artifact.py:48:1: E302 expected 2 blank lines, found 1",
+              "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/airflow/direct_plain/deepseek-ai_DeepSeek-V4-Pro/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00010/artifact.py:58:1: E302 expected 2 blank lines, found 1",
+              "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/airflow/direct_plain/deepseek-ai_DeepSeek-V4-Pro/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00010/artifact.py:63:1: W293 blank line contains whitespace",
+              "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/airflow/direct_plain/deepseek-ai_DeepSeek-V4-Pro/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00010/artifact.py:67:1: W293 blank line contains whitespace",
+              "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/airflow/direct_plain/deepseek-ai_DeepSeek-V4-Pro/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00010/artifact.py:77:80: E501 line too long (81 > 79 characters)"
+            ]
+          },
+          "lint": {
+            "tool": "pylint",
+            "available": true,
+            "message_counts": {
+              "convention": 45,
+              "error": 10,
+              "warning": 50,
+              "refactor": 1
+            }
+          },
+          "docs": {
+            "coverage_ratio": 0.9166666666666666,
+            "undocumented_functions": []
+          },
+          "naming": {
+            "total_named_entities": 11,
+            "naming_violations": 0
+          }
+        },
+        "issues": [
+          {
+            "severity": "minor",
+            "category": "style",
+            "message": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/airflow/direct_plain/deepseek-ai_DeepSeek-V4-Pro/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00010/artifact.py:48:1: E302 expected 2 blank lines, found 1",
+            "line": null,
+            "tool": "flake8",
+            "details": {}
+          },
+          {
+            "severity": "minor",
+            "category": "style",
+            "message": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/airflow/direct_plain/deepseek-ai_DeepSeek-V4-Pro/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00010/artifact.py:58:1: E302 expected 2 blank lines, found 1",
+            "line": null,
+            "tool": "flake8",
+            "details": {}
+          },
+          {
+            "severity": "minor",
+            "category": "style",
+            "message": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/airflow/direct_plain/deepseek-ai_DeepSeek-V4-Pro/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00010/artifact.py:63:1: W293 blank line contains whitespace",
+            "line": null,
+            "tool": "flake8",
+            "details": {}
+          },
+          {
+            "severity": "minor",
+            "category": "lint",
+            "message": "[trailing-whitespace] Trailing whitespace",
+            "line": 63,
+            "tool": "pylint",
+            "details": {}
+          },
+          {
+            "severity": "minor",
+            "category": "lint",
+            "message": "[trailing-whitespace] Trailing whitespace",
+            "line": 67,
+            "tool": "pylint",
+            "details": {}
+          },
+          {
+            "severity": "minor",
+            "category": "lint",
+            "message": "[trailing-whitespace] Trailing whitespace",
+            "line": 90,
+            "tool": "pylint",
+            "details": {}
+          }
+        ]
+      },
+      "best_practices": {
+        "name": "best_practices",
+        "raw_score": 5.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "orchestrator": "airflow",
+          "criteria": {
+            "uses_default_args": true,
+            "declares_dependencies": true,
+            "externalizes_config": false,
+            "sets_task_id": true,
+            "sets_retries": false,
+            "sets_timeouts": false
+          }
+        },
+        "issues": [
+          {
+            "severity": "info",
+            "category": "best_practices",
+            "message": "Missing best-practice signal: externalizes_config",
+            "line": null,
+            "tool": null,
+            "details": {}
+          },
+          {
+            "severity": "info",
+            "category": "best_practices",
+            "message": "Missing best-practice signal: sets_retries",
+            "line": null,
+            "tool": null,
+            "details": {}
+          },
+          {
+            "severity": "info",
+            "category": "best_practices",
+            "message": "Missing best-practice signal: sets_timeouts",
+            "line": null,
+            "tool": null,
+            "details": {}
+          }
+        ]
+      },
+      "maintainability": {
+        "name": "maintainability",
+        "raw_score": 7.833333333333333,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "complexity": {
+            "tool": "radon",
+            "available": true,
+            "avg_complexity": 4.454545454545454,
+            "max_complexity": 9,
+            "count": 11
+          },
+          "config_externalization": {
+            "criteria": {
+              "externalizes_config": false,
+              "no_obvious_literal_secrets": true
+            },
+            "uses_env_vars": false,
+            "has_literal_secret_pattern": false
+          },
+          "organization": {
+            "criteria": {
+              "reasonable_line_length": true,
+              "has_some_comments": true
+            },
+            "long_lines_over_120": 4,
+            "comment_ratio": 0.11895161290322581
+          }
+        },
+        "issues": []
+      },
+      "robustness": {
+        "name": "robustness",
+        "raw_score": 6.25,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "error_handling": {
+            "try_blocks": 1,
+            "function_defs": 11,
+            "bare_except": 0
+          },
+          "retries": {
+            "found_patterns": []
+          },
+          "timeouts": {
+            "found_patterns": []
+          },
+          "security": {
+            "tool": "bandit",
+            "available": true,
+            "counts": {
+              "high": 0,
+              "medium": 7,
+              "low": 0
+            }
+          }
+        },
+        "issues": [
+          {
+            "severity": "info",
+            "category": "robustness",
+            "message": "No retry configuration signals detected",
+            "line": null,
+            "tool": null,
+            "details": {}
+          },
+          {
+            "severity": "info",
+            "category": "robustness",
+            "message": "No timeout configuration signals detected",
+            "line": null,
+            "tool": null,
+            "details": {}
+          },
+          {
+            "severity": "major",
+            "category": "security",
+            "message": "[B113] Call to requests without timeout",
+            "line": 51,
+            "tool": "bandit",
+            "details": {}
+          },
+          {
+            "severity": "major",
+            "category": "security",
+            "message": "[B113] Call to requests without timeout",
+            "line": 74,
+            "tool": "bandit",
+            "details": {}
+          },
+          {
+            "severity": "major",
+            "category": "security",
+            "message": "[B113] Call to requests without timeout",
+            "line": 103,
+            "tool": "bandit",
+            "details": {}
+          }
+        ]
+      },
+      "SAT": {
+        "name": "SAT",
+        "raw_score": 6.991666666666667,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "aggregation": "unweighted_mean",
+          "dimensions": [
+            "correctness",
+            "code_quality",
+            "best_practices",
+            "maintainability",
+            "robustness"
+          ]
+        },
+        "issues": []
+      }
+    },
+    "issues": [
+      {
+        "severity": "minor",
+        "category": "style",
+        "message": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/airflow/direct_plain/deepseek-ai_DeepSeek-V4-Pro/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00010/artifact.py:48:1: E302 expected 2 blank lines, found 1",
+        "line": null,
+        "tool": "flake8",
+        "details": {}
+      },
+      {
+        "severity": "minor",
+        "category": "style",
+        "message": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/airflow/direct_plain/deepseek-ai_DeepSeek-V4-Pro/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00010/artifact.py:58:1: E302 expected 2 blank lines, found 1",
+        "line": null,
+        "tool": "flake8",
+        "details": {}
+      },
+      {
+        "severity": "minor",
+        "category": "style",
+        "message": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/airflow/direct_plain/deepseek-ai_DeepSeek-V4-Pro/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00010/artifact.py:63:1: W293 blank line contains whitespace",
+        "line": null,
+        "tool": "flake8",
+        "details": {}
+      },
+      {
+        "severity": "minor",
+        "category": "lint",
+        "message": "[trailing-whitespace] Trailing whitespace",
+        "line": 63,
+        "tool": "pylint",
+        "details": {}
+      },
+      {
+        "severity": "minor",
+        "category": "lint",
+        "message": "[trailing-whitespace] Trailing whitespace",
+        "line": 67,
+        "tool": "pylint",
+        "details": {}
+      },
+      {
+        "severity": "minor",
+        "category": "lint",
+        "message": "[trailing-whitespace] Trailing whitespace",
+        "line": 90,
+        "tool": "pylint",
+        "details": {}
+      },
+      {
+        "severity": "info",
+        "category": "best_practices",
+        "message": "Missing best-practice signal: externalizes_config",
+        "line": null,
+        "tool": null,
+        "details": {}
+      },
+      {
+        "severity": "info",
+        "category": "best_practices",
+        "message": "Missing best-practice signal: sets_retries",
+        "line": null,
+        "tool": null,
+        "details": {}
+      },
+      {
+        "severity": "info",
+        "category": "best_practices",
+        "message": "Missing best-practice signal: sets_timeouts",
+        "line": null,
+        "tool": null,
+        "details": {}
+      },
+      {
+        "severity": "info",
+        "category": "robustness",
+        "message": "No retry configuration signals detected",
+        "line": null,
+        "tool": null,
+        "details": {}
+      },
+      {
+        "severity": "info",
+        "category": "robustness",
+        "message": "No timeout configuration signals detected",
+        "line": null,
+        "tool": null,
+        "details": {}
+      },
+      {
+        "severity": "major",
+        "category": "security",
+        "message": "[B113] Call to requests without timeout",
+        "line": 51,
+        "tool": "bandit",
+        "details": {}
+      },
+      {
+        "severity": "major",
+        "category": "security",
+        "message": "[B113] Call to requests without timeout",
+        "line": 74,
+        "tool": "bandit",
+        "details": {}
+      },
+      {
+        "severity": "major",
+        "category": "security",
+        "message": "[B113] Call to requests without timeout",
+        "line": 103,
+        "tool": "bandit",
+        "details": {}
+      }
+    ],
+    "issue_summary": {
+      "total": 14,
+      "critical": 0,
+      "major": 3,
+      "minor": 6,
+      "info": 5
+    },
+    "overall_score": 6.991666666666667
+  },
+  "import_smoke": {
+    "evaluation_type": "import_smoke_test",
+    "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/airflow/direct_plain/deepseek-ai_DeepSeek-V4-Pro/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00010/artifact.py",
+    "orchestrator": "airflow",
+    "timestamp": "2026-04-30T22:06:06.799539",
+    "ok": true,
+    "stages": {
+      "compile_ok": true,
+      "import_exec_ok": true
+    },
+    "metadata": {
+      "python": "/Users/abubakarialidu/spec-matters/.venv-airflow-eval/bin/python",
+      "python_version": "3.10.13",
+      "smoke_env_flag": "PIPELINE_SMOKE_TEST=1",
+      "carbon_tracking_requested": false,
+      "carbon_scale_factor": 1.0
+    },
+    "error": null,
+    "_subprocess": {
+      "cmd": [
+        "/Users/abubakarialidu/spec-matters/.venv-airflow-eval/bin/python",
+        "-m",
+        "orcheval.import_smoke_test_cli",
+        "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/airflow/direct_plain/deepseek-ai_DeepSeek-V4-Pro/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00010/artifact.py",
+        "--orchestrator",
+        "airflow",
+        "--out",
+        "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/airflow/direct_plain/deepseek-ai_DeepSeek-V4-Pro/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00010/orcheval_reports/artifact.py.smoke_airflow.json",
+        "--carbon-measure-power-secs",
+        "1",
+        "--carbon-scale-factor",
+        "1.0"
+      ],
+      "module_name": "orcheval.import_smoke_test_cli",
+      "script_path": null,
+      "cwd": "/Users/abubakarialidu/orcheval",
+      "returncode": 0,
+      "timed_out": false,
+      "stdout_tail": "",
+      "stderr_tail": "/Users/abubakarialidu/spec-matters/.venv-airflow-eval/lib/python3.10/site-packages/airflow/models/baseoperator.py:437 RemovedInAirflow3Warning: none_failed_or_skipped Trigger Rule is deprecated. Please use `none_failed_min_one_success`.\n"
+    }
+  },
+  "platform_compliance": {
+    "evaluation_type": "platform_compliance",
+    "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/airflow/direct_plain/deepseek-ai_DeepSeek-V4-Pro/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00010/artifact.py",
+    "orchestrator": "airflow",
+    "timestamp": "2026-04-30T22:06:07.822958",
+    "metadata": {
+      "file_size_bytes": 18930,
+      "line_count": 496,
+      "knowledge_pack": {
+        "mode_selected": "legacy",
+        "mode_effective": "legacy",
+        "status": "legacy_bypass",
+        "applied": false,
+        "orchestrator": "airflow",
+        "orchestrator_version": "2.8",
+        "resolved_version": null,
+        "pack_id": null,
+        "pack_version": null,
+        "schema_version": null,
+        "pack_path": null,
+        "source": "none",
+        "capabilities": {},
+        "rule_params": {},
+        "uncertainty": [],
+        "errors": []
+      },
+      "warnings": [],
+      "PCT": 9.0,
+      "platform_gate_passed": true,
+      "Passed": true,
+      "PCT_dimensions": {
+        "loadability": 9.5,
+        "structure_validity": 9.0,
+        "configuration_validity": 8.5,
+        "task_validity": 8.5,
+        "executability": 9.5
+      }
+    },
+    "gates_passed": true,
+    "gate_checks": [
+      {
+        "name": "syntax_valid",
+        "passed": true,
+        "message": "Code has valid Python syntax",
+        "is_critical": true,
+        "details": {}
+      },
+      {
+        "name": "minimum_structure",
+        "passed": true,
+        "message": "Has minimum pipeline structure",
+        "is_critical": true,
+        "details": {
+          "has_dag": true,
+          "has_tasks": true,
+          "dag_tokens": [
+            "dag(",
+            "with dag",
+            "@dag"
+          ],
+          "task_tokens": [
+            "operator(",
+            "@task"
+          ],
+          "provenance": {
+            "dag_tokens": {
+              "check_id": "pct.airflow.minimum_structure.dag_tokens",
+              "rule_source": "core",
+              "capability_refs": [
+                "supports_classic_operators",
+                "supports_taskflow"
+              ],
+              "knowledge_pack_applied": false,
+              "resolution_status": "legacy_bypass",
+              "pack_id": null,
+              "pack_version": null
+            },
+            "task_tokens": {
+              "check_id": "pct.airflow.minimum_structure.task_tokens",
+              "rule_source": "core",
+              "capability_refs": [
+                "supports_classic_operators",
+                "supports_taskflow"
+              ],
+              "knowledge_pack_applied": false,
+              "resolution_status": "legacy_bypass",
+              "pack_id": null,
+              "pack_version": null
+            }
+          }
+        }
+      },
+      {
+        "name": "critical_imports",
+        "passed": true,
+        "message": "Found 13 imports",
+        "is_critical": true,
+        "details": {}
+      }
+    ],
+    "scores": {
+      "loadability": {
+        "name": "loadability",
+        "raw_score": 9.5,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "imports": {
+            "total_imports": 8,
+            "standard_lib": 3,
+            "third_party": 5
+          },
+          "platform_load": {
+            "airflow_available": true,
+            "airflow_version": "2.8.4",
+            "module_loadable": true,
+            "dags_found": [
+              "dag"
+            ],
+            "tasks_found": [
+              "task_0",
+              "task_1",
+              "task_2",
+              "task_3",
+              "task_4",
+              "task_5",
+              "task_6",
+              "task_7",
+              "task_8",
+              "task_9",
+              "task_10",
+              "task_11",
+              "task_12",
+              "task_13",
+              "task_14",
+              "task_15",
+              "task_16",
+              "task_17",
+              "task_18",
+              "task_19",
+              "task_20",
+              "task_21",
+              "task_22",
+              "task_23"
+            ],
+            "python_executable": "/Users/abubakarialidu/spec-matters/.venv-airflow-eval/bin/python",
+            "python_version": "3.10.13",
+            "sys_path_head": [
+              "/Users/abubakarialidu/orcheval",
+              "/Users/abubakarialidu/orcheval/src",
+              "/Users/abubakarialidu/.pyenv/versions/3.10.13/lib/python310.zip",
+              "/Users/abubakarialidu/.pyenv/versions/3.10.13/lib/python3.10",
+              "/Users/abubakarialidu/.pyenv/versions/3.10.13/lib/python3.10/lib-dynload",
+              "/Users/abubakarialidu/spec-matters/.venv-airflow-eval/lib/python3.10/site-packages",
+              "/Users/abubakarialidu/orcheval/.airflow_home_eval/dags",
+              "/Users/abubakarialidu/orcheval/.airflow_home_eval/config",
+              "/Users/abubakarialidu/orcheval/.airflow_home_eval/plugins"
+            ],
+            "temp_module_path": "/var/folders/tj/464jl5ls75l9zfnpxmsx2lrh0000gn/T/tmpaocs5k7p.py",
+            "exception": null
+          },
+          "module_structure": {
+            "has_functions": true,
+            "has_classes": false,
+            "function_count": 11,
+            "class_count": 0,
+            "has_main_guard": false
+          },
+          "_safe_dimension_eval": {
+            "ok": true
+          }
+        },
+        "issues": []
+      },
+      "structure_validity": {
+        "name": "structure_validity",
+        "raw_score": 9.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "constructs": {
+            "has_dag_definition": true,
+            "has_tasks": true,
+            "dag_count": 1,
+            "task_count": 24,
+            "uses_context_manager": true,
+            "uses_taskflow": false
+          },
+          "dependency_graph": {
+            "has_dependencies": true,
+            "dependency_count": 30
+          },
+          "orphan_check": {
+            "task_count": 46,
+            "orphan_count": 22
+          },
+          "_safe_dimension_eval": {
+            "ok": true
+          }
+        },
+        "issues": [
+          {
+            "severity": "minor",
+            "category": "structure",
+            "message": "22 orphan tasks detected",
+            "line": null,
+            "tool": null,
+            "details": {}
+          }
+        ]
+      },
+      "configuration_validity": {
+        "name": "configuration_validity",
+        "raw_score": 8.5,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "schedule": {
+            "has_schedule": true,
+            "schedule_type": "timedelta",
+            "has_start_date": true,
+            "has_catchup": true
+          },
+          "default_args": {
+            "has_default_args": true,
+            "has_owner": true,
+            "has_retries": true,
+            "has_retry_delay": true,
+            "has_email_config": true
+          },
+          "connections": {
+            "connection_count": 0,
+            "has_connections": false
+          },
+          "security": {
+            "hardcoded_secrets": false,
+            "uses_env_vars": false
+          },
+          "_safe_dimension_eval": {
+            "ok": true
+          }
+        },
+        "issues": []
+      },
+      "task_validity": {
+        "name": "task_validity",
+        "raw_score": 8.5,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "definitions": {
+            "operator_count": 24,
+            "taskflow_count": 0,
+            "has_task_ids": true,
+            "has_python_callable": true
+          },
+          "operator_usage": {
+            "operator_types": [
+              "BranchPythonOperator",
+              "PythonOperator",
+              "BashOperator",
+              "PostgresOperator",
+              "DummyOperator"
+            ],
+            "has_proper_imports": true,
+            "uses_standard_operators": true
+          },
+          "parameters": {
+            "has_task_ids": true,
+            "has_retries": true,
+            "has_timeouts": false
+          },
+          "_safe_dimension_eval": {
+            "ok": true
+          }
+        },
+        "issues": []
+      },
+      "executability": {
+        "name": "executability",
+        "raw_score": 9.5,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "dryrun": {
+            "airflow_available": true,
+            "can_test": true,
+            "has_test_mode": false,
+            "test_patterns": [
+              "test_mode=True",
+              "is_paused_upon_creation=True",
+              "dag.test()"
+            ],
+            "provenance": {
+              "check_id": "pct.airflow.dryrun.test_patterns",
+              "rule_source": "core",
+              "capability_refs": [
+                "supports_dag_test"
+              ],
+              "knowledge_pack_applied": false,
+              "resolution_status": "legacy_bypass",
+              "pack_id": null,
+              "pack_version": null
+            }
+          },
+          "runtime_safety": {
+            "bare_except_count": 0
+          },
+          "external_deps": {
+            "requires_docker": false,
+            "requires_network": true,
+            "requires_filesystem": false
+          },
+          "_safe_dimension_eval": {
+            "ok": true
+          }
+        },
+        "issues": []
+      }
+    },
+    "issues": [
+      {
+        "severity": "minor",
+        "category": "structure",
+        "message": "22 orphan tasks detected",
+        "line": null,
+        "tool": null,
+        "details": {}
+      }
+    ],
+    "_subprocess": {
+      "cmd": [
+        "/Users/abubakarialidu/spec-matters/.venv-airflow-eval/bin/python",
+        "-m",
+        "orcheval.platform_compliance.pct_cli",
+        "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/airflow/direct_plain/deepseek-ai_DeepSeek-V4-Pro/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00010/artifact.py",
+        "--orchestrator",
+        "airflow",
+        "--out",
+        "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/airflow/direct_plain/deepseek-ai_DeepSeek-V4-Pro/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00010/orcheval_reports/artifact.py.pct_airflow.json",
+        "--knowledge-pack-mode",
+        "legacy",
+        "--orchestrator-version",
+        "2.8"
+      ],
+      "module_name": "orcheval.platform_compliance.pct_cli",
+      "script_path": null,
+      "cwd": "/Users/abubakarialidu/orcheval",
+      "returncode": 0,
+      "timed_out": false,
+      "stdout_tail": "[\u001b[34m2026-04-30T22:06:07.820+0200\u001b[0m] {\u001b[34mpct_base.py:\u001b[0m167} INFO\u001b[0m - Running PCT (penalty-free) for airflow: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/airflow/direct_plain/deepseek-ai_DeepSeek-V4-Pro/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00010/artifact.py\u001b[0m\nWrote: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/airflow/direct_plain/deepseek-ai_DeepSeek-V4-Pro/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00010/orcheval_reports/artifact.py.pct_airflow.json\n",
+      "stderr_tail": "/var/folders/tj/464jl5ls75l9zfnpxmsx2lrh0000gn/T/tmpaocs5k7p.py:4 DeprecationWarning: The `airflow.operators.dummy.DummyOperator` class is deprecated. Please use `'airflow.operators.empty.EmptyOperator'`.\n/var/folders/tj/464jl5ls75l9zfnpxmsx2lrh0000gn/T/tmpaocs5k7p.py:317 RemovedInAirflow3Warning: Function `days_ago` is deprecated and will be removed in Airflow 3.0. You can achieve equivalent behavior with `pendulum.today('UTC').add(days=-N, ...)`\n/var/folders/tj/464jl5ls75l9zfnpxmsx2lrh0000gn/T/tmpaocs5k7p.py:312 RemovedInAirflow3Warning: Param `schedule_interval` is deprecated and will be removed in a future release. Please use `schedule` instead.\n/Users/abubakarialidu/spec-matters/.venv-airflow-eval/lib/python3.10/site-packages/airflow/models/baseoperator.py:437 RemovedInAirflow3Warning: none_failed_or_skipped Trigger Rule is deprecated. Please use `none_failed_min_one_success`.\n/var/folders/tj/464jl5ls75l9zfnpxmsx2lrh0000gn/T/tmpaocs5k7p.py:401 AirflowProviderDeprecationWarning: Call to deprecated class PostgresOperator. (Please use `airflow.providers.common.sql.operators.sql.SQLExecuteQueryOperator`.Also, you can provide `hook_params={'schema': <database>}`.)\n/var/folders/tj/464jl5ls75l9zfnpxmsx2lrh0000gn/T/tmpaocs5k7p.py:407 AirflowProviderDeprecationWarning: Call to deprecated class PostgresOperator. (Please use `airflow.providers.common.sql.operators.sql.SQLExecuteQueryOperator`.Also, you can provide `hook_params={'schema': <database>}`.)\n/var/folders/tj/464jl5ls75l9zfnpxmsx2lrh0000gn/T/tmpaocs5k7p.py:428 AirflowProviderDeprecationWarning: Call to deprecated class PostgresOperator. (Please use `airflow.providers.common.sql.operators.sql.SQLExecuteQueryOperator`.Also, you can provide `hook_params={'schema': <database>}`.)\n/var/folders/tj/464jl5ls75l9zfnpxmsx2lrh0000gn/T/tmpaocs5k7p.py:444 AirflowProviderDeprecationWarning: Call to deprecated class PostgresOperator. (Please use `airflow.providers.common.sql.operators.sql.SQLExecuteQueryOperator`.Also, you can provide `hook_params={'schema': <database>}`.)\n"
+    },
+    "issue_summary": {
+      "total": 1,
+      "critical": 0,
+      "major": 0,
+      "minor": 1,
+      "info": 0
+    },
+    "overall_score": 9.0
+  },
+  "energy_evaluation": null,
+  "semantic_analysis": null,
+  "error_events": [],
+  "warnings": [],
+  "summary": {
+    "static_score": 6.9917,
+    "compliance_score": 9.0,
+    "combined_score": 7.9958,
+    "platform_gate_passed": true,
+    "import_smoke_ok": true,
+    "execution_gate_passed": true,
+    "passed": true,
+    "passed_executable": true,
+    "issues": {
+      "total": 15,
+      "critical": 0,
+      "major": 3,
+      "minor": 7,
+      "info": 5
+    },
+    "import_smoke_error_type": null,
+    "import_smoke_missing_module": null,
+    "semantic_fidelity_oracle": null,
+    "semantic_fidelity_variant": null,
+    "semantic_issues": {
+      "total": 0,
+      "critical": 0,
+      "major": 0,
+      "minor": 0,
+      "info": 0
+    },
+    "energy_mode_used": null,
+    "energy_data_source": null,
+    "warnings_count": 0
+  },
+  "metadata": {
+    "evaluation_context": {
+      "target_orchestrator": "airflow",
+      "detected_orchestrator": "airflow",
+      "orchestrator_source": "explicit_argument",
+      "orchestrator_version": "2.8",
+      "controller_python": "/Users/abubakarialidu/.pyenv/versions/3.12.3/bin/python3",
+      "controller_python_version": "3.12.3",
+      "repo_root": "/Users/abubakarialidu/orcheval",
+      "artifacts_dir": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/airflow/direct_plain/deepseek-ai_DeepSeek-V4-Pro/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00010/orcheval_reports",
+      "pct_mode": "subprocess",
+      "dry_run_ephemeral_venv": false,
+      "dry_run_env": {
+        "enabled": false
+      },
+      "energy_requested": false,
+      "knowledge_pack_mode": "legacy",
+      "knowledge_pack": null,
+      "knowledge_pack_version": null,
+      "energy_mode_selected": "auto",
+      "energy_runtime_max_rows": 500,
+      "energy_runtime_max_tasks": 25,
+      "energy_runtime_timeout_s": 120,
+      "energy_seed": 1729,
+      "energy_execution_adapter": "representative",
+      "llm_provider": null,
+      "llm_model": null
+    }
+  },
+  "run_context": {
+    "pipeline_id": "canonical_intents",
+    "variant_stem": "M4TTRX__data-eng-project__global_dag.py",
+    "class_id": "M4TTRX",
+    "class_name": "_data-eng-project__global_dag.py",
+    "orchestrator": "airflow",
+    "provider": "deepinfra",
+    "model_key": "selected",
+    "model_name": "deepseek-ai/DeepSeek-V4-Pro",
+    "generation_mode": "non_reasoning",
+    "prompt_sha256": "1df59d985389f82cb2ce835aa4cfba67f4a020b1c09f28c3f11d06ef5f212c44",
+    "strategy": "non_reasoning"
+  },
+  "generation": {
+    "token_usage_summary": {
+      "gen_input_tokens": 3557,
+      "gen_output_tokens": 4478,
+      "gen_total_tokens": 8035
+    },
+    "generation_metadata": {
+      "run_type": "non_reasoning",
+      "timestamp": "2026-04-30T10:26:58.555734",
+      "input_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/M4TTRX__data-eng-project__global_dag.py.md",
+      "pipeline_id": "canonical_intents",
+      "class_id": "M4TTRX",
+      "class_name": "_data-eng-project__global_dag.py",
+      "variant_stem": "M4TTRX__data-eng-project__global_dag.py",
+      "orchestrator": "airflow",
+      "model_info": {
+        "provider": "deepinfra",
+        "model_key": "selected",
+        "model_name": "deepseek-ai/DeepSeek-V4-Pro",
+        "input_price_per_mtok": null,
+        "output_price_per_mtok": null,
+        "cached_input_price_per_mtok": null
+      },
+      "token_usage": {
+        "input_tokens": 3557,
+        "output_tokens": 4478,
+        "token_count_source": "provider_usage",
+        "token_count_quality": "exact",
+        "token_count_method": "response.usage.prompt_tokens_completion_tokens"
+      },
+      "prompt_sha256": "1df59d985389f82cb2ce835aa4cfba67f4a020b1c09f28c3f11d06ef5f212c44",
+      "prompt_chars": 12255,
+      "docker_based_detected": false,
+      "resolved_output_dir": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/airflow/direct_plain/deepseek-ai_DeepSeek-V4-Pro/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00010",
+      "resolved_output_filename": "artifact.py"
+    }
+  }
+}

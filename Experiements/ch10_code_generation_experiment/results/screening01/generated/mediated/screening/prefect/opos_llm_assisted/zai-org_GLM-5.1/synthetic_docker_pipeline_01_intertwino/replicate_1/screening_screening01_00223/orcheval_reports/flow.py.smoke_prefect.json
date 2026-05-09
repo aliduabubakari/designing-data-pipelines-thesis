@@ -1,0 +1,42 @@
+{
+  "evaluation_type": "import_smoke_test",
+  "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/prefect/opos_llm_assisted/zai-org_GLM-5.1/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00223/flow.py",
+  "orchestrator": "prefect",
+  "timestamp": "2026-05-03T04:57:24.076476",
+  "ok": true,
+  "stages": {
+    "compile_ok": true,
+    "import_exec_ok": true
+  },
+  "metadata": {
+    "python": "/Users/abubakarialidu/spec-matters/.venv-prefect-eval/bin/python",
+    "python_version": "3.10.13",
+    "smoke_env_flag": "PIPELINE_SMOKE_TEST=1",
+    "carbon_tracking_requested": false,
+    "carbon_scale_factor": 1.0
+  },
+  "error": null,
+  "_subprocess": {
+    "cmd": [
+      "/Users/abubakarialidu/spec-matters/.venv-prefect-eval/bin/python",
+      "-m",
+      "orcheval.import_smoke_test_cli",
+      "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/prefect/opos_llm_assisted/zai-org_GLM-5.1/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00223/flow.py",
+      "--orchestrator",
+      "prefect",
+      "--out",
+      "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/prefect/opos_llm_assisted/zai-org_GLM-5.1/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00223/orcheval_reports/flow.py.smoke_prefect.json",
+      "--carbon-measure-power-secs",
+      "1",
+      "--carbon-scale-factor",
+      "1.0"
+    ],
+    "module_name": "orcheval.import_smoke_test_cli",
+    "script_path": null,
+    "cwd": "/Users/abubakarialidu/orcheval",
+    "returncode": 0,
+    "timed_out": false,
+    "stdout_tail": "",
+    "stderr_tail": ""
+  }
+}

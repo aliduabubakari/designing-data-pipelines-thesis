@@ -1,0 +1,303 @@
+{
+  "pipespec_version": "1.0",
+  "metadata": {
+    "analysis_timestamp": "2024-11-04T12:00:00Z",
+    "source_file": "canonical_intent.md",
+    "llm_provider": "openai",
+    "llm_model": "gpt-4"
+  },
+  "pipeline_summary": {
+    "name": "multi_channel_marketing_campaign",
+    "description": "Load customer segment data and trigger parallel email, SMS, and push-notification campaigns.",
+    "flow_patterns": [
+      "dag"
+    ],
+    "task_executors": [
+      "python"
+    ],
+    "complexity": "medium"
+  },
+  "components": [
+    {
+      "id": "load_customer_segment_csv",
+      "name": "Load Customer Segment CSV",
+      "category": "Extractor",
+      "description": "Load customer segment data from a CSV file stored in the filesystem.",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "customer_segment_csv",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv",
+          "connection_id": "fs_conn"
+        },
+        {
+          "name": "customer_segments",
+          "direction": "output",
+          "kind": "table",
+          "format": "unknown",
+          "connection_id": null
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "description": "No upstream dependencies; entry point task."
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      }
+    },
+    {
+      "id": "send_email_campaign",
+      "name": "Send Email Campaign",
+      "category": "Notifier",
+      "description": "Send the email campaign to the selected customer segment.",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "customer_segments",
+          "direction": "input",
+          "kind": "table",
+          "format": "unknown",
+          "connection_id": null
+        },
+        {
+          "name": "email_campaign_results",
+          "direction": "output",
+          "kind": "object",
+          "format": "unknown",
+          "connection_id": "email_conn"
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "description": "Runs after successful loading of customer segments."
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      }
+    },
+    {
+      "id": "send_sms_campaign",
+      "name": "Send SMS Campaign",
+      "category": "Notifier",
+      "description": "Send the SMS campaign to the selected customer segment.",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "customer_segments",
+          "direction": "input",
+          "kind": "table",
+          "format": "unknown",
+          "connection_id": null
+        },
+        {
+          "name": "sms_campaign_results",
+          "direction": "output",
+          "kind": "object",
+          "format": "unknown",
+          "connection_id": "sms_conn"
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "description": "Runs after successful loading of customer segments."
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      }
+    },
+    {
+      "id": "send_push_notification",
+      "name": "Send Push Notification",
+      "category": "Notifier",
+      "description": "Send the push-notification campaign to the selected customer segment.",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "customer_segments",
+          "direction": "input",
+          "kind": "table",
+          "format": "unknown",
+          "connection_id": null
+        },
+        {
+          "name": "push_notification_campaign_results",
+          "direction": "output",
+          "kind": "object",
+          "format": "unknown",
+          "connection_id": "push_conn"
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "description": "Runs after successful loading of customer segments."
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      }
+    }
+  ],
+  "flow_structure": {
+    "pattern": "dag",
+    "entry_points": [
+      "load_customer_segment_csv"
+    ],
+    "nodes": {
+      "load_customer_segment_csv": {
+        "kind": "Task",
+        "component_type_id": "load_customer_segment_csv",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "send_email_campaign",
+          "send_sms_campaign",
+          "send_push_notification"
+        ]
+      },
+      "send_email_campaign": {
+        "kind": "Task",
+        "component_type_id": "send_email_campaign",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": []
+      },
+      "send_sms_campaign": {
+        "kind": "Task",
+        "component_type_id": "send_sms_campaign",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": []
+      },
+      "send_push_notification": {
+        "kind": "Task",
+        "component_type_id": "send_push_notification",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": []
+      }
+    },
+    "edges": [
+      {
+        "from": "load_customer_segment_csv",
+        "to": "send_email_campaign",
+        "edge_type": "success"
+      },
+      {
+        "from": "load_customer_segment_csv",
+        "to": "send_sms_campaign",
+        "edge_type": "success"
+      },
+      {
+        "from": "load_customer_segment_csv",
+        "to": "send_push_notification",
+        "edge_type": "success"
+      }
+    ]
+  },
+  "parameters": {
+    "pipeline": {
+      "execution_model": "batch"
+    },
+    "schedule": {
+      "type": "cron",
+      "expression": "@daily",
+      "start_date": "2024-01-01",
+      "catchup": false
+    },
+    "execution": {},
+    "components": {},
+    "environment": {}
+  },
+  "integrations": {
+    "connections": [
+      {
+        "id": "fs_conn",
+        "name": "Filesystem Connection",
+        "type": "filesystem",
+        "config": {
+          "base_path": "/data/customer_segments"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "load_customer_segment_csv"
+        ],
+        "direction": "input"
+      },
+      {
+        "id": "email_conn",
+        "name": "Email Service Connection",
+        "type": "smtp",
+        "config": {
+          "host": "smtp.example.com",
+          "port": 587
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "send_email_campaign"
+        ],
+        "direction": "output"
+      },
+      {
+        "id": "sms_conn",
+        "name": "SMS API Connection",
+        "type": "api",
+        "config": {
+          "base_url": "https://api.smsprovider.com"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "send_sms_campaign"
+        ],
+        "direction": "output"
+      },
+      {
+        "id": "push_conn",
+        "name": "Push Notification API Connection",
+        "type": "api",
+        "config": {
+          "base_url": "https://api.pushservice.com"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "send_push_notification"
+        ],
+        "direction": "output"
+      }
+    ],
+    "data_lineage": {
+      "sources": [],
+      "sinks": [],
+      "intermediate_datasets": []
+    }
+  }
+}

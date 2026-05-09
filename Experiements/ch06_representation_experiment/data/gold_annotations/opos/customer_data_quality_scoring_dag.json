@@ -1,0 +1,292 @@
+{
+  "components": [
+    {
+      "category": "Extractor",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "generate_synthetic_data",
+      "inputs": [],
+      "integrations_used": [],
+      "name": "Generate Synthetic Data",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "parquet",
+          "integration_id": "fs_tmp_processing",
+          "kind": "file",
+          "name": "raw_customers"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Transformer",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "clean_data",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "parquet",
+          "integration_id": "fs_tmp_processing",
+          "kind": "file",
+          "name": "raw_customers"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Clean Data",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "parquet",
+          "integration_id": "fs_tmp_processing",
+          "kind": "file",
+          "name": "cleaned_customers"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "QualityCheck",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "explore_raw_data",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "parquet",
+          "integration_id": "fs_tmp_processing",
+          "kind": "file",
+          "name": "raw_customers"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Explore Raw Data",
+      "outputs": [],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "QualityCheck",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "calculate_quality_score",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "parquet",
+          "integration_id": "fs_tmp_processing",
+          "kind": "file",
+          "name": "cleaned_customers"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Calculate Quality Score",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "dq_scores"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Transformer",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "feature_engineering",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "parquet",
+          "integration_id": "fs_tmp_processing",
+          "kind": "file",
+          "name": "cleaned_customers"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Feature Engineering",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "parquet",
+          "integration_id": "fs_tmp_processing",
+          "kind": "file",
+          "name": "final_customers"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Loader",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "save_and_report",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "dq_scores"
+        },
+        {
+          "direction": "input",
+          "format": "parquet",
+          "integration_id": "fs_tmp_processing",
+          "kind": "file",
+          "name": "final_customers"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Save and Report",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "csv",
+          "integration_id": "fs_tmp_processing",
+          "kind": "file",
+          "name": "cleaned_customers_csv"
+        },
+        {
+          "direction": "output",
+          "format": "json",
+          "integration_id": "fs_tmp_processing",
+          "kind": "file",
+          "name": "dq_report_json"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    }
+  ],
+  "description": "Generate synthetic customer data, clean it, compute data-quality scores, engineer features, and save final outputs plus a quality report.",
+  "flow": {
+    "edges": [
+      {
+        "edge_type": "success",
+        "from": "calculate_quality_score",
+        "to": "save_and_report"
+      },
+      {
+        "edge_type": "success",
+        "from": "clean_data",
+        "to": "calculate_quality_score"
+      },
+      {
+        "edge_type": "success",
+        "from": "clean_data",
+        "to": "feature_engineering"
+      },
+      {
+        "edge_type": "success",
+        "from": "feature_engineering",
+        "to": "save_and_report"
+      },
+      {
+        "edge_type": "success",
+        "from": "generate_synthetic_data",
+        "to": "clean_data"
+      },
+      {
+        "edge_type": "success",
+        "from": "generate_synthetic_data",
+        "to": "explore_raw_data"
+      }
+    ],
+    "entry_points": [
+      "generate_synthetic_data"
+    ],
+    "pattern": "dag"
+  },
+  "integrations": [
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "base_path": "/tmp/airflow_dq_processing",
+      "direction": "input",
+      "id": "fs_tmp_processing",
+      "name": "Tmp Processing Filesystem",
+      "type": "filesystem",
+      "used_by_components": [
+        "clean_data",
+        "explore_raw_data",
+        "feature_engineering",
+        "generate_synthetic_data",
+        "save_and_report"
+      ]
+    }
+  ],
+  "metadata": {
+    "complexity": "medium",
+    "created": "2024-06-01",
+    "domain": "general",
+    "generator": "llm",
+    "llm_model": "gpt-4o",
+    "name": "customer_dq_scoring_pipeline",
+    "owner": "unknown"
+  },
+  "opos_version": "1.0",
+  "parameters": {
+    "default_retry_attempts": {
+      "default": 1,
+      "description": "Default retry attempts",
+      "required": false,
+      "type": "INT"
+    },
+    "default_retry_delay_seconds": {
+      "default": 300,
+      "description": "Default retry delay seconds",
+      "required": false,
+      "type": "INT"
+    }
+  },
+  "pipeline_id": "customer_dq_scoring_pipeline",
+  "provenance": {
+    "generated_at": "2024-06-01T12:00:00Z",
+    "generator_id": "openai",
+    "generator_version": "gpt-4o",
+    "original_name": "customer_dq_scoring_pipeline",
+    "source_file": "canonical_intent.md",
+    "source_type": "step1_json"
+  },
+  "schedule": {
+    "enabled": false
+  }
+}

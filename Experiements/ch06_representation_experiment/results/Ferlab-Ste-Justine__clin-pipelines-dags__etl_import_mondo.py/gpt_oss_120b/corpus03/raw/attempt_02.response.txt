@@ -1,0 +1,331 @@
+{
+  "pipespec_version": "1.0",
+  "metadata": {
+    "analysis_timestamp": "2024-06-01T12:00:00Z",
+    "source_file": "canonical_intent.md",
+    "llm_provider": "openai",
+    "llm_model": "gpt-4"
+  },
+  "pipeline_summary": {
+    "name": "etl_import_mondo",
+    "description": "ETL pipeline for importing Mondo ontology data: downloads OBO file, normalizes terms with Spark, indexes to Elasticsearch, publishes results, and sends a Slack notification. Includes version checking to skip processing if data is up-to-date.",
+    "flow_patterns": [
+      "sequential"
+    ],
+    "task_executors": [
+      "python",
+      "custom"
+    ],
+    "complexity": "medium"
+  },
+  "components": [
+    {
+      "id": "params_validate",
+      "name": "Validate Parameters",
+      "category": "Custom",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "color",
+          "direction": "input",
+          "kind": "object",
+          "format": "string"
+        }
+      ]
+    },
+    {
+      "id": "download_mondo_terms",
+      "name": "Download Mondo Terms",
+      "category": "Extractor",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "github_api",
+          "direction": "input",
+          "kind": "api",
+          "format": "json",
+          "connection_id": "github_conn"
+        },
+        {
+          "name": "mondo_file",
+          "direction": "output",
+          "kind": "file",
+          "format": "obo",
+          "connection_id": null
+        }
+      ]
+    },
+    {
+      "id": "normalized_mondo_terms",
+      "name": "Normalize Mondo Terms",
+      "category": "Transformer",
+      "executor_type": "custom",
+      "io_spec": [
+        {
+          "name": "base_obo",
+          "direction": "input",
+          "kind": "file",
+          "format": "obo",
+          "connection_id": null
+        },
+        {
+          "name": "processed_terms",
+          "direction": "output",
+          "kind": "object",
+          "format": "parquet",
+          "connection_id": "s3_conn"
+        }
+      ]
+    },
+    {
+      "id": "index_mondo_terms",
+      "name": "Index Mondo Terms",
+      "category": "Loader",
+      "executor_type": "custom",
+      "io_spec": [
+        {
+          "name": "processed_terms",
+          "direction": "input",
+          "kind": "object",
+          "format": "parquet",
+          "connection_id": "s3_conn"
+        },
+        {
+          "name": "index_template",
+          "direction": "input",
+          "kind": "file",
+          "format": "json",
+          "connection_id": null
+        },
+        {
+          "name": "es_index",
+          "direction": "output",
+          "kind": "object",
+          "format": "json",
+          "connection_id": "es_conn"
+        }
+      ]
+    },
+    {
+      "id": "publish_mondo",
+      "name": "Publish Mondo Data",
+      "category": "Loader",
+      "executor_type": "custom",
+      "io_spec": [
+        {
+          "name": "es_index",
+          "direction": "input",
+          "kind": "object",
+          "format": "json",
+          "connection_id": "es_conn"
+        },
+        {
+          "name": "published_data",
+          "direction": "output",
+          "kind": "object",
+          "format": "json",
+          "connection_id": "es_conn"
+        }
+      ]
+    },
+    {
+      "id": "slack",
+      "name": "Slack Notification",
+      "category": "Notifier",
+      "executor_type": "http",
+      "io_spec": [
+        {
+          "name": "published_data",
+          "direction": "input",
+          "kind": "object",
+          "format": "json",
+          "connection_id": "es_conn"
+        },
+        {
+          "name": "slack_message",
+          "direction": "output",
+          "kind": "api",
+          "format": "json",
+          "connection_id": "slack_conn"
+        }
+      ]
+    }
+  ],
+  "flow_structure": {
+    "pattern": "sequential",
+    "entry_points": [
+      "params_validate"
+    ],
+    "nodes": {
+      "params_validate": {
+        "kind": "Task",
+        "component_type_id": "params_validate",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": [
+          "download_mondo_terms"
+        ]
+      },
+      "download_mondo_terms": {
+        "kind": "Task",
+        "component_type_id": "download_mondo_terms",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": [
+          "normalized_mondo_terms"
+        ]
+      },
+      "normalized_mondo_terms": {
+        "kind": "Task",
+        "component_type_id": "normalized_mondo_terms",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": [
+          "index_mondo_terms"
+        ]
+      },
+      "index_mondo_terms": {
+        "kind": "Task",
+        "component_type_id": "index_mondo_terms",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": [
+          "publish_mondo"
+        ]
+      },
+      "publish_mondo": {
+        "kind": "Task",
+        "component_type_id": "publish_mondo",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": [
+          "slack"
+        ]
+      },
+      "slack": {
+        "kind": "Task",
+        "component_type_id": "slack",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": []
+      }
+    },
+    "edges": [
+      {
+        "from": "params_validate",
+        "to": "download_mondo_terms",
+        "edge_type": "success"
+      },
+      {
+        "from": "download_mondo_terms",
+        "to": "normalized_mondo_terms",
+        "edge_type": "success"
+      },
+      {
+        "from": "normalized_mondo_terms",
+        "to": "index_mondo_terms",
+        "edge_type": "success"
+      },
+      {
+        "from": "index_mondo_terms",
+        "to": "publish_mondo",
+        "edge_type": "success"
+      },
+      {
+        "from": "publish_mondo",
+        "to": "slack",
+        "edge_type": "success"
+      }
+    ]
+  },
+  "parameters": {
+    "pipeline": {},
+    "schedule": {
+      "type": "manual",
+      "start_date": "2022-01-01"
+    },
+    "execution": {},
+    "components": {},
+    "environment": {}
+  },
+  "integrations": {
+    "connections": [
+      {
+        "id": "github_conn",
+        "name": "GitHub Mondo Releases",
+        "type": "api",
+        "config": {
+          "base_url": "https://github.com/monarch-initiative/mondo/releases"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "download_mondo_terms"
+        ],
+        "direction": "input"
+      },
+      {
+        "id": "s3_conn",
+        "name": "S3 Data Lake",
+        "type": "object_store",
+        "config": {
+          "bucket_pattern": "cqgc-{env}-app-datalake"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "normalized_mondo_terms",
+          "index_mondo_terms",
+          "publish_mondo"
+        ],
+        "direction": "input"
+      },
+      {
+        "id": "es_conn",
+        "name": "Elasticsearch",
+        "type": "database",
+        "config": {
+          "host": "elasticsearch.example.com",
+          "port": 9200
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "index_mondo_terms",
+          "publish_mondo",
+          "slack"
+        ],
+        "direction": "input"
+      },
+      {
+        "id": "slack_conn",
+        "name": "Slack Webhook",
+        "type": "other",
+        "config": {
+          "webhook_url": "https://hooks.slack.com/services/XXXXX/XXXXX/XXXXX"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "slack"
+        ],
+        "direction": "output"
+      }
+    ],
+    "data_lineage": {
+      "sources": [],
+      "sinks": [],
+      "intermediate_datasets": []
+    }
+  }
+}

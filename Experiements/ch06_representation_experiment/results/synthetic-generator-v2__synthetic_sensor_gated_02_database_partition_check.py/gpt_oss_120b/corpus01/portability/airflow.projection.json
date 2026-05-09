@@ -1,0 +1,11 @@
+{
+  "artifact_type": "stub_ir",
+  "content": {
+    "component_count": 4,
+    "pipeline_id": "database_partition_check_etl",
+    "runtime_style": "imperative",
+    "target": "airflow"
+  },
+  "status": "ok",
+  "target": "airflow"
+}

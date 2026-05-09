@@ -1,0 +1,16 @@
+{
+  "total_runs": 12960,
+  "pipelines": 40,
+  "targets": [
+    "airflow",
+    "dagster",
+    "prefect"
+  ],
+  "methods": [
+    "direct_plain",
+    "direct_taxonomy_guided",
+    "opos_llm_assisted",
+    "opos_template"
+  ],
+  "models": 9
+}

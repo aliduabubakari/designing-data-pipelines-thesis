@@ -1,0 +1,9 @@
+{
+  "ok": false,
+  "normalized_for_validation": true,
+  "errors": [
+    "/components/1/executor_config: Additional properties are not allowed ('app_name', 'spark_class', 'spark_config' were unexpected)",
+    "/integrations/connections/1/direction: 'bidirectional' is not one of ['input', 'output', 'both']"
+  ],
+  "warnings": []
+}

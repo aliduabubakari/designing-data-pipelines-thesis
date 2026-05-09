@@ -1,0 +1,88 @@
+\chapter{Introduction}
+
+\section*{Chapter Goal}
+Introduce the thesis as a book about designing effective data pipelines from early intent to execution readiness. This chapter should define the problem, establish the perspective of the thesis, introduce the lifecycle toolbox for text-to-pipeline generation, and explain why representation, generation, validation, and sustainability belong in one integrated narrative.
+
+\section*{Narrative Role}
+This chapter opens the book and tells the reader what kind of argument they are about to follow. It should make clear that the thesis is not simply about workflow tooling or code generation. It is about a design-centered account of data pipelines as artifacts whose quality is shaped before they run, and about a toolbox that operationalizes this design-centered account.
+
+\section*{Central Argument}
+Effective data pipelines emerge from a design process that starts with intent, becomes formalized through representations, is transformed into executable artifacts, is checked before deployment, and should be evaluated through the lens of sustainability as well as correctness.
+
+\section*{Toolbox Framing}
+A central contribution of the thesis is a lifecycle toolbox for text-to-pipeline generation. The toolbox supports the transformation of informal user intent, natural-language descriptions, UI-guided enrichment workflows, and notebooks into structured pipeline specifications, portable orchestration abstractions, executable workflow artifacts, validation reports, and sustainability-aware execution feedback.
+
+This framing is important because text-to-pipeline generation should not be presented as a single prompt-to-code step. The thesis should argue that reliable generation requires a staged and inspectable lifecycle: intent drafting, UI-guided enrichment authoring, notebook understanding, specification, abstraction, target generation, validation, and execution monitoring.
+
+\section*{Research Questions to State Clearly}
+\begin{enumerate}
+  \item How should data pipelines be studied from a design perspective rather than only an execution perspective?
+  \item What forms of representation best support clarity, portability, and generation?
+  \item What can large language models contribute to pipeline generation, and where do they require constraints?
+  \item How can pipeline quality be assessed before execution?
+  \item How should sustainability be incorporated into the design of data pipelines?
+  \item How can these lifecycle stages be embodied in a practical research toolbox for text-to-pipeline generation?
+\end{enumerate}
+
+\section*{Detailed Section Plan}
+\subsection*{1. Motivation and Problem Statement}
+Explain why data pipelines matter in practice and why failures in pipeline design have broad consequences for quality, cost, and maintainability. Introduce the idea that most discussions focus too heavily on execution and too lightly on design.
+
+\subsection*{2. Thesis Scope}
+Clarify that the thesis focuses on the design lifecycle of data pipelines. State what is in scope: intent capture, representation, generation, validation, sustainability, and the toolbox that connects these stages. State what is not central: low-level scheduler optimization and production operations as standalone topics.
+
+\subsection*{3. Research Questions and Thesis Claims}
+Present the research questions formally and explain the core thesis claim. This is where the reader should understand the conceptual coherence of the whole thesis.
+
+\subsection*{4. Contributions}
+Draft this section around contributions at the thesis level, not paper level. Likely contributions include:
+\begin{itemize}
+  \item a design-centered framing of text-to-pipeline generation
+  \item a lifecycle toolbox that connects intent capture, representation, generation, validation, and sustainability-aware feedback
+  \item a domain-specific enrichment generation route through SemT-py, where frontend interaction produces a complete enrichment notebook
+  \item formal representation work through PipeSpec and OPOS
+  \item controlled generation approaches for natural-language and notebook-derived pipelines
+  \item validation and evaluation approaches for generated workflow artifacts
+  \item sustainability-aware assessment and execution monitoring
+  \item a synthesized design framework for effective data pipeline design
+\end{itemize}
+
+\subsection*{5. Overview of Evidence}
+Introduce the main evidence base: papers, toolbox components, prototypes, the 40-pipeline corpus, and the three running examples. Briefly explain why both original and synthetic pipelines are included.
+
+\subsection*{6. Toolbox Overview}
+Add an early overview of the toolbox. Keep this concise in the introduction and defer technical details to later chapters. The toolbox can be summarized as:
+\begin{itemize}
+  \item Draft-First PipeSpec Generator for user intent to reviewable pipeline specification drafts
+  \item SemT-py and the SemT frontend for UI-guided semantic enrichment authoring and generation of complete enrichment notebooks
+  \item Jupyter Assistant and DAG Builder for notebook inspection, editing, and transformation
+  \item PipeSpec for structured pipeline specification
+  \item OPOS for canonical orchestration abstraction
+  \item \texttt{pipeline-codegen} for orchestrator-specific generation
+  \item DAG Builder SemT mode for transforming SemT enrichment notebooks into stage scripts and Airflow DAGs
+  \item \texttt{orcheval} for design-time validation and evaluation
+  \item Pipeline Execution Service for execution monitoring and carbon-aware feedback
+\end{itemize}
+
+\subsection*{7. Chapter Roadmap}
+Give a short guided tour of the chapters, emphasizing the lifecycle progression from intent to conclusion.
+
+\section*{Running Examples in This Chapter}
+Introduce all three examples at a high level:
+\begin{itemize}
+  \item one original pipeline from the corpus
+  \item one synthetic but structurally rich pipeline
+  \item the JoT SemT enrichment pipeline
+\end{itemize}
+This chapter should not go into technical detail yet; it should simply establish them as threads that will return throughout the thesis.
+
+\section*{Material to Reuse}
+\begin{itemize}
+  \item thesis title and framing language from the blueprint
+  \item concise statistics from the corpus profile
+  \item one paragraph each summarizing the running examples
+  \item one overview paragraph describing the lifecycle toolbox
+\end{itemize}
+
+\section*{Expected Output of the Chapter}
+By the end of the introduction, the reader should understand the problem, the thesis perspective, the major questions, the evidence base, and the overall structure of the book.

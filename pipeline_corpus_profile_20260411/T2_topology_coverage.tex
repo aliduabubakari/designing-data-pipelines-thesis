@@ -1,0 +1,28 @@
+        \begin{table}[t]
+        \centering
+        \caption{Topology coverage by source type.}
+        \label{tab:pipeline_corpus_topology_coverage}
+        \small
+        \begin{threeparttable}
+        \begin{tabular}{llrr}
+        \toprule
+        \textbf{Source type} & \textbf{Topology} & \textbf{Count} & \textbf{Share within source} \\
+        \midrule
+        Original & Branch/merge & 1 & 6.7\%
+Original & Fan-out/fan-in & 3 & 20.0\%
+Original & Linear & 9 & 60.0\%
+Original & Mixed & 1 & 6.7\%
+Original & Staged ETL & 1 & 6.7\%
+Synthetic & Branch/merge & 5 & 20.0\%
+Synthetic & Fan-out only & 2 & 8.0\%
+Synthetic & Fan-out/fan-in & 5 & 20.0\%
+Synthetic & Linear & 7 & 28.0\%
+Synthetic & Sensor-gated & 4 & 16.0\%
+Synthetic & Staged ETL & 2 & 8.0\%
+        \bottomrule
+        \end{tabular}
+        \begin{tablenotes}\footnotesize
+\item The synthetic subset was designed to cover canonical workflow topology families absent or rare in the repository-derived subset.
+\end{tablenotes}
+\end{threeparttable}
+        \end{table}

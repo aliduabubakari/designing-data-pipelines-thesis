@@ -1,0 +1,30 @@
+{
+  "run_type": "non_reasoning",
+  "timestamp": "2026-05-04T14:20:28.946620",
+  "input_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/bcgov__medis-scheduler__PCD-ETL.py.md",
+  "pipeline_id": "canonical_intents",
+  "class_id": "bcgov",
+  "class_name": "_medis-scheduler__PCD-ETL.py",
+  "variant_stem": "bcgov__medis-scheduler__PCD-ETL.py",
+  "orchestrator": "dagster",
+  "model_info": {
+    "provider": "deepinfra",
+    "model_key": "selected",
+    "model_name": "deepseek-ai/DeepSeek-V3.1",
+    "input_price_per_mtok": null,
+    "output_price_per_mtok": null,
+    "cached_input_price_per_mtok": null
+  },
+  "token_usage": {
+    "input_tokens": 2527,
+    "output_tokens": 3021,
+    "token_count_source": "provider_usage",
+    "token_count_quality": "exact",
+    "token_count_method": "response.usage.prompt_tokens_completion_tokens"
+  },
+  "prompt_sha256": "822f62d24cc68464ff3f76ec650f615280380dca0c6838d770f2e5c0652573e5",
+  "prompt_chars": 7385,
+  "docker_based_detected": false,
+  "resolved_output_dir": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/dagster/direct_plain/deepseek-ai_DeepSeek-V3.1/bcgov__medis-scheduler__PCD-ETL.py/replicate_2/core_core01_02498",
+  "resolved_output_filename": "artifact.py"
+}

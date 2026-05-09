@@ -1,0 +1,8 @@
+
+Generation completed (Non-reasoning).
+Pipeline:      canonical_intents
+Variant:       Ferlab-Ste-Justine__clin-pipelines-dags__etl_import_mondo.py
+Orchestrator:  dagster
+Tokens used:   8885
+Code file:     /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/dagster/direct_plain/Qwen_Qwen3.6-35B-A3B/Ferlab-Ste-Justine__clin-pipelines-dags__etl_import_mondo.py/replicate_3/core_core01_01191/artifact.py
+Metadata file: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/dagster/direct_plain/Qwen_Qwen3.6-35B-A3B/Ferlab-Ste-Justine__clin-pipelines-dags__etl_import_mondo.py/replicate_3/core_core01_01191/generation_metadata.json

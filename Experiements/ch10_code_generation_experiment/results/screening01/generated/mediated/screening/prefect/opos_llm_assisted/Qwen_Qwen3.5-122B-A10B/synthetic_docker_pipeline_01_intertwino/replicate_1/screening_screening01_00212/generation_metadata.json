@@ -1,0 +1,17 @@
+{
+  "run_type": "opos_llm_assisted",
+  "timestamp": "2026-04-30T05:49:57.487158+00:00",
+  "input_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/opos/synthetic_docker_pipeline_01_intertwino.json",
+  "pipeline_id": "synthetic_docker_pipeline_01_intertwino",
+  "orchestrator": "prefect",
+  "target_version": "3.x",
+  "model_info": {
+    "provider": "deepinfra",
+    "model_name": "Qwen/Qwen3.5-122B-A10B",
+    "model_key": "Qwen/Qwen3.5-122B-A10B"
+  },
+  "resolved_output_dir": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/prefect/opos_llm_assisted/Qwen_Qwen3.5-122B-A10B/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00212",
+  "resolved_output_filename": "",
+  "code_file": ".",
+  "strategy": "opos_llm_assisted"
+}

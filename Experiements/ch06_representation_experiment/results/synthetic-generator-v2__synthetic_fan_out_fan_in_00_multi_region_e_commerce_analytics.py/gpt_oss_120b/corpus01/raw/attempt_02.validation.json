@@ -1,0 +1,22 @@
+{
+  "ok": false,
+  "errors": [
+    "/components/1/io_spec/0/kind: 'database' is not one of ['file', 'table', 'api', 'object', 'stream']",
+    "/components/2/io_spec/0/kind: 'database' is not one of ['file', 'table', 'api', 'object', 'stream']",
+    "/components/3/io_spec/0/kind: 'database' is not one of ['file', 'table', 'api', 'object', 'stream']",
+    "/components/4/io_spec/0/kind: 'database' is not one of ['file', 'table', 'api', 'object', 'stream']",
+    "/parameters/execution/default_retry_policy: 'default' is a required property",
+    "/parameters/execution/default_retry_policy: 'description' is a required property",
+    "/parameters/execution/default_retry_policy: 'required' is a required property",
+    "/parameters/execution/default_retry_policy: 'type' is a required property",
+    "/parameters/execution/default_retry_policy: Additional properties are not allowed ('delay_seconds', 'max_attempts' were unexpected)",
+    "/parameters/execution/model: 'batch' is not of type 'object'",
+    "/parameters/pipeline/id: 'synthetic-generator-v2__synthetic_fan_out_fan_in_00_multi_region_e_commerce_analytics.py' is not of type 'object'",
+    "/parameters/pipeline/name: 'multi_region_ecommerce_analytics' is not of type 'object'",
+    "/parameters/pipeline/purpose: 'Ingest, convert, aggregate regional sales data' is not of type 'object'",
+    "/parameters/schedule/catchup: False is not of type 'object'",
+    "/parameters/schedule/expression: '@daily' is not of type 'object'",
+    "/parameters/schedule/type: 'cron' is not of type 'object'"
+  ],
+  "warnings": []
+}

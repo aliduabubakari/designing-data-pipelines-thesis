@@ -1,0 +1,47 @@
+{
+  "evaluation_type": "import_smoke_test",
+  "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/Qwen_Qwen3.5-122B-A10B/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00114/artifact.py",
+  "orchestrator": "prefect",
+  "timestamp": "2026-04-30T22:07:49.174118",
+  "ok": false,
+  "stages": {
+    "compile_ok": true,
+    "import_exec_ok": false
+  },
+  "metadata": {
+    "python": "/Users/abubakarialidu/spec-matters/.venv-prefect-eval/bin/python",
+    "python_version": "3.10.13",
+    "smoke_env_flag": "PIPELINE_SMOKE_TEST=1",
+    "carbon_tracking_requested": false,
+    "carbon_scale_factor": 1.0
+  },
+  "error": {
+    "stage": "import_exec",
+    "error_type": "ImportError",
+    "message": "cannot import name 'gather' from 'prefect' (/Users/abubakarialidu/spec-matters/.venv-prefect-eval/lib/python3.10/site-packages/prefect/__init__.py)",
+    "traceback": "Traceback (most recent call last):\n  File \"/Users/abubakarialidu/orcheval/src/orcheval/import_smoke_test_cli.py\", line 169, in main\n    spec.loader.exec_module(module)\n  File \"<frozen importlib._bootstrap_external>\", line 883, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/Qwen_Qwen3.5-122B-A10B/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00114/artifact.py\", line 7, in <module>\n    from prefect import flow, task, gather\nImportError: cannot import name 'gather' from 'prefect' (/Users/abubakarialidu/spec-matters/.venv-prefect-eval/lib/python3.10/site-packages/prefect/__init__.py)\n"
+  },
+  "_subprocess": {
+    "cmd": [
+      "/Users/abubakarialidu/spec-matters/.venv-prefect-eval/bin/python",
+      "-m",
+      "orcheval.import_smoke_test_cli",
+      "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/Qwen_Qwen3.5-122B-A10B/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00114/artifact.py",
+      "--orchestrator",
+      "prefect",
+      "--out",
+      "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/Qwen_Qwen3.5-122B-A10B/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00114/orcheval_reports/artifact.py.smoke_prefect.json",
+      "--carbon-measure-power-secs",
+      "1",
+      "--carbon-scale-factor",
+      "1.0"
+    ],
+    "module_name": "orcheval.import_smoke_test_cli",
+    "script_path": null,
+    "cwd": "/Users/abubakarialidu/orcheval",
+    "returncode": 0,
+    "timed_out": false,
+    "stdout_tail": "",
+    "stderr_tail": ""
+  }
+}

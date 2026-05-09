@@ -1,0 +1,30 @@
+{
+  "run_type": "non_reasoning",
+  "timestamp": "2026-05-03T22:25:51.990361",
+  "input_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/HaydarovAkbar__airflow_dag__main.py.md",
+  "pipeline_id": "canonical_intents",
+  "class_id": "HaydarovAkbar",
+  "class_name": "_airflow_dag__main.py",
+  "variant_stem": "HaydarovAkbar__airflow_dag__main.py",
+  "orchestrator": "airflow",
+  "model_info": {
+    "provider": "deepinfra",
+    "model_key": "selected",
+    "model_name": "Qwen/Qwen3.6-35B-A3B",
+    "input_price_per_mtok": null,
+    "output_price_per_mtok": null,
+    "cached_input_price_per_mtok": null
+  },
+  "token_usage": {
+    "input_tokens": 1432,
+    "output_tokens": 8470,
+    "token_count_source": "provider_usage",
+    "token_count_quality": "exact",
+    "token_count_method": "response.usage.prompt_tokens_completion_tokens"
+  },
+  "prompt_sha256": "cd1b3099def35c25fd7b630524649a39c8d234523a2f7c74cb9fc540ebede4be",
+  "prompt_chars": 3982,
+  "docker_based_detected": false,
+  "resolved_output_dir": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/airflow/direct_plain/Qwen_Qwen3.6-35B-A3B/HaydarovAkbar__airflow_dag__main.py/replicate_1/core_core01_01297",
+  "resolved_output_filename": "artifact.py"
+}

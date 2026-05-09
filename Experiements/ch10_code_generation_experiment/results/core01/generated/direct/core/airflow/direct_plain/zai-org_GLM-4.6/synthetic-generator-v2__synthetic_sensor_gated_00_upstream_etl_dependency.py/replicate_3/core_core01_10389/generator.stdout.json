@@ -1,0 +1,8 @@
+
+Generation completed (Non-reasoning).
+Pipeline:      canonical_intents
+Variant:       synthetic-generator-v2__synthetic_sensor_gated_00_upstream_etl_dependency.py
+Orchestrator:  airflow
+Tokens used:   2168
+Code file:     /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/airflow/direct_plain/zai-org_GLM-4.6/synthetic-generator-v2__synthetic_sensor_gated_00_upstream_etl_dependency.py/replicate_3/core_core01_10389/artifact.py
+Metadata file: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/airflow/direct_plain/zai-org_GLM-4.6/synthetic-generator-v2__synthetic_sensor_gated_00_upstream_etl_dependency.py/replicate_3/core_core01_10389/generation_metadata.json

@@ -1,0 +1,8 @@
+
+Generation completed (Non-reasoning).
+Pipeline:      canonical_intents
+Variant:       keeyong__airflow-bootcamp__run_elt_error.py
+Orchestrator:  prefect
+Tokens used:   1564
+Code file:     /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/prefect/direct_plain/zai-org_GLM-4.6/keeyong__airflow-bootcamp__run_elt_error.py/replicate_3/core_core01_04017/artifact.py
+Metadata file: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/prefect/direct_plain/zai-org_GLM-4.6/keeyong__airflow-bootcamp__run_elt_error.py/replicate_3/core_core01_04017/generation_metadata.json

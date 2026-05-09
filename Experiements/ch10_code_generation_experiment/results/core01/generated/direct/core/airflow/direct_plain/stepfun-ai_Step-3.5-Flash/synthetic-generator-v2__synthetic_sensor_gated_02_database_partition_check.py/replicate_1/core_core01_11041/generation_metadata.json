@@ -1,0 +1,30 @@
+{
+  "run_type": "non_reasoning",
+  "timestamp": "2026-05-07T07:26:26.406459",
+  "input_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/synthetic-generator-v2__synthetic_sensor_gated_02_database_partition_check.py.md",
+  "pipeline_id": "canonical_intents",
+  "class_id": "synthetic-generator-v2",
+  "class_name": "_synthetic_sensor_gated_02_database_partition_check.py",
+  "variant_stem": "synthetic-generator-v2__synthetic_sensor_gated_02_database_partition_check.py",
+  "orchestrator": "airflow",
+  "model_info": {
+    "provider": "deepinfra",
+    "model_key": "selected",
+    "model_name": "stepfun-ai/Step-3.5-Flash",
+    "input_price_per_mtok": null,
+    "output_price_per_mtok": null,
+    "cached_input_price_per_mtok": null
+  },
+  "token_usage": {
+    "input_tokens": 1113,
+    "output_tokens": 6864,
+    "token_count_source": "provider_usage",
+    "token_count_quality": "exact",
+    "token_count_method": "response.usage.prompt_tokens_completion_tokens"
+  },
+  "prompt_sha256": "4f48cf7c00b2b004a5ba6c9d4eecfe821efc2db9aa5e694b431d875ce4c27547",
+  "prompt_chars": 2728,
+  "docker_based_detected": false,
+  "resolved_output_dir": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/airflow/direct_plain/stepfun-ai_Step-3.5-Flash/synthetic-generator-v2__synthetic_sensor_gated_02_database_partition_check.py/replicate_1/core_core01_11041",
+  "resolved_output_filename": "artifact.py"
+}

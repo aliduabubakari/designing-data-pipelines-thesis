@@ -1,0 +1,129 @@
+\chapter{Lessons for Data Engineers, Conclusion, and Outlook}
+\label{ch:lessons-conclusion-outlook}
+\label{ch:conclusion}
+
+\section{Purpose of the Chapter}
+
+This chapter closes the thesis by turning the full evidence base into practical lessons, final conclusions, and future directions. Its role is not to collect every remaining result. Instead, it should interpret what the thesis implies for data engineers, workflow-tool builders, and researchers who want to generate, validate, repair, and operate pipelines more effectively.
+
+The chapter should therefore combine three tasks:
+
+\begin{enumerate}
+  \item draw practical lessons from the thesis-wide evidence;
+  \item summarize the main scientific contributions and their limits;
+  \item identify the most important next steps for future work.
+\end{enumerate}
+
+\section{Lessons for Data Engineers}
+
+This section should translate the thesis from research language into practical engineering implications. The main lesson is that data pipelines should not be treated as artifacts that become understandable only after execution. Their quality can be shaped much earlier through explicit descriptions, intermediate representations, target-aware validation, and better handling of workflow knowledge during generation and repair.
+
+The most useful practitioner-level lessons to develop here are:
+
+\begin{itemize}
+  \item workflow descriptions should be structured enough to expose tasks, dependencies, interfaces, and operational assumptions;
+  \item generated pipeline code should not be trusted because it looks plausible;
+  \item intermediate representations make backend projection and review easier;
+  \item orchestrator-specific failures often reflect missing mechanism knowledge rather than only bad prompt wording;
+  \item retrieval and repair are useful, but they should be bounded and evidence-driven.
+\end{itemize}
+
+\section{What the Repair and Error Analyses Reveal}
+
+This section should use the repair studies and ablation work to explain what happens after initial generation fails. The main interpretive question is not only whether repair succeeds, but what kinds of failure trajectories appear, which classes of blockers persist, when repair causes displacement or churn, and what kinds of knowledge help mitigate those problems.
+
+The section should connect to the repair analyses in a way that supports practice-oriented lessons:
+
+\begin{itemize}
+  \item many failures are mechanism-specific rather than purely syntactic;
+  \item early bounded repairs are often useful, while long repair loops should be treated cautiously;
+  \item curated mechanism knowledge may outperform raw retrieval when the failure class is narrow and version-sensitive;
+  \item repair should preserve intent rather than optimize only for local compilation or compliance signals.
+\end{itemize}
+
+\section{Answering the Thesis Research Questions}
+
+This section should answer the research questions from the introduction directly and concisely. The answers should draw on the full thesis narrative:
+
+\begin{itemize}
+  \item description quality influences downstream generation quality;
+  \item structured representations are central to portable and inspectable workflow design;
+  \item generation is most reliable when treated as controlled transformation rather than unconstrained synthesis;
+  \item executability must be assessed through target-aware staged evidence;
+  \item knowledge-grounded and agentic generation can improve workflow executability when bounded by explicit policy;
+  \item repair results reveal the limits of current systems and the value of mechanism-aware mitigation.
+\end{itemize}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Research questions and final answer placeholders.}
+  \label{tab:ch11-rq-answers}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.12\textwidth}XX}
+    \toprule
+    RQ & Short answer placeholder & Main evidence base \\
+    \midrule
+    RQ1 & \placeholder{Complete after final revision.} & Chapters 4--7 \\
+    RQ2 & \placeholder{Complete after final revision.} & Chapters 6--7 \\
+    RQ3 & \placeholder{Complete after final revision.} & Chapters 7--9 \\
+    RQ4 & \placeholder{Complete after final revision.} & Chapter 8 \\
+    RQ5 & \placeholder{Complete after final revision.} & Chapter 9 \\
+    RQ6 & \placeholder{Complete after final revision.} & Chapter 11 repair and ablation discussion \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Summary of Contributions}
+
+This section should summarize the main thesis contributions at a high level. A useful draft structure is:
+
+\begin{itemize}
+  \item a design-centered view of data pipelines;
+  \item a lifecycle toolbox for text-to-pipeline generation;
+  \item representation-layer contributions through structured intermediate forms;
+  \item multi-route generation analysis across text, notebooks, and canonical representations;
+  \item an executability framework for target-aware assessment;
+  \item a knowledge-grounded perspective on agentic workflow generation;
+  \item repair and mitigation insights for post-generation failure.
+\end{itemize}
+
+\section{Limitations}
+
+This section should discuss the main boundaries of the thesis honestly. The current likely limitations include:
+
+\begin{itemize}
+  \item corpus size and representativeness;
+  \item synthetic benchmark assumptions;
+  \item orchestrator-version dependence;
+  \item evaluator and platform-environment dependence;
+  \item partial integration of the lifecycle tools into one platform;
+  \item uncertainty in sustainability and semantic-fidelity measurement.
+\end{itemize}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Limitations and corresponding future-work directions.}
+  \label{tab:ch11-limitations-future}
+  \small
+  \begin{tabularx}{\textwidth}{XX}
+    \toprule
+    Limitation & Future work direction \\
+    \midrule
+    Limited corpus size & expand with more real-world and longitudinal workflow corpora \\
+    Orchestrator version sensitivity & benchmark multiple platform versions and compatibility layers \\
+    Partial lifecycle-tool integration & build a unified end-to-end authoring and evaluation platform \\
+    Measurement uncertainty & strengthen semantic and sustainability instrumentation \\
+    Bounded knowledge assets & expand curated mechanism knowledge and version-aware retrieval support \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Outlook}
+
+The outlook section should point toward the most meaningful extensions of the thesis. In particular, it should emphasize broader target coverage, richer intermediate representations, stronger human-in-the-loop review interfaces, improved repair guidance, and larger-scale controlled studies of cost-aware model routing for workflow generation.
+
+The chapter should also make clear that the thesis does not argue for replacing data engineers with generation systems. The deeper implication is that better pipeline engineering tools can be built when generation, validation, and repair are treated as inspectable stages rather than as opaque automation.
+
+\section{Closing Reflection}
+
+The closing reflection should return to the main thesis title and argument. A concise closing message for the final version is that designing data pipelines is not only a matter of writing executable workflow code. It is a matter of shaping a lifecycle in which intent, representation, generation, validation, knowledge, and operational feedback remain connected and inspectable.

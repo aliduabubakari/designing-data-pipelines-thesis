@@ -1,0 +1,47 @@
+{
+  "evaluation_type": "import_smoke_test",
+  "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/prefect/opos_llm_assisted/stepfun-ai_Step-3.5-Flash/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00140/flow.py",
+  "orchestrator": "prefect",
+  "timestamp": "2026-05-03T04:56:26.329643",
+  "ok": false,
+  "stages": {
+    "compile_ok": false,
+    "import_exec_ok": false
+  },
+  "metadata": {
+    "python": "/Users/abubakarialidu/spec-matters/.venv-prefect-eval/bin/python",
+    "python_version": "3.10.13",
+    "smoke_env_flag": "PIPELINE_SMOKE_TEST=1",
+    "carbon_tracking_requested": false,
+    "carbon_scale_factor": 1.0
+  },
+  "error": {
+    "stage": "compile",
+    "error_type": "PyCompileError",
+    "message": "  File \"/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/prefect/opos_llm_assisted/stepfun-ai_Step-3.5-Flash/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00140/flow.py\", line 108\n    We are to generate minimal and safe code. We'll do:\n                                                ^\nSyntaxError: unterminated string literal (detected at line 108)\n",
+    "traceback": "Traceback (most recent call last):\n  File \"/Users/abubakarialidu/.pyenv/versions/3.10.13/lib/python3.10/py_compile.py\", line 144, in compile\n    code = loader.source_to_code(source_bytes, dfile or file,\n  File \"<frozen importlib._bootstrap_external>\", line 947, in source_to_code\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/prefect/opos_llm_assisted/stepfun-ai_Step-3.5-Flash/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00140/flow.py\", line 108\n    We are to generate minimal and safe code. We'll do:\n                                                ^\nSyntaxError: unterminated string literal (detected at line 108)\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/Users/abubakarialidu/orcheval/src/orcheval/import_smoke_test_cli.py\", line 137, in main\n    py_compile.compile(str(file_path), doraise=True)\n  File \"/Users/abubakarialidu/.pyenv/versions/3.10.13/lib/python3.10/py_compile.py\", line 150, in compile\n    raise py_exc\npy_compile.PyCompileError:   File \"/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/prefect/opos_llm_assisted/stepfun-ai_Step-3.5-Flash/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00140/flow.py\", line 108\n    We are to generate minimal and safe code. We'll do:\n                                                ^\nSyntaxError: unterminated string literal (detected at line 108)\n\n"
+  },
+  "_subprocess": {
+    "cmd": [
+      "/Users/abubakarialidu/spec-matters/.venv-prefect-eval/bin/python",
+      "-m",
+      "orcheval.import_smoke_test_cli",
+      "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/prefect/opos_llm_assisted/stepfun-ai_Step-3.5-Flash/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00140/flow.py",
+      "--orchestrator",
+      "prefect",
+      "--out",
+      "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/prefect/opos_llm_assisted/stepfun-ai_Step-3.5-Flash/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00140/orcheval_reports/flow.py.smoke_prefect.json",
+      "--carbon-measure-power-secs",
+      "1",
+      "--carbon-scale-factor",
+      "1.0"
+    ],
+    "module_name": "orcheval.import_smoke_test_cli",
+    "script_path": null,
+    "cwd": "/Users/abubakarialidu/orcheval",
+    "returncode": 0,
+    "timed_out": false,
+    "stdout_tail": "",
+    "stderr_tail": ""
+  }
+}

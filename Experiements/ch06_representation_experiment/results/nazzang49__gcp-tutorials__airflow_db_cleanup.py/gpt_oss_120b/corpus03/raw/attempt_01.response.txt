@@ -1,0 +1,895 @@
+{
+  "pipespec_version": "1.0",
+  "metadata": {
+    "analysis_timestamp": "2024-06-01T12:00:00Z",
+    "source_file": "canonical_intent.md",
+    "llm_provider": "openai",
+    "llm_model": "gpt-4"
+  },
+  "pipeline_summary": {
+    "name": "airflow_db_cleanup",
+    "description": "Periodically clean out old metadata entries from various database tables to prevent excessive data accumulation in the metadata store.",
+    "flow_patterns": [
+      "dag"
+    ],
+    "task_executors": [
+      "python"
+    ],
+    "complexity": "medium"
+  },
+  "components": [
+    {
+      "id": "print_configuration",
+      "name": "print_configuration",
+      "category": "Custom",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "maxDBEntryAgeInDays",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "airflow_db_cleanup__max_db_entry_age_in_days",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "max_date",
+          "direction": "output",
+          "kind": "object",
+          "format": "json"
+        }
+      ],
+      "retry_policy": {
+        "max_attempts": 1,
+        "delay_seconds": 60,
+        "exponential_backoff": false,
+        "retry_on": []
+      }
+    },
+    {
+      "id": "cleanup_DagRun",
+      "name": "cleanup_DagRun",
+      "category": "Custom",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "max_date",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "airflow_db_model",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "age_check_column",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "keep_last",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        }
+      ],
+      "retry_policy": {
+        "max_attempts": 1,
+        "delay_seconds": 60,
+        "exponential_backoff": false,
+        "retry_on": []
+      }
+    },
+    {
+      "id": "cleanup_TaskInstance",
+      "name": "cleanup_TaskInstance",
+      "category": "Custom",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "max_date",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "airflow_db_model",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "age_check_column",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "keep_last",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        }
+      ],
+      "retry_policy": {
+        "max_attempts": 1,
+        "delay_seconds": 60,
+        "exponential_backoff": false,
+        "retry_on": []
+      }
+    },
+    {
+      "id": "cleanup_Log",
+      "name": "cleanup_Log",
+      "category": "Custom",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "max_date",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "airflow_db_model",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "age_check_column",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "keep_last",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        }
+      ],
+      "retry_policy": {
+        "max_attempts": 1,
+        "delay_seconds": 60,
+        "exponential_backoff": false,
+        "retry_on": []
+      }
+    },
+    {
+      "id": "cleanup_XCom",
+      "name": "cleanup_XCom",
+      "category": "Custom",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "max_date",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "airflow_db_model",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "age_check_column",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "keep_last",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        }
+      ],
+      "retry_policy": {
+        "max_attempts": 1,
+        "delay_seconds": 60,
+        "exponential_backoff": false,
+        "retry_on": []
+      }
+    },
+    {
+      "id": "cleanup_SlaMiss",
+      "name": "cleanup_SlaMiss",
+      "category": "Custom",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "max_date",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "airflow_db_model",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "age_check_column",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "keep_last",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        }
+      ],
+      "retry_policy": {
+        "max_attempts": 1,
+        "delay_seconds": 60,
+        "exponential_backoff": false,
+        "retry_on": []
+      }
+    },
+    {
+      "id": "cleanup_DagModel",
+      "name": "cleanup_DagModel",
+      "category": "Custom",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "max_date",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "airflow_db_model",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "age_check_column",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "keep_last",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        }
+      ],
+      "retry_policy": {
+        "max_attempts": 1,
+        "delay_seconds": 60,
+        "exponential_backoff": false,
+        "retry_on": []
+      }
+    },
+    {
+      "id": "cleanup_TaskReschedule",
+      "name": "cleanup_TaskReschedule",
+      "category": "Custom",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "max_date",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "airflow_db_model",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "age_check_column",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "keep_last",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        }
+      ],
+      "retry_policy": {
+        "max_attempts": 1,
+        "delay_seconds": 60,
+        "exponential_backoff": false,
+        "retry_on": []
+      }
+    },
+    {
+      "id": "cleanup_TaskFail",
+      "name": "cleanup_TaskFail",
+      "category": "Custom",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "max_date",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "airflow_db_model",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "age_check_column",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "keep_last",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        }
+      ],
+      "retry_policy": {
+        "max_attempts": 1,
+        "delay_seconds": 60,
+        "exponential_backoff": false,
+        "retry_on": []
+      }
+    },
+    {
+      "id": "cleanup_RenderedTaskInstanceFields",
+      "name": "cleanup_RenderedTaskInstanceFields",
+      "category": "Custom",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "max_date",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "airflow_db_model",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "age_check_column",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "keep_last",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        }
+      ],
+      "retry_policy": {
+        "max_attempts": 1,
+        "delay_seconds": 60,
+        "exponential_backoff": false,
+        "retry_on": []
+      }
+    },
+    {
+      "id": "cleanup_ImportError",
+      "name": "cleanup_ImportError",
+      "category": "Custom",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "max_date",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "airflow_db_model",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "age_check_column",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "keep_last",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "do_not_delete_by_dag_id",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        }
+      ],
+      "retry_policy": {
+        "max_attempts": 1,
+        "delay_seconds": 60,
+        "exponential_backoff": false,
+        "retry_on": []
+      }
+    },
+    {
+      "id": "cleanup_BaseJob",
+      "name": "cleanup_BaseJob",
+      "category": "Custom",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "max_date",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "airflow_db_model",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "age_check_column",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "keep_last",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        }
+      ],
+      "retry_policy": {
+        "max_attempts": 1,
+        "delay_seconds": 60,
+        "exponential_backoff": false,
+        "retry_on": []
+      }
+    },
+    {
+      "id": "cleanup_sessions",
+      "name": "cleanup_sessions",
+      "category": "Custom",
+      "executor_type": "python",
+      "io_spec": [],
+      "retry_policy": {
+        "max_attempts": 1,
+        "delay_seconds": 60,
+        "exponential_backoff": false,
+        "retry_on": []
+      }
+    },
+    {
+      "id": "analyze_query",
+      "name": "analyze_query",
+      "category": "Custom",
+      "executor_type": "python",
+      "io_spec": [],
+      "retry_policy": {
+        "max_attempts": 1,
+        "delay_seconds": 60,
+        "exponential_backoff": false,
+        "retry_on": []
+      }
+    }
+  ],
+  "flow_structure": {
+    "pattern": "dag",
+    "entry_points": [
+      "print_configuration"
+    ],
+    "nodes": {
+      "print_configuration": {
+        "kind": "Task",
+        "component_type_id": "print_configuration",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "cleanup_DagRun",
+          "cleanup_TaskInstance",
+          "cleanup_Log",
+          "cleanup_XCom",
+          "cleanup_SlaMiss",
+          "cleanup_DagModel",
+          "cleanup_TaskReschedule",
+          "cleanup_TaskFail",
+          "cleanup_RenderedTaskInstanceFields",
+          "cleanup_ImportError",
+          "cleanup_BaseJob",
+          "cleanup_sessions"
+        ]
+      },
+      "cleanup_DagRun": {
+        "kind": "Task",
+        "component_type_id": "cleanup_DagRun",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "analyze_query"
+        ]
+      },
+      "cleanup_TaskInstance": {
+        "kind": "Task",
+        "component_type_id": "cleanup_TaskInstance",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "analyze_query"
+        ]
+      },
+      "cleanup_Log": {
+        "kind": "Task",
+        "component_type_id": "cleanup_Log",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "analyze_query"
+        ]
+      },
+      "cleanup_XCom": {
+        "kind": "Task",
+        "component_type_id": "cleanup_XCom",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "analyze_query"
+        ]
+      },
+      "cleanup_SlaMiss": {
+        "kind": "Task",
+        "component_type_id": "cleanup_SlaMiss",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "analyze_query"
+        ]
+      },
+      "cleanup_DagModel": {
+        "kind": "Task",
+        "component_type_id": "cleanup_DagModel",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "analyze_query"
+        ]
+      },
+      "cleanup_TaskReschedule": {
+        "kind": "Task",
+        "component_type_id": "cleanup_TaskReschedule",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "analyze_query"
+        ]
+      },
+      "cleanup_TaskFail": {
+        "kind": "Task",
+        "component_type_id": "cleanup_TaskFail",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "analyze_query"
+        ]
+      },
+      "cleanup_RenderedTaskInstanceFields": {
+        "kind": "Task",
+        "component_type_id": "cleanup_RenderedTaskInstanceFields",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "analyze_query"
+        ]
+      },
+      "cleanup_ImportError": {
+        "kind": "Task",
+        "component_type_id": "cleanup_ImportError",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "analyze_query"
+        ]
+      },
+      "cleanup_BaseJob": {
+        "kind": "Task",
+        "component_type_id": "cleanup_BaseJob",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "analyze_query"
+        ]
+      },
+      "cleanup_sessions": {
+        "kind": "Task",
+        "component_type_id": "cleanup_sessions",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "analyze_query"
+        ]
+      },
+      "analyze_query": {
+        "kind": "Task",
+        "component_type_id": "analyze_query",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": []
+      }
+    },
+    "edges": [
+      {
+        "from": "print_configuration",
+        "to": "cleanup_DagRun",
+        "edge_type": "success"
+      },
+      {
+        "from": "print_configuration",
+        "to": "cleanup_TaskInstance",
+        "edge_type": "success"
+      },
+      {
+        "from": "print_configuration",
+        "to": "cleanup_Log",
+        "edge_type": "success"
+      },
+      {
+        "from": "print_configuration",
+        "to": "cleanup_XCom",
+        "edge_type": "success"
+      },
+      {
+        "from": "print_configuration",
+        "to": "cleanup_SlaMiss",
+        "edge_type": "success"
+      },
+      {
+        "from": "print_configuration",
+        "to": "cleanup_DagModel",
+        "edge_type": "success"
+      },
+      {
+        "from": "print_configuration",
+        "to": "cleanup_TaskReschedule",
+        "edge_type": "success"
+      },
+      {
+        "from": "print_configuration",
+        "to": "cleanup_TaskFail",
+        "edge_type": "success"
+      },
+      {
+        "from": "print_configuration",
+        "to": "cleanup_RenderedTaskInstanceFields",
+        "edge_type": "success"
+      },
+      {
+        "from": "print_configuration",
+        "to": "cleanup_ImportError",
+        "edge_type": "success"
+      },
+      {
+        "from": "print_configuration",
+        "to": "cleanup_BaseJob",
+        "edge_type": "success"
+      },
+      {
+        "from": "print_configuration",
+        "to": "cleanup_sessions",
+        "edge_type": "success"
+      },
+      {
+        "from": "cleanup_DagRun",
+        "to": "analyze_query",
+        "edge_type": "success"
+      },
+      {
+        "from": "cleanup_TaskInstance",
+        "to": "analyze_query",
+        "edge_type": "success"
+      },
+      {
+        "from": "cleanup_Log",
+        "to": "analyze_query",
+        "edge_type": "success"
+      },
+      {
+        "from": "cleanup_XCom",
+        "to": "analyze_query",
+        "edge_type": "success"
+      },
+      {
+        "from": "cleanup_SlaMiss",
+        "to": "analyze_query",
+        "edge_type": "success"
+      },
+      {
+        "from": "cleanup_DagModel",
+        "to": "analyze_query",
+        "edge_type": "success"
+      },
+      {
+        "from": "cleanup_TaskReschedule",
+        "to": "analyze_query",
+        "edge_type": "success"
+      },
+      {
+        "from": "cleanup_TaskFail",
+        "to": "analyze_query",
+        "edge_type": "success"
+      },
+      {
+        "from": "cleanup_RenderedTaskInstanceFields",
+        "to": "analyze_query",
+        "edge_type": "success"
+      },
+      {
+        "from": "cleanup_ImportError",
+        "to": "analyze_query",
+        "edge_type": "success"
+      },
+      {
+        "from": "cleanup_BaseJob",
+        "to": "analyze_query",
+        "edge_type": "success"
+      },
+      {
+        "from": "cleanup_sessions",
+        "to": "analyze_query",
+        "edge_type": "success"
+      }
+    ]
+  },
+  "parameters": {
+    "pipeline": {},
+    "schedule": {
+      "type": "cron",
+      "expression": "@daily",
+      "catchup": false
+    },
+    "execution": {
+      "model": "batch"
+    },
+    "components": {},
+    "environment": {}
+  },
+  "integrations": {
+    "connections": [
+      {
+        "id": "airflow_meta_db",
+        "name": "Airflow Metadata Database",
+        "type": "database",
+        "config": {
+          "connection_string": "postgresql://user:password@host:5432/airflow"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "cleanup_DagRun",
+          "cleanup_TaskInstance",
+          "cleanup_Log",
+          "cleanup_XCom",
+          "cleanup_SlaMiss",
+          "cleanup_DagModel",
+          "cleanup_TaskReschedule",
+          "cleanup_TaskFail",
+          "cleanup_RenderedTaskInstanceFields",
+          "cleanup_ImportError",
+          "cleanup_BaseJob",
+          "cleanup_sessions",
+          "analyze_query"
+        ],
+        "direction": "input"
+      }
+    ],
+    "data_lineage": {
+      "sources": [
+        {
+          "name": "dag_run",
+          "type": "table"
+        },
+        {
+          "name": "task_instance",
+          "type": "table"
+        },
+        {
+          "name": "log",
+          "type": "table"
+        },
+        {
+          "name": "xcom",
+          "type": "table"
+        },
+        {
+          "name": "sla_miss",
+          "type": "table"
+        },
+        {
+          "name": "dag",
+          "type": "table"
+        },
+        {
+          "name": "task_reschedule",
+          "type": "table"
+        },
+        {
+          "name": "task_fail",
+          "type": "table"
+        },
+        {
+          "name": "rendered_task_instance_fields",
+          "type": "table"
+        },
+        {
+          "name": "import_error",
+          "type": "table"
+        },
+        {
+          "name": "job",
+          "type": "table"
+        },
+        {
+          "name": "session",
+          "type": "table"
+        }
+      ],
+      "sinks": [],
+      "intermediate_datasets": []
+    }
+  }
+}

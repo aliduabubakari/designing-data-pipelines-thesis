@@ -1,0 +1,423 @@
+\chapter{Design of an Executability Framework for Generated Pipelines}
+\label{ch:executability-framework}
+
+\section{Executability as a Design Problem}
+
+Chapter~\ref{ch:generation} explained how executable workflow artifacts can be produced from text, canonical representations, and notebook-based workflow traces. Generation alone, however, does not establish executability. A workflow artifact is executable only relative to a target platform, its artifact contract, and the runtime assumptions needed to load, interpret, or submit it. This chapter therefore presents the design of an executability framework for generated pipelines.
+
+The central claim of the chapter is that executability is not a single pass/fail event. It is a staged, target-aware assessment process that must treat declarative and non-declarative artifacts differently while still producing a unified evaluation record. A YAML workflow that fails specification validation and a Python-based DAG that fails import-time construction are both non-executable, but they become non-executable for different reasons and therefore require different first-line checks.
+
+The framework studied in the thesis is grounded in a concrete evaluator implementation, but the chapter is written at the level of roles, operators, and algorithms rather than at the level of tool inventory. The goal is to define what the evaluators compute, how their outputs are composed, and how the resulting record can support later empirical analysis.
+
+\section{Notation and Artifact Model}
+\label{sec:executability-notation}
+
+Let $\mathcal{A}$ denote the set of workflow artifacts assessed by the framework. Each artifact $a \in \mathcal{A}$ is associated with:
+
+\begin{itemize}
+  \item a target orchestrator $\tau \in \mathcal{T}$,
+  \item an artifact family $\phi(a) \in \{\mathsf{dec}, \mathsf{code}\}$, where $\mathsf{dec}$ denotes declarative artifacts and $\mathsf{code}$ denotes non-declarative artifacts,
+  \item a source route $\rho(a) \in \mathcal{R}$, such as text-mediated generation, canonical-representation lowering, or notebook reconstruction,
+  \item optional upstream traceability metadata $\mu(a)$ linking the artifact back to representation-layer or generation-layer evidence.
+\end{itemize}
+
+The executability framework is modeled as a family of evaluators over $\mathcal{A}$. For clarity, the chapter uses the following symbols throughout.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Core symbols used in the executability framework.}
+  \label{tab:executability-symbols}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.17\textwidth}X}
+    \toprule
+    Symbol & Meaning \\
+    \midrule
+    $\kappa(a)$ & artifact-intake classifier returning family, target, route, and basic metadata \\
+    $\mathcal{R}(a)$ & representation-aware precondition evaluator \\
+    $\Sigma(a)$ & static adequacy evaluator for non-declarative artifacts \\
+    $\mathcal{I}_{\tau}(a)$ & import/load evaluator for non-declarative artifacts under target $\tau$ \\
+    $\Delta_{\tau}(a)$ & declarative validity evaluator under target $\tau$ \\
+    $\Pi_{\tau}(a)$ & platform-compliance evaluator under target $\tau$ \\
+    $\Gamma_{\tau}(a)$ & controlled execution evaluator under target $\tau$ \\
+    $\Omega_{\tau}(a)$ & sustainability-aware evaluator under target $\tau$ \\
+    $G_{\tau}(a)$ & compliance gate produced by $\Pi_{\tau}(a)$ \\
+    $X_{\tau}(a)$ & execution gate indicating whether $a$ may enter controlled execution \\
+    $\mathcal{U}_{\tau}(a)$ & unified evaluation record emitted by the framework \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+This notation is used so that later chapters can refer to evaluator outputs and gates directly without repeatedly restating the implementation mechanics.
+
+\section{Executability for Declarative and Non-Declarative Artifacts}
+\label{sec:executability-artifact-families}
+
+The first design distinction is artifact form. Chapter~\ref{ch:orchestrators} already showed that modern orchestration platforms do not expose a single artifact style. Some targets are primarily declarative, while others are primarily programmatic. The executability framework must therefore begin by distinguishing artifact families before it decides how to validate them.
+
+\textbf{Declarative artifacts} describe a workflow through a specification language. Typical examples include YAML-based orchestrator formats, spec-first workflow definitions, or other configuration-driven orchestration documents. For such artifacts, executability begins with whether the target platform can parse, validate, and accept the specification. This motivates the evaluator
+\[
+\Delta_{\tau} : \mathcal{A}_{\mathsf{dec}} \rightarrow \mathcal{V}_{\tau}^{\mathsf{dec}},
+\]
+where $\mathcal{A}_{\mathsf{dec}} \subset \mathcal{A}$ is the declarative subset and $\mathcal{V}_{\tau}^{\mathsf{dec}}$ denotes a target-specific validity record. The first-line questions are schema validity, required-field presence, admissible value domains, graph consistency, and target-specification conformance.
+
+\textbf{Non-declarative artifacts} describe a workflow through executable code, most commonly Python modules. Airflow DAG files, Prefect flow definitions, and Dagster jobs or assets all fall into this family. For these artifacts, executability begins with whether the platform can load and recognize the workflow program. This motivates the evaluator
+\[
+\mathcal{I}_{\tau} : \mathcal{A}_{\mathsf{code}} \rightarrow \mathcal{V}_{\tau}^{\mathsf{load}},
+\]
+where $\mathcal{A}_{\mathsf{code}} \subset \mathcal{A}$ is the non-declarative subset and $\mathcal{V}_{\tau}^{\mathsf{load}}$ records parseability, import safety, constructibility, and target-construct recognition.
+
+This difference matters because an artifact can be locally well formed while still being target-invalid. A declarative artifact may be valid YAML but still violate orchestrator-specific constraints. A Python artifact may parse successfully while still fail during import because the target framework cannot construct the workflow object it expects. Executability must therefore be defined relative to target contracts, not to surface syntax alone.
+
+\section{Design Requirements for an Executability Framework}
+\label{sec:executability-design-requirements}
+
+Once executability is treated as a target-aware property, several design requirements follow.
+
+\begin{itemize}
+  \item \textbf{Target-awareness:} the framework must know what platform contract it is checking, because executability is always relative to a concrete orchestrator and artifact family.
+  \item \textbf{Staged gating:} structural validity, platform compliance, environment readiness, and runtime execution should be treated as different gates rather than collapsed into one opaque verdict.
+  \item \textbf{Unified reporting:} even though different targets require different checks, the framework should emit a common evaluation record so results can be compared across routes, platforms, and artifact types.
+  \item \textbf{Separation of validity from execution:} a workflow can be structurally valid but still fail to execute because of environment or dependency mismatches, and the framework should preserve that distinction instead of conflating all failures into one category.
+  \item \textbf{Observability by design:} validation without runtime observation cannot explain what happened after submission, while execution without prior gating obscures where defects were introduced.
+  \item \textbf{Sustainability-aware observation:} sustainability is not an afterthought layered onto successful runs; it belongs in the same evaluation record as correctness and runtime behavior because resource use, retries, duration, and data movement all feed back into pipeline design choices.
+  \item \textbf{Deterministic parameterization under version drift:} evaluator logic should remain stable, but target-version-sensitive thresholds, capability flags, and pattern lists may need explicit parameterization.
+\end{itemize}
+
+The framework therefore assumes a capability profile
+\[
+\Theta_{\tau,\nu} = \mathcal{K}(\tau,\nu),
+\]
+where $\nu$ is a detected or declared orchestrator version and $\mathcal{K}$ resolves a deterministic parameter pack. The invariant safety logic remains evaluator-owned, while target-version-sensitive constants are externalized through $\Theta_{\tau,\nu}$.
+
+\section{Overall Architecture of the Executability Framework}
+\label{sec:executability-overall-architecture}
+
+At a high level, the executability framework is organized as a layered stack. It receives generated or transformed workflow artifacts, classifies them, applies static and target-aware checks, performs controlled execution where appropriate, observes runtime behavior, and emits a unified evaluation record.
+
+\begin{figure}[htbp]
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[
+    font=\small,
+    node distance=0.85cm and 0.85cm,
+    source/.style={draw, rounded corners, align=center, fill=orange!14, minimum width=2.8cm, minimum height=0.85cm},
+    stage/.style={draw, rounded corners, align=center, fill=green!10, minimum width=2.8cm, minimum height=0.85cm},
+    shared/.style={draw, rounded corners, align=center, fill=blue!8, minimum width=2.9cm, minimum height=0.85cm},
+    outnode/.style={draw, rounded corners, align=center, fill=yellow!16, minimum width=3.0cm, minimum height=0.85cm},
+    arrow/.style={-{Latex[length=2.2mm]}, thick}
+  ]
+    \node[source] (artifact) {Generated or\\transformed artifact};
+    \node[stage, right=of artifact] (classify) {Artifact intake\\and classification};
+    \node[stage, right=of classify] (precheck) {Representation-aware\\preconditions};
+    \node[stage, right=of precheck] (static) {Static and\\platform checks};
+    \node[stage, right=of static] (runtime) {Controlled\\execution};
+    \node[shared, right=of runtime] (observe) {Monitoring and\\telemetry};
+    \node[outnode, right=of observe] (record) {Unified evaluation\\record};
+
+    \draw[arrow] (artifact) -- (classify);
+    \draw[arrow] (classify) -- (precheck);
+    \draw[arrow] (precheck) -- (static);
+    \draw[arrow] (static) -- (runtime);
+    \draw[arrow] (runtime) -- (observe);
+    \draw[arrow] (observe) -- (record);
+  \end{tikzpicture}}
+  \caption{Overall architecture of the executability framework.}
+  \label{fig:executability-framework-architecture}
+\end{figure}
+
+The first layer performs \textbf{artifact intake and classification}. It is modeled as
+\[
+\kappa : \mathcal{A} \rightarrow \mathcal{C},
+\]
+where $\mathcal{C}$ is a classification space containing artifact family, target, source route, and intake metadata.
+
+The second layer performs \textbf{representation-aware precondition checks}. This evaluator verifies that an artifact is appropriately traceable to upstream meaning and that required metadata are present:
+\[
+\mathcal{R} : \mathcal{A} \rightarrow \{0,1\} \times \mathcal{D}_{\mathcal{R}},
+\]
+where the Boolean component is a precondition gate and $\mathcal{D}_{\mathcal{R}}$ is a diagnostic payload.
+
+The third layer performs \textbf{artifact-level and platform-level evaluation}. This is where declarative and non-declarative paths first diverge. Specification-centric targets emphasize schema and graph conformance, while code-centric targets emphasize parsing, import safety, and workflow-object constructibility.
+
+The fourth layer performs \textbf{controlled execution}. Only artifacts that pass the relevant gates are submitted for runtime execution or dry-run probing.
+
+The fifth layer performs \textbf{monitoring and telemetry collection}. Runtime logs, task states, durations, outputs, retries, and sustainability signals are normalized here so they can be reported consistently across routes and targets.
+
+\section{Artifact Intake and Classification}
+\label{sec:executability-intake}
+
+Artifact intake is more than file loading. It determines the evaluation path. Formally, for an artifact $a \in \mathcal{A}$,
+\[
+\kappa(a) = \langle \phi(a), \tau(a), \rho(a), \mu(a) \rangle,
+\]
+where $\phi(a)$ is the artifact family, $\tau(a)$ is the target orchestrator, $\rho(a)$ is the source route, and $\mu(a)$ contains auxiliary metadata such as detected source representation, target version hints, or generation context.
+
+This classification stage is essential because later evaluators are not universally applicable. Declarative artifacts are routed first to $\Delta_{\tau}$, while non-declarative artifacts are routed first to $\Sigma$ and $\mathcal{I}_{\tau}$. The framework is therefore type-aware in the mathematical sense: the codomain of one evaluator determines the admissible domain of the next.
+
+\section{Design-Time Evaluators}
+\label{sec:executability-design-time-evaluators}
+
+\subsection{Representation-Aware Preconditions}
+
+Before target checks begin, the framework evaluates whether the artifact satisfies lifecycle-level preconditions. This stage is modeled by $\mathcal{R}(a)$ and answers questions such as: is the artifact traceable to a valid upstream representation, and are the required generation metadata fields present?
+
+The precondition gate is written as
+\[
+g_{\mathcal{R}}(a) \in \{0,1\}.
+\]
+If $g_{\mathcal{R}}(a)=0$, the artifact is still recorded, but later conclusions are interpreted as traceability failures rather than as purely target-local defects.
+
+\subsection{Static Adequacy Evaluator}
+
+For non-declarative artifacts, the framework applies a static adequacy evaluator
+\[
+\Sigma : \mathcal{A}_{\mathsf{code}} \rightarrow [0,10]^5 \times \mathcal{D}_{\Sigma},
+\]
+whose five dimension scores correspond to correctness, code quality, best practices, maintainability, and robustness. Let
+\[
+\Sigma(a)=\bigl(\sigma_1(a),\sigma_2(a),\sigma_3(a),\sigma_4(a),\sigma_5(a)\bigr).
+\]
+The overall static adequacy score is then
+\[
+\operatorname{SAT}(a)=\frac{1}{5}\sum_{i=1}^{5}\sigma_i(a),
+\qquad \sigma_i(a)\in[0,10].
+\]
+
+This evaluator is diagnostic but not sufficient for executability. It assesses code adequacy prior to target-runtime checks, but does not itself establish that the target platform can load or accept the artifact.
+
+\subsection{Import and Load Evaluator}
+
+For non-declarative artifacts, the framework next applies the import/load evaluator
+\[
+\mathcal{I}_{\tau} : \mathcal{A}_{\mathsf{code}} \rightarrow \{0,1\}^2 \times \mathcal{D}_{\mathcal{I}},
+\]
+which records at least two stage indicators:
+\[
+\mathcal{I}_{\tau}(a)=\bigl(i_{\mathrm{compile}}(a), i_{\mathrm{load}}(a), d_{\mathcal{I}}(a)\bigr),
+\]
+where $i_{\mathrm{compile}}(a)$ denotes parsing or compilation success and $i_{\mathrm{load}}(a)$ denotes import or execution-load success in the target runtime environment.
+
+This evaluator is intentionally isolated from the controller environment. In the reference implementation, it runs in a subprocess and may use an ephemeral environment. At the framework level, the important design principle is that dependency-sensitive failures are measured in the target-oriented runtime context rather than in the evaluator controller context.
+
+\subsection{Declarative Validity Evaluator}
+
+For declarative artifacts, the corresponding first-line evaluator is
+\[
+\Delta_{\tau} : \mathcal{A}_{\mathsf{dec}} \rightarrow \{0,1\} \times \mathcal{D}_{\Delta},
+\]
+where the Boolean component expresses whether the specification passes target-level admissibility checks and $\mathcal{D}_{\Delta}$ records schema, field, graph, and configuration diagnostics.
+
+This evaluator replaces $\mathcal{I}_{\tau}$ as the first line of target-relative validity for declarative artifacts. It asks whether the target can accept the specification, not whether a Python module can be loaded.
+
+\subsection{Platform Compliance Evaluator}
+
+After first-line artifact validity, the framework applies a platform-compliance evaluator
+\[
+\Pi_{\tau} : \mathcal{A}_{\tau} \rightarrow [0,10]^m \times \{0,1\} \times \mathcal{D}_{\Pi},
+\]
+where $\mathcal{A}_{\tau}$ is the set of artifacts targeting orchestrator $\tau$, the vector component contains dimension scores, the Boolean component is a platform gate, and $\mathcal{D}_{\Pi}$ records target-specific diagnostics.
+
+In the reference design, $m=5$ and the compliance dimensions are loadability, structure validity, configuration validity, task validity, and executability. Let
+\[
+\Pi_{\tau}(a)=\bigl(c_1(a),\ldots,c_m(a),G_{\tau}(a),d_{\Pi}(a)\bigr),
+\]
+with $c_j(a)\in[0,10]$ and $G_{\tau}(a)\in\{0,1\}$. The platform-compliance score is then defined by a gate-controlled mean:
+\[
+\operatorname{PCT}_{\tau}(a)
+=
+G_{\tau}(a)\cdot\frac{1}{m}\sum_{j=1}^{m}c_j(a).
+\]
+
+This gate-based form is important. If a critical platform-validity gate fails, the overall compliance score collapses to zero, regardless of partial dimension evidence. The evaluator is therefore penalty-free but gate-sensitive: issues are logged for diagnosis, while admissibility is decided by the gate structure itself.
+
+\section{Gating Logic and Unified Executability Score}
+\label{sec:executability-gating}
+
+The framework distinguishes evaluator outputs from gating decisions. Let
+\[
+g_{\mathcal{R}}(a)
+\]
+denote the representation-aware precondition gate, and let
+\[
+g_{\mathcal{I},\tau}(a)=i_{\mathrm{compile}}(a)\wedge i_{\mathrm{load}}(a)
+\]
+denote the import/load gate for non-declarative artifacts. For declarative artifacts, let
+\[
+g_{\Delta,\tau}(a)
+\]
+denote the declarative validity gate. The platform gate is $G_{\tau}(a)$ as defined above.
+
+The execution gate is then defined piecewise by artifact family:
+\[
+X_{\tau}(a)=
+\begin{cases}
+g_{\mathcal{R}}(a)\wedge g_{\Delta,\tau}(a)\wedge G_{\tau}(a), & \phi(a)=\mathsf{dec},\\[4pt]
+g_{\mathcal{R}}(a)\wedge g_{\mathcal{I},\tau}(a)\wedge G_{\tau}(a), & \phi(a)=\mathsf{code}.
+\end{cases}
+\]
+
+For non-declarative artifacts, the framework may also define a combined pre-execution adequacy score
+\[
+Q_{\tau}(a)=X_{\tau}(a)\cdot\bigl(\alpha\operatorname{SAT}(a)+(1-\alpha)\operatorname{PCT}_{\tau}(a)\bigr),
+\]
+where $\alpha\in[0,1]$ is a configurable mixing parameter. This score is not itself the definition of executability. It is a unified pre-execution quality estimate that becomes meaningful only when the execution gate is open.
+
+This staged logic preserves an important thesis principle: a single scalar score should never obscure whether the artifact was actually admissible for execution.
+
+\section{Version-Aware Compliance Profiles}
+\label{sec:executability-version-awareness}
+
+Target platforms evolve over time, and executability rules drift with them. The framework therefore separates invariant evaluator logic from version-sensitive parameterization. Formally, let
+\[
+\Theta_{\tau,\nu}=\mathcal{K}(\tau,\nu)
+\]
+be the capability profile resolved for target $\tau$ at version $\nu$. Then target-aware evaluators are parameterized as
+\[
+\Pi_{\tau}^{\Theta}(a),\qquad \Omega_{\tau}^{\Theta}(a),
+\]
+meaning that their thresholds, capability toggles, or admissibility patterns may depend on $\Theta_{\tau,\nu}$, while their safety logic remains evaluator-owned.
+
+This design has two benefits. First, it reduces evaluator brittleness under target-version drift. Second, it produces explicit provenance: the later results chapter can report not only that an artifact failed compliance, but also under which capability profile the compliance judgment was made.
+
+\section{Platform Adapters for Declarative and Non-Declarative Targets}
+\label{sec:executability-platform-adapters}
+
+Because target platforms differ sharply, the framework cannot be implemented as a single flat validator. It requires a common evaluator interface together with target-specific compliance adapters.
+
+For declarative targets, the adapter layer focuses on specification interpretation. It knows how to validate required fields, allowed values, plugin references, task structures, and declarative dependency patterns. For non-declarative targets, the adapter layer focuses on module loading, framework-object recognition, and workflow-construct integrity.
+
+What makes this layer architectural rather than ad hoc is the existence of a shared contract. Each adapter can expose its own target-specific checks, but all adapters contribute their outcomes to the same evaluation record. This means the framework can compare failures across targets even when the failure mechanisms themselves differ. One target might fail during schema validation, another during module import, and a third during constructibility checks, but they can still be described within a common issue taxonomy.
+
+\begin{figure}[htbp]
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[
+    font=\small,
+    node distance=0.9cm and 0.9cm,
+    center/.style={draw, rounded corners, align=center, fill=blue!8, minimum width=3.0cm, minimum height=0.9cm},
+    adapter/.style={draw, rounded corners, align=center, fill=green!10, minimum width=2.8cm, minimum height=0.85cm},
+    outnode/.style={draw, rounded corners, align=center, fill=yellow!16, minimum width=2.5cm, minimum height=0.8cm},
+    arrow/.style={-{Latex[length=2.2mm]}, thick}
+  ]
+    \node[center] (core) {Common evaluator\\interface};
+    \node[adapter, above left=0.9cm and 1.4cm of core] (decl) {Declarative\\adapters};
+    \node[adapter, below left=0.9cm and 1.4cm of core] (code) {Code-centric\\adapters};
+    \node[outnode, above right=0.9cm and 1.5cm of core] (airflow) {Airflow};
+    \node[outnode, right=1.8cm of core] (prefect) {Prefect};
+    \node[outnode, below right=0.9cm and 1.5cm of core] (kestra) {Kestra / YAML};
+
+    \draw[arrow] (decl) -- (core);
+    \draw[arrow] (code) -- (core);
+    \draw[arrow] (core) -- (airflow);
+    \draw[arrow] (core) -- (prefect);
+    \draw[arrow] (core) -- (kestra);
+  \end{tikzpicture}}
+  \caption{Common evaluator interface with target-specific compliance adapters.}
+  \label{fig:executability-adapters}
+\end{figure}
+
+\section{Controlled Execution and Runtime Observation}
+\label{sec:executability-execution-service}
+
+Only after an artifact passes the relevant design-time gates should runtime execution be attempted. The controlled execution evaluator is modeled as
+\[
+\Gamma_{\tau} : \mathcal{A}_{\tau}^{+} \rightarrow \mathcal{D}_{\Gamma},
+\]
+where $\mathcal{A}_{\tau}^{+}=\{a\in\mathcal{A}_{\tau}\mid X_{\tau}(a)=1\}$ is the set of artifacts that have passed the execution gate.
+
+At this layer, the framework is no longer only validating structure. It is observing artifact behavior. Typical runtime signals include task status transitions, duration, retries, log events, produced outputs, and timeouts. These observations matter because some defects reveal themselves only when the workflow is actually submitted or interpreted inside its target environment.
+
+The execution service therefore preserves separation of concerns. Submission, monitoring, output capture, and termination handling belong here rather than being scattered across target-specific scripts. This makes runtime evidence comparable across orchestrators even when their execution semantics differ.
+
+\section{Sustainability-Aware Evaluation}
+\label{sec:executability-sustainability}
+
+Sustainability is treated in the framework as part of observability rather than as an external add-on. The sustainability-aware evaluator is modeled as
+\[
+\Omega_{\tau} : \mathcal{A}_{\tau} \rightarrow \mathcal{D}_{\Omega}.
+\]
+
+This evaluator produces two families of signal. The first is \textbf{static sustainability evidence}, derived before execution from structural properties such as number of tasks, fan-out and fan-in complexity, external integration count, expected data movement, or repeated reconciliation stages.
+
+The second is \textbf{runtime sustainability evidence}, derived during or after controlled execution from duration, retries, task restarts, resource-use approximations, or energy/carbon signals where instrumentation is available.
+
+In the reference implementation, runtime energy estimation follows a mode-selection strategy with ordered fidelity:
+\[
+\eta(a,\tau)\in\{\mathsf{sample},\mathsf{synthetic},\mathsf{heuristic}\},
+\]
+with preference
+\[
+\mathsf{sample}\succ\mathsf{synthetic}\succ\mathsf{heuristic}.
+\]
+The role of this ordering is not to force one universal measurement procedure, but to make fallback behavior explicit. When stronger runtime evidence is unavailable, the framework degrades conservatively rather than pretending that all modes carry equal evidential weight.
+
+\section{Unified Evaluation Record}
+\label{sec:executability-evaluation-record}
+
+The executability framework is valuable only if its checks produce a unified and interpretable record. The framework therefore emits a normalized evaluation document
+\[
+\mathcal{U}_{\tau}(a)
+=
+\Bigl\langle
+\kappa(a),
+\mathcal{R}(a),
+\Sigma(a)\ \text{or}\ \Delta_{\tau}(a),
+\mathcal{I}_{\tau}(a)\ \text{if applicable},
+\Pi_{\tau}(a),
+X_{\tau}(a),
+\Gamma_{\tau}(a)\ \text{if executed},
+\Omega_{\tau}(a)
+\Bigr\rangle.
+\]
+
+Operationally, this record includes artifact identity, generation route, target platform, artifact family, validation outcomes, gate results, issue categories, runtime metadata, and sustainability signals. Its purpose is not merely archival. It is what makes later aggregation possible: results can be grouped by route, target, artifact type, failure mode, or sustainability profile without re-running the evaluation logic itself.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Core fields in the unified evaluation record.}
+  \label{tab:executability-record-fields}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.26\textwidth}X}
+    \toprule
+    Field group & Role in the framework \\
+    \midrule
+    Artifact identity & records artifact path, target family, orchestrator, and generation route \\
+    Source traceability & links the artifact back to upstream representation or source artifact where available \\
+    Validation outcomes & stores schema, parse, import, semantic, and compliance check results \\
+    Gate decisions & records whether the artifact advanced past each framework layer and why \\
+    Issue taxonomy & categorizes defects by stage, type, and target-specific cause \\
+    Runtime metadata & stores execution status, task states, outputs, logs, and time-based measurements \\
+    Sustainability metadata & stores static and runtime resource-sensitive signals such as retries, duration, energy, or carbon estimates \\
+    Acceptance summary & provides the final framework verdict and the main reasons supporting it \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Failure Model and Feedback Loop}
+\label{sec:executability-failure-model}
+
+One of the benefits of the framework is that it makes failure localizable. Failures can be traced back not only to target platforms, but also to earlier lifecycle stages.
+
+Some failures begin with \textbf{intent ambiguity}: the generated artifact is weak because the source description was underspecified. Some begin with \textbf{representation weakness}: important semantics were never stabilized before code generation. Others begin with \textbf{over-flexible generation}: too much authority remained with the model when stronger control was needed. Still others are purely \textbf{platform-specific} or \textbf{environment-specific}: the artifact is structurally plausible but violates target contracts or runtime assumptions. Finally, some are \textbf{sustainability-relevant design failures}: the workflow is executable but reveals inefficient topology, unnecessary data movement, or avoidable operational overhead.
+
+For analytical purposes, these failure sources can be grouped as:
+\begin{itemize}
+  \item \textbf{intent-linked failures,} where underspecified source artifacts weaken later stages;
+  \item \textbf{representation-linked failures,} where key semantics were not stabilized before generation;
+  \item \textbf{generation-linked failures,} where the emitted artifact does not preserve target-admissible structure;
+  \item \textbf{platform- or environment-linked failures,} where the artifact is locally plausible but operationally inadmissible;
+  \item \textbf{sustainability-linked failures,} where the artifact executes but reveals avoidable operational inefficiency.
+\end{itemize}
+
+This feedback loop connects the executability framework back to the earlier lifecycle. The framework does not merely reject artifacts. It provides evidence about where redesign should occur: in the source description, the representation layer, the generation route, the target mapping, or the execution pattern itself.
+
+\section{Chapter Summary}
+\label{sec:executability-framework-summary}
+
+This chapter has presented executability as a staged, target-aware system property rather than a single binary event. The executability framework begins with artifact intake and classification, distinguishes declarative and non-declarative validity paths, applies representation-aware, static, loadability, and platform-compliance evaluators, enforces explicit gates, performs controlled execution where admissible, and records runtime and sustainability signals in a unified evaluation record.
+
+The chapter's main contribution is therefore architectural and formal. It defines the evaluator family
+\[
+\{\kappa,\mathcal{R},\Sigma,\mathcal{I}_{\tau},\Delta_{\tau},\Pi_{\tau},\Gamma_{\tau},\Omega_{\tau},\mathcal{U}_{\tau}\},
+\]
+their roles, their outputs, and the gating logic that connects them. The next chapter turns to these constructs directly and reports the validation outcomes, failure categories, execution observations, and sustainability findings produced when the framework is applied across the evaluated workflows and targets.

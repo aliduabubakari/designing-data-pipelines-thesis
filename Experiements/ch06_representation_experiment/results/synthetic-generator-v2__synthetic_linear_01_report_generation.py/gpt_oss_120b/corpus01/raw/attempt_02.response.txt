@@ -1,0 +1,294 @@
+{
+  "pipespec_version": "1.0",
+  "metadata": {
+    "analysis_timestamp": "2024-11-04T12:00:00Z",
+    "source_file": "canonical_intent.md",
+    "llm_provider": "deepinfra",
+    "llm_model": "openai/gpt-oss-120b"
+  },
+  "pipeline_summary": {
+    "name": "daily_sales_report",
+    "description": "Query daily sales from PostgreSQL, transform results into CSV, generate a PDF chart, and email both artifacts to management.",
+    "flow_patterns": [
+      "sequential"
+    ],
+    "task_executors": [
+      "sql",
+      "python",
+      "email"
+    ],
+    "complexity": "medium"
+  },
+  "components": [
+    {
+      "id": "query_sales_data",
+      "name": "Query Sales Data",
+      "category": "Extractor",
+      "executor_type": "sql",
+      "io_spec": [
+        {
+          "name": "sales",
+          "direction": "input",
+          "kind": "table",
+          "format": "sql",
+          "connection_id": "postgres_default"
+        },
+        {
+          "name": "daily_sales_query_results",
+          "direction": "output",
+          "kind": "table",
+          "format": "records",
+          "connection_id": null
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success"
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      }
+    },
+    {
+      "id": "transform_to_csv",
+      "name": "Transform to CSV",
+      "category": "Transformer",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "daily_sales_query_results",
+          "direction": "input",
+          "kind": "table",
+          "format": "records",
+          "connection_id": null
+        },
+        {
+          "name": "sales_report_csv",
+          "direction": "output",
+          "kind": "file",
+          "format": "csv",
+          "path_pattern": "/tmp/sales_report.csv",
+          "connection_id": null
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success"
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      }
+    },
+    {
+      "id": "generate_pdf_chart",
+      "name": "Generate PDF Chart",
+      "category": "Transformer",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "sales_report_csv",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv",
+          "path_pattern": "/tmp/sales_report.csv",
+          "connection_id": null
+        },
+        {
+          "name": "sales_chart_pdf",
+          "direction": "output",
+          "kind": "file",
+          "format": "pdf",
+          "path_pattern": "/tmp/sales_chart.pdf",
+          "connection_id": null
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success"
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      }
+    },
+    {
+      "id": "email_sales_report",
+      "name": "Email Sales Report",
+      "category": "Notifier",
+      "executor_type": "email",
+      "io_spec": [
+        {
+          "name": "sales_report_csv",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv",
+          "path_pattern": "/tmp/sales_report.csv",
+          "connection_id": null
+        },
+        {
+          "name": "sales_chart_pdf",
+          "direction": "input",
+          "kind": "file",
+          "format": "pdf",
+          "path_pattern": "/tmp/sales_chart.pdf",
+          "connection_id": null
+        },
+        {
+          "name": "management_email_sent",
+          "direction": "output",
+          "kind": "object",
+          "format": "notification",
+          "connection_id": "email_service"
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success"
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      }
+    }
+  ],
+  "flow_structure": {
+    "pattern": "sequential",
+    "entry_points": [
+      "query_sales_data"
+    ],
+    "nodes": {
+      "query_sales_data": {
+        "kind": "Task",
+        "component_type_id": "query_sales_data",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": [
+          "transform_to_csv"
+        ]
+      },
+      "transform_to_csv": {
+        "kind": "Task",
+        "component_type_id": "transform_to_csv",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": [
+          "generate_pdf_chart"
+        ]
+      },
+      "generate_pdf_chart": {
+        "kind": "Task",
+        "component_type_id": "generate_pdf_chart",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": [
+          "email_sales_report"
+        ]
+      },
+      "email_sales_report": {
+        "kind": "Task",
+        "component_type_id": "email_sales_report",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": []
+      }
+    },
+    "edges": [
+      {
+        "from": "query_sales_data",
+        "to": "transform_to_csv",
+        "edge_type": "success"
+      },
+      {
+        "from": "transform_to_csv",
+        "to": "generate_pdf_chart",
+        "edge_type": "success"
+      },
+      {
+        "from": "generate_pdf_chart",
+        "to": "email_sales_report",
+        "edge_type": "success"
+      }
+    ]
+  },
+  "parameters": {
+    "pipeline": {
+      "pipeline_id": "daily_sales_report",
+      "name": "daily_sales_report",
+      "description": "Linear reporting pipeline generating daily sales CSV, PDF chart, and emailing to management.",
+      "purpose": "Generate and deliver daily sales report.",
+      "execution_model": "batch",
+      "topology_pattern": "linear",
+      "business_domain": "sales"
+    },
+    "schedule": {
+      "type": "cron",
+      "expression": "@daily",
+      "start_date": "2024-01-01",
+      "catchup": false
+    },
+    "execution": {
+      "default_retries": 2,
+      "retry_delay_seconds": 300
+    },
+    "components": {},
+    "environment": {}
+  },
+  "integrations": {
+    "connections": [
+      {
+        "id": "postgres_default",
+        "name": "PostgreSQL Default",
+        "type": "database",
+        "config": {
+          "host": "postgres.example.com",
+          "port": 5432,
+          "database": "sales_db",
+          "schema": "public"
+        },
+        "authentication": {
+          "type": "username_password",
+          "username": "user",
+          "password": "****"
+        },
+        "used_by_components": [
+          "query_sales_data"
+        ],
+        "direction": "input"
+      },
+      {
+        "id": "email_service",
+        "name": "Email Delivery Service",
+        "type": "smtp",
+        "config": {
+          "smtp_server": "smtp.example.com",
+          "port": 587,
+          "use_tls": true
+        },
+        "authentication": {
+          "type": "username_password",
+          "username": "email_user",
+          "password": "****"
+        },
+        "used_by_components": [
+          "email_sales_report"
+        ],
+        "direction": "output"
+      }
+    ],
+    "data_lineage": {
+      "sources": [],
+      "sinks": [],
+      "intermediate_datasets": []
+    }
+  }
+}

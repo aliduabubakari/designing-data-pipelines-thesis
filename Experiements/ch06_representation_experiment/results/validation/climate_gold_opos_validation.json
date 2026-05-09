@@ -1,0 +1,21 @@
+{
+  "summary": {
+    "valid": false,
+    "error_count": 2,
+    "warning_count": 0,
+    "schema_version": "1.0"
+  },
+  "errors": [
+    {
+      "code": "SCHEMA_VALIDATION",
+      "message": "'other' is not one of ['api', 'database', 'filesystem', 'object_store', 'message_queue', 'smtp', 'custom']",
+      "path": "$['integrations'][5]['type']"
+    },
+    {
+      "code": "SEM009",
+      "message": "schedule enabled requires cron",
+      "path": "$.schedule"
+    }
+  ],
+  "warnings": []
+}

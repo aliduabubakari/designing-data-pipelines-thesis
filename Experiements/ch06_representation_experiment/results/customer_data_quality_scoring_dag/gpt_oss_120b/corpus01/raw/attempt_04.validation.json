@@ -1,0 +1,8 @@
+{
+  "ok": false,
+  "errors": [
+    "/parameters/execution/default_retry_attempts: 1 is not of type 'object'",
+    "/parameters/execution/default_retry_delay_seconds: 300 is not of type 'object'"
+  ],
+  "warnings": []
+}

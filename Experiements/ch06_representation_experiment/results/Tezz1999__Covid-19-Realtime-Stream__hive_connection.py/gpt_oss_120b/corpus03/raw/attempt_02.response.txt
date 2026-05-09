@@ -1,0 +1,122 @@
+{
+  "pipespec_version": "1.0",
+  "metadata": {
+    "analysis_timestamp": "2024-10-01T12:00:00Z",
+    "source_file": "canonical_intent.md",
+    "llm_provider": "openai",
+    "llm_model": "gpt-4"
+  },
+  "pipeline_summary": {
+    "name": "hive_script",
+    "description": "Execute Hive database operations including database creation, table creation, and data insertion",
+    "flow_patterns": [
+      "sequential"
+    ],
+    "task_executors": [
+      "bash",
+      "sql"
+    ],
+    "complexity": "low"
+  },
+  "components": [
+    {
+      "id": "run_after_loop",
+      "name": "Run After Loop",
+      "category": "Custom",
+      "executor_type": "bash",
+      "io_spec": [
+        {
+          "name": "whoami_output.txt",
+          "direction": "output",
+          "kind": "file",
+          "format": "text"
+        }
+      ]
+    },
+    {
+      "id": "hive_script_task",
+      "name": "Hive Script Task",
+      "category": "Loader",
+      "executor_type": "sql",
+      "io_spec": [
+        {
+          "name": "mydb.test_af",
+          "direction": "output",
+          "kind": "table",
+          "format": "hive"
+        }
+      ]
+    }
+  ],
+  "flow_structure": {
+    "pattern": "sequential",
+    "entry_points": [
+      "run_after_loop"
+    ],
+    "nodes": {
+      "run_after_loop": {
+        "kind": "Task",
+        "component_type_id": "run_after_loop",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": [
+          "hive_script_task"
+        ]
+      },
+      "hive_script_task": {
+        "kind": "Task",
+        "component_type_id": "hive_script_task",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": []
+      }
+    },
+    "edges": [
+      {
+        "from": "run_after_loop",
+        "to": "hive_script_task",
+        "edge_type": "success"
+      }
+    ]
+  },
+  "parameters": {
+    "pipeline": {},
+    "schedule": {
+      "type": "cron",
+      "expression": "00 1 * * *"
+    },
+    "execution": {
+      "model": "batch"
+    },
+    "components": {},
+    "environment": {}
+  },
+  "integrations": {
+    "connections": [
+      {
+        "id": "hive_conn",
+        "name": "Hive Local",
+        "type": "database",
+        "config": {
+          "host": "localhost",
+          "port": 10000,
+          "database": "hive_local"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "hive_script_task"
+        ],
+        "direction": "output"
+      }
+    ],
+    "data_lineage": {
+      "sources": [],
+      "sinks": [],
+      "intermediate_datasets": []
+    }
+  }
+}

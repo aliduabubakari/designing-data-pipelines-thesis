@@ -1,0 +1,346 @@
+{
+  "pipespec_version": "1.0",
+  "metadata": {
+    "analysis_timestamp": "2024-11-13T00:00:00Z",
+    "source_file": "canonical_intent.md",
+    "llm_provider": "openai",
+    "llm_model": "gpt-4o"
+  },
+  "pipeline_summary": {
+    "name": "data_quality_gate",
+    "description": "Ingest a customer CSV batch, assess quality, route the batch either to production loading or quarantine, alert data stewards on the quarantine path, and converge at cleanup.",
+    "flow_patterns": [
+      "dag"
+    ],
+    "task_executors": [
+      "python",
+      "email"
+    ],
+    "complexity": "medium"
+  },
+  "components": [
+    {
+      "id": "ingest_csv",
+      "name": "Ingest CSV",
+      "category": "Extractor",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "raw_csv",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv",
+          "connection_id": "fs_raw"
+        },
+        {
+          "name": "ingest_data",
+          "direction": "output",
+          "kind": "object",
+          "format": "json",
+          "connection_id": null
+        }
+      ]
+    },
+    {
+      "id": "quality_check",
+      "name": "Quality Check",
+      "category": "QualityCheck",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "ingest_data",
+          "direction": "input",
+          "kind": "object",
+          "format": "json",
+          "connection_id": null
+        },
+        {
+          "name": "quality_decision",
+          "direction": "output",
+          "kind": "object",
+          "format": "json",
+          "connection_id": null
+        }
+      ]
+    },
+    {
+      "id": "production_load",
+      "name": "Production Load",
+      "category": "Loader",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "ingest_data",
+          "direction": "input",
+          "kind": "object",
+          "format": "json",
+          "connection_id": null
+        },
+        {
+          "name": "production_load_status",
+          "direction": "output",
+          "kind": "object",
+          "format": "json",
+          "connection_id": null
+        }
+      ]
+    },
+    {
+      "id": "quarantine_and_alert",
+      "name": "Quarantine and Alert",
+      "category": "Transformer",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "ingest_data",
+          "direction": "input",
+          "kind": "object",
+          "format": "json",
+          "connection_id": null
+        },
+        {
+          "name": "quarantine_status",
+          "direction": "output",
+          "kind": "object",
+          "format": "json",
+          "connection_id": null
+        }
+      ]
+    },
+    {
+      "id": "send_alert_email",
+      "name": "Send Alert Email",
+      "category": "Notifier",
+      "executor_type": "email",
+      "io_spec": [
+        {
+          "name": "quarantine_status",
+          "direction": "input",
+          "kind": "object",
+          "format": "json",
+          "connection_id": null
+        },
+        {
+          "name": "quality_alert_confirmation",
+          "direction": "output",
+          "kind": "object",
+          "format": "json",
+          "connection_id": "email_smtp"
+        }
+      ]
+    },
+    {
+      "id": "cleanup",
+      "name": "Cleanup",
+      "category": "Custom",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "production_load_status",
+          "direction": "input",
+          "kind": "object",
+          "format": "json",
+          "connection_id": null
+        },
+        {
+          "name": "quality_alert_confirmation",
+          "direction": "input",
+          "kind": "object",
+          "format": "json",
+          "connection_id": null
+        },
+        {
+          "name": "cleanup_status",
+          "direction": "output",
+          "kind": "object",
+          "format": "json",
+          "connection_id": null
+        }
+      ]
+    }
+  ],
+  "flow_structure": {
+    "pattern": "dag",
+    "entry_points": [
+      "ingest_csv"
+    ],
+    "nodes": {
+      "ingest_csv": {
+        "kind": "Task",
+        "component_type_id": "ingest_csv",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": [
+          "quality_check"
+        ]
+      },
+      "quality_check": {
+        "kind": "Task",
+        "component_type_id": "quality_check",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": [
+          "production_load",
+          "quarantine_and_alert"
+        ]
+      },
+      "production_load": {
+        "kind": "Task",
+        "component_type_id": "production_load",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": [
+          "cleanup"
+        ]
+      },
+      "quarantine_and_alert": {
+        "kind": "Task",
+        "component_type_id": "quarantine_and_alert",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": [
+          "send_alert_email"
+        ]
+      },
+      "send_alert_email": {
+        "kind": "Task",
+        "component_type_id": "send_alert_email",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": [
+          "cleanup"
+        ]
+      },
+      "cleanup": {
+        "kind": "Task",
+        "component_type_id": "cleanup",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": []
+      }
+    },
+    "edges": [
+      {
+        "from": "ingest_csv",
+        "to": "quality_check",
+        "edge_type": "success"
+      },
+      {
+        "from": "quality_check",
+        "to": "production_load",
+        "edge_type": "success"
+      },
+      {
+        "from": "quality_check",
+        "to": "quarantine_and_alert",
+        "edge_type": "success"
+      },
+      {
+        "from": "quarantine_and_alert",
+        "to": "send_alert_email",
+        "edge_type": "success"
+      },
+      {
+        "from": "production_load",
+        "to": "cleanup",
+        "edge_type": "success"
+      },
+      {
+        "from": "send_alert_email",
+        "to": "cleanup",
+        "edge_type": "success"
+      }
+    ]
+  },
+  "parameters": {
+    "pipeline": {
+      "id": {
+        "value": "synthetic-generator-v2__synthetic_branch_merge_00_data_quality_gate.py"
+      },
+      "name": {
+        "value": "data_quality_gate"
+      }
+    },
+    "schedule": {
+      "type": {
+        "value": "cron"
+      },
+      "expression": {
+        "value": "@daily"
+      },
+      "start_date": {
+        "value": "2024-01-01"
+      },
+      "catchup": {
+        "value": false
+      }
+    },
+    "execution": {
+      "model": {
+        "type": {
+          "value": "batch"
+        }
+      },
+      "default_retry_policy": {
+        "type": {
+          "value": "retries"
+        },
+        "description": {
+          "value": "Default retry policy applied to all tasks"
+        },
+        "required": {
+          "value": true
+        }
+      }
+    },
+    "components": {},
+    "environment": {}
+  },
+  "integrations": {
+    "connections": [
+      {
+        "id": "fs_raw",
+        "name": "Raw Filesystem",
+        "type": "filesystem",
+        "config": {
+          "base_path": "/data/raw"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "ingest_csv"
+        ],
+        "direction": "input"
+      },
+      {
+        "id": "email_smtp",
+        "name": "Data Steward Email Service",
+        "type": "smtp",
+        "config": {
+          "smtp_server": "smtp.example.com",
+          "port": 587,
+          "use_tls": true
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "send_alert_email"
+        ],
+        "direction": "output"
+      }
+    ],
+    "data_lineage": {
+      "sources": [],
+      "sinks": [],
+      "intermediate_datasets": []
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "artifact_type": "stub_ir",
+  "content": {
+    "component_count": 1,
+    "pipeline_id": "mahidl_aqi_pipeline_v2_alert_1",
+    "runtime_style": "imperative",
+    "target": "dagster"
+  },
+  "status": "ok",
+  "target": "dagster"
+}

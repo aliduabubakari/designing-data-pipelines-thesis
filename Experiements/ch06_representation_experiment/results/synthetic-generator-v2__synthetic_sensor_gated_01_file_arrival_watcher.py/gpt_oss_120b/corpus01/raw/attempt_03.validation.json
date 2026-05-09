@@ -1,0 +1,12 @@
+{
+  "ok": false,
+  "errors": [
+    "/components/2/io_spec/1/name: 'public.transactions' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/parameters/execution/model: 'batch' is not of type 'object'",
+    "/parameters/schedule/catchup: False is not of type 'object'",
+    "/parameters/schedule/expression: '@daily' is not of type 'object'",
+    "/parameters/schedule/start_date: '2024-01-01' is not of type 'object'",
+    "/parameters/schedule/type: 'cron' is not of type 'object'"
+  ],
+  "warnings": []
+}

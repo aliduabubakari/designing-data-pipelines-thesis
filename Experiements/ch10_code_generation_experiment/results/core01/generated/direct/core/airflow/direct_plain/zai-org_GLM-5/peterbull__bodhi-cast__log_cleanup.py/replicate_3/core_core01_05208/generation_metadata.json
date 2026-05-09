@@ -1,0 +1,30 @@
+{
+  "run_type": "non_reasoning",
+  "timestamp": "2026-05-06T21:44:33.212991",
+  "input_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/peterbull__bodhi-cast__log_cleanup.py.md",
+  "pipeline_id": "canonical_intents",
+  "class_id": "peterbull",
+  "class_name": "_bodhi-cast__log_cleanup.py",
+  "variant_stem": "peterbull__bodhi-cast__log_cleanup.py",
+  "orchestrator": "airflow",
+  "model_info": {
+    "provider": "deepinfra",
+    "model_key": "selected",
+    "model_name": "zai-org/GLM-5",
+    "input_price_per_mtok": null,
+    "output_price_per_mtok": null,
+    "cached_input_price_per_mtok": null
+  },
+  "token_usage": {
+    "input_tokens": 697,
+    "output_tokens": 7662,
+    "token_count_source": "provider_usage",
+    "token_count_quality": "exact",
+    "token_count_method": "response.usage.prompt_tokens_completion_tokens"
+  },
+  "prompt_sha256": "39ab0a739cd8f8d9a806b1ac8715e2690af11f29caac0507a6fb069c4328571d",
+  "prompt_chars": 1328,
+  "docker_based_detected": false,
+  "resolved_output_dir": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/airflow/direct_plain/zai-org_GLM-5/peterbull__bodhi-cast__log_cleanup.py/replicate_3/core_core01_05208",
+  "resolved_output_filename": "artifact.py"
+}

@@ -1,0 +1,30 @@
+source_type,business_domain,count,group_total,pct_within_group
+Original,Bioinformatics/Clinical Genomics,1,15,6.7
+Original,Data Platform Maintenance,1,15,6.7
+Original,Data Warehouse,1,15,6.7
+Original,E Commerce,1,15,6.7
+Original,Environmental Monitoring,2,15,13.3
+Original,Genomics,1,15,6.7
+Original,Government Data,1,15,6.7
+Original,Healthcare,1,15,6.7
+Original,Infrastructure Maintenance,1,15,6.7
+Original,Unspecified,5,15,33.3
+Synthetic,Climate,1,25,4.0
+Synthetic,Content Moderation,1,25,4.0
+Synthetic,Data Quality,2,25,8.0
+Synthetic,Data Science,1,25,4.0
+Synthetic,Database Maintenance,1,25,4.0
+Synthetic,Ecommerce,1,25,4.0
+Synthetic,Environmental Monitoring,1,25,4.0
+Synthetic,Finance,2,25,8.0
+Synthetic,Fraud Detection,1,25,4.0
+Synthetic,Healthcare,1,25,4.0
+Synthetic,Inventory,1,25,4.0
+Synthetic,Marketing,1,25,4.0
+Synthetic,Procurement,1,25,4.0
+Synthetic,Retail,1,25,4.0
+Synthetic,Sales,2,25,8.0
+Synthetic,Supply Chain,1,25,4.0
+Synthetic,Text Processing,1,25,4.0
+Synthetic,Unspecified,4,25,16.0
+Synthetic,Urban Planning,1,25,4.0

@@ -1,0 +1,8 @@
+
+Generation completed (Non-reasoning).
+Pipeline:      canonical_intents
+Variant:       medical_facility_accessibility_pipeline
+Orchestrator:  airflow
+Tokens used:   2417
+Code file:     /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/airflow/direct_plain/deepseek-ai_DeepSeek-V3.1/medical_facility_accessibility_pipeline/replicate_2/core_core01_04226/artifact.py
+Metadata file: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/airflow/direct_plain/deepseek-ai_DeepSeek-V3.1/medical_facility_accessibility_pipeline/replicate_2/core_core01_04226/generation_metadata.json

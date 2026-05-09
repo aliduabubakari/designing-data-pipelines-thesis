@@ -1,0 +1,48 @@
+{
+  "evaluation_type": "import_smoke_test",
+  "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/airflow/direct_plain/deepseek-ai_DeepSeek-V4-Flash/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00009/artifact.py",
+  "orchestrator": "airflow",
+  "timestamp": "2026-04-30T22:06:05.132029",
+  "ok": false,
+  "stages": {
+    "compile_ok": true,
+    "import_exec_ok": false
+  },
+  "metadata": {
+    "python": "/Users/abubakarialidu/spec-matters/.venv-airflow-eval/bin/python",
+    "python_version": "3.10.13",
+    "smoke_env_flag": "PIPELINE_SMOKE_TEST=1",
+    "carbon_tracking_requested": false,
+    "carbon_scale_factor": 1.0
+  },
+  "error": {
+    "stage": "import_exec",
+    "error_type": "ModuleNotFoundError",
+    "missing_module": "airflow.providers.redis",
+    "message": "No module named 'airflow.providers.redis'",
+    "traceback": "Traceback (most recent call last):\n  File \"/Users/abubakarialidu/orcheval/src/orcheval/import_smoke_test_cli.py\", line 169, in main\n    spec.loader.exec_module(module)\n  File \"<frozen importlib._bootstrap_external>\", line 883, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/airflow/direct_plain/deepseek-ai_DeepSeek-V4-Flash/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00009/artifact.py\", line 22, in <module>\n    from airflow.providers.redis.hooks.redis import RedisHook\nModuleNotFoundError: No module named 'airflow.providers.redis'\n"
+  },
+  "_subprocess": {
+    "cmd": [
+      "/Users/abubakarialidu/spec-matters/.venv-airflow-eval/bin/python",
+      "-m",
+      "orcheval.import_smoke_test_cli",
+      "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/airflow/direct_plain/deepseek-ai_DeepSeek-V4-Flash/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00009/artifact.py",
+      "--orchestrator",
+      "airflow",
+      "--out",
+      "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/airflow/direct_plain/deepseek-ai_DeepSeek-V4-Flash/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00009/orcheval_reports/artifact.py.smoke_airflow.json",
+      "--carbon-measure-power-secs",
+      "1",
+      "--carbon-scale-factor",
+      "1.0"
+    ],
+    "module_name": "orcheval.import_smoke_test_cli",
+    "script_path": null,
+    "cwd": "/Users/abubakarialidu/orcheval",
+    "returncode": 0,
+    "timed_out": false,
+    "stdout_tail": "",
+    "stderr_tail": ""
+  }
+}

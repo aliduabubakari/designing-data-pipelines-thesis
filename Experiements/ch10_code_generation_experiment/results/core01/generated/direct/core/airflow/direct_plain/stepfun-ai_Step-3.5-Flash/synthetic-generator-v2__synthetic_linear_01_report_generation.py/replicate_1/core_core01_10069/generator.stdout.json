@@ -1,0 +1,8 @@
+
+Generation completed (Non-reasoning).
+Pipeline:      canonical_intents
+Variant:       synthetic-generator-v2__synthetic_linear_01_report_generation.py
+Orchestrator:  airflow
+Tokens used:   17542
+Code file:     /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/airflow/direct_plain/stepfun-ai_Step-3.5-Flash/synthetic-generator-v2__synthetic_linear_01_report_generation.py/replicate_1/core_core01_10069/artifact.py
+Metadata file: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/airflow/direct_plain/stepfun-ai_Step-3.5-Flash/synthetic-generator-v2__synthetic_linear_01_report_generation.py/replicate_1/core_core01_10069/generation_metadata.json

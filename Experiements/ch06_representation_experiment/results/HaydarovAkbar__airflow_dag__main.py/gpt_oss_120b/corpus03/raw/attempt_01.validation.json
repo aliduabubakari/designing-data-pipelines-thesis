@@ -1,0 +1,8 @@
+{
+  "ok": false,
+  "normalized_for_validation": true,
+  "errors": [
+    "/pipeline_summary/complexity: 'unknown' is not one of ['low', 'medium', 'high']"
+  ],
+  "warnings": []
+}

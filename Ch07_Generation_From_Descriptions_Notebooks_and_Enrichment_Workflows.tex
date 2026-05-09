@@ -1,0 +1,327 @@
+\chapter{Generation: From Descriptions, Notebooks, and Enrichment Workflows to Executable Pipelines}
+\label{ch:generation}
+
+\section{Generation as a Design Problem}
+
+Chapter~\ref{ch:representation} established that pipeline meaning should be made explicit before executable artifacts are trusted. Chapter~\ref{ch:generation} builds on that result by explaining how the generation layer of the thesis is designed. Building on the lifecycle architecture of Chapter~3, the bounded-LLM methodology of Chapter~5, and the representation layer of Chapter~\ref{ch:representation}, it shows how textual descriptions, validated canonical representations, and notebook-based enrichment workflows can each be transformed into executable pipeline artifacts through different but related routes.
+
+The focus of this chapter is therefore not a second benchmark study. Its main job is to explain how controlled generation is organized once pipeline meaning is available in stronger or weaker forms. The central question is no longer whether the intended workflow can be represented, but how represented or partially represented meaning can be lowered into executable artifacts without surrendering control over graph structure, stage semantics, or acceptance boundaries.
+
+The core claim is that complete pipeline generation is not one monolithic act. Different source artifacts create different reconstruction burdens, different opportunities for deterministic control, and different risks of semantic drift. For this reason, the thesis does not rely on one universal prompt-to-code procedure. Instead, it uses three complementary routes:
+
+\begin{enumerate}
+  \item \textbf{Generation from text descriptions}, where the source artifact is prose, a design brief, or a structured textual specification.
+  \item \textbf{Generation from canonical representation}, where the source artifact is already a validated orchestration object, especially \texttt{OPOS}.
+  \item \textbf{Generation from notebooks and enrichment workflows}, where the source artifact is a notebook or enrichment trace whose orchestration structure is only implicit.
+\end{enumerate}
+
+This chapter is therefore best read as a design-and-architecture chapter. Its purpose is to explain route selection, control boundaries, reconstruction logic, and representative worked illustrations. It prepares the transition to Chapter~\ref{ch:orchestrators}, where the target orchestrators themselves are discussed in detail.
+
+\section{Architectural Requirements for Controlled Generation}
+\label{sec:generation-requirements}
+
+Once pipeline generation is treated as controlled transformation rather than unconstrained code synthesis, a small set of architectural requirements follows naturally.
+
+\textbf{Preservation of validated meaning} is the first requirement. The generation layer should preserve workflow structure that has already been stabilized upstream, rather than rediscovering it at the final rendering step. This is especially important after Chapter~\ref{ch:representation}, where task identities, dependencies, interfaces, and integrations have already been made explicit.
+
+\textbf{Bounded inference} is the second requirement. Some routes, especially text-initiated and generic notebook-initiated ones, necessarily require inference. Even there, the authority of the generator should be constrained. As source structure becomes stronger, generation should become progressively less inferential and more compiler-like.
+
+\textbf{Separation of interpretation from rendering} is the third requirement. Recovering workflow meaning from text or notebooks is a different problem from rendering target-specific code or YAML. Treating them as one step makes failures difficult to localize and weakens verification.
+
+\textbf{Verification before acceptance} is the fourth requirement. Generated artifacts should not be trusted because they look plausible. They should pass explicit validation or verification boundaries appropriate to the route. In the strongest route, this means checking artifacts generated from canonical representation before they are accepted as executable outputs.
+
+\textbf{Portability through stable intermediate control layers} is the fifth requirement. Multi-target generation is only manageable when workflow meaning is not entangled with one orchestrator's syntax too early. This is why the thesis gives such a central role to \texttt{PipeSpec} and \texttt{OPOS}: they separate meaning recovery from target realization.
+
+\textbf{Route selection by source-artifact strength} is the final requirement. The architecture should start from the strongest artifact already available. Text requires more reconstruction than validated canonical representation. Notebook traces sit between those two extremes: they already encode operations, but not yet explicit orchestration structure.
+
+\section{Multi-Route Generation Architecture}
+\label{sec:generation-overall-architecture}
+
+At the chapter level, the generation layer is best understood as a three-route architecture converging on executable workflow artifacts. Text, validated canonical representations, and notebook-driven enrichment workflows enter through different routes, but all terminate in orchestrator-specific artifacts such as Airflow DAGs, Prefect flows, Dagster definitions, or Kestra workflows.
+
+\begin{figure}[htbp]
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[
+    font=\small,
+    node distance=0.9cm and 0.9cm,
+    source/.style={draw, rounded corners, align=center, fill=orange!14, minimum width=3.2cm, minimum height=0.85cm},
+    rep/.style={draw, rounded corners, align=center, fill=blue!8, minimum width=3.0cm, minimum height=0.85cm},
+    stage/.style={draw, rounded corners, align=center, fill=green!10, minimum width=2.8cm, minimum height=0.85cm},
+    outnode/.style={draw, rounded corners, align=center, fill=yellow!16, minimum width=3.1cm, minimum height=0.85cm},
+    arrow/.style={-{Latex[length=2.2mm]}, thick}
+  ]
+    \node[source] (text) {Text description\\or design brief};
+    \node[rep, right=of text] (intent) {Structured intent\\and design meaning};
+    \node[rep, right=of intent] (pipespec) {PipeSpec};
+    \node[rep, right=of pipespec] (opos1) {OPOS};
+    \node[outnode, right=of opos1] (textout) {Executable\\workflow artifact};
+
+    \node[rep, below=1.0cm of text] (opos2) {Validated OPOS};
+    \node[stage, right=of opos2] (tir) {Target-aware\\lowering};
+    \node[stage, right=of tir] (render) {Target\\rendering};
+    \node[stage, right=of render] (verify) {Artifact\\verification};
+    \node[outnode, right=of verify] (stagedout) {Executable\\workflow artifact};
+
+    \node[source, below=1.0cm of opos2] (nb) {Notebook\\or enrichment trace};
+    \node[stage, right=of nb] (trace) {Stage\\interpretation};
+    \node[stage, right=of trace] (recover) {Pipeline\\abstraction};
+    \node[outnode, right=1.8cm of recover] (nbout) {DAG / workflow\\artifact};
+
+    \draw[arrow] (text) -- (intent);
+    \draw[arrow] (intent) -- (pipespec);
+    \draw[arrow] (pipespec) -- (opos1);
+    \draw[arrow] (opos1) -- (textout);
+
+    \draw[arrow] (opos2) -- (tir);
+    \draw[arrow] (tir) -- (render);
+    \draw[arrow] (render) -- (verify);
+    \draw[arrow] (verify) -- (stagedout);
+
+    \draw[arrow] (nb) -- (trace);
+    \draw[arrow] (trace) -- (recover);
+    \draw[arrow] (recover) -- (nbout);
+  \end{tikzpicture}}
+  \caption{Three generation routes supported by the thesis architecture.}
+  \label{fig:generation-routes}
+\end{figure}
+
+Although the three routes differ, they share a common architectural pattern. Each begins with a source artifact, applies some form of interpretation or recovery, preserves meaning through a control layer, lowers that meaning into a target-specific form, and then enforces an acceptance boundary before the artifact is treated as trustworthy. What changes across routes is not the existence of those responsibilities, but where the uncertainty lies.
+
+In the text route, the main uncertainty lies near the beginning: the system must reconstruct tasks, dependencies, interfaces, and execution assumptions from underspecified prose. In the canonical-representation route, the uncertainty moves later: workflow meaning is already fixed, so the main problem is target-aware lowering and rendering. In the notebook route, the uncertainty lies in the middle: the notebook contains meaningful operations, but the orchestration structure must first be recovered from a procedural artifact.
+
+This architecture also explains how Chapter~\ref{ch:generation} connects to the lifecycle view introduced earlier. The representation layer does not end the design process; it stabilizes meaning so later stages can lower that meaning into executable artifacts under tighter control. As a result, generation becomes progressively more deterministic as the source artifact becomes more explicit.
+
+\section{Route A: From Text to Structured Workflow Generation}
+\label{sec:generation-text-to-pipeline}
+
+The first route begins from text. This route remains necessary because many pipelines begin life as prose: design notes, tickets, requirement statements, architecture briefs, or compact textual descriptions. In that setting, the hardest problem is not code emission itself, but structure recovery. The system must infer task boundaries, dependency edges, input and output behavior, integration use, scheduling expectations, and execution assumptions from a source that is usually incomplete and unevenly detailed.
+
+Two variants of this route are worth distinguishing. The first is \textbf{direct text-to-code generation}. Here a model receives the textual description and emits orchestrator-native code immediately. This route is attractive because it is simple and fast, and because it produces an artifact that can be inspected directly. It is also the least controlled route in the chapter. The workflow-code generation study discussed elsewhere in the thesis shows why: many failures do not appear as ordinary syntax errors, but as violations of framework-specific contracts, constructibility conditions, import-time assumptions, or pinned-version execution semantics. In other words, direct generation can look plausible while still failing exactly where workflow systems enforce correctness most sharply.
+
+The second variant is \textbf{representation-mediated generation from text}. Here text is first transformed into structured intent and then into formal pipeline representations before final code is emitted. Chapter~\ref{ch:representation} already established that \texttt{PipeSpec} and \texttt{OPOS} can stabilize this intermediate meaning. Chapter~\ref{ch:generation} treats the same layer as a generation control boundary. Instead of asking the final generator to infer workflow structure and target-specific syntax simultaneously, the architecture first reconstructs and validates workflow meaning, and only then lowers it into executable artifacts.
+
+This distinction is architectural rather than merely procedural. In the direct route, interpretation and rendering are collapsed together. In the mediated route, they are separated. That separation is valuable because it makes uncertainty visible and repairable. Structure can be reviewed before target syntax is emitted. Canonical meaning can be compared across targets. Errors can be localized either to meaning recovery or to target realization, instead of being hidden inside one opaque prompt-to-code step.
+
+Figure~\ref{fig:generation-direct-vs-staged} contrasts these two patterns.
+
+\begin{figure}[htbp]
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[
+    font=\small,
+    node distance=1.0cm and 0.9cm,
+    source/.style={draw, rounded corners, align=center, fill=orange!14, minimum width=3.0cm, minimum height=0.85cm},
+    process/.style={draw, rounded corners, align=center, fill=blue!8, minimum width=2.9cm, minimum height=0.85cm},
+    risk/.style={draw, rounded corners, align=center, fill=red!10, minimum width=2.8cm, minimum height=0.85cm},
+    safe/.style={draw, rounded corners, align=center, fill=green!10, minimum width=2.9cm, minimum height=0.85cm},
+    arrow/.style={-{Latex[length=2.2mm]}, thick}
+  ]
+    \node[source] (text) {Pipeline text\\description};
+    \node[process, right=1.4cm of text] (direct) {Direct model\\generation};
+    \node[risk, right=of direct] (risk1) {Contract drift\\or hidden mismatch};
+    \node[risk, right=of risk1] (risk2) {Import-time or\\constructibility failure};
+    \node[safe, right=of risk2] (code1) {Workflow code};
+
+    \node[source, below=1.35cm of text] (text2) {Pipeline text\\description};
+    \node[process, right=1.4cm of text2] (intent) {Structured intent};
+    \node[process, right=of intent] (rep) {PipeSpec / OPOS};
+    \node[safe, right=of rep] (checks) {Validation\\checkpoints};
+    \node[safe, right=of checks] (code2) {Workflow code};
+
+    \draw[arrow] (text) -- (direct);
+    \draw[arrow] (direct) -- (risk1);
+    \draw[arrow] (risk1) -- (risk2);
+    \draw[arrow] (risk2) -- (code1);
+
+    \draw[arrow] (text2) -- (intent);
+    \draw[arrow] (intent) -- (rep);
+    \draw[arrow] (rep) -- (checks);
+    \draw[arrow] (checks) -- (code2);
+  \end{tikzpicture}}
+  \caption{Direct text-to-code generation compared with representation-mediated generation.}
+  \label{fig:generation-direct-vs-staged}
+\end{figure}
+
+For the thesis, the direct route is therefore best treated as a drafting mechanism rather than as the preferred production path. It is useful for rapid exploration and for exposing what information a text description still leaves implicit. But once reliability, portability, and target-aware verification matter, the safer architectural choice is to interpose an explicit representation layer between textual intent and executable code.
+
+\section{Route B: From Canonical Representation to Target Artifact}
+\label{sec:generation-staged-process}
+
+The second route begins from a validated canonical orchestration representation, especially \texttt{OPOS}. This is the most deterministic path in the chapter and the one in which the benefits of Chapter~\ref{ch:representation} are most fully realized. By the time this route begins, the workflow graph, stage roles, dependencies, retry semantics, and interface commitments already exist in an accepted canonical form. The problem is therefore no longer to discover workflow meaning, but to lower that meaning into target-specific artifacts under explicit control.
+
+This route is best understood as controlled compilation rather than generic synthesis. The generation layer performs a sequence of target-aware transformations: canonical orchestration semantics are mapped into an internal target contract, normalized into an intermediate form that isolates target concerns, rendered into native code or YAML, and then checked before the result is accepted. The exact implementation can vary, but the architectural roles remain stable: target-aware mapping, intermediate normalization, rendering, and verification.
+
+That separation matters because it localizes uncertainty and change. Mapping rules can evolve independently of renderers. Renderers can target different orchestrators without reinterpreting workflow meaning from scratch. Verification can check the integrity of generated artifacts against explicit expectations rather than against raw prompts. In effect, multi-target generation becomes a lowering problem instead of a fresh prompting problem for every orchestrator.
+
+Bounded LLM use also becomes easier to enforce in this route. If any language model assistance is used at all, it can be restricted to narrow local tasks, while graph wiring, dependency structure, schedule triggers, and other orchestration semantics remain under deterministic system control. This route therefore operationalizes the bounded-LLM principle developed earlier in the thesis: models may assist, but they do not own the workflow semantics once those semantics have already been validated.
+
+Figure~\ref{fig:generation-opos-pipeline} visualizes this route.
+
+\begin{figure}[htbp]
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[
+    font=\small,
+    node distance=0.9cm and 0.9cm,
+    rep/.style={draw, rounded corners, align=center, fill=blue!8, minimum width=2.8cm, minimum height=0.9cm},
+    stage/.style={draw, rounded corners, align=center, fill=green!10, minimum width=2.7cm, minimum height=0.9cm},
+    outnode/.style={draw, rounded corners, align=center, fill=yellow!16, minimum width=2.4cm, minimum height=0.85cm},
+    arrow/.style={-{Latex[length=2.2mm]}, thick}
+  ]
+    \node[rep] (opos) {Validated\\OPOS};
+    \node[stage, right=of opos] (mapper) {Target-aware\\mapping};
+    \node[stage, right=of mapper] (tir) {Intermediate\\target form};
+    \node[stage, right=of tir] (renderer) {Target\\renderer};
+    \node[stage, right=of renderer] (verifier) {Artifact\\verifier};
+
+    \node[outnode, below=1.1cm of mapper] (airflow) {Airflow};
+    \node[outnode, right=of airflow] (prefect) {Prefect};
+    \node[outnode, right=of prefect] (dagster) {Dagster};
+    \node[outnode, right=of dagster] (kestra) {Kestra};
+
+    \draw[arrow] (opos) -- (mapper);
+    \draw[arrow] (mapper) -- (tir);
+    \draw[arrow] (tir) -- (renderer);
+    \draw[arrow] (renderer) -- (verifier);
+
+    \draw[arrow] (verifier.south) |- (airflow.north);
+    \draw[arrow] (verifier.south) |- (prefect.north);
+    \draw[arrow] (verifier.south) |- (dagster.north);
+    \draw[arrow] (verifier.south) |- (kestra.north);
+  \end{tikzpicture}}
+  \caption{Generation as a staged process from \texttt{OPOS} to target workflow artifacts.}
+  \label{fig:generation-opos-pipeline}
+\end{figure}
+
+This route is central to the thesis for four reasons. First, it is the cleanest operational continuation of Chapter~\ref{ch:representation}. Second, it preserves the value of validated intermediate meaning instead of discarding it at the final generation step. Third, it supports multi-target generation through explicit mapping and rendering rather than repeated target-specific prompting. Fourth, it creates a clear verification boundary before emitted artifacts are treated as trustworthy.
+
+\section{Route C: From Notebooks and Enrichment Workflows to Orchestration Artifacts}
+\label{sec:generation-semt-route}
+
+The third route addresses notebook-originating workflows. Here the source artifact is neither plain prose nor a fully explicit orchestration document. Instead, it is a computational notebook or notebook-like enrichment environment whose cells encode operations, state transitions, and data movement procedurally. The problem is therefore not simply to generate code from a textual specification, but to recover a latent pipeline from notebook execution structure.
+
+This notebook route itself has two operational modes. The first is a \textbf{generic notebook reconstruction mode}. In this case, the notebook may contain imports, transformations, intermediate tables, API calls, and export steps, but no fixed enrichment vocabulary. The system must identify stage boundaries, infer dependencies, classify cell groups by execution role, and recover the data handoff structure that a later orchestrator artifact will need. This is a reconstruction-heavy route because the notebook is rich in operational detail but poor in explicit orchestration structure.
+
+The second is a \textbf{SemT-aware reconstruction mode}. In this case, the notebook already uses a known semantic-enrichment vocabulary. Operations such as load, reconcile, extend, evaluate, and export act as a constrained stage language. The system therefore does not need to infer an arbitrary stage inventory from scratch. It can detect a narrower, domain-specific operation set and recover a workflow more deterministically. This makes the SemT-aware path a specialized but stronger case of notebook-to-pipeline generation.
+
+The contrast between these two notebook modes is important. In the generic mode, the generator behaves like a notebook reconstruction layer. It parses the notebook into cell units, groups cells into stage candidates, classifies those groups into functional roles, and converts the result into stage scripts and a workflow skeleton. In the SemT-aware mode, the reconstruction burden is lower because the operational vocabulary itself already carries semantic structure. The notebook is still not an orchestration document, but it is no longer semantically open-ended in the same way.
+
+This is why notebook-driven enrichment deserves its own route rather than being treated as a variant of plain text. The source artifact is richer than prose because it contains concrete operations, service interactions, and data movement. At the same time, it is less explicit than \texttt{OPOS} because state is carried in variables, cells can reflect exploratory branches, and dependencies are often procedural rather than declarative. The generator must therefore reconstruct a pipeline before it can render one.
+
+The SemT ecosystem provides the clearest illustration of the stronger notebook mode. The library is organized around capabilities for dataset handling, modification, reconciliation, extension, evaluation, and export. Even before an orchestrator is introduced, these operations are already pipeline-like: they imply stage boundaries, external dependencies, data handoff, and meaningful execution order. A notebook that uses this vocabulary therefore gives the generation layer a much stronger starting point than an arbitrary exploratory notebook.
+
+The sample notebook \texttt{sample\_notebook.ipynb} provides a useful illustration. A sequence such as load dataset $\rightarrow$ reconcile entities $\rightarrow$ extend attributes $\rightarrow$ save output can be reframed as a DAG with explicit stage boundaries, I/O handoff, and dependency ordering. The same logic applies to JoT-style enrichment pipelines, where custom SemT libraries are part of the notebook semantics rather than external annotation.
+
+Figure~\ref{fig:generation-semt-py-route} summarizes this process.
+
+\begin{figure}[htbp]
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[
+    font=\small,
+    node distance=0.9cm and 0.9cm,
+    source/.style={draw, rounded corners, align=center, fill=orange!14, minimum width=3.1cm, minimum height=0.9cm},
+    stage/.style={draw, rounded corners, align=center, fill=green!10, minimum width=2.8cm, minimum height=0.9cm},
+    op/.style={draw, rounded corners, align=center, fill=blue!8, minimum width=2.3cm, minimum height=0.8cm},
+    outnode/.style={draw, rounded corners, align=center, fill=yellow!16, minimum width=3.0cm, minimum height=0.9cm},
+    arrow/.style={-{Latex[length=2.2mm]}, thick}
+  ]
+    \node[source] (nb) {Notebook\\or enrichment session};
+    \node[stage, right=1.1cm of nb] (trace) {Operation trace};
+    \node[op, above right=0.55cm and 0.8cm of trace] (load) {load};
+    \node[op, right=0.8cm of trace] (reconcile) {reconcile};
+    \node[op, below right=0.55cm and 0.8cm of trace] (extend) {extend};
+    \node[stage, right=1.4cm of reconcile] (interpret) {Stage\\interpretation};
+    \node[outnode, right=of interpret] (dag) {Workflow artifact\\and stage scripts};
+
+    \draw[arrow] (nb) -- (trace);
+    \draw[arrow] (trace) -- (reconcile);
+    \draw[arrow] (trace) -- (load);
+    \draw[arrow] (trace) -- (extend);
+    \draw[arrow] (load.east) -- ++(0.4,0) |- (interpret.north);
+    \draw[arrow] (reconcile) -- (interpret);
+    \draw[arrow] (extend.east) -- ++(0.4,0) |- (interpret.south);
+    \draw[arrow] (interpret) -- (dag);
+  \end{tikzpicture}}
+  \caption{Notebook and enrichment-workflow generation route.}
+  \label{fig:generation-semt-py-route}
+\end{figure}
+
+This route is more specialized than the other two, but it is not peripheral. It demonstrates that complete pipeline generation does not always begin from design prose or from an explicit orchestration specification. In some domains, the workflow already exists as a meaningful operational trace inside a notebook. The contribution of the route is to recover that structure and make it executable under an orchestrator. The generic notebook mode carries more reconstruction uncertainty, while the SemT-aware mode benefits from a narrower and more stable operation vocabulary.
+
+\section{Cross-Route Design Principles}
+\label{sec:generation-cross-route-principles}
+
+The three routes differ in source artifact, reconstruction burden, and determinism, but they are governed by a common set of design principles.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Design trade-offs across the three generation routes.}
+  \label{tab:generation-route-comparison}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.18\textwidth}>{\raggedright\arraybackslash}p{0.16\textwidth}>{\raggedright\arraybackslash}p{0.16\textwidth}>{\raggedright\arraybackslash}p{0.16\textwidth}X}
+    \toprule
+    Design aspect & Text-to-workflow route & Canonical-representation route & Notebook / enrichment route & Architectural implication \\
+    \midrule
+    Typical source & textual description or structured brief & validated \texttt{OPOS} document & generic notebook or SemT-aware enrichment notebook & The source artifact determines how much structure must still be recovered. \\
+    Main uncertainty & missing workflow structure & target-specific realization details & implicit dependencies and hidden notebook state & Different routes fail for different reasons and should not be treated as one generator. \\
+    Level of determinism & low to medium & high & medium & Determinism rises as stronger structure is available upstream. \\
+    Control boundary & representation and validation checkpoints & target-aware lowering and artifact verification & notebook interpretation and generated-artifact checks & Acceptance should occur only after route-specific control stages are passed. \\
+    Portability potential & weak unless mediated by representation & strong at canonical layer & route-dependent; stronger for SemT-aware notebooks than generic notebooks & Portability depends on preserving meaning before target syntax is emitted. \\
+    Best fit & early-stage design capture & robust multi-target realization & notebook-driven or enrichment-driven workflows & The strongest available artifact should determine the route. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+The first principle is to \textbf{start from the strongest available artifact}. If validated canonical representation already exists, the architecture should not collapse back into text-level inference. If only text exists, structure recovery is unavoidable. If a notebook already encodes meaningful operations, the system should exploit that operational trace rather than ignore it.
+
+The second principle is to \textbf{preserve validated meaning rather than regenerate it}. Once workflow structure has been made explicit and validated, later stages should lower that meaning, not reinterpret it from scratch.
+
+The third principle is to \textbf{separate interpretation from rendering}. Recovering structure from text or notebooks is a different responsibility from emitting orchestrator-native code or YAML. Conflating these stages makes verification weaker and error localization harder.
+
+The fourth principle is to \textbf{reduce model authority as structure increases}. LLMs are most useful where ambiguity is high, such as early interpretation or generic notebook recovery. They should become progressively less central as canonical structure becomes stronger.
+
+The fifth principle is to \textbf{verify before acceptance}. A generated artifact should not be treated as valid simply because it resembles a workflow. Each route needs an explicit control boundary before acceptance.
+
+Taken together, these principles explain why the thesis treats generation as route selection rather than as one uniform prompt-to-code procedure.
+
+\section{Worked Illustrations}
+\label{sec:generation-worked-illustrations}
+
+The architecture is easier to understand when each route is attached to a compact illustration. These illustrations are not presented as benchmark results. Their purpose is to show how each route manages a different reconstruction burden.
+
+\subsection{Worked Example A: Climate Data Fusion from Text}
+
+The climate data fusion case is a useful text-route illustration because its topology is realistic but easy to recognize. The canonical intent describes a batch workflow that downloads weather-station data from five external agencies, normalizes each source independently, and merges the five normalized outputs into a unified climate dataset. In textual form, the case names the major stages, the external systems, the schedule, and the main output artifact.
+
+This example is useful because it highlights the central difficulty of the text route. A human reader can quickly recognize the fan-out/fan-in structure, but the system must still reconstruct that structure explicitly. If the description is consumed directly by a code generator, task boundaries, dependency edges, integration use, retry assumptions, and orchestrator idioms all have to be inferred in one step. If the same description is mediated by representation, those commitments are separated: structure is recovered first, validated second, and only then rendered into code.
+
+The design lesson is therefore not that text is unusable, but that text is the highest-inference route. It is the right entry point when no stronger artifact exists, but it benefits greatly from an intermediate control layer before executable code is emitted.
+
+\subsection{Worked Example B: Climate Data Fusion from \texttt{OPOS} to Target Code}
+
+The same climate data fusion case also illustrates the canonical-representation route. In validated \texttt{OPOS} form, the workflow already exists as an explicit orchestration object with named components, input and output interfaces, integration references, and retry policies. The graph is no longer implicit. Five extractor components acquire source datasets, five transformation components normalize the resulting files, and a final merge component produces the unified climate dataset.
+
+Once the workflow is available in this form, the generation problem changes fundamentally. The system no longer has to infer whether there are five branches or four, or whether normalization precedes merge or vice versa. The topology is already known. The role of generation is now to lower accepted orchestration meaning into a target artifact while preserving graph shape, stage semantics, and bounded execution behavior.
+
+The design lesson here is that canonical representation converts generation from a synthesis problem into a lowering problem. That is why this route is the most deterministic and the most naturally portable route in the chapter.
+
+\subsection{Worked Example C: SemT Notebook to Enrichment Pipeline}
+
+The sample SemT notebook provides a strong illustration for the notebook route, specifically its SemT-aware branch. The notebook installs and imports the SemT library, loads tabular data, applies a structural modification, interacts with a backend dataset service, performs reconciliation over a city column, extends the table with meteorological properties, and finally exports enriched outputs.
+
+From a notebook perspective, this sequence is procedural and exploratory. From a pipeline perspective, however, it already contains a recoverable stage structure: load dataset, normalize a field, register or publish the table, reconcile entities, enrich with weather properties, extend reconciled attributes, and export the result. The contribution of the notebook route is to recover this latent structure and make the dependencies explicit enough to emit an orchestrated workflow artifact.
+
+This example also clarifies why the notebook route sits between the other two. The notebook is richer than prose because it contains concrete calls, parameters, and service interactions. At the same time, it is less explicit than \texttt{OPOS} because state is distributed across cells and variables rather than declared as a graph. The system must therefore interpret the notebook as a workflow trace and then transform that trace into an executable artifact. In generic notebooks, this interpretation is more heuristic and role-driven; in SemT-aware notebooks such as JoT-style enrichment workflows, it can rely on a narrower, domain-specific operation vocabulary.
+
+Taken together, the three illustrations reinforce the chapter's main architectural distinction. The text case shows a route in which structure still has to be recovered. The validated \texttt{OPOS} case shows a route in which structure has already been fixed and generation behaves like controlled lowering. The notebook case shows a middle route in which operational intent is already present, but only implicitly, and must be reconstructed before rendering.
+
+\section{Chapter Summary}
+\label{sec:generation-summary}
+
+This chapter has explained how the generation layer of the thesis is designed. Building on the lifecycle framing of Chapter~3, the bounded-LLM principles of Chapter~5, and the explicit representation layer of Chapter~\ref{ch:representation}, it has shown that executable workflow generation is best treated as a family of controlled transformations rather than as one undifferentiated code-generation event.
+
+Three routes were presented. The text route addresses underspecified intent and is therefore the most inference-heavy. The canonical-representation route begins from validated \texttt{OPOS} and provides the most deterministic path to executable artifacts. The notebook and enrichment route recovers executable structure from operational traces whose semantics are meaningful but only partially explicit. Across all three routes, the same design principles recur: start from the strongest available artifact, preserve validated meaning, separate interpretation from rendering, reduce model authority as structure increases, and verify artifacts before acceptance.
+
+Once the architecture of controlled generation is clear, the next question is how different orchestrator targets constrain what valid generation may emit. That target-specific issue is the focus of Chapter~\ref{ch:orchestrators}.

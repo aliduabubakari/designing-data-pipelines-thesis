@@ -1,0 +1,310 @@
+{
+  "components": [
+    {
+      "category": "Extractor",
+      "executor_type": "docker",
+      "id": "load_and_modify_reviews",
+      "io_spec": [
+        {
+          "connection_id": "fs_local",
+          "direction": "input",
+          "format": "csv",
+          "kind": "file",
+          "name": "reviews_csv",
+          "path_pattern": "reviews.csv"
+        },
+        {
+          "connection_id": "fs_local",
+          "direction": "output",
+          "format": "json",
+          "kind": "file",
+          "name": "table_data_json",
+          "path_pattern": "table_data_2.json"
+        }
+      ],
+      "name": "Load and Modify Reviews",
+      "retry_policy": {
+        "delay_seconds": 0,
+        "exponential_backoff": false,
+        "max_attempts": 2,
+        "retry_on": []
+      },
+      "upstream_policy": {
+        "timeout_seconds": null,
+        "type": "all_success"
+      }
+    },
+    {
+      "category": "Transformer",
+      "executor_type": "docker",
+      "id": "detect_language",
+      "io_spec": [
+        {
+          "connection_id": "fs_local",
+          "direction": "input",
+          "format": "json",
+          "kind": "file",
+          "name": "table_data_json",
+          "path_pattern": "table_data_2.json"
+        },
+        {
+          "connection_id": "fs_local",
+          "direction": "output",
+          "format": "json",
+          "kind": "file",
+          "name": "lang_detected_json",
+          "path_pattern": "lang_detected_2.json"
+        }
+      ],
+      "name": "Detect Language",
+      "retry_policy": {
+        "delay_seconds": 0,
+        "exponential_backoff": false,
+        "max_attempts": 2,
+        "retry_on": []
+      },
+      "upstream_policy": {
+        "timeout_seconds": null,
+        "type": "all_success"
+      }
+    },
+    {
+      "category": "Transformer",
+      "executor_type": "docker",
+      "id": "analyze_sentiment",
+      "io_spec": [
+        {
+          "connection_id": "fs_local",
+          "direction": "input",
+          "format": "json",
+          "kind": "file",
+          "name": "lang_detected_json",
+          "path_pattern": "lang_detected_2.json"
+        },
+        {
+          "connection_id": "fs_local",
+          "direction": "output",
+          "format": "json",
+          "kind": "file",
+          "name": "sentiment_analyzed_json",
+          "path_pattern": "sentiment_analyzed_2.json"
+        }
+      ],
+      "name": "Analyze Sentiment",
+      "retry_policy": {
+        "delay_seconds": 0,
+        "exponential_backoff": false,
+        "max_attempts": 2,
+        "retry_on": []
+      },
+      "upstream_policy": {
+        "timeout_seconds": null,
+        "type": "all_success"
+      }
+    },
+    {
+      "category": "Transformer",
+      "executor_type": "docker",
+      "id": "extract_features",
+      "io_spec": [
+        {
+          "connection_id": "fs_local",
+          "direction": "input",
+          "format": "json",
+          "kind": "file",
+          "name": "sentiment_analyzed_json",
+          "path_pattern": "sentiment_analyzed_2.json"
+        },
+        {
+          "connection_id": "fs_local",
+          "direction": "output",
+          "format": "json",
+          "kind": "file",
+          "name": "column_extended_json",
+          "path_pattern": "column_extended_2.json"
+        }
+      ],
+      "name": "Extract Features",
+      "retry_policy": {
+        "delay_seconds": 0,
+        "exponential_backoff": false,
+        "max_attempts": 2,
+        "retry_on": []
+      },
+      "upstream_policy": {
+        "timeout_seconds": null,
+        "type": "all_success"
+      }
+    },
+    {
+      "category": "Loader",
+      "executor_type": "docker",
+      "id": "save_enriched_reviews",
+      "io_spec": [
+        {
+          "connection_id": "fs_local",
+          "direction": "input",
+          "format": "json",
+          "kind": "file",
+          "name": "column_extended_json",
+          "path_pattern": "column_extended_2.json"
+        },
+        {
+          "connection_id": "fs_local",
+          "direction": "output",
+          "format": "csv",
+          "kind": "file",
+          "name": "enriched_data_csv",
+          "path_pattern": "enriched_data_2.csv"
+        }
+      ],
+      "name": "Save Enriched Reviews",
+      "retry_policy": {
+        "delay_seconds": 0,
+        "exponential_backoff": false,
+        "max_attempts": 2,
+        "retry_on": []
+      },
+      "upstream_policy": {
+        "timeout_seconds": null,
+        "type": "all_success"
+      }
+    }
+  ],
+  "flow_structure": {
+    "edges": [
+      {
+        "edge_type": "success",
+        "from": "load_and_modify_reviews",
+        "to": "detect_language"
+      },
+      {
+        "edge_type": "success",
+        "from": "detect_language",
+        "to": "analyze_sentiment"
+      },
+      {
+        "edge_type": "success",
+        "from": "analyze_sentiment",
+        "to": "extract_features"
+      },
+      {
+        "edge_type": "success",
+        "from": "extract_features",
+        "to": "save_enriched_reviews"
+      }
+    ],
+    "entry_points": [
+      "load_and_modify_reviews"
+    ],
+    "nodes": {
+      "analyze_sentiment": {
+        "component_type_id": "analyze_sentiment",
+        "kind": "Task",
+        "next_nodes": [
+          "extract_features"
+        ],
+        "upstream_policy": {
+          "timeout_seconds": null,
+          "type": "all_success"
+        }
+      },
+      "detect_language": {
+        "component_type_id": "detect_language",
+        "kind": "Task",
+        "next_nodes": [
+          "analyze_sentiment"
+        ],
+        "upstream_policy": {
+          "timeout_seconds": null,
+          "type": "all_success"
+        }
+      },
+      "extract_features": {
+        "component_type_id": "extract_features",
+        "kind": "Task",
+        "next_nodes": [
+          "save_enriched_reviews"
+        ],
+        "upstream_policy": {
+          "timeout_seconds": null,
+          "type": "all_success"
+        }
+      },
+      "load_and_modify_reviews": {
+        "component_type_id": "load_and_modify_reviews",
+        "kind": "Task",
+        "next_nodes": [
+          "detect_language"
+        ],
+        "upstream_policy": {
+          "timeout_seconds": null,
+          "type": "all_success"
+        }
+      },
+      "save_enriched_reviews": {
+        "component_type_id": "save_enriched_reviews",
+        "kind": "Task",
+        "next_nodes": [],
+        "upstream_policy": {
+          "timeout_seconds": null,
+          "type": "all_success"
+        }
+      }
+    },
+    "pattern": "sequential"
+  },
+  "integrations": {
+    "connections": [
+      {
+        "authentication": {
+          "type": "none"
+        },
+        "config": {
+          "base_path": "./"
+        },
+        "direction": "input",
+        "id": "fs_local",
+        "name": "Local Filesystem",
+        "type": "filesystem",
+        "used_by_components": [
+          "load_and_modify_reviews",
+          "detect_language",
+          "analyze_sentiment",
+          "extract_features",
+          "save_enriched_reviews"
+        ]
+      }
+    ],
+    "data_lineage": {
+      "intermediate_datasets": [],
+      "sinks": [],
+      "sources": []
+    }
+  },
+  "metadata": {
+    "analysis_timestamp": "2024-10-01T12:00:00Z",
+    "llm_model": "gpt-4o",
+    "llm_provider": "openai",
+    "source_file": "canonical_intent.md"
+  },
+  "parameters": {
+    "components": {},
+    "environment": {},
+    "execution": {},
+    "pipeline": {},
+    "schedule": {}
+  },
+  "pipeline_summary": {
+    "complexity": "medium",
+    "description": "Ingest product reviews, detect language, run sentiment analysis, extract features, and save an enriched review dataset.",
+    "flow_patterns": [
+      "sequential"
+    ],
+    "name": "multilingual_product_review_analysis_v1",
+    "task_executors": [
+      "docker"
+    ]
+  },
+  "pipespec_version": "1.0"
+}

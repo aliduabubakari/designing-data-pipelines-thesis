@@ -1,0 +1,8 @@
+
+Generation completed (Non-reasoning).
+Pipeline:      canonical_intents
+Variant:       de_001_text_processing_keyword_extraction_from_documents
+Orchestrator:  prefect
+Tokens used:   2534
+Code file:     /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/prefect/direct_plain/google_gemma-4-26B-A4B-it/de_001_text_processing_keyword_extraction_from_documents/replicate_1/core_core01_03031/artifact.py
+Metadata file: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/prefect/direct_plain/google_gemma-4-26B-A4B-it/de_001_text_processing_keyword_extraction_from_documents/replicate_1/core_core01_03031/generation_metadata.json

@@ -1,0 +1,130 @@
+{
+  "components": [
+    {
+      "category": "Custom",
+      "executor": {
+        "type": "custom"
+      },
+      "id": "start",
+      "inputs": [
+        {
+          "direction": "input",
+          "kind": "file",
+          "name": "unknown_input"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Start",
+      "outputs": [],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Transformer",
+      "executor": {
+        "type": "bash"
+      },
+      "id": "log_cleanup_worker_num_1_dir_0",
+      "inputs": [],
+      "integrations_used": [],
+      "name": "Log Cleanup Worker",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "text",
+          "integration_id": "fs_airflow_logs",
+          "kind": "file",
+          "name": "LOG_CLEANUP_PROCESS_LOCK_FILE"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    }
+  ],
+  "description": "Periodically clean out task logs to prevent them from growing too large",
+  "flow": {
+    "edges": [
+      {
+        "edge_type": "success",
+        "from": "start",
+        "to": "log_cleanup_worker_num_1_dir_0"
+      }
+    ],
+    "entry_points": [
+      "start"
+    ],
+    "pattern": "dag"
+  },
+  "integrations": [
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "base_path": "/path/to/airflow/logs",
+      "direction": "output",
+      "id": "fs_airflow_logs",
+      "name": "Airflow Log Directory",
+      "type": "filesystem",
+      "used_by_components": [
+        "log_cleanup_worker_num_1_dir_0"
+      ]
+    }
+  ],
+  "metadata": {
+    "complexity": "low",
+    "created": "2024-06-01",
+    "domain": "general",
+    "generator": "llm",
+    "llm_model": "openai/gpt-oss-120b",
+    "name": "airflow-log-cleanup",
+    "owner": "unknown"
+  },
+  "opos_version": "1.0",
+  "parameters": {
+    "log_cleanup_worker_num_1_dir_0.directory": {
+      "default": "BASE_LOG_FOLDER",
+      "description": "Directory",
+      "required": false,
+      "type": "STRING"
+    },
+    "log_cleanup_worker_num_1_dir_0.maxLogAgeInDays": {
+      "description": "Maxlogageindays",
+      "required": false,
+      "type": "STRING"
+    },
+    "log_cleanup_worker_num_1_dir_0.sleep_time": {
+      "default": 3,
+      "description": "Sleep time",
+      "required": false,
+      "type": "INT"
+    },
+    "model": {
+      "default": "batch",
+      "description": "Model",
+      "required": false,
+      "type": "STRING"
+    }
+  },
+  "pipeline_id": "airflow-log-cleanup",
+  "provenance": {
+    "generated_at": "2024-06-01T12:00:00Z",
+    "generator_id": "deepinfra",
+    "generator_version": "openai/gpt-oss-120b",
+    "original_name": "airflow-log-cleanup",
+    "source_file": "canonical_intent.md",
+    "source_type": "step1_json"
+  },
+  "schedule": {
+    "catchup": false,
+    "cron": "@daily",
+    "enabled": true
+  }
+}

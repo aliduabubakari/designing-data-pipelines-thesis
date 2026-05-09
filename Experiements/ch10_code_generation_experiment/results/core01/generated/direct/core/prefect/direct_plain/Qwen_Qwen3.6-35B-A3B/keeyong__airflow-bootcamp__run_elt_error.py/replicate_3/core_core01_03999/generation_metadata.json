@@ -1,0 +1,30 @@
+{
+  "run_type": "non_reasoning",
+  "timestamp": "2026-05-07T15:58:07.089101",
+  "input_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/keeyong__airflow-bootcamp__run_elt_error.py.md",
+  "pipeline_id": "canonical_intents",
+  "class_id": "keeyong",
+  "class_name": "_airflow-bootcamp__run_elt_error.py",
+  "variant_stem": "keeyong__airflow-bootcamp__run_elt_error.py",
+  "orchestrator": "prefect",
+  "model_info": {
+    "provider": "deepinfra",
+    "model_key": "selected",
+    "model_name": "Qwen/Qwen3.6-35B-A3B",
+    "input_price_per_mtok": null,
+    "output_price_per_mtok": null,
+    "cached_input_price_per_mtok": null
+  },
+  "token_usage": {
+    "input_tokens": 768,
+    "output_tokens": 5288,
+    "token_count_source": "provider_usage",
+    "token_count_quality": "exact",
+    "token_count_method": "response.usage.prompt_tokens_completion_tokens"
+  },
+  "prompt_sha256": "1b83ba34ebce251c41c6c9a42a65e14a09f6a09b5f66f50ca5174265912b234a",
+  "prompt_chars": 1464,
+  "docker_based_detected": false,
+  "resolved_output_dir": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/prefect/direct_plain/Qwen_Qwen3.6-35B-A3B/keeyong__airflow-bootcamp__run_elt_error.py/replicate_3/core_core01_03999",
+  "resolved_output_filename": "artifact.py"
+}

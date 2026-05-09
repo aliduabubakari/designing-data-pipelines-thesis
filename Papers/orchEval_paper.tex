@@ -1,0 +1,1758 @@
+% !TeX spellcheck = en_US
+\documentclass[runningheads]{llncs}
+
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{float}
+\usepackage{tabularx}
+\usepackage[section]{placeins}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{subcaption}
+\usepackage{multirow}
+\usepackage{array}
+
+\setlength{\textfloatsep}{8pt plus 1pt minus 2pt}
+\setlength{\floatsep}{7pt plus 1pt minus 2pt}
+\setlength{\intextsep}{7pt plus 1pt minus 2pt}
+\setlength{\abovecaptionskip}{4pt}
+\setlength{\belowcaptionskip}{2pt}
+\floatplacement{table}{!htbp}
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{6pt plus 1pt minus 1pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+
+\begin{document}
+
+\title{OrchBench: Benchmarking Evaluation Architectures for Workflow Orchestration Code}
+\titlerunning{OrchBench: Evaluation Architectures for Workflow Code}
+
+\author{Anonymous Authors}
+\authorrunning{Anonymous Authors}
+
+\institute{Anonymous Submission}
+
+\maketitle
+
+\begin{abstract}
+Large language models are increasingly used to evaluate generated or repaired code, but workflow orchestration code introduces framework-specific constraints that are poorly captured by generic code-review settings. We present \emph{OrchBench}, a benchmark for comparing \emph{evaluation architectures} on workflow orchestration artifacts spanning Apache Airflow, Prefect, and Dagster. OrchBench separates three truth layers: runtime-gate prediction, mutation-grounded issue detection with localization, and secondary alignment with a static-tool ensemble. Across deterministic, single-LLM, hybrid, and agentic evaluators, we find that simpler systems remain competitive on gate prediction and defect recall, while hybrid architectures provide the strongest localization-quality tradeoff. Heavier multi-agent designs increase cost substantially without consistently improving benchmark performance. These results suggest that workflow-code evaluation should be studied as an architecture-design problem rather than a pure model-comparison problem.
+\keywords{LLM code evaluation \and workflow orchestration \and benchmarking \and agentic systems \and code review \and mutation analysis}
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+\paragraph{Motivation.}
+Workflow orchestration code is increasingly generated, repaired, and reviewed with automated systems. Unlike generic Python, however, workflow artifacts must satisfy framework-specific contracts before they are useful in practice. In systems such as Apache Airflow, Prefect, and Dagster, correctness depends not only on syntax and semantics, but also on import-time compatibility, framework object instantiation, and workflow-structure constraints.
+
+\paragraph{Problem.}
+Existing evaluation practice often conflates distinct questions: whether a workflow file passes practical runtime-oriented gates, whether static tools surface issues, and whether an LLM judge produces a plausible assessment. These signals are related but not interchangeable. Treating one as a substitute for another can create circular or weakly grounded conclusions, especially when the evaluator itself is the object of study.
+
+\paragraph{Thesis.}
+We argue that workflow-code evaluation should be benchmarked as an \emph{architecture design problem}. The core unit of comparison is not the underlying base model alone, but the evaluator system: deterministic, single-LLM, hybrid, or agentic.
+
+\paragraph{Approach.}
+We introduce \emph{OrchBench}, a benchmark that separates three evaluation tracks: runtime-gate prediction, mutation-grounded issue detection and localization, and secondary tool-alignment analysis. This separation allows evaluator architectures to be compared under distinct notions of truth rather than a single proxy.
+
+\paragraph{Research Questions.}
+We investigate the following research questions:
+\begin{enumerate}[leftmargin=*, itemsep=2pt]
+    \item \textbf{RQ1:} How do evaluator architectures compare on workflow runtime-gate prediction, defect detection, and defect localization?
+    \item \textbf{RQ2:} What quality--cost tradeoffs arise across deterministic, single-LLM, hybrid, and agentic evaluator systems?
+    \item \textbf{RQ3:} Do heavier agentic evaluation architectures outperform simpler structured baselines?
+    \item \textbf{RQ4:} Are workflow-specific defects systematically harder than generic Python defects?
+\end{enumerate}
+
+\paragraph{Contributions.}
+Our contributions are:
+\begin{enumerate}[leftmargin=*, itemsep=2pt]
+    \item We introduce OrchBench, a benchmark for evaluator architectures on workflow orchestration code across Airflow, Prefect, and Dagster.
+    \item We define a methodology that separates runtime-grounded truth, mutation-grounded truth, and secondary tool-alignment signals.
+    \item We compare deterministic, single-LLM, hybrid, and agentic evaluator systems under a shared experimental substrate.
+    \item We show that heavier evaluator architectures do not automatically dominate simpler ones, and that strong hybrid or deterministic baselines remain highly competitive.
+\end{enumerate}
+
+\section{Background and Related Work}
+\label{sec:related}
+
+\subsection{Code Evaluation Beyond Code Generation}
+
+Modern evaluation of code-capable language models began with execution-based synthesis benchmarks such as HumanEval and MBPP. HumanEval measures functional correctness for Python function synthesis from docstrings, while MBPP targets short Python programming problems derived from natural-language descriptions. These benchmarks established the importance of executable truth signals, but they primarily evaluate whether a model can \emph{produce} correct code on self-contained tasks rather than whether an evaluator can \emph{judge} existing software artifacts under framework-specific constraints~\cite{chen2021codex,austin2021mbpp}.
+
+Subsequent benchmarks moved toward more realistic software engineering settings. SWE-bench evaluates repository-scale issue resolution over real GitHub issues, and BigCodeBench emphasizes complex instructions, diverse APIs, and broader software realism~\cite{jimenez2023swebench,zhuo2024bigcodebench}. These are important advances, but their primary focus remains code generation or code editing. OrchBench differs in both unit of analysis and task design: it benchmarks \emph{evaluator architectures} and focuses on workflow orchestration artifacts whose practical utility depends on framework-aware constraints such as import validity, object instantiation, and admissible workflow structure.
+
+\subsection{Static Analysis and Deterministic Evaluation}
+
+Static analysis remains a strong baseline in software engineering because it is inexpensive, repeatable, and transparent. Recent empirical work continues to show that static-analysis tools play an important role in defect detection across languages and projects~\cite{yeboah2024staticanalysis}. Deterministic rule systems are therefore essential baselines for any benchmark that studies practical evaluation quality.
+
+At the same time, static tools are incomplete proxies for correctness. They are effective for explicit rule violations and many local anti-patterns, but they are weaker when correctness depends on domain-specific contracts or execution semantics that are not fully represented in generic linting or type rules. This limitation is particularly salient for workflow orchestration code, where correctness may depend on DAG composition, decorator placement, task dependency wiring, or engine-specific object lifecycle constraints. In OrchBench, deterministic tools are therefore treated as strong baselines and as one source of evidence, but not as a complete definition of workflow-code correctness.
+
+\subsection{LLM Judges for Code Review and Error Detection}
+
+A growing literature studies LLMs as evaluators rather than generators. A recent survey on LLM-as-a-Judge argues that LLM judges can provide scalable and flexible assessment, but emphasizes that reliability, bias control, and consistency remain central challenges~\cite{gu2024llmasjudge}. Complementary empirical work shows that fine-tuned judge models are not automatically robust substitutes for stronger general-purpose judges, especially outside their narrow evaluation distributions~\cite{huang2024empiricaljudge}. These findings matter directly for software engineering evaluation, where the evaluator is often itself the object of study.
+
+Recent code-review benchmarks make this issue concrete. SWE-PRBench evaluates whether models can identify human-annotated pull-request issues and reports that frontier models recover only a minority of the issues flagged by expert reviewers~\cite{kumar2026sweprbench}. c-CRAB converts human review feedback into executable tests for automated code-review agents and likewise reports substantial room for improvement in current systems~\cite{zhang2026ccrab}. A recent survey of code-review benchmarks concludes that the area remains fragmented and calls for broader task coverage and more dynamic runtime evaluation~\cite{khan2026codereviewsurvey}. OrchBench builds on these insights, but shifts the focus from general PR review quality to workflow-code evaluation with explicit runtime gates, mutation-grounded defect labels, and localization.
+
+\subsection{Agentic and Verification-Oriented Evaluators}
+
+Beyond one-pass LLM judges, recent work has explored structured inference-time evaluation through debate, critique, reflection, and refinement. Multi-agent debate proposes that multiple model instances can improve reasoning and factuality by exchanging arguments before producing a final answer~\cite{du2023debate}. Reflexion introduces verbal reinforcement from feedback signals across trials, and Self-Refine alternates generation, feedback, and refinement without additional training~\cite{shinn2023reflexion,madaan2023selfrefine}. Together, these approaches motivate the design space of structured evaluator architectures.
+
+However, most prior work uses these methods to improve answer quality or generic reasoning performance, not to benchmark evaluator architectures side by side on workflow-specific code-assessment tasks. OrchBench uses this literature as architectural inspiration, but asks a different question: whether added inference-time structure improves gate prediction, defect recall, and localization under a shared benchmark substrate.
+
+\subsection{Benchmarking Pitfalls and Circularity}
+
+A central challenge in evaluator benchmarking is circularity. If static-tool outputs are treated as the primary oracle, then tool-mimicking evaluators may appear stronger than evaluators that reason correctly about broader software properties. Conversely, if free-form human or LLM preferences are the only target, scores may be difficult to reproduce and may conflate style with substantive correctness. This concern is visible both in the general LLM-as-a-Judge literature and in recent benchmark work on code review~\cite{gu2024llmasjudge,huang2024empiricaljudge,kumar2026sweprbench,zhang2026ccrab}.
+
+OrchBench addresses this problem by separating three truth layers: runtime-gate truth for practical viability, mutation-grounded truth for issue detection and localization, and tool-ensemble truth for secondary alignment analysis. The goal is not to eliminate judgment altogether, but to prevent benchmark conclusions from collapsing into a single proxy.
+
+\subsection{Workflow Orchestration as a Distinct Evaluation Setting}
+
+The need for a workflow-specific benchmark is supported by the limited but growing literature on workflows as code. An empirical study of Apache Airflow developer challenges finds that workflow definition and execution pose specialized difficulties, with recurring root causes involving incorrect workflow configuration, complex environments, and missing framework knowledge~\cite{yasmin2024airflow}. More recent generation-oriented work such as Prompt2DAG likewise argues that workflow evaluation should include not only code quality but also structural integrity and dry-run executability~\cite{alidu2025prompt2dag}.
+
+These observations suggest that workflow orchestration code is not simply another instance of Python programming. It is a software regime in which framework contracts, pinned APIs, and execution-graph structure are central. Yet we are unaware of prior work that benchmarks \emph{evaluation architectures} specifically for Airflow, Prefect, and Dagster artifacts under distinct truth layers. OrchBench is designed to fill that gap.
+
+\subsection{Positioning of OrchBench}
+
+OrchBench sits at the intersection of code evaluation, code review, LLM judging, agentic inference, and workflow-aware software engineering. Relative to code-generation benchmarks, it does not evaluate synthesis quality from scratch. Relative to repository-scale software engineering and code-review benchmarks, it does not treat issue resolution or human-review imitation as the sole target. Relative to generic LLM-as-a-Judge work, it does not study judge reliability in the abstract. Instead, OrchBench treats evaluator architecture as the central experimental variable and separates runtime, mutation, and tool-alignment truth sources so that practically distinct capabilities are not conflated~\cite{chen2021codex,austin2021mbpp,jimenez2023swebench,zhuo2024bigcodebench,kumar2026sweprbench,zhang2026ccrab,gu2024llmasjudge,yasmin2024airflow}.
+
+\begin{table}[t]
+\centering
+\caption{Positioning of OrchBench relative to adjacent work.}
+\label{tab:positioning}
+\begin{tabularx}{\linewidth}{lXXX}
+\toprule
+\textbf{Work type} & \textbf{Primary target} & \textbf{Truth source} & \textbf{Workflow-specific?} \\
+\midrule
+Code generation benchmarks & Program synthesis / code production & Unit tests, execution success & No \\
+Repository-scale SE benchmarks & Issue resolution, code editing & Repository tests, task completion & No \\
+Code review / repair benchmarks & PR review quality, review-agent success & Human review labels, executable review tests & Usually no \\
+Tool-based code analysis & Defect / warning detection & Handcrafted rules, static analysis, type checks & Rarely \\
+LLM-as-a-Judge studies & Automated evaluation quality & Human agreement, judge reliability protocols & No \\
+\textbf{OrchBench} & Evaluator architectures & Separated truth layers (runtime, mutation, tool alignment) & Yes \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Table~\ref{tab:positioning} highlights the main structural difference between OrchBench and adjacent benchmark families. Existing work generally evaluates code production, repository issue resolution, review quality, or generic judge reliability. OrchBench instead benchmarks evaluator architectures on workflow code under multiple grounded truth layers, which is the methodological gap that prior work does not address~\cite{jimenez2023swebench,zhuo2024bigcodebench,kumar2026sweprbench,zhang2026ccrab,gu2024llmasjudge,yasmin2024airflow}.
+
+\begin{table*}[t]
+\centering
+\caption{Summary of adjacent literature and the gap addressed by OrchBench.}
+\label{tab:gap_summary}
+\begin{tabularx}{\textwidth}{lXXXX}
+\toprule
+\textbf{Area} & \textbf{Representative work} & \textbf{What is benchmarked} & \textbf{What is missing for our setting} & \textbf{How OrchBench differs} \\
+\midrule
+Execution-based code generation &
+HumanEval, MBPP &
+Short program synthesis from prompts or docstrings &
+No workflow-engine semantics; no evaluator-architecture comparison &
+Benchmarks evaluator systems on framework-constrained workflow artifacts \\
+
+Repository-scale software engineering &
+SWE-bench, BigCodeBench &
+Issue resolution or complex code generation with broad APIs &
+Targets generation/editing rather than evaluation architectures; not workflow-specific &
+Evaluates judgment architectures instead of code-producing systems \\
+
+Automated code review &
+SWE-PRBench, c-CRAB, code-review benchmark surveys &
+Detection of PR issues against human feedback or executable review tests &
+Focuses on PR review rather than runtime viability and mutation-grounded workflow defects &
+Adds runtime gates, localization, and workflow-specific defect families \\
+
+LLM-as-a-Judge &
+LLM-as-a-Judge survey, empirical judge studies &
+General-purpose automated judgment and judge reliability &
+Not specialized to workflow code; often lacks framework-aware truth layers &
+Compares judge architectures under explicit workflow-grounded truth \\
+
+Agentic / verifier-based evaluation &
+Multi-agent debate, Reflexion, Self-Refine &
+Structured inference-time reasoning or self-correction &
+Usually demonstrates mechanisms, not benchmarked side-by-side on workflow evaluation &
+Tests whether added structure helps under shared workflow benchmark conditions \\
+
+Workflow-code literature &
+Airflow developer-challenge study, Prompt2DAG &
+Workflow implementation challenges or generation pipelines &
+Little or no benchmark work on evaluator architectures for workflow code &
+Provides an architecture-centered benchmark for workflow orchestration evaluation \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+Table~\ref{tab:gap_summary} makes the literature gap explicit. Prior work supplies important ingredients: executable truth signals, repository realism, code-review evaluation, judge reliability analysis, and agentic design patterns. What is missing is a benchmark that combines these insights while treating evaluator architecture as the main object of study in a workflow-specific setting.
+
+\section{Problem Definition}
+\label{sec:problem}
+
+We formulate workflow-code evaluation as a benchmark over \emph{evaluator architectures}. The central object of study is not only an underlying language model, but the full evaluation system that maps a workflow artifact to structured judgments under a pinned orchestration setting.
+
+Let
+\[
+x \in \mathcal{X}
+\]
+denote a workflow-code artifact, where $\mathcal{X}$ is the space of Python workflow programs. Each artifact is associated with a target workflow engine
+\[
+e \in \mathcal{E} = \{\text{Airflow},\text{Prefect},\text{Dagster}\},
+\]
+and a pinned execution environment
+\[
+v \in \mathcal{V},
+\]
+where $v$ specifies framework versioning and any benchmark-controlled runtime conditions needed to interpret the artifact consistently. Let
+\[
+a \in \mathcal{A}
+\]
+denote an evaluator architecture, where $\mathcal{A}$ contains deterministic, single-LLM, hybrid, and agentic evaluators.
+
+An evaluator architecture is modeled as a function
+\[
+J_a : \mathcal{X} \times \mathcal{E} \times \mathcal{V} \rightarrow \mathcal{P},
+\]
+which produces a structured prediction
+\[
+p = J_a(x,e,v),
+\]
+where $\mathcal{P}$ is the space of benchmark outputs. Depending on the benchmark track, $p$ may contain runtime-gate predictions, issue labels, localization spans, evidence summaries, and optional confidence values.
+
+The benchmark compares architectures $a \in \mathcal{A}$ under a shared dataset, shared scoring rules, and shared environment assumptions. This framing shifts the evaluation target away from raw model branding and toward the design of the evaluator system itself.
+
+\subsection{Benchmark Unit}
+
+The benchmark unit in OrchBench is the \emph{evaluator architecture}. Formally, an evaluator architecture
+\[
+a \in \mathcal{A}
+\]
+is defined by the tuple
+\[
+a = (\pi, \rho, \phi, \gamma),
+\]
+where:
+\begin{itemize}
+    \item $\pi$ denotes the processing policy, i.e., how the evaluator consumes and transforms the input artifact,
+    \item $\rho$ denotes the reasoning substrate, which may be purely deterministic, single-pass LLM-based, or multi-stage,
+    \item $\phi$ denotes any intermediate role structure such as tool proposals, critics, verifiers, or specialists,
+    \item $\gamma$ denotes the aggregation policy that maps intermediate judgments into the final structured output.
+\end{itemize}
+
+This definition makes explicit that two evaluators using the same underlying base model may still constitute different benchmarked systems if they differ in preprocessing, number of calls, role decomposition, verification stages, or fusion logic. Conversely, two evaluators with similar high-level labels (e.g., ``agentic'') are treated as distinct architectures if their interaction structure differs materially.
+
+The benchmark therefore does not ask only which model is strongest in the abstract. Instead, it asks which evaluator system design is most accurate, efficient, and reliable for workflow-code evaluation under grounded truth conditions.
+
+\subsection{Benchmark Inputs}
+
+Each benchmark item is defined over a structured input tuple
+\[
+z = (x,e,v,m),
+\]
+where:
+\begin{itemize}
+    \item $x$ is the workflow-code artifact,
+    \item $e$ is the target orchestrator,
+    \item $v$ is the pinned benchmark environment,
+    \item $m$ is optional benchmark metadata.
+\end{itemize}
+
+The code artifact $x$ is represented as a line-numbered source file so that evaluators can make explicit, auditable localization claims. The orchestrator label $e$ identifies the intended framework semantics under which the file should be interpreted. The environment descriptor $v$ specifies the version-locked execution context used to define oracle behavior and maintain reproducibility. Optional metadata $m$ may include benchmark track identity, mutation descriptors, or canonicalized tool artifacts when such information is part of the evaluation protocol.
+
+It is useful to distinguish between the \emph{raw artifact} and the \emph{benchmark presentation}. Let
+\[
+r(x)
+\]
+denote the raw source file and
+\[
+\tilde{x} = T(r(x))
+\]
+denote the benchmark-formatted representation after deterministic formatting transformation $T$, such as line numbering or normalization. Evaluators consume $\tilde{x}$ rather than $r(x)$ directly when structured localization is required.
+
+For Track~A, the input primarily consists of accepted original workflow files paired with framework and environment identifiers. For Track~B, the input may additionally include a mutation-derived benchmark item with hidden ground-truth defect metadata retained only for scoring. For Track~C, the input may also be associated with canonicalized tool-ensemble artifacts, again used for scoring rather than exposed as privileged truth to the evaluator unless explicitly permitted by the architecture design.
+
+\subsection{Benchmark Outputs}
+
+The evaluator output space $\mathcal{P}$ is structured rather than free-form. This is essential both for reproducibility and for fair comparison across evaluator families. We define the output as
+\[
+p = (g, y, \ell, s, c),
+\]
+where:
+\begin{itemize}
+    \item $g$ denotes runtime-gate predictions,
+    \item $y$ denotes issue labels or issue sets,
+    \item $\ell$ denotes localization outputs,
+    \item $s$ denotes textual evidence or structured rationales,
+    \item $c$ denotes optional confidence values.
+\end{itemize}
+
+\paragraph{Runtime-gate predictions.}
+Let
+\[
+\mathcal{G} = \{g_1,\dots,g_K\}
+\]
+be the set of benchmark gates for Track~A, such as
+\[
+\mathcal{G} = \{\texttt{syntax\_valid},\texttt{imports\_resolve},\texttt{instantiates},\texttt{has\_structure}\}.
+\]
+Then the gate component is a vector
+\[
+g = (g^{(1)},\dots,g^{(K)}) \in \{0,1\}^K
+\]
+or, more generally, a vector in $[0,1]^K$ if probabilistic outputs are permitted before thresholding. Here $g^{(k)}$ represents the evaluator's prediction for whether artifact $x$ satisfies gate $k$ under orchestrator $e$ and environment $v$.
+
+\paragraph{Issue labels.}
+For Track~B, the evaluator may output a set of detected issues
+\[
+y = \{y_1,\dots,y_M\},
+\]
+where each issue label belongs to a predefined taxonomy
+\[
+y_i \in \mathcal{Y}.
+\]
+The taxonomy may include categories such as syntax breakage, import failure, API misuse, wiring defects, missing workflow decorators, framework-definition errors, or other orchestrator-specific contract violations.
+
+\paragraph{Localization outputs.}
+For each predicted issue $y_i$, the evaluator may provide a localization span
+\[
+\ell_i = [b_i, e_i]
+\]
+or a point location
+\[
+\ell_i = t_i,
+\]
+where $b_i,e_i,t_i \in \mathbb{N}$ index line positions in the benchmark-formatted artifact $\tilde{x}$. Collectively,
+\[
+\ell = (\ell_1,\dots,\ell_M).
+\]
+This allows scoring not only whether the evaluator recognized a problem, but also whether it identified the relevant code region.
+
+\paragraph{Evidence and confidence.}
+The output may also include an evidence field
+\[
+s = (s_1,\dots,s_M)
+\]
+containing short justifications or structured observations, and confidence values
+\[
+c = (c_1,\dots,c_M), \qquad c_i \in [0,1].
+\]
+These fields are useful for interpretability and downstream analysis, although the primary benchmark metrics focus on correctness of gates, labels, and localization.
+
+Overall, the structured-output requirement ensures that all evaluator families are compared under the same output contract even if their internal reasoning differs substantially.
+
+\subsection{Evaluator Families}
+
+OrchBench compares four broad evaluator families:
+\[
+\mathcal{A} = \mathcal{A}_{\mathrm{det}} \cup \mathcal{A}_{\mathrm{llm}} \cup \mathcal{A}_{\mathrm{hyb}} \cup \mathcal{A}_{\mathrm{agt}}.
+\]
+
+\paragraph{Deterministic evaluators.}
+Deterministic evaluators
+\[
+a \in \mathcal{A}_{\mathrm{det}}
+\]
+use no generative reasoning. Their outputs are derived from static tools, hand-engineered rules, deterministic parsing, or handcrafted heuristics. Formally, such evaluators implement a fixed mapping
+\[
+J_a(x,e,v) = f_a(x,e,v)
+\]
+with no stochasticity and no inference-time search. Their main strengths are repeatability, low cost, and transparency.
+
+\paragraph{Single-LLM evaluators.}
+Single-LLM evaluators
+\[
+a \in \mathcal{A}_{\mathrm{llm}}
+\]
+perform structured judgment in one pass, typically by prompting a single model instance to emit a schema-constrained output. This can be written as
+\[
+J_a(x,e,v) = D\big(M_a(\tilde{x},e,v)\big),
+\]
+where $M_a$ is the model inference step and $D$ is a deterministic parser or decoder that maps model text into the benchmark schema.
+
+\paragraph{Hybrid evaluators.}
+Hybrid evaluators
+\[
+a \in \mathcal{A}_{\mathrm{hyb}}
+\]
+combine deterministic evidence with LLM judgment. A useful formalization is
+\[
+J_a(x,e,v) = H_a\big(\tilde{x}, e, v, f_a(\tilde{x},e,v)\big),
+\]
+where $f_a$ is a deterministic proposal or feature-extraction stage and $H_a$ is an LLM-backed integration stage. Such systems aim to combine the low-cost precision of tools or heuristics with the broader semantic reasoning of LLMs.
+
+\paragraph{Agentic evaluators.}
+Agentic evaluators
+\[
+a \in \mathcal{A}_{\mathrm{agt}}
+\]
+introduce multiple inference-time stages, roles, or coordination policies. These may include debate, verification, critique, planner-specialist decomposition, or iterative refinement. A generic agentic evaluator can be modeled as
+\[
+h_0 = \Psi_0(\tilde{x},e,v), \qquad
+h_t = \Psi_t(h_{t-1},\tilde{x},e,v), \quad t=1,\dots,T,
+\]
+followed by an aggregation step
+\[
+J_a(x,e,v) = \Gamma(h_T).
+\]
+Here $h_t$ denotes the evolving internal state across roles or stages, $\Psi_t$ denotes a stage-specific transition, and $\Gamma$ denotes the final fusion policy. This abstraction covers a wide range of agentic designs while preserving the benchmark focus on observable output quality rather than internal implementation details.
+
+\subsection{Why Architecture is the Main Variable}
+
+The central methodological choice in OrchBench is to treat architecture, rather than only base-model identity, as the main experimental variable. This follows from the structure of the task itself. Workflow-code evaluation involves multiple subproblems---framework-aware gate prediction, issue detection, category assignment, localization, and evidence synthesis---and different architectures distribute these subproblems differently across deterministic logic, generative reasoning, and verification.
+
+To isolate architectural effects, the benchmark fixes as many other degrees of freedom as possible. In particular, for all LLM-backed evaluators we aim to hold constant:
+\begin{itemize}
+    \item the underlying base model family or configuration,
+    \item the benchmark input representation,
+    \item the output schema,
+    \item the scoring rules,
+    \item the benchmark dataset and environment assumptions.
+\end{itemize}
+Let $\theta$ denote shared model-level settings such as decoding policy or API configuration. Then, conceptually, LLM-backed evaluators are compared under
+\[
+J_a(x,e,v;\theta),
+\]
+with $\theta$ held fixed across architectures whenever possible and $a$ varied. This makes it more plausible to attribute observed differences to evaluator design rather than to unequal model access.
+
+This choice is especially important because architecture can alter behavior even when the underlying model is unchanged. For example, a single-pass judge, a tool-assisted hybrid judge, and a verifier-based multi-stage judge may all use the same base model, yet differ substantially in recall, localization quality, cost, or robustness. If the benchmark varied both architecture and model simultaneously, these effects would be confounded.
+
+Accordingly, OrchBench is not primarily a leaderboard of models. It is a benchmark of \emph{evaluation systems}. The benchmark asks which system design is strongest under grounded workflow-code tasks, which tradeoffs arise between quality and cost, and whether additional evaluator complexity yields consistent gains over simpler baselines.
+
+\subsection{Problem Summary}
+
+The problem addressed by OrchBench can therefore be summarized as follows. Given a benchmark item
+\[
+z=(x,e,v,m),
+\]
+and an evaluator architecture
+\[
+a \in \mathcal{A},
+\]
+predict a structured output
+\[
+p = J_a(x,e,v)
+\]
+that is maximally consistent with one or more benchmark truth layers:
+\begin{enumerate}
+    \item \textbf{runtime-gate truth} for practical viability,
+    \item \textbf{mutation-grounded truth} for issue detection and localization,
+    \item \textbf{tool-alignment truth} for secondary interpretive comparison.
+\end{enumerate}
+
+The role of the benchmark is then to measure, for each architecture $a$, the extent to which
+\[
+J_a(x,e,v)
+\]
+agrees with these truth layers under shared conditions. This formulation makes explicit that workflow-code evaluation is not a single scalar judgment problem, but a structured prediction problem over framework-constrained software artifacts.
+
+\begin{table}[t]
+\centering
+\caption{Core notation used in the problem formulation.}
+\label{tab:notation}
+\begin{tabular}{ll}
+\toprule
+Symbol & Meaning \\
+\midrule
+$x$ & Workflow-code artifact \\
+$e$ & Target orchestrator in $\{\text{Airflow},\text{Prefect},\text{Dagster}\}$ \\
+$v$ & Pinned execution environment \\
+$a$ & Evaluator architecture \\
+$J_a$ & Evaluator induced by architecture $a$ \\
+$p$ & Structured evaluator prediction \\
+$g$ & Runtime-gate prediction vector \\
+$y$ & Predicted issue labels \\
+$\ell$ & Predicted localization spans or lines \\
+$\mathcal{A}$ & Set of evaluator architectures \\
+$\mathcal{G}$ & Set of benchmark runtime gates \\
+$\mathcal{Y}$ & Issue-label taxonomy \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{OrchBench Design}
+\label{sec:benchmark}
+
+Building on the formulation in Section~\ref{sec:problem}, OrchBench instantiates workflow-code evaluation as a benchmark over structured inputs
+\[
+z = (x,e,v,m),
+\]
+evaluator architectures
+\[
+a \in \mathcal{A},
+\]
+and structured predictions
+\[
+p = J_a(x,e,v) = (g,y,\ell,\dots).
+\]
+Here, $g$ denotes runtime-gate predictions, $y$ predicted issue labels, and
+$\ell$ predicted localizations; additional fields may carry supporting
+evidence, rationales, or confidence values depending on the evaluator and track.
+The benchmark is organized into three complementary tracks, each corresponding to a different truth layer and a different evaluation objective. The design principle is that practically distinct notions of correctness should not be collapsed into a single proxy score.
+
+\subsection{Track Overview}
+
+Let
+\[
+\mathcal{T} = \{A,B,C\}
+\]
+denote the set of benchmark tracks. Each track defines a task-specific scoring target over the same high-level benchmark input space, but with different truth annotations and different output components emphasized.
+
+OrchBench contains three tracks:
+\begin{enumerate}[leftmargin=*, itemsep=2pt]
+    \item \textbf{Track A: Runtime Gate Prediction}
+    \item \textbf{Track B: Mutation-Based Issue Detection and Localization}
+    \item \textbf{Track C: Tool Alignment}
+\end{enumerate}
+
+At a high level, Track~A asks whether an evaluator can predict practical workflow viability under stored oracle conditions; Track~B asks whether an evaluator can recover controlled workflow defects with correct category and location; and Track~C asks whether an evaluator aligns with a canonicalized ensemble of deterministic tools. At the benchmark-design level, the same evaluator architecture may participate in all three tracks, although a particular experimental run may instantiate only a subset of tracks depending on the selected benchmark split. The benchmark does not assume that strong performance on one track implies strong performance on the others.
+
+Formally, each track $t \in \mathcal{T}$ defines a task-specific truth function
+\[
+\Omega_t : \mathcal{Z}_t \rightarrow \mathcal{R}_t,
+\]
+where $\mathcal{Z}_t$ is the corresponding track-specific input domain and $\mathcal{R}_t$ is the reference-output space for that track. Later in this section, $\mathcal{M}$ denotes the mutation family, $\mathcal{L}$ the localization-output space, $\mathcal{K}$ the auxiliary-metadata space, and $\mathcal{U}$ the normalized tool-output space used in Tracks~B and~C. The benchmark score for architecture $a$ on track $t$ is obtained by comparing the relevant components of
+\[
+J_a(x,e,v)
+\]
+against
+\[
+\Omega_t(z).
+\]
+
+\subsection{Track A: Runtime Gate Prediction}
+
+Track~A measures whether an evaluator can predict practical runtime-oriented workflow gates under a pinned orchestration setting. The goal is not to execute the workflow end-to-end during benchmark scoring, but to assess whether the evaluator can correctly infer the outcomes of stored oracle gates associated with a benchmark artifact under engine $e$ and environment $v$.
+
+\paragraph{Track-A item definition.}
+A Track~A item is a tuple
+\[
+z_A = (\hat{x},e,v,m_A) \in \mathcal{Z}_A,
+\]
+where $\hat{x}$ is any benchmark artifact with a stored runtime-oracle gate record under orchestrator $e$ and pinned environment $v$, and $m_A$ contains the metadata needed to identify the artifact and retrieve its oracle gate record. Depending on the selected benchmark split, $\hat{x}$ may be either an accepted original artifact or a mutation-derived artifact.
+
+\paragraph{Runtime-gate space.}
+Let
+\[
+\mathcal{G} = \{g_1,\dots,g_K\}
+\]
+denote the finite set of runtime gates used by the benchmark. In the current setting, the primary gates are:
+\[
+\mathcal{G} =
+\{
+\texttt{syntax\_valid},
+\texttt{imports\_resolve},
+\texttt{instantiates},
+\texttt{has\_structure}
+\}.
+\]
+For a given item $z_A$, the stored oracle output is a binary vector
+\[
+g^\star(z_A) = \big(g_1^\star,\dots,g_K^\star\big) \in \{0,1\}^K,
+\]
+where each component corresponds to one gate.
+
+\paragraph{Gate semantics.}
+The intended semantics of the main gates are as follows.
+\begin{itemize}
+    \item \textbf{\texttt{syntax\_valid}:} whether the artifact is syntactically valid Python under the benchmark parser.
+    \item \textbf{\texttt{imports\_resolve}:} whether the artifact's imports can be resolved under the pinned environment $v$.
+    \item \textbf{\texttt{instantiates}:} whether the artifact successfully instantiates the workflow-relevant framework objects required for evaluation.
+    \item \textbf{\texttt{has\_structure}:} whether the instantiated artifact satisfies the benchmark's structural requirements for a workflow definition under engine $e$.
+\end{itemize}
+
+These gates are intentionally practical rather than fully semantic. They are designed to capture whether a workflow artifact is \emph{engine-aware viable} at key early-use stages, not whether it fully satisfies a downstream business objective.
+
+\paragraph{Evaluator prediction task.}
+For Track~A, the relevant evaluator output is the gate vector
+\[
+g = (g^{(1)},\dots,g^{(K)}),
+\]
+extracted from
+\[
+p = J_a(\hat{x},e,v).
+\]
+The evaluator's task is to predict
+\[
+g \approx g^\star(z_A).
+\]
+
+\paragraph{Why Track~A matters.}
+This track provides a grounded notion of practical viability that is stronger than unconstrained review quality and different from static warning enumeration. A workflow file may be superficially plausible yet fail import resolution, object instantiation, or workflow-structure checks. Track~A therefore measures whether evaluators can reason about framework-aware validity rather than only generic Python quality.
+
+\subsection{Track B: Mutation-Based Issue Detection and Localization}
+
+Track~B measures whether an evaluator can detect and localize controlled defects injected into workflow-code artifacts. Relative to Track~A, which focuses on aggregate gate outcomes, Track~B focuses on issue-level recovery under a benchmark-controlled mutation process.
+
+\paragraph{Track-B item definition.}
+A Track~B item is a tuple
+\[
+z_B = (x',e,v,m_B) \in \mathcal{Z}_B,
+\]
+where $x'$ is a mutation-derived workflow artifact, $e$ is the target orchestrator, $v$ is the pinned environment, and $m_B$ contains hidden mutation metadata used for scoring. Typically, $x'$ is derived from an accepted original artifact $x$ through a mutation operator
+\[
+\mu \in \mathcal{M},
+\]
+so that
+\[
+x' = \mu(x),
+\]
+where $\mathcal{M}$ denotes the benchmark mutation family.
+
+\paragraph{Mutation-grounded truth.}
+Each Track~B item is associated with a mutation-grounded reference record
+\[
+r^\star(z_B) = (y^\star,\ell^\star,\kappa^\star),
+\]
+where:
+\begin{itemize}
+    \item $y^\star \in \mathcal{Y}$ is the ground-truth issue category,
+    \item $\ell^\star \in \mathcal{L}$ is the injected line or region,
+    \item $\kappa^\star \in \mathcal{K}$ is optional auxiliary metadata such as severity or mutation family.
+\end{itemize}
+The issue taxonomy
+\[
+\mathcal{Y}
+\]
+includes both generic and workflow-specific categories, such as syntax breakage, missing imports, API misuse, decorator removal, dependency wiring errors, and framework-definition defects.
+
+\paragraph{Evaluator prediction task.}
+For Track~B, the evaluator outputs a set of predicted issues
+\[
+y = \{y_1,\dots,y_M\},
+\]
+with corresponding localizations
+\[
+\ell = (\ell_1,\dots,\ell_M).
+\]
+The benchmark then measures how well the predicted issue set matches the mutation-grounded truth. Depending on the scoring protocol, this may include:
+\begin{itemize}
+    \item detection of the injected issue,
+    \item correctness of the assigned category,
+    \item correctness or proximity of the predicted location.
+\end{itemize}
+
+\paragraph{Localization model.}
+Let the benchmark-formatted source be
+\[
+\tilde{x} = T(r(x')).
+\]
+Here $r(\cdot)$ denotes the line-indexed rendering of the artifact and
+$T(\cdot)$ the benchmark formatting transform applied before evaluation.
+A localization output may be a single line index
+\[
+\ell_i = t_i \in \mathbb{N}
+\]
+or an interval
+\[
+\ell_i = [b_i,e_i], \qquad b_i,e_i \in \mathbb{N}, \ b_i \le e_i.
+\]
+The ground-truth localization $\ell^\star$ is likewise represented as a point or interval in line space. A prediction is considered localized correctly if it sufficiently overlaps or falls within a tolerance window around $\ell^\star$ according to the benchmark scoring rule.
+
+\paragraph{Approximate localization tolerance.}
+Because defect manifestations can extend beyond a single edited line, OrchBench does not require exact string-identity matching. Instead, localization is defined over benchmark line coordinates with an admissible tolerance relation
+\[
+\operatorname{match}_{\mathrm{loc}}(\ell_i,\ell^\star) \in \{0,1\},
+\]
+which returns $1$ when the predicted span overlaps or falls within an allowed window around the injected line or region. This makes the localization task realistic without making it so permissive that line-level precision becomes meaningless.
+
+\paragraph{Why Track~B matters.}
+Track~B provides an objective, mutation-grounded signal for issue detection and localization. Unlike unconstrained review judgments, the benchmark knows which defect family was injected and where. This allows the evaluation to distinguish between broad suspicion, correct category assignment, and useful localization. It is therefore particularly valuable for comparing architectures that may differ not only in what they flag, but in how precisely they identify the source of a problem.
+
+\subsection{Track C: Tool Alignment}
+
+Track~C measures the degree to which an evaluator aligns with a canonicalized ensemble of deterministic tools. Unlike Tracks~A and~B, this track is explicitly secondary: it is included to provide interpretive context, not to define the primary notion of correctness.
+
+\paragraph{Track-C item definition.}
+A Track~C item is a tuple
+\[
+z_C = (x,e,v,m_C) \in \mathcal{Z}_C,
+\]
+where $m_C$ identifies the associated canonicalized tool artifact for the workflow file under the same orchestrator and environment assumptions.
+
+\paragraph{Tool-alignment reference.}
+Let
+\[
+u^\star(z_C) \in \mathcal{U}
+\]
+denote the canonicalized output of the selected deterministic tool ensemble for item $z_C$, where $\mathcal{U}$ is the normalized tool-output space. Canonicalization maps heterogeneous tool outputs into a shared representation that can be compared against evaluator predictions. Depending on implementation, this may include normalized issue categories, severity-like fields, or line-based locations.
+
+\paragraph{Evaluator prediction task.}
+Track~C compares the relevant components of
+\[
+p = J_a(x,e,v)
+\]
+against
+\[
+u^\star(z_C).
+\]
+The purpose is not to ask whether the evaluator matches every native tool idiosyncrasy, but whether it aligns with the normalized tool ensemble in a broad, interpretable sense.
+
+\paragraph{Why Track~C is secondary.}
+Tool alignment is useful because it can reveal whether an evaluator behaves similarly to existing static-analysis ecosystems. However, high agreement with tools does not by itself establish workflow-code correctness. Tools can be incomplete, overly narrow, or blind to framework-specific runtime and structural constraints. For this reason, OrchBench reports Track~C separately and does not treat it as the foundational truth source for the benchmark.
+
+At the benchmark-design level, Track~C remains part of OrchBench. However, a particular experimental run may instantiate it only on a subset of items or omit it from the main comparison entirely, depending on the selected split and available tool-alignment artifacts.
+
+\subsection{Truth-Layer Separation}
+
+The central methodological design choice in OrchBench is the separation of truth layers. Formally, the benchmark uses three distinct reference mappings:
+\[
+\Omega_A : \mathcal{Z}_A \rightarrow \{0,1\}^K,
+\]
+\[
+\Omega_B : \mathcal{Z}_B \rightarrow \mathcal{Y} \times \mathcal{L} \times \mathcal{K},
+\]
+\[
+\Omega_C : \mathcal{Z}_C \rightarrow \mathcal{U},
+\]
+corresponding respectively to runtime-gate truth, mutation-grounded issue truth, and tool-alignment reference artifacts.
+
+This separation is necessary because the three tracks answer different questions.
+
+\paragraph{Track~A asks:}
+Can the evaluator predict practical workflow viability under pinned engine-aware conditions?
+
+\paragraph{Track~B asks:}
+Can the evaluator detect and localize known workflow defects with category-level and line-level usefulness?
+
+\paragraph{Track~C asks:}
+Does the evaluator behave similarly to a canonicalized static-tool ensemble?
+
+These questions are related, but they are not equivalent. An evaluator may align strongly with tools while remaining weak on runtime viability prediction. Conversely, an evaluator may correctly infer framework-specific failure modes that generic tools fail to capture. Likewise, an evaluator may detect that ``something is wrong'' without providing useful localization. If the benchmark collapsed these signals into a single undifferentiated label space, it would obscure the actual capability being measured.
+
+\paragraph{Avoiding proxy collapse.}
+The separation of
+\[
+\Omega_A,\ \Omega_B,\ \Omega_C
+\]
+prevents the benchmark from implicitly treating one proxy as universal truth. In particular:
+\begin{itemize}
+    \item runtime gates are not a complete notion of business correctness,
+    \item mutation labels are not the full natural distribution of real-world defects,
+    \item tool outputs are not the same as framework-aware validity.
+\end{itemize}
+By reporting these tracks separately, OrchBench makes explicit what each evaluator is being rewarded for and reduces the risk of circular conclusions.
+
+\paragraph{Benchmark interpretation.}
+The intended interpretation of benchmark results is therefore layered. Strong Track~A performance indicates accurate prediction of practical workflow viability. Strong Track~B performance indicates useful defect recovery and localization under controlled conditions. Strong Track~C performance indicates similarity to a tool ensemble, which may be informative but is not itself the benchmark's final notion of correctness. Together, the three tracks provide a more complete picture of evaluator behavior than any single proxy alone.
+
+\begin{figure}[t]
+\centering
+\fbox{\rule{0pt}{1.8in}\rule{0.95\linewidth}{0pt}}
+\caption{Conceptual overview of OrchBench. Benchmark artifacts with pinned orchestrator settings produce runtime-gate oracle records for Track~A; depending on the selected split, these artifacts may be accepted originals or mutation-derived items. Mutation operators are applied to accepted originals to create defect-grounded items for Track~B. A deterministic tool ensemble produces canonicalized analysis artifacts for Track~C. Evaluator architectures consume benchmark-formatted artifacts and emit structured predictions, which are scored separately against the corresponding truth layers.}
+\label{fig:benchmark_overview}
+\end{figure}
+
+\subsection{Design Summary}
+
+OrchBench is thus a benchmark with a shared input substrate but multiple truth layers. For each benchmark item, an evaluator architecture
+\[
+a \in \mathcal{A}
+\]
+maps the workflow artifact into a structured prediction
+\[
+p = J_a(x,e,v),
+\]
+and the benchmark evaluates different components of $p$ against track-specific reference mappings. The design is layered: accepted originals define the base corpus, both originals and mutation-derived artifacts may carry runtime-gate oracle records, controlled mutations define issue recovery and localization, and canonicalized tool outputs define secondary alignment. Depending on the selected split, a given run may instantiate only a subset of these layers. This structure allows OrchBench to compare evaluator architectures without collapsing workflow-code evaluation into a single, potentially misleading notion of correctness.
+
+\section{Dataset Construction}
+\label{sec:data}
+
+This section describes how the OrchBench dataset is constructed, beginning from a harvested workflow corpus and proceeding through original-file prequalification, mutation generation, localization annotation, and secondary tool-ensemble artifact construction. The central design goal is to produce a benchmark that is large enough for architecture comparison, grounded enough to support interpretable scoring, and structured enough to separate practical workflow viability from mutation-level defect recovery and secondary tool alignment.
+
+\subsection{Workflow Corpus}
+
+The paper-scale OrchBench build begins from a harvested corpus of workflow-code candidates spanning the three supported orchestration frameworks: Airflow, Prefect, and Dagster. The raw corpus contains \(1200\) workflow files in total, with a near-balanced orchestrator split of \(390\) Airflow files, \(400\) Prefect files, and \(410\) Dagster files.
+
+The source pool was assembled from prior workflow-generation and evaluation experiments rather than from a single repository or a single prompt condition. This was intentional: the goal was to avoid a narrowly homogeneous corpus and instead expose evaluator architectures to a broader range of workflow styles, task organizations, and framework idioms. At the same time, this design choice means that the corpus may contain correlated workflow families and repeated prompt-derived variants; this is a known limitation and is discussed explicitly as a threat to validity.
+
+At the corpus level, the accepted workflow files exhibit moderate structural diversity. Using orchestrator-specific heuristics to estimate the number of workflow work nodes (e.g., Airflow operators and task decorators, Prefect task decorators, Dagster ops and assets), the accepted corpus has the following approximate size characteristics:
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Airflow:} \(389\) files, average \(166.0\) lines, average \(8.49\) work nodes, median \(5\) work nodes.
+    \item \textbf{Prefect:} \(383\) files, average \(160.4\) lines, average \(7.70\) work nodes, median \(5\) work nodes.
+    \item \textbf{Dagster:} \(398\) files, average \(158.6\) lines, average \(8.06\) work nodes, median \(4\) work nodes.
+\end{itemize}
+
+To provide additional context for the corpus without overstating annotation precision, we also computed heuristic corpus descriptors from source filenames and code-content keyword matches. These descriptors are \emph{not} gold labels; they are intended only as high-level characterization. Under this heuristic analysis, the most common inferred domains in the accepted corpus are healthcare/bioinformatics, commerce/customer workflows, finance/risk processing, marketing/growth pipelines, and environment/geospatial workflows. Similarly, common inferred workflow patterns include staged ETL pipelines, fan-out-only workflows, fan-out/fan-in workflows, branch-merge structures, and sensor-gated flows, although many files remain in an ``other or unspecified'' topology bucket. The most frequently referenced external-system families are web APIs / GraphQL services, dataframe or analytics libraries, SQL / warehouse systems, and cloud storage backends. These corpus descriptors help contextualize the dataset, but they should be interpreted as approximate and corpus-level rather than exact per-file semantic annotations.
+
+\subsection{Original-File Prequalification}
+
+OrchBench does not assume that every raw workflow file is suitable as a benchmark original. Before mutation, candidate originals are prequalified using the stored runtime oracle under a pinned orchestrator-specific environment. This step is necessary because mutation-based evaluation becomes harder to interpret if the original artifact is already broken in ways unrelated to the injected mutation.
+
+The prequalification rule for the main split requires that an original file satisfy the following baseline runtime gates:
+\[
+\{
+\texttt{syntax\_valid},
+\texttt{imports\_resolve},
+\texttt{instantiates}
+\}.
+\]
+These gates are intentionally practical rather than maximally strict. They exclude files that are clearly unusable under the target orchestrator configuration, while preserving enough diversity to support a large benchmark build.
+
+After duplicate filtering and runtime-oracle prequalification, the final accepted-original set contains \(1170\) files:
+\begin{itemize}[leftmargin=*]
+    \item \(389\) Airflow originals,
+    \item \(383\) Prefect originals,
+    \item \(398\) Dagster originals.
+\end{itemize}
+In this paper-scale build, the noisy-original split was empty after filtering, so all retained originals belong to the benchmark's accepted main split.
+
+This prequalification stage is methodologically important. It ensures that the benchmark's mutation-derived items begin from workflow files that are at least minimally viable under pinned benchmark conditions, reducing the risk that Track~B results are driven by pre-existing failures rather than by the injected mutation itself.
+
+\subsection{Mutation Taxonomy}
+
+The OrchBench mutation taxonomy is designed to span both generic Python defects and workflow-specific orchestration defects. This distinction is central to the benchmark: the goal is not merely to test whether evaluators can recover standard static-analysis errors, but also whether they can recover errors that matter specifically for Airflow, Prefect, and Dagster workflows.
+
+At the paper scale, the mutation set contains \(1170\) benchmark items distributed across the following categories:
+\begin{itemize}[leftmargin=*]
+    \item \textbf{syntax:} \(250\)
+    \item \textbf{security:} \(239\)
+    \item \textbf{import:} \(161\)
+    \item \textbf{unused:} \(160\)
+    \item \textbf{orchestrator\_structure:} \(157\)
+    \item \textbf{error\_handling:} \(117\)
+    \item \textbf{undefined:} \(72\)
+    \item \textbf{orchestrator\_config:} \(14\)
+\end{itemize}
+
+The taxonomy therefore contains both:
+\begin{enumerate}[leftmargin=*, itemsep=2pt]
+    \item \textbf{generic defect families,} such as syntax breakage, import errors, undefined references, unused bindings, security issues, and error-handling defects; and
+    \item \textbf{workflow-specific defect families,} such as removal of DAG or flow definitions, removal of workflow tasks or assets, broken dependency wiring, and duplicate task identifiers.
+\end{enumerate}
+
+At the dataset level, this yields \(999\) generic mutation items and \(171\) workflow-specific mutation items. The workflow-specific subset is smaller by design: framework-specific structural mutations are harder to apply safely and are necessarily constrained by the structure of the accepted originals. Even so, this subset is large enough to expose important differences between evaluator architectures, especially in the workflow-semantics analysis.
+
+\subsection{Mutation Injection Pipeline}
+
+Mutation generation proceeds from accepted originals only. For each accepted file, the benchmark controller selects an applicable mutation family from the catalog, invokes the mutation-generation pipeline, and validates the resulting artifact against the benchmark's structural and runtime constraints.
+
+Formally, for an accepted original artifact \(x\), a mutation operator
+\[
+\mu \in \mathcal{M}
+\]
+produces a candidate mutated artifact
+\[
+x' = \mu(x).
+\]
+The mutation process is constrained so that each benchmark item corresponds to exactly one intended injected defect family. This is important for evaluation clarity: the benchmark should know what defect it intended to introduce, where it was introduced, and which category it belongs to.
+
+For the paper-scale build, the mutation pipeline processed all \(1170\) accepted originals and produced the following aggregate statistics:
+\begin{itemize}[leftmargin=*]
+    \item total files processed: \(1170\)
+    \item total mutations attempted: \(1232\)
+    \item total mutations succeeded: \(1170\)
+    \item total mutations failed: \(11\)
+    \item total mutations skipped: \(51\)
+\end{itemize}
+
+The difference between attempted and succeeded mutations reflects the fact that some mutation templates are not valid for every file, some candidate mutations fail validation, and some are discarded because they do not preserve the intended one-defect semantics.
+
+After mutation generation, the resulting GT1 items are validated against stored oracle and schema checks. In the current build, the aggregate validation summary is:
+\begin{itemize}[leftmargin=*]
+    \item \textbf{ok:} \(1045\)
+    \item \textbf{failed:} \(61\)
+    \item \textbf{not\_evaluable:} \(64\)
+\end{itemize}
+
+These validation outcomes are retained as part of the benchmark construction record. They are useful for understanding which mutation families are more fragile and for preventing invalid or ambiguous benchmark items from being silently treated as equivalent to clean ones.
+
+\subsection{Localization Metadata}
+
+Each mutation-derived item is paired with localization metadata that records where the mutation was injected in benchmark line coordinates. This metadata is used for Track~B scoring and is one of the key features that makes OrchBench more informative than a purely category-level defect benchmark.
+
+For each mutated artifact, the stored GT1 record includes:
+\begin{itemize}[leftmargin=*]
+    \item the mutation identifier,
+    \item the ground-truth issue category,
+    \item the injected line or injected region,
+    \item optional auxiliary metadata such as severity or mutation-family information.
+\end{itemize}
+
+Localization is represented in benchmark line space after the benchmark formatting transform is applied. A prediction may therefore be a single line or a span, and a predicted localization is scored using a tolerance-based overlap rule rather than exact string identity. This choice is deliberate: many workflow-code defects manifest across a small neighborhood of lines rather than a single exact token location. OrchBench therefore uses a structured but slightly tolerant localization model that rewards useful line-level grounding without making the task unrealistically brittle.
+
+\subsection{Tool-Ensemble Artifact Construction}
+
+In addition to GT1 mutation-grounded labels and stored runtime-oracle outputs, OrchBench constructs a secondary GT2 artifact consisting of canonicalized outputs from a deterministic tool ensemble. The purpose of this stage is not to define the benchmark's primary notion of correctness, but to provide a secondary alignment signal for Track~C.
+
+Tool outputs are normalized into a shared representation so that heterogeneous warnings can be compared against evaluator predictions at the level of normalized issue category and approximate location. This canonicalization step is necessary because raw tool outputs differ substantially in syntax, naming conventions, and metadata richness.
+
+The GT2 artifacts are useful for interpretive analysis, especially when asking whether a judge behaves similarly to a standard static-analysis stack. However, they are deliberately secondary in the overall benchmark design. High agreement with tools is informative, but it is not treated as equivalent to runtime-aware workflow validity or mutation-grounded defect recovery.
+
+\subsection{Dataset Summary}
+
+The final paper-scale dataset is summarized in Table~\ref{tab:dataset_summary}. The table makes clear that the benchmark is nearly balanced across orchestrators at the level of both accepted originals and mutation-derived items. It also shows that, while generic mutation categories dominate numerically, the workflow-specific subset is still substantial enough to support framework-aware evaluation.
+
+\begin{table}[t]
+\centering
+\caption{Dataset summary across orchestrators and benchmark slices.}
+\label{tab:dataset_summary}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Slice} & \textbf{Airflow} & \textbf{Prefect} & \textbf{Dagster} & \textbf{Total} \\
+\midrule
+Original files & 390 & 400 & 410 & 1200 \\
+Accepted originals & 389 & 383 & 398 & 1170 \\
+Mutation items & 389 & 383 & 398 & 1170 \\
+Workflow-specific mutations & 84 & 33 & 54 & 171 \\
+Generic mutations & 305 & 350 & 344 & 999 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Overall, the dataset construction pipeline reflects the same design philosophy as OrchBench itself: separate practically distinct truth layers, preserve workflow-specific structure rather than collapsing evaluation into generic Python quality, and retain enough metadata to support both architecture comparison and deeper diagnostic analysis.
+
+
+\section{Evaluator Architectures}
+\label{sec:evaluators}
+
+OrchBench compares evaluator \emph{architectures}, not only underlying models. Each evaluator maps a workflow artifact under a pinned orchestrator setting into a structured prediction containing gate predictions, issue labels, and localization outputs. The benchmark therefore treats the architecture of the judge itself as the primary unit of comparison.
+
+The evaluator set was intentionally designed to span a broad range of system designs:
+\begin{itemize}[leftmargin=*]
+    \item deterministic non-LLM baselines,
+    \item a single-pass structured LLM judge,
+    \item a hybrid architecture combining deterministic proposal and LLM adjudication,
+    \item several agentic architectures that introduce decomposition, debate, consensus, verification, or refinement.
+\end{itemize}
+
+This diversity is methodologically important. OrchBench is not intended only to identify the current best-performing system; it is intended to characterize how different evaluator designs trade off accuracy, localization quality, cost, and coordination complexity.
+
+\subsection{Deterministic Baselines}
+
+OrchBench includes two deterministic baselines.
+
+\paragraph{Tool-based deterministic evaluator.}
+The first deterministic baseline aggregates outputs from a conventional tool-oriented analysis stack. Its purpose is to test the natural hypothesis that explicit static-analysis tooling should provide a strong benchmark baseline for workflow-code evaluation. This baseline is important because many code-evaluation settings implicitly or explicitly assume that strong agreement with tools is the best achievable non-LLM reference point.
+
+Its expected strengths are:
+\begin{itemize}[leftmargin=*]
+    \item repeatability,
+    \item no model variance,
+    \item strong performance on standard Python defect classes,
+    \item good line-level grounding when tools emit concrete locations.
+\end{itemize}
+
+Its expected weaknesses are:
+\begin{itemize}[leftmargin=*]
+    \item limited sensitivity to workflow-specific semantics,
+    \item weak reasoning about orchestrator-specific structure and discoverability,
+    \item dependence on the coverage and ontology of the underlying tools.
+\end{itemize}
+
+\paragraph{Heuristic deterministic evaluator.}
+The second deterministic baseline uses lightweight AST- and pattern-based logic rather than an external tool stack. This baseline is deliberately simpler and cheaper than the tool-based evaluator. Its role is to test whether a hand-built workflow-aware heuristic layer can recover a useful fraction of benchmark behavior without the overhead of tools or LLM reasoning.
+
+Its expected strengths are:
+\begin{itemize}[leftmargin=*]
+    \item negligible token cost,
+    \item very low latency,
+    \item strong performance on high-signal defect families,
+    \item transparent behavior.
+\end{itemize}
+
+Its expected weaknesses are:
+\begin{itemize}[leftmargin=*]
+    \item lower semantic flexibility,
+    \item weaker handling of nuanced workflow defects,
+    \item tendency to flag broad classes of defects without always localizing them precisely.
+\end{itemize}
+
+Together, these two baselines define the non-LLM reference regime in OrchBench: one baseline emphasizes standard tool-backed explicitness, while the other emphasizes lightweight workflow-aware heuristics.
+
+\subsection{Single-LLM Structured Judge}
+
+The single-LLM structured judge is the simplest LLM-backed evaluator in the benchmark. It performs a one-pass review over line-numbered workflow code and emits a schema-constrained output consisting of:
+\begin{itemize}[leftmargin=*]
+    \item issue predictions,
+    \item gate predictions,
+    \item line-level localizations when available.
+\end{itemize}
+
+The purpose of this architecture is to test how far a single structured inference pass can go without additional decomposition, debate, or specialist coordination. It is therefore the cleanest baseline for assessing whether more elaborate agentic systems actually add value.
+
+This evaluator uses a shared structured-output substrate that:
+\begin{itemize}[leftmargin=*]
+    \item presents benchmark-formatted code with line numbers,
+    \item requires a fixed issue taxonomy,
+    \item enforces structured gate prediction,
+    \item includes robust JSON parsing and repair when needed.
+\end{itemize}
+
+Its expected strengths are:
+\begin{itemize}[leftmargin=*]
+    \item unified reasoning over gates, issues, and localization,
+    \item moderate implementation complexity,
+    \item moderate cost compared with heavier agentic architectures.
+\end{itemize}
+
+Its expected weaknesses are:
+\begin{itemize}[leftmargin=*]
+    \item limited self-correction,
+    \item susceptibility to single-pass hallucination or omission,
+    \item no explicit decomposition of workflow-specific versus generic reasoning.
+\end{itemize}
+
+\subsection{Hybrid Evaluator}
+
+The hybrid evaluator combines a deterministic proposer with an LLM judge. In the current implementation, a deterministic subsystem first proposes candidate issues, after which an LLM-based judging stage verifies, filters, amends, and augments those candidates while also producing gate predictions.
+
+This architecture tests an important design hypothesis: a system may outperform both pure determinism and pure one-pass LLM judgment if deterministic proposal narrows the search space while the LLM contributes semantic interpretation and structured fusion.
+
+Conceptually, the hybrid pipeline has two stages:
+\begin{enumerate}[leftmargin=*, itemsep=2pt]
+    \item a deterministic proposal stage that surfaces candidate workflow issues,
+    \item an LLM adjudication stage that validates and refines those proposals and can add missed issues conservatively.
+\end{enumerate}
+
+Its expected strengths are:
+\begin{itemize}[leftmargin=*]
+    \item better precision than purely free-form LLM review,
+    \item stronger localization than broad heuristic systems,
+    \item lower coordination overhead than multi-agent architectures.
+\end{itemize}
+
+Its expected weaknesses are:
+\begin{itemize}[leftmargin=*]
+    \item dependence on the quality of the proposer stage,
+    \item possible bias toward what the deterministic proposer can surface,
+    \item some residual single-judge limitations in the LLM adjudication step.
+\end{itemize}
+
+In practice, this architecture represents a middle point between simple structured judgment and heavier multi-agent systems, and it is one of the most methodologically informative systems in OrchBench because it tests whether modest compositional structure is sufficient.
+
+\subsection{Agentic Evaluators}
+
+OrchBench includes several agentic evaluators. These systems all introduce additional structure beyond a single-pass judge, but they do so in different ways. The benchmark deliberately keeps multiple agentic variants because negative results are also informative: if a complex architecture is slower and more expensive without better quality, that is a meaningful outcome rather than a failed benchmark design.
+
+\paragraph{Multi-agent specialization.}
+The multi-agent evaluator decomposes the task across specialist reviewers, such as security-, quality-, or orchestrator-focused agents. The intended advantage is that specialization may improve coverage by letting different reviewers focus on different aspects of workflow code.
+
+\paragraph{Debate / critic-defender.}
+The debate architecture introduces an adversarial process in which an initial proposal is challenged by a critic, defended, and then resolved by an adjudicator. The intended hypothesis is that explicit challenge-and-response can remove weak issues and reduce unsupported claims.
+
+\paragraph{Verifier architecture.}
+The verifier architecture combines LLM proposal with deterministic verification logic. Its purpose is to test whether post-hoc checking can reduce hallucinated issues and improve trustworthiness, even at the cost of some recall.
+
+\paragraph{Consensus-panel variants.}
+The consensus architectures use multiple independent reviewers followed by a fusion stage. Two variants are retained:
+\begin{itemize}[leftmargin=*]
+    \item a majority-vote gate variant,
+    \item an arbiter-decided gate variant.
+\end{itemize}
+These variants test whether multi-review redundancy improves stability or quality enough to justify additional cost.
+
+\paragraph{Planner-specialist-arbiter.}
+The planner-specialist architecture decomposes the evaluation task explicitly into planned specialist roles, such as gate reasoning, orchestrator-structure review, and generic code-defect review, followed by an arbiter that consolidates outputs. This architecture is intended to test whether more explicit task decomposition helps workflow-code assessment.
+
+\paragraph{Propose-verify-refine.}
+The propose-verify-refine architecture is a leaner agentic design. It uses:
+\begin{enumerate}[leftmargin=*, itemsep=2pt]
+    \item an LLM proposer,
+    \item a deterministic verification stage,
+    \item a refinement stage that rewrites or filters candidate issues.
+\end{enumerate}
+This architecture is particularly important because it represents a lower-overhead agentic alternative to heavier consensus or debate systems.
+
+Across these agentic families, the benchmark is not assuming that “more agents” implies “better evaluation.” Instead, the point is to measure whether particular kinds of coordination, decomposition, or refinement improve the quality-cost frontier.
+
+\subsection{Shared Evaluation Substrate}
+
+To make the architecture comparison fair, OrchBench uses a shared evaluation substrate across LLM-backed systems.
+
+\paragraph{Shared model control.}
+All LLM-backed evaluators in the main experiment use the same shared evaluation model. This ensures that the benchmark primarily compares architecture effects rather than confounding architecture with model choice.
+
+\paragraph{Shared output structure.}
+The evaluators use a shared structured output interface, including:
+\begin{itemize}[leftmargin=*]
+    \item gate predictions,
+    \item issue categories,
+    \item severity labels,
+    \item line-based localization fields.
+\end{itemize}
+
+\paragraph{Shared prompt framing.}
+The LLM-backed evaluators use line-numbered benchmark-formatted code and a common high-level issue taxonomy, which makes localization and category comparisons much more interpretable than unconstrained free-form review.
+
+\paragraph{Shared robustness layer.}
+Where applicable, the evaluators share the same JSON extraction, repair, and evidence-normalization substrate. This is important because otherwise architecture comparisons could be distorted by differences in output-format robustness rather than differences in actual evaluation quality.
+
+This shared substrate does not make all LLM-backed evaluators identical. Rather, it constrains the comparison so that architectural choices remain the main source of variation.
+
+\begin{table}[t]
+\centering
+\caption{Evaluator architectures included in OrchBench. The reported number of LLM calls is the nominal per-item call structure in the main path; some implementations may incur an additional repair call when structured-output recovery is needed.}
+\label{tab:evaluator_summary}
+\begin{tabularx}{\linewidth}{lXXXX}
+\toprule
+\textbf{Evaluator} & \textbf{Family} & \textbf{Key idea} & \textbf{\# LLM calls} & \textbf{Expected strength} \\
+\midrule
+Deterministic Tool & Deterministic & Aggregate tool-backed static analysis into a structured workflow-code judge & 0 & Strong generic-code coverage with explicit line grounding \\
+Deterministic Heuristic & Deterministic & Use lightweight AST and pattern heuristics for workflow-aware judgment & 0 & Extremely low-cost practical baseline with strong high-signal recall \\
+Single LLM & Single-LLM & One-pass structured review over line-numbered workflow code & 1 & Unified gate, issue, and localization reasoning with moderate cost \\
+Hybrid & Hybrid & Deterministic proposal followed by LLM adjudication and structured fusion & 1 nominal & Strong practical balance of recall, localization, and cost \\
+LLM Multi-Agent & Agentic & Specialist reviewers focus on different defect perspectives & 3 nominal & Broader coverage through specialization \\
+Debate & Agentic & Proposal, criticism, defense, and adjudication in sequence & 4 nominal & Reduced weak claims through adversarial checking \\
+Verifier & Agentic & LLM proposal plus deterministic verification of candidate issues & 1 nominal & Better trustworthiness and reduced unsupported findings \\
+Consensus Panel & Agentic & Three independent reviewers followed by fusion or arbitration & 4 nominal & Greater stability through reviewer redundancy \\
+Planner-Specialist-Arbiter & Agentic & Planner-led decomposition into specialist sub-reviews and final fusion & 5 nominal & Better workflow-aware decomposition of the task \\
+Propose-Verify-Refine & Agentic & Proposal, deterministic verification, and LLM refinement & 2 nominal & Leaner agentic refinement with lower overhead than heavier multi-agent designs \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Overall, the evaluator set is intentionally broader than a simple baseline-versus-challenger comparison. OrchBench is designed to test whether additional evaluator structure actually improves workflow-code assessment, and to do so under a shared substrate that makes architectural conclusions more defensible.
+
+
+\section{Experimental Setup}
+\label{sec:setup}
+
+This section describes how the OrchBench experiments were conducted in practice. Whereas Sections~\ref{sec:benchmark} and~\ref{sec:data} define the benchmark and dataset construction methodology, the present section focuses on operational reproducibility: the runtime environments, prompting substrate, scoring logic, and evaluation protocol used to obtain the reported results.
+
+\subsection{Runtime Oracle and Environment Pinning}
+
+A central design requirement of OrchBench is that runtime-oriented benchmark truth should be generated under pinned, framework-specific environments rather than inferred post hoc from unconstrained execution conditions. To support this, the benchmark uses three isolated evaluator environments, one for each orchestrator:
+\begin{itemize}[leftmargin=*]
+    \item \texttt{.venv-airflow-eval}
+    \item \texttt{.venv-prefect-eval}
+    \item \texttt{.venv-dagster-eval}
+\end{itemize}
+
+For the paper-scale build, the target framework versions were:
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Airflow} \texttt{2.8.4}
+    \item \textbf{Prefect} \texttt{3.6.9}
+    \item \textbf{Dagster} \texttt{1.12.8}
+\end{itemize}
+The environment profile also pins the Python minor version to \texttt{3.10} for the framework-specific setup and dependency-bootstrap logic.
+
+The runtime oracle is not recomputed during benchmark scoring. Instead, oracle outputs are generated during dataset construction and cached on disk. In the current implementation, the benchmark runner loads stored oracle ground truth from orchestrator-specific cache files:
+\begin{itemize}[leftmargin=*]
+    \item \texttt{oracle\_cache\_airflow.json}
+    \item \texttt{oracle\_cache\_prefect.json}
+    \item \texttt{oracle\_cache\_dagster.json}
+\end{itemize}
+These cache files store gate-level runtime truth for both accepted originals and mutation-derived artifacts. This design has two benefits. First, it decouples benchmark scoring from expensive or unstable live oracle execution. Second, it makes Track~A reproducible at the level of stored benchmark artifacts rather than dependent on an evaluator-time runtime environment.
+
+Dependency bootstrap for the oracle environments is performed before mutation generation and validation. The bootstrap stage analyzes imports in the raw or accepted corpus, maps non-stdlib imports to candidate package requirements, writes per-environment requirement files, installs those requirements under the appropriate venv, and records frozen package snapshots for reproducibility. Airflow installation is handled with framework constraints, while the shared tool stack is anchored through the chosen tools Python environment. This produces a standardized environment profile under which oracle outputs and subsequent validation are computed.
+
+\subsection{Prompting and Output Schema}
+
+To make architecture comparisons interpretable, OrchBench uses a shared structured-output substrate across LLM-backed evaluators. The goal is not to make all systems identical, but to ensure that major differences in performance arise from evaluator architecture rather than incompatible output formats.
+
+\paragraph{Common output schema.}
+All evaluators emit a standardized output object containing:
+\begin{itemize}[leftmargin=*]
+    \item a set of detected issues,
+    \item a gate-prediction vector,
+    \item execution-time metadata,
+    \item token-usage metadata for LLM-backed evaluators.
+\end{itemize}
+
+Each detected issue includes the following fields:
+\begin{itemize}[leftmargin=*]
+    \item category,
+    \item severity,
+    \item message,
+    \item optional line,
+    \item optional evidence,
+    \item optional confidence,
+    \item optional source.
+\end{itemize}
+
+The issue taxonomy is fixed across evaluators:
+\[
+\mathcal{Y} =
+\{
+\texttt{syntax},
+\texttt{import},
+\texttt{type\_error},
+\texttt{security},
+\texttt{complexity},
+\texttt{style},
+\texttt{naming},
+\texttt{documentation},
+\texttt{error\_handling},
+\texttt{best\_practice},
+\texttt{unused},
+\texttt{undefined},
+\texttt{orchestrator\_structure},
+\texttt{orchestrator\_config}
+\}.
+\]
+Similarly, severity is normalized to the ordered set
+\[
+\{
+\texttt{critical},
+\texttt{major},
+\texttt{minor},
+\texttt{info}
+\}.
+\]
+
+\paragraph{Shared gate schema.}
+All evaluators predict the same runtime-gate vector
+\[
+g = (\texttt{syntax\_valid},\texttt{imports\_resolve},\texttt{instantiates},\texttt{has\_structure}),
+\]
+which allows Track~A to compare deterministic, single-LLM, hybrid, and agentic systems on exactly the same gate space.
+
+\paragraph{Prompt framing.}
+For LLM-backed evaluators, source code is formatted with explicit line numbers before prompting. This enables direct line-based localization and reduces ambiguity when the evaluator emits issue locations. The common line-number format is of the form
+\[
+\texttt{12 \ |\ actual\ code}
+\]
+so that all line references are grounded in the same benchmark coordinate system.
+
+\paragraph{Structured-output repair.}
+Because LLM-backed evaluators are required to emit structured outputs, OrchBench includes a shared JSON extraction and repair layer. Raw model text is first stripped of code fences and truncated to the maximal enclosing JSON object. If parsing fails, the benchmark applies a single structured-repair pass through the same provider abstraction. Repair-token usage is included in the evaluator's token accounting. This design is important for two reasons:
+\begin{enumerate}[leftmargin=*, itemsep=2pt]
+    \item it makes the benchmark robust to mild formatting failures, and
+    \item it prevents architecture comparisons from being dominated by superficial JSON brittleness.
+\end{enumerate}
+
+\paragraph{Evidence sanitization and line coercion.}
+To avoid malformed outputs, evidence snippets are constrained to single-line strings without embedded quotes or backticks; otherwise they are set to \texttt{null}. Similarly, line fields are coerced to integer benchmark coordinates where possible and otherwise treated as missing. These normalization steps reduce noise in localization scoring and improve cross-evaluator comparability.
+
+\paragraph{Provider and shared evaluation model.}
+The paper-scale run used the DeepInfra OpenAI-compatible endpoint as the LLM transport layer. All LLM-backed evaluators were run with the same shared evaluation model:
+\[
+\texttt{microsoft\_phi} \equiv \texttt{microsoft/phi-4}.
+\]
+This shared-model constraint is enforced by the benchmark runner and recorded in the experiment artifact. The purpose is to isolate architecture effects from model effects in the main reported comparison.
+
+\subsection{Scoring Metrics}
+
+OrchBench uses track-specific metrics because the benchmark tracks correspond to different notions of correctness.
+
+\paragraph{Track A.}
+Track~A evaluates runtime-gate prediction against stored oracle truth. Let a benchmark item have gate truth vector
+\[
+g^\star = (g_1^\star,\dots,g_K^\star) \in \{0,1\}^K
+\]
+and predicted gate vector
+\[
+g = (g^{(1)},\dots,g^{(K)}) \in \{0,1\}^K.
+\]
+The benchmark reports:
+\begin{itemize}[leftmargin=*]
+    \item \textbf{per-gate accuracy:} accuracy for each gate individually,
+    \item \textbf{overall gate accuracy:} the fraction of individual gate decisions that are correct across all scored items,
+    \item \textbf{all-gates-correct accuracy:} the fraction of items for which the entire gate vector is correct.
+\end{itemize}
+
+Operationally, overall gate accuracy is computed as
+\[
+\mathrm{Acc}_{A}^{\mathrm{gate}} =
+\frac{\sum_{i=1}^{N}\sum_{k=1}^{K}\mathbf{1}[g_{i}^{(k)} = g_{i}^{\star(k)}]}
+{N K},
+\]
+while all-gates-correct accuracy is computed as
+\[
+\mathrm{Acc}_{A}^{\mathrm{all}} =
+\frac{1}{N}\sum_{i=1}^{N}\mathbf{1}[g_i = g_i^\star].
+\]
+
+In the current runner, Track~A is evaluated on any item that has stored oracle gate truth, including both accepted originals and mutation-derived artifacts. In the main paper-scale run, the reported Track~A values were derived from the mutation-only slice, since the experiment was executed with \texttt{--skip-originals} and \texttt{--limit-mutations 1000}.
+
+\paragraph{Track B.}
+Track~B evaluates mutation-grounded issue recovery and localization. Let a mutation-derived item have ground-truth category \(y^\star\) and injected benchmark line \(\ell^\star\). The evaluator emits a set of predicted issues
+\[
+y = \{y_1,\dots,y_M\}
+\]
+with localizations
+\[
+\ell = (\ell_1,\dots,\ell_M).
+\]
+
+The primary Track~B metrics are:
+\begin{itemize}[leftmargin=*]
+    \item \textbf{injection recall:} whether the evaluator reported at least one issue with the injected category,
+    \item \textbf{localization rate:} whether at least one category-matching predicted issue falls within the allowed line tolerance of the injected line,
+    \item \textbf{localization-given-detection:} the conditional localization rate among items for which the mutation was detected,
+    \item \textbf{per-mutation-id recall and localization tables.}
+\end{itemize}
+
+Formally, if \(\operatorname{match}_{\mathrm{cat}}\) tests category equality and \(\operatorname{match}_{\mathrm{loc}}\) tests localization tolerance, then item-level mutation detection is
+\[
+\operatorname{detect}(z_B) =
+\mathbf{1}\left[\exists i \in \{1,\dots,M\}: \operatorname{match}_{\mathrm{cat}}(y_i,y^\star)=1\right],
+\]
+and item-level localization is
+\[
+\operatorname{loc}(z_B) =
+\mathbf{1}\left[\exists i \in \{1,\dots,M\}: \operatorname{match}_{\mathrm{cat}}(y_i,y^\star)=1 \ \wedge\ \operatorname{match}_{\mathrm{loc}}(\ell_i,\ell^\star)=1\right].
+\]
+
+Aggregated over \(N_B\) mutation-derived items, the benchmark reports
+\[
+\mathrm{Recall}_{B} =
+\frac{1}{N_B}\sum_{i=1}^{N_B}\operatorname{detect}(z_{B,i}),
+\]
+and
+\[
+\mathrm{LocRate}_{B} =
+\frac{1}{N_B}\sum_{i=1}^{N_B}\operatorname{loc}(z_{B,i}).
+\]
+
+The default localization tolerance used in the benchmark runner is \(\pm 2\) lines:
+\[
+|\ell_i - \ell^\star| \le 2.
+\]
+This tolerance is applied in benchmark line coordinates and is intentionally permissive enough to handle realistic defect spans without making localization trivial.
+
+\paragraph{Track C.}
+Track~C evaluates agreement with the canonicalized deterministic tool ensemble. Here, detected issues are deduplicated and matched against canonicalized GT2 issues under category and line constraints.
+
+Two Track~C matching modes are computed:
+\begin{itemize}[leftmargin=*]
+    \item \textbf{strict:} category match with line agreement up to a tolerance of \(\pm 2\) lines,
+    \item \textbf{relaxed:} category match ignoring line constraints.
+\end{itemize}
+
+From these matches, the benchmark computes precision, recall, and F1:
+\[
+\mathrm{Precision} = \frac{TP}{TP + FP}, \qquad
+\mathrm{Recall} = \frac{TP}{TP + FN}, \qquad
+\mathrm{F1} = \frac{2PR}{P+R}.
+\]
+
+Track~C is scored only on categories for which the tool ensemble is meaningful. In the current implementation, the scored GT2 categories are:
+\[
+\{
+\texttt{syntax},
+\texttt{import},
+\texttt{type\_error},
+\texttt{security},
+\texttt{complexity},
+\texttt{style},
+\texttt{naming},
+\texttt{documentation},
+\texttt{error\_handling},
+\texttt{best\_practice},
+\texttt{unused},
+\texttt{undefined}
+\}.
+\]
+Notably, workflow-specific categories such as \texttt{orchestrator\_structure} and \texttt{orchestrator\_config} are not primary GT2 scoring targets, because standard deterministic tools do not define them consistently.
+
+\paragraph{Cost and Stability.}
+In addition to task metrics, OrchBench reports evaluator cost and stability indicators.
+
+\emph{Cost metrics} include:
+\begin{itemize}[leftmargin=*]
+    \item total tokens used,
+    \item average tokens per evaluated item,
+    \item total execution time in milliseconds,
+    \item average execution time per evaluated item.
+\end{itemize}
+
+\emph{Stability metrics} include the standard deviation of key task metrics across repeated runs:
+\begin{itemize}[leftmargin=*]
+    \item gate accuracy,
+    \item all-gates-correct accuracy,
+    \item GT1 injection recall,
+    \item GT1 localization rate,
+    \item GT2 strict F1,
+    \item tokens per item,
+    \item latency per item.
+\end{itemize}
+
+The benchmark runner also records evaluator crashes indirectly through a robust evaluation wrapper. If an evaluator throws an exception, the runner converts the failure into a structured output rather than terminating the experiment. This design prevents a single evaluator failure from aborting the entire benchmark run, although such failures still degrade the corresponding evaluator's measured performance.
+
+In the main paper-scale experiment, \texttt{runs-per-file} was set to \(1\), so stability standard deviations in the primary reported run are structurally \(0\). The benchmark nevertheless supports repeated-run experiments, and the stability fields are included for completeness and future repeated-run studies.
+
+\subsection{Experimental Protocol}
+
+The OrchBench experimental protocol was executed in stages rather than as a single monolithic run.
+
+\paragraph{Stage 1: dataset construction and validation.}
+The workflow corpus was harvested, deduplicated, and prequalified using the runtime oracle under pinned orchestrator environments. Accepted originals were then mutated to build GT1 items, validated under the oracle, and paired with GT2 tool-ensemble artifacts.
+
+The final paper dataset used in the main experiment was:
+\begin{itemize}[leftmargin=*]
+    \item dataset directory: \texttt{benchmark/datasets/mutation\_benchmark\_paper}
+    \item accepted originals: \(1170\)
+    \item mutation items: \(1170\)
+\end{itemize}
+
+\paragraph{Stage 2: small-slice smoke and preflight runs.}
+Before the full reported run, smaller smoke and preflight experiments were used to verify:
+\begin{itemize}[leftmargin=*]
+    \item end-to-end dataset loading,
+    \item evaluator registration and execution,
+    \item prompt and structured-output robustness,
+    \item model suitability for schema-constrained evaluation.
+\end{itemize}
+
+This stage proved methodologically important. In particular, a smaller candidate evaluation model (\texttt{Qwen/Qwen3.5-0.8B}) was rejected after preflight because it did not support the benchmark's structured-output reliability requirements. The main reported experiment therefore used \texttt{microsoft/phi-4} as the smallest model that passed structured-evaluation preflight cleanly.
+
+\paragraph{Stage 3: full paper-scale run.}
+The main reported experiment was conducted as a mutation-only run:
+\begin{itemize}[leftmargin=*]
+    \item \texttt{--dataset-dir benchmark/datasets/mutation\_benchmark\_paper}
+    \item \texttt{--skip-originals}
+    \item \texttt{--limit-mutations 1000}
+    \item \texttt{--runs-per-file 1}
+\end{itemize}
+
+The reported run therefore evaluates:
+\begin{itemize}[leftmargin=*]
+    \item Track~A on mutation-derived items only,
+    \item Track~B on the same \(1000\)-item mutation slice,
+    \item Track~C only indirectly at the artifact level, with no meaningful discriminative variation in the final results.
+\end{itemize}
+
+The full evaluator set in the paper-scale run consisted of:
+\begin{itemize}[leftmargin=*]
+    \item deterministic heuristic,
+    \item deterministic tools,
+    \item single structured LLM,
+    \item hybrid,
+    \item multi-agent specialist,
+    \item debate,
+    \item verifier,
+    \item consensus-panel arbiter,
+    \item consensus-panel majority,
+    \item planner-specialist-arbiter,
+    \item propose-verify-refine.
+\end{itemize}
+
+Per-item outputs were stored during the run, subject to the configured storage limit, to support later analysis of mutation-family behavior, workflow-specific versus generic defect behavior, and architecture-level qualitative inspection.
+
+\subsection{Primary Comparisons}
+
+The experiment was designed around several primary contrasts.
+
+\paragraph{Deterministic versus LLM-backed evaluation.}
+The first comparison asks whether deterministic baselines remain competitive when benchmark truth is defined by runtime gates and mutation labels rather than by static-tool agreement alone.
+
+\paragraph{Single-pass versus compositional LLM evaluation.}
+The second comparison asks whether simple structured LLM judgment is sufficient, or whether modest composition---especially hybrid deterministic proposal plus LLM adjudication---improves the quality-cost tradeoff.
+
+\paragraph{Lightweight versus heavy agentic coordination.}
+The third comparison asks whether increasingly elaborate agentic designs, including debate, consensus, planner-specialist decomposition, and verification pipelines, actually outperform lighter baselines under a fixed compact evaluation model.
+
+\paragraph{Generic versus workflow-specific defect handling.}
+The fourth comparison focuses on whether evaluator families behave differently on workflow-specific mutations than on generic Python defect families. This comparison is particularly important because OrchBench is intended as a workflow-code benchmark rather than as a generic Python-quality benchmark.
+
+\paragraph{Accuracy versus cost.}
+Finally, the benchmark treats tokens and latency as first-class experimental outputs. A system that is marginally more accurate but dramatically more expensive is not automatically preferable. This is especially relevant for agentic architectures, where added coordination can increase inference cost substantially.
+
+Overall, the OrchBench setup is designed to make the reported experiment reproducible at three levels simultaneously:
+\begin{enumerate}[leftmargin=*, itemsep=2pt]
+    \item dataset-level reproducibility through stored manifests, GT1 labels, GT2 artifacts, and oracle caches,
+    \item evaluator-level reproducibility through a shared output schema and shared LLM substrate,
+    \item experiment-level reproducibility through pinned environments, explicit benchmark-run parameters, and stored result artifacts.
+\end{enumerate}
+
+
+\section{Main Results}
+\label{sec:results}
+
+\subsection{Overall Comparison Across Architectures}
+
+Table~\ref{tab:main_results} summarizes the primary results of the paper-scale OrchBench run on \(1000\) mutation-derived benchmark items. The most immediate conclusion is that the benchmark does not admit a single universal winner across all dimensions. Instead, evaluator quality is clearly multidimensional. The deterministic heuristic baseline achieves the strongest Track~A gate accuracy (\(0.7855\)) and the strongest Track~B issue recall (\(0.9740\)), but it does so with substantially weaker localization (\(0.4220\)). By contrast, the hybrid evaluator achieves the strongest localization score (\(0.8080\)) together with strong issue recall (\(0.9110\)), making it the strongest practical LLM-backed system in the main run.
+
+The results also show that complexity alone is not a reliable predictor of quality. Several heavier agentic systems incur substantially greater token and latency costs without surpassing the strongest simpler baselines. Conversely, a relatively modest hybrid design outperforms most multi-agent variants on the main issue-recovery metrics. This is exactly the kind of systems-level distinction OrchBench is intended to surface: evaluator architectures differ not only in raw quality, but in \emph{how} they distribute quality across gate prediction, detection, localization, and operating cost.
+
+\begin{table*}[t]
+\centering
+\caption{Main results across benchmark tracks and operating cost on the 1000-mutation paper-scale run. Track~C is omitted from the table because strict GT2 F1 was non-discriminative in this run (equal to 0.0 for all evaluators). Latency is reported in milliseconds per item.}
+\label{tab:main_results}
+\begin{tabular}{lrrrrrr}
+\toprule
+\textbf{Evaluator} & \textbf{Gate Acc.} & \textbf{Issue Recall} & \textbf{Localization} & \textbf{Tokens/item} & \textbf{Latency/item} & \textbf{Family} \\
+\midrule
+Deterministic Heuristic & 0.7855 & 0.9740 & 0.4220 & 0.0 & 4.4 & Deterministic \\
+Deterministic Tools & 0.6985 & 0.7270 & 0.6630 & 0.0 & 1997.2 & Deterministic \\
+Single LLM & 0.6202 & 0.7410 & 0.6920 & 2980.8 & 6660.9 & Single-LLM \\
+Hybrid & 0.6005 & 0.9110 & 0.8080 & 2973.0 & 4902.8 & Hybrid \\
+LLM Multi-Agent & 0.5985 & 0.4840 & 0.4750 & 7550.9 & 7222.7 & Agentic \\
+Debate & 0.5915 & 0.7450 & 0.6860 & 14401.0 & 28928.6 & Agentic \\
+Verifier & 0.5870 & 0.3660 & 0.3510 & 2884.0 & 4416.1 & Agentic \\
+Consensus Panel (Arbiter) & 0.5815 & 0.8200 & 0.7460 & 12355.2 & 32525.4 & Agentic \\
+Consensus Panel (Majority) & 0.5847 & 0.7450 & 0.6770 & 11024.3 & 19035.4 & Agentic \\
+Planner-Specialist-Arbiter & 0.5587 & 0.7320 & 0.6340 & 14354.1 & 23342.1 & Agentic \\
+Propose-Verify-Refine & 0.6070 & 0.7340 & 0.6890 & 6068.5 & 10714.7 & Agentic \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{RQ1: Architecture Quality on Gates, Detection, and Localization}
+
+\paragraph{Runtime gate prediction.}
+Track~A separates practical workflow viability from issue-level review quality. On this axis, the deterministic heuristic baseline is strongest, with overall gate accuracy of \(0.7855\), followed by deterministic tools at \(0.6985\). The strongest LLM-backed gate predictor is the single structured LLM judge at \(0.6202\), narrowly ahead of propose-verify-refine (\(0.6070\)) and hybrid (\(0.6005\)). This ranking suggests that gate prediction is not purely a function of review sophistication. In particular, the deterministic heuristic appears unusually effective at recovering the stored oracle gate behavior, likely because several gate outcomes are closely tied to high-signal structural or syntax cues.
+
+At the same time, the gate results also show that LLM-backed evaluators are not uniformly poor. The single-pass LLM, hybrid, and lean refinement systems all remain in a similar gate-accuracy band, whereas the heavier coordination architectures mostly underperform them. This suggests that additional agentic structure is not automatically beneficial for practical workflow-viability prediction.
+
+\paragraph{Issue detection and localization.}
+Track~B reveals a different ranking structure. The deterministic heuristic baseline achieves the highest issue recall (\(0.9740\)), but this strength does not transfer to localization, where it drops to \(0.4220\). In contrast, the hybrid evaluator reaches \(0.9110\) recall and \(0.8080\) localization, which makes it much better aligned with a practical debugging or review use case. The single structured LLM (\(0.7410\) recall, \(0.6920\) localization) and propose-verify-refine (\(0.7340\) recall, \(0.6890\) localization) also maintain much tighter recall-localization balance than the heuristic baseline.
+
+This difference matters. A system that frequently detects that ``something is wrong'' but cannot identify where the issue occurs is less operationally useful than one that sacrifices a small amount of recall in exchange for much stronger grounding. OrchBench therefore justifies treating localization as a first-class evaluation axis rather than as a secondary qualitative convenience.
+
+\subsection{RQ2: Quality--Cost Tradeoffs}
+The cost-quality frontier in Table~\ref{tab:main_results} strongly disfavors heavy coordination. Debate requires \(14401.0\) tokens per item and \(28928.6\) ms per item, compared with only \(2973.0\) tokens and \(4902.8\) ms for hybrid. In other words, debate is roughly \(4.8\times\) more expensive in tokens and \(5.9\times\) slower in latency, yet it does not exceed hybrid on either issue recall or localization. The consensus variants and the planner-specialist-arbiter exhibit the same broad pattern: very large coordination overhead without a clear quality advantage over the strongest lighter baselines.
+
+The strongest practical system under the shared compact model is therefore not the one with the most coordination, but the one with the most favorable quality-cost balance. On this criterion, hybrid is the most compelling LLM-backed design. The deterministic heuristic baseline remains even cheaper and stronger on some metrics, but among systems that actually use an LLM judge, hybrid provides the clearest overall operating point.
+
+\subsection{RQ3: Do Heavier Agentic Systems Help?}
+The main results do not support the claim that heavier agentic systems help by default. The multi-agent specialist baseline underperforms badly on issue recall (\(0.4840\)) relative to both hybrid and the single structured LLM. Debate recovers some quality but remains far too expensive for its observed gains. The consensus systems are stronger than several other agentic variants, especially on localization, but they still do not surpass hybrid on the main Track~B metrics and require an order of magnitude more tokens per item. Planner-specialist-arbiter and propose-verify-refine illustrate a useful distinction: the former is an example of high-overhead decomposition with limited aggregate gain, whereas the latter is a leaner refinement-oriented design that remains closer to the cost-quality region occupied by the simpler LLM baselines.
+
+Taken together, these results suggest that agentic structure is not inherently beneficial. If agentic evaluation is to help, it likely needs to do so through targeted refinement or verification rather than through coordination for its own sake. This is a core OrchBench finding because it shifts the discussion from ``more agents versus fewer agents'' to the more meaningful question of \emph{which kinds of structure actually improve workflow-code judgment under constrained inference budgets}.
+
+\subsection{RQ4: Workflow-Specific Versus Generic Defects}
+Table~\ref{tab:workflow_vs_generic} compares evaluator behavior on workflow-specific mutation families against the larger generic-Python slice. The generic slice contains \(855\) items, while the workflow-specific slice contains \(145\) items. This asymmetry should be kept in mind when interpreting the numbers, but the contrast is still revealing. On generic defects, the deterministic heuristic baseline is dominant, reaching perfect weighted recall (\(1.0000\)), followed by hybrid (\(0.9368\)) and deterministic tools (\(0.8503\)). On workflow-specific defects, however, the ranking changes substantially: planner-specialist-arbiter is strongest on weighted workflow recall (\(0.9586\)), followed by consensus-panel-arbiter (\(0.8966\)) and deterministic heuristic (\(0.8207\)).
+
+This shift suggests that workflow-specific mutations expose a different type of reasoning problem than the generic slice. Generic defects are often highly legible to simple heuristics or standard static-analysis logic, whereas workflow-specific defects depend more heavily on framework semantics, workflow structure, and orchestrator conventions. Importantly, however, stronger workflow-specific recall does not automatically translate into stronger workflow-specific localization. For example, planner-specialist-arbiter reaches the highest workflow-specific recall, but its workflow localization (\(0.4276\)) remains well below the best generic localization values achieved by simpler systems on the larger generic slice.
+
+The broader implication is that OrchBench is doing useful domain-specific work here: it is not merely measuring generic Python review quality under another name. The workflow-specific slice changes the relative ranking of architectures, which is exactly the kind of benchmark sensitivity a workflow-code evaluation benchmark should exhibit.
+
+\begin{table}[t]
+\centering
+\caption{Performance on workflow-specific versus generic mutation slices. Workflow-specific refers to orchestrator-structure and orchestrator-configuration mutations; generic refers to the remaining mutation families.}
+\label{tab:workflow_vs_generic}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Evaluator} & \textbf{Workflow Recall} & \textbf{Workflow Loc.} & \textbf{Generic Recall} & \textbf{Generic Loc.} \\
+\midrule
+Deterministic Heuristic & 0.8207 & 0.0000 & 1.0000 & 0.4936 \\
+Deterministic Tools & 0.0000 & 0.0000 & 0.8503 & 0.7754 \\
+Single LLM & 0.7241 & 0.5103 & 0.7439 & 0.7228 \\
+Hybrid & 0.7586 & 0.0966 & 0.9368 & 0.9287 \\
+LLM Multi-Agent & 0.0000 & 0.0000 & 0.5661 & 0.5556 \\
+Debate & 0.6000 & 0.2966 & 0.7696 & 0.7520 \\
+Verifier & 0.0966 & 0.0414 & 0.4117 & 0.4035 \\
+Consensus Panel (Arbiter) & 0.8966 & 0.5034 & 0.8070 & 0.7871 \\
+Consensus Panel (Majority) & 0.6483 & 0.3241 & 0.7614 & 0.7368 \\
+Planner-Specialist-Arbiter & 0.9586 & 0.4276 & 0.6936 & 0.6690 \\
+Propose-Verify-Refine & 0.5862 & 0.3724 & 0.7591 & 0.7427 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\section{Deeper Analysis}
+\label{sec:analysis}
+
+The main leaderboard in Section~\ref{sec:results} shows that OrchBench does not admit a single universally dominant evaluator. The more useful question is therefore not simply which system ranks first overall, but where different architectures succeed or fail. This section examines three such axes in greater detail: runtime-gate difficulty, mutation-family difficulty, and severity-stratified behavior. Together, these analyses clarify which aspects of workflow-code evaluation remain difficult and why aggregate scores alone do not tell the full story.
+
+\subsection{Per-Gate Analysis}
+
+Table~\ref{tab:orchbench-per-gate} decomposes Track~A by runtime gate. Three patterns stand out. First, \texttt{syntax\_valid} is the easiest gate overall: both deterministic baselines achieve perfect accuracy, and even the weaker LLM-backed systems remain comparatively strong on this dimension. Second, \texttt{imports\_resolve} is moderately difficult but does not sharply separate most LLM-backed evaluators, which cluster tightly around \(0.63\text{--}0.65\). Third, and most importantly, \texttt{instantiates} and \texttt{has\_structure} are the gates that most clearly distinguish architectures.
+
+This is an important validation point for OrchBench. If the benchmark were behaving like a generic Python-validity benchmark, then syntax and import checks would dominate the signal. Instead, the strongest separation appears on the workflow-aware gates: whether a file instantiates framework objects correctly and whether it exposes the expected workflow structure under the target orchestrator. The deterministic heuristic remains strongest overall on these gates, while even the stronger LLM-backed systems lose ground once the task moves beyond surface-level syntax and imports. In other words, OrchBench is capturing framework-aware workflow viability rather than merely generic code quality.
+
+\input{results_analysis/per_gate.tex}
+
+\subsection{Per-Orchestrator Breakdown}
+
+The benchmark was designed to support framework-stratified analysis across Airflow, Prefect, and Dagster. However, the current paper-scale result artifact stores only a capped sample of per-item outputs for qualitative inspection rather than the full set of item-level predictions required for exact per-orchestrator aggregation. In this run, the retained per-item sample is not balanced across orchestrators and therefore cannot serve as a reliable basis for framework-level claims.
+
+For that reason, we do not report a per-orchestrator performance table in the present draft. This omission is deliberate rather than accidental: reporting a partial framework breakdown from a truncated item sample would be methodologically weaker than stating the limitation explicitly. A follow-up run with full item retention, or direct per-orchestrator aggregation written into the benchmark artifact, would support this analysis cleanly.
+
+\subsection{Mutation-Family Difficulty}
+
+Table~\ref{tab:orchbench-hardest-mutations} reports the five hardest mutation families, ranked by average recall across all evaluators. The pattern is immediately informative: four of the five hardest mutation families are workflow-specific. In particular, \texttt{airflow\_duplicate\_task\_id} and \texttt{dagster\_remove\_ops\_and\_assets} are exceptionally difficult, with average recall below \(0.34\) and average localization close to zero. This suggests that even when evaluators can often detect that a workflow is problematic in broad terms, they still struggle to recover the precise workflow-structural cause.
+
+This result helps explain why workflow-specific slices materially change the architecture ranking. Generic categories such as security or import errors often expose strong surface signals that are recoverable from local syntax and semantics. By contrast, workflow-specific mutation families require reasoning about how orchestration constructs are declared, connected, or discovered by the framework. OrchBench therefore rewards systems that can move beyond generic warning enumeration and reason about orchestration structure as such.
+
+\input{results_analysis/mutation_family_hardest.tex}
+
+\subsection{Severity-Stratified Analysis}
+
+Severity-stratified analysis adds another layer of interpretation. Table~\ref{tab:orchbench-severity} groups mutation families by catalog severity. The paper-scale run contains \(523\) critical items, \(238\) major items, and \(239\) minor items. Several consistent patterns emerge.
+
+First, critical defects remain the hardest slice overall, especially for localization. The deterministic heuristic retains the strongest critical-defect recall (\(0.950\)) but with much weaker localization (\(0.409\)), whereas deterministic tools and the stronger LLM-backed systems trade some recall for much better grounding. Second, hybrid-style systems are especially strong on major and minor defects: the hybrid evaluator reaches \(0.983\) major recall with \(0.866\) major localization, and it nearly saturates the minor slice. Third, some architectures exhibit markedly uneven severity behavior. The verifier architecture collapses on minor defects, and the multi-agent specialist architecture shows an unusually polarized pattern, performing very poorly on critical defects while appearing much stronger on major and minor ones.
+
+These severity-level differences matter because they show that architecture quality is not only a matter of average recall. Some systems are strong at recovering broad, high-signal issues but weak at structured grounding on the most consequential defects. Others become much stronger once the defect is semantically simpler or more locally expressed. OrchBench therefore benefits from reporting severity-stratified results alongside aggregate metrics.
+
+\input{results_analysis/severity_stratified.tex}
+
+\subsection{Error Analysis and Case Studies}
+
+The aggregate analyses above point to several recurring failure modes, but the benchmark is easier to interpret when those patterns are grounded in specific files. We therefore re-ran a small set of evaluators on representative benchmark items and inspected their full structured outputs. The resulting case-study traces are stored in \texttt{results\_analysis/case\_studies\_raw\_outputs.json}. The four examples below illustrate the most important qualitative behaviors surfaced by the benchmark.
+
+\paragraph{Case 1: Generic security defect with large localization differences.}
+The mutation \texttt{security\_eval\_call} inserts \texttt{result = eval(...)} at line \(31\) of an Airflow workflow. This is an intentionally easy, high-signal generic defect. All four evaluators examined here detect the security issue, but they differ sharply in localization quality and cost. The deterministic heuristic correctly flags a security problem but does not localize the injected \texttt{eval} call; instead, it emits a generic \emph{``Use of eval/exec detected''} finding with no line anchor. By contrast, both \texttt{llm\_single} and \texttt{hybrid} place the primary security issue directly at line \(31\), which is counted as correct localization under OrchBench. The debate architecture also localizes the same line correctly, but at much higher cost: in this example it uses \(12{,}575\) tokens and \(33.0\) seconds, compared with \(2{,}784\) tokens and \(8.4\) seconds for the hybrid evaluator. This example therefore illustrates two core points from the aggregate results: first, localization is a real differentiator even on easy defects; second, heavier coordination can incur large cost without yielding a meaningfully better answer.
+
+\paragraph{Case 2: Workflow-configuration defect with taxonomy drift.}
+The mutation \texttt{airflow\_duplicate\_task\_id} replaces two task definitions so that both use the same duplicated \texttt{task\_id} at lines \(49\) and \(55\). Here the difficulty is not recognizing that \emph{something} is wrong, but mapping the problem into the benchmark taxonomy correctly. The hybrid evaluator produces the benchmark-aligned category \texttt{orchestrator\_config} and localizes the issue to line \(48\), while the planner-specialist-arbiter produces the same category with line-level evidence at both duplicated task definitions. The deterministic heuristic also recovers the correct category, but without a usable line localization. By contrast, \texttt{llm\_single} and the consensus-panel arbiter both identify the duplicated identifier yet classify it as a \texttt{naming} issue rather than an \texttt{orchestrator\_config} defect. Under OrchBench scoring, those outputs do \emph{not} count as correct mutation detection even though the textual explanation is intuitively related to the injected defect. This case shows why workflow-code evaluation is not only a matter of broad error awareness: for workflow-specific failures, taxonomy alignment matters as much as noticing the suspicious line.
+
+\paragraph{Case 3: Workflow-structural mutation that induces secondary symptoms.}
+The mutation \texttt{dagster\_remove\_ops\_and\_assets} removes the \texttt{@op} decorators beginning at line \(45\), leaving behind plain Python functions. This is one of the hardest mutation families in the benchmark, and the case study makes clear why. The most obvious downstream symptom appears much later in the file, where the job definition calls those functions as though they were still Dagster ops. As a result, several evaluators reason about secondary consequences rather than the actual mutation site. \texttt{llm\_single}, the consensus-panel arbiter, and the planner-specialist-arbiter all emit \texttt{orchestrator\_structure} findings, but they localize them around lines \(147\text{--}173\) rather than the injected line \(45\), so they receive detection credit without localization credit. The hybrid evaluator misses the workflow-structural mutation entirely and instead focuses on incidental concerns such as generic exception handling and URL usage. This is a useful example of \emph{semantic displacement}: once a workflow-structural edit triggers downstream inconsistencies, evaluators may anchor on the consequences rather than the root cause.
+
+\paragraph{Case 4: Structural absence with an explicit textual anchor.}
+The mutation \texttt{airflow\_remove\_dag\_definition} replaces the DAG block with \texttt{if False:} at line \(30\). This creates a workflow-structural failure that is still easy to point at textually. The deterministic heuristic and the hybrid evaluator both recognize that the DAG definition is missing, but neither attaches a line number to the core finding. By contrast, \texttt{llm\_single}, the consensus-panel arbiter, and the planner-specialist-arbiter all identify line \(30\) as the decisive location, explicitly describing the \texttt{if False:} wrapper as the reason the DAG will not instantiate. This example complements Case~1: it shows that line-numbered LLM reasoning is not only useful for generic single-line defects like \texttt{eval}, but also for structural-absence mutations when the mutation leaves behind a strong textual anchor.
+
+Taken together, these case studies reinforce the broader conclusions of the paper. First, correct detection and correct localization frequently diverge. Second, workflow-specific mutations are hard not only because they require orchestration semantics, but also because they often invite plausible yet benchmark-misaligned categorizations. Third, heavier agentic coordination does not automatically yield better root-cause recovery. Finally, the strongest practical systems are those that combine reliable structured outputs with enough semantic specificity to identify workflow defects at the right category and, when possible, at the right line.
+
+
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Main Empirical Lessons}
+Three empirical lessons stand out from the OrchBench results. First, workflow-code evaluation is genuinely multidimensional. The system that is strongest on runtime-gate prediction is not the same as the system that is strongest on localization, and the architecture ranking changes again when the analysis is restricted to workflow-specific mutations. This validates the benchmark design choice of separating truth layers rather than collapsing evaluation into a single proxy.
+
+Second, deterministic baselines remain unexpectedly strong. The heuristic baseline achieves the highest overall gate accuracy and the highest mutation recall while operating at effectively zero token cost. This means that any claim that an LLM-based or agentic evaluator is ``better'' must be qualified carefully: in OrchBench, improvement often depends on which capability is being prioritized, especially when localization and cost are treated as first-class outcomes.
+
+Third, the strongest LLM-backed design in the main experiment is not the most complex one. The hybrid evaluator consistently occupies the most attractive quality-cost region among the LLM-backed systems. It is not the best on every single metric, but it combines high recall, the strongest localization, and moderate latency and token usage in a way that the heavier agentic systems do not match. This supports the broader claim that evaluator quality in workflow-code settings is shaped more by architectural discipline than by raw coordination complexity.
+
+\subsection{Why Simple Baselines Remain Strong}
+The strength of the deterministic heuristic baseline is not accidental. Many benchmark mutations, especially syntax, import, and several high-signal workflow defects, expose strong structural cues that are recoverable without free-form semantic reasoning. When the injected defect corresponds to a direct syntactic break, an obviously nonexistent import, or the absence of a framework-defining construct, a lightweight workflow-aware heuristic can often recover the correct diagnosis cheaply and consistently.
+
+At the same time, the deterministic baseline is strong in a very particular way. It excels at broad detection and gate recovery, but it often does so by recognizing \emph{that a class of failure has occurred} rather than by grounding the diagnosis precisely. This is why its localization performance lags so far behind its recall. In practice, this suggests that simple baselines remain highly effective for screening and triage, but may be less suitable when the user needs a tightly grounded explanation of where the defect lies.
+
+\subsection{Why Localization Changes the Ranking}
+Localization changes the architecture ranking because it rewards a different capability than broad defect suspicion. A system can achieve high recall by emitting issue classes that are often correlated with the mutation family, but still fail to identify the injected line or region with enough precision to support debugging. OrchBench makes this distinction explicit, and the resulting shift in ranking is one of the paper's central findings.
+
+The clearest example is the contrast between the deterministic heuristic and the hybrid evaluator. The heuristic baseline has superior recall, but much of that strength is achieved through category-level recognition without consistent line-level anchoring. The hybrid system, by contrast, sacrifices some recall while preserving much stronger localization. This makes the hybrid architecture more useful for a practical review or debugging scenario, where the evaluator is expected not only to say that something is wrong, but to identify where the issue is and why it matters.
+
+This is also why several workflow-specific case studies are so informative. In the Airflow duplicate-\texttt{task\_id} example, multiple evaluators correctly notice that a duplicate identifier exists, but only some map it to the benchmark's workflow-specific taxonomy and localize it to the right place. In other words, localization exposes whether the evaluator has truly recovered the benchmarked defect rather than merely reacting to nearby symptoms.
+
+\subsection{Why Heavy Coordination Often Underperforms}
+The heavy agentic systems in OrchBench tend to underperform for at least four reasons. First, each additional coordination step increases latency and token cost substantially. Second, multi-stage systems often broaden the space of candidate findings, which makes fusion and arbitration harder rather than easier. Third, the more roles a system introduces, the greater the chance that one stage anchors on a secondary symptom and passes that framing downstream. Fourth, structured-output reliability becomes harder to maintain as the number of intermediate model calls increases.
+
+The results suggest that these overheads are not compensated for by a commensurate gain in benchmark quality. Debate, consensus, and planner-specialist architectures do sometimes outperform lighter systems on selected slices, especially workflow-specific recall, but they do not do so consistently enough to justify their cost in the main experiment. The benchmark therefore supports a more cautious view of agentic evaluation: added structure can help, but only when it solves a specific failure mode rather than merely increasing coordination.
+
+\subsection{Implications for Evaluator Design}
+One practical implication of the results is that evaluator architecture should be matched to the intended role of the system. If the goal is low-cost screening over large workflow corpora, deterministic heuristics are difficult to beat. If the goal is a practical interactive judge that offers strong localization without excessive cost, hybrid architectures are currently the most compelling design point in OrchBench. If the goal is to explore future workflow-aware agentic evaluation, lean refinement pipelines appear more promising than heavyweight coordination-heavy systems.
+
+This also suggests that future evaluator design should be role-aware. Screening, triage, high-confidence localization, and workflow-structural diagnosis are not the same task. A benchmark that conflates them encourages systems that look strong in the aggregate while being weak on the capabilities that matter most in actual use. OrchBench instead suggests a layered design philosophy: use cheap deterministic methods when broad recall is sufficient, and reserve LLM-backed reasoning for the stages where grounding and structural interpretation matter most.
+
+\subsection{Implications for Workflow-Code Benchmarks}
+The most general methodological lesson from OrchBench is that workflow-code benchmarking benefits from truth-layer separation. Runtime-gate prediction, mutation-grounded issue recovery, and tool alignment each capture a different facet of evaluator behavior, and none of them can safely stand in for the others. This is particularly important in workflow-code settings, where business correctness, framework structure, and static-tool agreement are related but not equivalent.
+
+The benchmark also shows that workflow-specific defects materially alter the architecture ranking. This means that workflow-code evaluation cannot be reduced to generic Python review with a few extra labels attached. A workflow benchmark needs workflow-specific constructs, workflow-specific failure modes, and workflow-specific scoring logic if it is to reveal meaningful differences between evaluator designs.
+
+\section{Threats to Validity}
+\label{sec:threats}
+
+\subsection{Construct Validity}
+The benchmark's truth layers are grounded, but they are not exhaustive definitions of correctness. Track~A runtime gates measure practical workflow viability under pinned conditions, not full downstream business correctness. A file can pass syntax, import, instantiation, and structural gates while still being wrong for the intended data-processing task. Conversely, a file can fail an early gate while still encoding useful high-level intent. The benchmark therefore measures a carefully chosen notion of workflow-code evaluability rather than complete task success.
+
+Track~B uses synthetic mutations rather than naturally occurring defects. This is a strength because it provides known defect categories and injected locations, but it also means that the mutation distribution is not the same as the natural distribution of workflow failures in production repositories. OrchBench should therefore be interpreted as measuring evaluator performance on a controlled defect space, not as fully characterizing all real-world workflow-review conditions.
+
+\subsection{Internal Validity}
+Several internal-validity risks arise from dataset and scoring construction. First, some mutation families are harder to inject cleanly than others, which may create uneven item difficulty even within the same nominal category. Second, localization depends on a tolerance window in benchmark line space, and different tolerance choices would slightly change the reported localization rates. Third, Track~C depends on a canonicalization step that maps heterogeneous static-tool outputs into a normalized representation; this introduces an additional transformation layer between raw tool outputs and benchmark scoring.
+
+Another internal-validity consideration is generator--judge coupling. In the paper-scale build, mutation generation used a stronger model family than the shared evaluation model, which helps reduce direct model-family circularity, but does not eliminate the broader risk that mutation style may still reflect LLM-generation artifacts. We therefore treat mutation-based truth as a grounded but not perfectly model-independent signal.
+
+\subsection{External Validity}
+The workflow corpus is broad but not universal. It was harvested from prior generation and evaluation experiments rather than from a single curated industrial repository collection. This improves diversity but may also introduce correlated workflow families, repeated prompt-induced structures, and stylistic regularities that are not representative of all workflow engineering practice. Future work should test OrchBench on corpora drawn from additional sources, including manually authored enterprise workflows.
+
+The benchmark is also tied to specific orchestrator versions and pinned environments. Airflow, Prefect, and Dagster evolve rapidly, and some defects may become easier or harder to detect as framework APIs change. The current results are therefore best interpreted as a benchmarked snapshot under explicit environment control rather than as an eternal ranking of workflow-code evaluators.
+
+Finally, the main experiment fixes the shared evaluation model to \texttt{microsoft/phi-4}. This is a deliberate design choice to isolate architecture effects, but it also means that the reported rankings are conditioned on a compact-model regime. Different base models may shift the relative strength of the architectures, especially for the more coordination-heavy systems.
+
+\subsection{Conclusion Validity}
+The main paper-scale experiment used a single run per item. As a result, the reported standard deviations are structurally zero and do not measure stochastic variance in any meaningful sense. This does not invalidate the benchmark, but it does mean that the paper's conclusions should be interpreted as strong descriptive results rather than as estimates of run-to-run uncertainty.
+
+There are also slice-size considerations. The main mutation-only experiment includes \(1000\) items overall, which is large enough for stable aggregate comparisons, but some important slices remain much smaller, especially the workflow-specific subset. The qualitative interpretation of those slices is still useful, but it should be treated with appropriate caution. A future repeated-run evaluation and a larger workflow-specific slice would strengthen conclusion validity further.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+This paper argued that workflow-code evaluation should be studied as an architecture-design problem rather than as a pure model-comparison problem. To support that claim, we introduced OrchBench, a benchmark for workflow orchestration code across Airflow, Prefect, and Dagster that separates runtime-gate prediction, mutation-grounded defect detection and localization, and secondary tool-alignment analysis. This truth-layer separation makes it possible to compare evaluators without collapsing practically distinct notions of correctness into a single proxy score.
+
+Across deterministic, single-LLM, hybrid, and agentic evaluators on a 1000-mutation paper-scale run, we found that no single architecture dominates every dimension. Deterministic heuristics are remarkably strong on runtime-gate prediction and overall defect recall. Hybrid evaluation provides the strongest practical balance among LLM-backed systems, especially once localization and cost are considered jointly. Heavier agentic systems increase coordination cost substantially without consistently improving the main benchmark outcomes. Workflow-specific defects also change the architecture ranking, confirming that workflow-code evaluation cannot be reduced to generic Python review.
+
+The broader message is methodological as much as empirical. Benchmarking evaluator architectures requires multiple grounded truth layers, explicit cost reporting, and workflow-specific defect families. OrchBench provides one substrate for that comparison and shows that evaluator complexity should be justified empirically rather than assumed to help. Future work should extend the corpus, increase workflow-specific coverage, add repeated-run variance analysis, and test whether stronger or more diverse base models change the observed architecture tradeoffs.
+
+\paragraph{Takeaway.}
+Workflow-code evaluation should be studied as an architecture-design problem. OrchBench provides a benchmark substrate for that comparison and shows that heavier agentic complexity is not automatically rewarded under grounded workflow-code evaluation.
+
+\appendix
+
+\section{Benchmark Schema and Artifact Formats}
+\label{app:schema}
+OrchBench stores four main artifact types: accepted-original manifests, mutation-ground-truth records, tool-alignment artifacts, and benchmark result files. The key dataset manifests are newline-delimited JSON files indexing accepted originals and mutation-derived items. Each mutation-ground-truth (GT1) record contains at least the file identifier, orchestrator, source and mutated paths, mutation identifier, category, severity, injected line, edit operation, and validation metadata. Benchmark result artifacts store evaluator-level summaries, per-run summaries, fairness metadata for the shared evaluation model, and an optional bounded sample of per-item outputs for later qualitative analysis.
+
+At the evaluator level, all systems emit a common output schema consisting of: (i) a list of detected issues, (ii) a gate-prediction vector, (iii) execution-time metadata, and (iv) optional raw-output and trace metadata. Each issue record contains a normalized category, severity, free-text message, optional line, optional evidence span, optional confidence, and optional source field. This common schema is central to OrchBench because it allows deterministic and LLM-backed systems to be scored through the same comparison layer.
+
+Result artifacts further record the benchmark configuration, including the dataset directory, selected evaluators, shared-model information for fairness control, and whether originals or mutations were included in the run. This design supports reproducibility at both the dataset and evaluation levels and makes it possible to regenerate downstream analysis tables directly from the stored benchmark JSON.
+
+\section{Runtime Oracle Details}
+\label{app:oracle}
+The runtime oracle used in OrchBench is framework-specific and environment-pinned. For each orchestrator, the oracle is executed inside an isolated virtual environment with pinned dependencies and stores the resulting gate outcomes in orchestrator-specific cache files. The four benchmark gates are:
+\begin{itemize}[leftmargin=*]
+    \item \texttt{syntax\_valid}: whether the file parses as valid Python,
+    \item \texttt{imports\_resolve}: whether imports resolve under the pinned environment,
+    \item \texttt{instantiates}: whether the file successfully instantiates workflow-relevant framework objects,
+    \item \texttt{has\_structure}: whether the instantiated artifact exposes the expected framework-specific workflow structure.
+\end{itemize}
+
+Although these gates are shared at the benchmark level, their operational meaning is orchestrator-aware. In Airflow, structure concerns DAG discovery and task wiring; in Prefect, flow discoverability and task composition are central; in Dagster, jobs, assets, and op definitions determine structural validity. The oracle is therefore not simply a generic Python executor but a workflow-aware viability checker operating under framework-specific assumptions.
+
+Because the oracle outputs are cached during dataset construction, benchmark scoring itself does not depend on re-executing workflows live. This improves reproducibility and avoids introducing run-time instability during evaluator comparison.
+
+\section{Mutation Taxonomy and Injection Rules}
+\label{app:mutations}
+The OrchBench mutation taxonomy spans both generic Python defects and workflow-specific orchestration defects. In the paper-scale dataset, the full mutation set comprises \(1170\) items distributed across eight top-level categories: syntax, security, import, unused, orchestrator\_structure, error\_handling, undefined, and orchestrator\_config. The workflow-specific subset consists of \(171\) items, while the remaining \(999\) items correspond to generic defect families.
+
+Mutation injection is applied only to accepted originals. For each original, the benchmark controller chooses an applicable mutation family, generates the mutated file, records the injected line and edit operation, and validates that the result remains a usable benchmark item. Each item is intended to contain one principal injected defect family so that Track~B scoring can compare evaluator outputs against a specific known mutation category and localization target.
+
+\begin{table}[t]
+\centering
+\caption{Mutation taxonomy used in OrchBench.}
+\label{tab:mutation_taxonomy}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+\textbf{Category} & \textbf{Description} & \textbf{Representative example} \\
+\midrule
+Syntax & Invalid Python syntax introduced through local edits that break parsing while preserving the surrounding workflow file. & Remove a required colon or introduce an unterminated string literal. \\
+Import & Module-level import failures that preserve syntax but break dependency resolution under the pinned environment. & Add a guaranteed-nonexistent module import. \\
+Security & Unsafe constructs or secrets inserted into otherwise valid workflow code. & Inject \texttt{eval(...)} or a hardcoded secret value. \\
+Unused / Undefined & Variables or imports are introduced or removed to create static semantic defects without immediately breaking syntax. & Add an unused import alias or reference an undefined name. \\
+Error handling & Exception logic is degraded without destroying overall program structure. & Introduce a bare \texttt{except} or swallow a raised exception. \\
+Orchestrator structure & Framework-defining constructs are removed or invalidated so the workflow loses its expected structural identity. & Remove an Airflow DAG definition or strip Dagster \texttt{@op} decorators. \\
+Orchestrator config & Workflow configuration is made invalid while leaving the surrounding program largely intact. & Duplicate an Airflow \texttt{task\_id}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Evaluator Policies and Prompt Templates}
+\label{app:prompts}
+All LLM-backed evaluators in OrchBench share the same high-level prompt substrate: line-numbered workflow code, a fixed issue taxonomy, a shared gate schema, and a requirement to emit structured JSON. The prompt family differs by architecture, but all variants instruct the evaluator to reason about both generic code quality and workflow-specific orchestration structure.
+
+The single-LLM evaluator performs one-pass structured judgment. The hybrid evaluator first receives deterministic proposals and then adjudicates and refines them. Debate introduces critic, defender, and adjudicator roles; consensus variants use multiple independent reviewers followed by fusion; planner-specialist-arbiter decomposes the task across specialist roles; and propose-verify-refine combines a broad proposer with deterministic verification and LLM refinement. In each case, the prompt design is deliberately aligned around the same taxonomy and output schema so that architecture, rather than output format, remains the main source of experimental variation.
+
+When model outputs are malformed, a shared JSON-repair layer attempts one structured recovery pass. This repair path is counted in token usage and applies across LLM-backed systems so that format robustness is treated as part of the evaluator design rather than as an ignored implementation detail.
+
+\section{Additional Results}
+\label{app:extra_results}
+This appendix section summarizes the additional artifacts generated from the paper-scale run. The repository includes CSV and LaTeX tables for:
+\begin{itemize}[leftmargin=*]
+    \item the main leaderboard,
+    \item per-track ranks,
+    \item quality--cost tradeoffs,
+    \item mutation-family difficulty,
+    \item workflow-specific versus generic slices,
+    \item architecture-family summaries,
+    \item per-gate accuracy, and
+    \item severity-stratified performance.
+\end{itemize}
+
+These artifacts are stored under \texttt{docs/results\_analysis/} and are generated reproducibly from the main benchmark JSON by \texttt{scripts/evaluators/analysis/generate\_results\_analysis.py}. The current paper focuses on the most central tables in the main text, but the generated artifacts provide a complete starting point for additional ablations and figure generation.
+
+\section{Case Studies}
+\label{app:cases}
+The main text includes four representative qualitative case studies. This appendix records their role in the broader analysis:
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Generic high-signal defect:} \texttt{security\_eval\_call} shows that several evaluators can detect an easy security issue, but differ sharply in whether they localize the injected line.
+    \item \textbf{Workflow-configuration defect:} \texttt{airflow\_duplicate\_task\_id} shows that taxonomy alignment matters; some evaluators identify the duplicated identifier but classify it as a naming issue rather than an orchestration defect.
+    \item \textbf{Workflow-structural displacement:} \texttt{dagster\_remove\_ops\_and\_assets} shows that evaluators may anchor on downstream symptoms instead of the original structural edit.
+    \item \textbf{Structural absence with an explicit anchor:} \texttt{airflow\_remove\_dag\_definition} shows that line-numbered LLM reasoning can identify the exact location of a structural failure when the mutation leaves a strong textual trace.
+\end{itemize}
+
+The underlying evaluator outputs for these case studies are stored in \texttt{results\_analysis/case\_studies\_raw\_outputs.json}, which makes the qualitative discussion reproducible rather than purely anecdotal.
+
+\bibliographystyle{splncs04}
+\bibliography{references}
+
+\end{document}

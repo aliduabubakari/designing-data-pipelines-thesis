@@ -1,0 +1,293 @@
+{
+  "pipespec_version": "1.0",
+  "metadata": {
+    "analysis_timestamp": "2024-11-04T12:00:00Z",
+    "source_file": "canonical_intent.md",
+    "llm_provider": "deepinfra",
+    "llm_model": "openai/gpt-oss-120b"
+  },
+  "pipeline_summary": {
+    "name": "database_partition_check_etl",
+    "description": "Wait for a daily orders-table partition, then extract, transform, and load incremental orders data.",
+    "flow_patterns": [
+      "dag"
+    ],
+    "task_executors": [
+      "python"
+    ],
+    "complexity": "medium"
+  },
+  "components": [
+    {
+      "id": "wait_partition",
+      "name": "Wait Partition",
+      "category": "Sensor",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "orders",
+          "direction": "input",
+          "kind": "table",
+          "format": "sql",
+          "connection_id": "database_conn"
+        },
+        {
+          "name": "partition_available",
+          "direction": "output",
+          "kind": "object",
+          "format": "json",
+          "connection_id": null
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "description": "Entry point sensor, no upstream dependencies",
+        "timeout_seconds": null
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      }
+    },
+    {
+      "id": "extract_incremental",
+      "name": "Extract Incremental Orders",
+      "category": "Extractor",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "orders",
+          "direction": "input",
+          "kind": "table",
+          "format": "sql",
+          "connection_id": "database_conn"
+        },
+        {
+          "name": "extracted_orders",
+          "direction": "output",
+          "kind": "object",
+          "format": "json",
+          "connection_id": null
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "description": "Runs after partition sensor succeeds",
+        "timeout_seconds": null
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      }
+    },
+    {
+      "id": "transform",
+      "name": "Transform Orders",
+      "category": "Transformer",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "extracted_orders",
+          "direction": "input",
+          "kind": "object",
+          "format": "json",
+          "connection_id": null
+        },
+        {
+          "name": "transformed_orders",
+          "direction": "output",
+          "kind": "object",
+          "format": "json",
+          "connection_id": null
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "description": "Runs after extraction succeeds",
+        "timeout_seconds": null
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      }
+    },
+    {
+      "id": "load",
+      "name": "Load Orders to Fact Table",
+      "category": "Loader",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "transformed_orders",
+          "direction": "input",
+          "kind": "object",
+          "format": "json",
+          "connection_id": null
+        },
+        {
+          "name": "fact_orders",
+          "direction": "output",
+          "kind": "table",
+          "format": "sql",
+          "connection_id": "database_conn"
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "description": "Runs after transformation succeeds",
+        "timeout_seconds": null
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      }
+    }
+  ],
+  "flow_structure": {
+    "pattern": "dag",
+    "entry_points": [
+      "wait_partition"
+    ],
+    "nodes": {
+      "wait_partition": {
+        "kind": "Sensor",
+        "component_type_id": "wait_partition",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "extract_incremental"
+        ]
+      },
+      "extract_incremental": {
+        "kind": "Task",
+        "component_type_id": "extract_incremental",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "transform"
+        ]
+      },
+      "transform": {
+        "kind": "Task",
+        "component_type_id": "transform",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "load"
+        ]
+      },
+      "load": {
+        "kind": "Task",
+        "component_type_id": "load",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": []
+      }
+    },
+    "edges": [
+      {
+        "from": "wait_partition",
+        "to": "extract_incremental",
+        "edge_type": "success"
+      },
+      {
+        "from": "extract_incremental",
+        "to": "transform",
+        "edge_type": "success"
+      },
+      {
+        "from": "transform",
+        "to": "load",
+        "edge_type": "success"
+      }
+    ]
+  },
+  "parameters": {
+    "pipeline": {
+      "id": "synthetic-generator-v2__synthetic_sensor_gated_02_database_partition_check.py",
+      "name": "database_partition_check_etl",
+      "description": "Wait for a daily orders-table partition, then extract, transform, and load incremental orders data.",
+      "start_date": "2024-01-01",
+      "business_domain": "orders_etl",
+      "topology_pattern": "sensor_gated",
+      "notes": "Workflow cannot start until a polling precondition succeeds."
+    },
+    "schedule": {
+      "type": "cron",
+      "expression": "@daily",
+      "catchup": false,
+      "timezone": null
+    },
+    "execution": {
+      "model": "batch",
+      "default_retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 300,
+        "exponential_backoff": false
+      }
+    },
+    "components": {},
+    "environment": {}
+  },
+  "integrations": {
+    "connections": [
+      {
+        "id": "database_conn",
+        "name": "Database Connection",
+        "type": "database",
+        "config": {},
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "wait_partition",
+          "extract_incremental",
+          "load"
+        ],
+        "direction": "input"
+      }
+    ],
+    "data_lineage": {
+      "sources": [
+        {
+          "name": "orders",
+          "type": "table",
+          "connection_id": "database_conn"
+        }
+      ],
+      "sinks": [
+        {
+          "name": "fact_orders",
+          "type": "table",
+          "connection_id": "database_conn"
+        }
+      ],
+      "intermediate_datasets": [
+        {
+          "name": "extracted_orders",
+          "type": "object"
+        },
+        {
+          "name": "transformed_orders",
+          "type": "object"
+        }
+      ]
+    }
+  }
+}

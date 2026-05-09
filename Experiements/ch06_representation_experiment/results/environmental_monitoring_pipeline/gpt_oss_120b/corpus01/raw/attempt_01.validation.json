@@ -1,0 +1,22 @@
+{
+  "ok": false,
+  "errors": [
+    "/components/0/io_spec/0/name: 'stations.csv' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/0/io_spec/1/name: 'table_data_2.json' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/1/io_spec/0/name: 'table_data_2.json' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/1/io_spec/1/name: 'reconciled_table_2.json' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/2/io_spec/0/name: 'reconciled_table_2.json' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/2/io_spec/1/name: 'open_meteo_2.json' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/3/io_spec/0/name: 'open_meteo_2.json' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/3/io_spec/1/name: 'land_use_2.json' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/4/io_spec/0/name: 'land_use_2.json' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/4/io_spec/1/name: 'pop_density_2.json' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/5/io_spec/0/name: 'pop_density_2.json' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/5/io_spec/1/name: 'column_extended_2.json' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/6/io_spec/0/name: 'column_extended_2.json' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/6/io_spec/1/name: 'enriched_data_2.csv' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/parameters/pipeline/execution_model: 'batch' is not of type 'object'",
+    "/parameters/pipeline/id: 'environmental_monitoring_pipeline' is not of type 'object'"
+  ],
+  "warnings": []
+}

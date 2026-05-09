@@ -1,0 +1,351 @@
+\chapter{Representation Schemas and Experiment Protocol}
+\label{app:representation-schemas}
+
+\section{Purpose of the Appendix}
+\label{appsec:representation-purpose}
+
+This appendix supports Chapter~\ref{ch:representation}. Its purpose is to make the representation layer readable and auditable without forcing the main chapter to reproduce long schema files inline. The appendix therefore provides three kinds of material:
+
+\begin{itemize}
+  \item self-contained schema snapshots for PipeSpec and OPOS;
+  \item readable summaries of the semantic validation logic;
+  \item the experimental protocol and artifact inventory used for the representation experiments.
+\end{itemize}
+
+The full machine-readable implementations are maintained in the public repositories for PipeSpec and OPOS:
+
+\begin{itemize}
+  \item PipeSpec repository: \url{https://github.com/aliduabubakari/pipespec.git}
+  \item OPOS repository: \url{https://github.com/aliduabubakari/opos.git}
+\end{itemize}
+
+These links are supporting references only. The appendix is written so that a reader can understand the representation layer even without opening the repositories.
+
+\section{PipeSpec Schema Inventory}
+\label{appsec:pipespec-schema-inventory}
+
+PipeSpec is the design-facing representation used to capture a pipeline before target-specific generation. It requires the following top-level fields:
+
+\begin{itemize}
+  \item \texttt{pipespec\_version}
+  \item \texttt{metadata}
+  \item \texttt{pipeline\_summary}
+  \item \texttt{components}
+  \item \texttt{flow\_structure}
+  \item \texttt{parameters}
+  \item \texttt{integrations}
+\end{itemize}
+
+The optional top-level field is:
+
+\begin{itemize}
+  \item \texttt{extensions}
+\end{itemize}
+
+The boxed example below shows a representative PipeSpec skeleton. It is not intended to reproduce the full JSON Schema. Instead, it shows the structure that matters most for understanding the thesis argument.
+
+\begin{promptbox}{Sample PipeSpec Skeleton (YAML)}
+\small\ttfamily
+pipespec\_version: "1.0"\\
+metadata:\\
+\hspace*{1.5em}source\_type: "text\_description"\\
+\hspace*{1.5em}created\_by: "llm\_assisted\_extraction"\\
+\hspace*{1.5em}schema\_profile: "thesis\_core"\\
+pipeline\_summary:\\
+\hspace*{1.5em}name: "Climate Data Fusion Pipeline"\\
+\hspace*{1.5em}description: "Combine five climate data sources into one daily dataset."\\
+\hspace*{1.5em}flow\_pattern: "fan\_out\_fan\_in"\\
+\hspace*{1.5em}complexity: "medium"\\
+components:\\
+\hspace*{1.5em}- id: "fetch\_noaa"\\
+\hspace*{3em}category: "ingestion"\\
+\hspace*{3em}executor\_type: "http"\\
+\hspace*{1.5em}- id: "normalize\_noaa"\\
+\hspace*{3em}category: "transformation"\\
+\hspace*{3em}executor\_type: "python"\\
+\hspace*{1.5em}- id: "merge\_climate\_data"\\
+\hspace*{3em}category: "merge"\\
+\hspace*{1.5em}- id: "publish\_dataset"\\
+\hspace*{3em}category: "publication"\\
+flow\_structure:\\
+\hspace*{1.5em}pattern: "fan\_out\_fan\_in"\\
+\hspace*{1.5em}entry\_points: ["fetch\_noaa"]\\
+\hspace*{1.5em}edges:\\
+\hspace*{3em}- from: "fetch\_noaa", to: "normalize\_noaa"\\
+\hspace*{3em}- from: "normalize\_noaa", to: "merge\_climate\_data"\\
+\hspace*{3em}- from: "merge\_climate\_data", to: "publish\_dataset"\\
+parameters: \{\}\\
+integrations:\\
+\hspace*{1.5em}connections:\\
+\hspace*{3em}- id: "noaa\_api", kind: "http\_api"\\
+\hspace*{3em}- id: "object\_store", kind: "object\_storage"
+\end{promptbox}
+
+The schema defines the following major reusable definitions:
+
+\begin{table}[htbp]
+  \centering
+  \caption{PipeSpec v1 reusable schema definitions.}
+  \label{apptab:pipespec-definitions}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.30\textwidth}X}
+    \toprule
+    Definition group & Schema definitions \\
+    \midrule
+    Identity and metadata & \texttt{Id}, \texttt{NullableString}, \texttt{Metadata}, \texttt{Complexity} \\
+    Pipeline summary & \texttt{PipelineSummary}, \texttt{FlowPattern}, \texttt{ExecutorType}, \texttt{ComponentCategory} \\
+    Components & \texttt{Component}, \texttt{ExecutorConfig}, \texttt{ExecutorResources}, \texttt{IOSpecItem}, \texttt{UpstreamPolicy}, \texttt{RetryPolicy}, \texttt{Concurrency}, \texttt{ComponentConnectionRef}, \texttt{Datasets} \\
+    Flow structure & \texttt{FlowStructure}, \texttt{FlowNode}, \texttt{FlowEdge} \\
+    Parameters & \texttt{Parameters}, \texttt{ParameterGroup}, \texttt{ParameterSpec}, \texttt{EnvironmentParameterSpec} \\
+    Integrations and lineage & \texttt{Integrations}, \texttt{IntegrationConnection}, \texttt{DataLineage} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{PipeSpec Semantic Rules}
+\label{appsec:pipespec-semantic-rules}
+
+PipeSpec semantic validation is important because schema-conformant JSON can still describe a semantically broken pipeline. The implemented semantic rules are summarized in Table~\ref{apptab:pipespec-semantic-rules}.
+
+\begin{table}[htbp]
+  \centering
+  \caption{PipeSpec semantic validation rules.}
+  \label{apptab:pipespec-semantic-rules}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.24\textwidth}X}
+    \toprule
+    Rule & Meaning \\
+    \midrule
+    \texttt{PIPESPEC-SEM-01} & Component identifiers should be unique. \\
+    \texttt{PIPESPEC-SEM-02} & Integration references in component I/O or connections should resolve to declared integrations. \\
+    \texttt{PIPESPEC-SEM-03} & Flow entry points and edge endpoints should reference existing flow nodes. \\
+    \texttt{PIPESPEC-SEM-04} & Flow nodes should reference existing components through \texttt{component\_type\_id}. \\
+    \texttt{PIPESPEC-SEM-05} & Self-loop edges and duplicate edges should not appear in ordinary DAG pipelines. \\
+    \texttt{PIPESPEC-SEM-06} & Non-loop flow structures should be acyclic. \\
+    \texttt{PIPESPEC-SEM-07} & Nodes should be reachable from entry points, and entry points should normally have zero in-degree. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+The boxed algorithm below gives a readable summary of the validation procedure implemented for PipeSpec semantics.
+
+\begin{promptbox}{Sample PipeSpec Semantic Validation Algorithm}
+\small\ttfamily
+Input: schema-valid PipeSpec document D\\
+1. Extract component ids, integration ids, flow nodes, entry points, and edges.\\
+2. Check component identity and warn on duplicate ids.\\
+3. Check integration references in component I/O and connection lists.\\
+4. Check graph cross-references for missing nodes and missing component links.\\
+5. Check graph shape for self-loops, duplicate edges, and cycles when loops are not allowed.\\
+6. Check reachability from entry points and warn on unreachable nodes.\\
+7. Emit semantic findings with rule identifiers such as PIPESPEC-SEM-01 to PIPESPEC-SEM-07.\\
+Output: list of semantic validation findings.
+\end{promptbox}
+
+\section{Complete Sample Artifacts}
+\label{appsec:complete-sample-artifacts}
+
+The main body of the thesis uses summarized examples so that the argument remains readable. For auditability, however, it is useful to include at least one complete end-to-end representation trail in the appendix. The listings below therefore provide a full representative sequence from the Climate Data Fusion running case discussed in Chapter~\ref{ch:representation}: the source pipeline description text, the resulting PipeSpec document, and the compiled OPOS document. Read in that order, the three listings make the transformation path explicit from input description to design representation to canonical orchestration representation.
+
+\subsection{Complete Sample Source Description}
+\label{appsec:complete-sample-source-description}
+
+Listing~\ref{applst:complete-source-description} gives the full canonical input description used for the Climate Data Fusion running case. It is included before the two structured artifacts so that a reader can inspect the original textual specification that the representation pipeline transforms.
+
+\lstinputlisting[
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  breakatwhitespace=false,
+  literate={—}{{---}}1,
+  caption={Complete sample source description for the Climate Data Fusion running case.},
+  label={applst:complete-source-description}
+]{Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py.md}
+
+\subsection{Complete Sample PipeSpec}
+\label{appsec:complete-sample-pipespec}
+
+Listing~\ref{applst:complete-pipespec} gives the complete gold PipeSpec document for the Climate Data Fusion case.
+
+\lstinputlisting[
+  language=json,
+  caption={Complete sample PipeSpec artifact for the Climate Data Fusion running case.},
+  label={applst:complete-pipespec}
+]{Experiements/ch06_representation_experiment/data/gold_annotations/pipespec/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py.json}
+
+\subsection{Complete Sample OPOS}
+\label{appsec:complete-sample-opos}
+
+Listing~\ref{applst:complete-opos} gives the complete gold OPOS document for the same running case. Read together, the two listings make the compiler boundary visible: PipeSpec exposes the design-oriented structure, while OPOS expresses the canonical orchestration structure that later chapters use for target lowering and executability analysis.
+
+\lstinputlisting[
+  language=json,
+  caption={Complete sample OPOS artifact for the Climate Data Fusion running case.},
+  label={applst:complete-opos}
+]{Experiements/ch06_representation_experiment/data/gold_annotations/opos/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py.json}
+
+\section{OPOS Schema Inventory}
+\label{appsec:opos-schema-inventory}
+
+OPOS is the canonical orchestration abstraction used after PipeSpec. It requires the following top-level fields:
+
+\begin{itemize}
+  \item \texttt{opos\_version}
+  \item \texttt{pipeline\_id}
+  \item \texttt{description}
+  \item \texttt{metadata}
+  \item \texttt{components}
+  \item \texttt{flow}
+\end{itemize}
+
+OPOS also defines optional top-level fields for schedule, parameters, variables, secrets, integrations, container runtime, error handling, observability, OTS export, and provenance.
+
+The boxed example below shows a representative OPOS skeleton.
+
+\begin{promptbox}{Sample OPOS Skeleton (YAML)}
+\small\ttfamily
+opos\_version: "1.0"\\
+pipeline\_id: "climate\_data\_fusion\_pipeline"\\
+description: "Daily climate fusion workflow."\\
+metadata:\\
+\hspace*{1.5em}source\_representation: "PipeSpec"\\
+\hspace*{1.5em}compiled\_by: "pipespec\_to\_opos\_v1"\\
+components:\\
+\hspace*{1.5em}- id: "fetch\_noaa"\\
+\hspace*{3em}category: "ingestion"\\
+\hspace*{3em}executor: \{type: "http\_request"\}\\
+\hspace*{1.5em}- id: "normalize\_noaa"\\
+\hspace*{3em}category: "transformation"\\
+\hspace*{3em}executor: \{type: "python\_script"\}\\
+\hspace*{1.5em}- id: "merge\_climate\_data"\\
+\hspace*{3em}category: "merge"\\
+\hspace*{1.5em}- id: "publish\_dataset"\\
+\hspace*{3em}category: "publication"\\
+flow:\\
+\hspace*{1.5em}pattern: "fan\_out\_fan\_in"\\
+\hspace*{1.5em}entry\_points: ["fetch\_noaa"]\\
+\hspace*{1.5em}edges:\\
+\hspace*{3em}- from: "fetch\_noaa", to: "normalize\_noaa"\\
+\hspace*{3em}- from: "normalize\_noaa", to: "merge\_climate\_data"\\
+\hspace*{3em}- from: "merge\_climate\_data", to: "publish\_dataset"\\
+integrations:\\
+\hspace*{1.5em}- id: "noaa\_api", kind: "http\_api"\\
+\hspace*{1.5em}- id: "object\_store", kind: "object\_storage"\\
+schedule:\\
+\hspace*{1.5em}enabled: true\\
+\hspace*{1.5em}cron: "0 3 * * *"
+\end{promptbox}
+
+\begin{table}[htbp]
+  \centering
+  \caption{OPOS v1 reusable schema definitions.}
+  \label{apptab:opos-definitions}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.30\textwidth}X}
+    \toprule
+    Definition group & Schema definitions \\
+    \midrule
+    Identity and metadata & \texttt{Metadata}, \texttt{Schedule}, \texttt{Parameter}, \texttt{SecretRef} \\
+    Integrations and runtime & \texttt{Integration}, \texttt{ContainerRuntime}, \texttt{ResourceSpec}, \texttt{SecurityContext}, \texttt{VolumeSpec} \\
+    Components and execution & \texttt{Component}, \texttt{Executor}, \texttt{IOSpec}, \texttt{RetryPolicy} \\
+    Flow graph & \texttt{Flow}, \texttt{Edge} \\
+    Operations and audit & \texttt{ErrorHandling}, \texttt{Observability}, \texttt{OTSExportConfig}, \texttt{Provenance} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{OPOS Semantic Rules}
+\label{appsec:opos-semantic-rules}
+
+The OPOS semantic rules are listed in Table~\ref{apptab:opos-semantic-rules}. Compared with PipeSpec, OPOS places more emphasis on canonical orchestration correctness and portability.
+
+\begin{table}[htbp]
+  \centering
+  \caption{OPOS semantic validation rules.}
+  \label{apptab:opos-semantic-rules}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.16\textwidth}X}
+    \toprule
+    Rule & Meaning \\
+    \midrule
+    \texttt{SEM001} & Entry point not found in components. \\
+    \texttt{SEM002} & Edge references an unknown component. \\
+    \texttt{SEM003} & Flow contains a cycle for a DAG-like pattern. \\
+    \texttt{SEM004} & Component references an undeclared integration. \\
+    \texttt{SEM005} & Component I/O references an undeclared integration. \\
+    \texttt{SEM006} & Integration authentication references an undeclared secret. \\
+    \texttt{SEM007} & Duplicate component or integration identifiers. \\
+    \texttt{SEM008} & Sequential flow contains branching nodes. \\
+    \texttt{SEM009} & Enabled schedule is missing a cron expression. \\
+    \texttt{SEM010} & Component category and executor type may be incompatible. \\
+    \texttt{SEM011} & Component is unreachable from entry points. \\
+    \texttt{SEM012} & Flow contains disconnected subgraphs. \\
+    \texttt{SEM013} & Retry configuration is incoherent. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{PipeSpec-to-OPOS Mapping}
+\label{appsec:pipespec-to-opos-mapping}
+
+The PipeSpec-to-OPOS compiler is deterministic. Its purpose is to normalize a design-facing artifact into a canonical orchestration document that can be validated, compared, and projected into target-specific forms. The boxed example below shows a simplified mapping snapshot.
+
+\begin{promptbox}{Sample PipeSpec-to-OPOS Mapping Snapshot}
+\small\ttfamily
+pipeline\_summary.name -> pipeline\_id + metadata.name\\
+pipeline\_summary.description -> description\\
+flow\_structure.pattern -> flow.pattern\\
+flow\_structure.entry\_points -> flow.entry\_points\\
+flow\_structure.edges -> flow.edges\\
+integrations.connections -> integrations\\
+executor\_type.python -> executor.type = python\_script\\
+executor\_type.http -> executor.type = http\_request\\
+executor\_type.sql -> executor.type = sql\_query
+\end{promptbox}
+
+The core mapping principles are:
+
+\begin{itemize}
+  \item preserve pipeline identity and high-level description;
+  \item preserve graph pattern, entry points, and edges exactly where possible;
+  \item normalize executor labels into canonical OPOS enums;
+  \item preserve declared integrations rather than rediscovering them later;
+  \item order components and edges deterministically for reproducible serialization and semantic diffing.
+\end{itemize}
+
+The public OPOS repository documents the fuller compiler behavior and machine-readable mapping policy: \url{https://github.com/aliduabubakari/opos.git}.
+
+\section{Representation Experiment Protocol}
+\label{appsec:representation-experiment-protocol}
+
+The representation experiment should be reproducible through the following protocol.
+
+\begin{enumerate}
+  \item Select the three running cases: the Government Data Integration Pipeline, the Containerized Semantic Enrichment Pipeline, and the Climate Data Fusion Pipeline.
+  \item Create a manually reviewed reference representation for each case.
+  \item Generate or draft a PipeSpec for each case.
+  \item Validate each PipeSpec using schema validation and semantic checks.
+  \item Compile each PipeSpec into OPOS.
+  \item Validate each OPOS document using schema validation and semantic checks.
+  \item Compare PipeSpec and OPOS artifacts against the reference representation.
+  \item Project OPOS to selected target profiles or Target IRs.
+  \item Record coverage, precision, recall, F1, validation outcomes, portability outcomes, and semantic-diff outcomes.
+  \item Repeat the scalable subset of this protocol for the 40-pipeline corpus.
+\end{enumerate}
+
+\section{Result Artifact Inventory}
+\label{appsec:representation-result-artifacts}
+
+The experiment should produce the following artifacts for reproducibility:
+
+\begin{itemize}
+  \item source description or source notebook for each case;
+  \item manually reviewed reference representation;
+  \item generated or drafted PipeSpec document;
+  \item PipeSpec validation report;
+  \item compiled OPOS document;
+  \item OPOS validation report;
+  \item semantic-diff report for repeated compilations or edited versions;
+  \item portability/projection report per target;
+  \item summary CSV or JSON file for corpus-wide metrics;
+  \item final tables and figures used in Chapter~\ref{ch:representation}.
+\end{itemize}

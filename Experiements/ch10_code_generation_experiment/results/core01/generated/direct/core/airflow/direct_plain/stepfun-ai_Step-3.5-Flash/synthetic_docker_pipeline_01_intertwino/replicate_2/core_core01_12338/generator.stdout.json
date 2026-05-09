@@ -1,0 +1,8 @@
+
+Generation completed (Non-reasoning).
+Pipeline:      canonical_intents
+Variant:       synthetic_docker_pipeline_01_intertwino
+Orchestrator:  airflow
+Tokens used:   18018
+Code file:     /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/airflow/direct_plain/stepfun-ai_Step-3.5-Flash/synthetic_docker_pipeline_01_intertwino/replicate_2/core_core01_12338/artifact.py
+Metadata file: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/airflow/direct_plain/stepfun-ai_Step-3.5-Flash/synthetic_docker_pipeline_01_intertwino/replicate_2/core_core01_12338/generation_metadata.json

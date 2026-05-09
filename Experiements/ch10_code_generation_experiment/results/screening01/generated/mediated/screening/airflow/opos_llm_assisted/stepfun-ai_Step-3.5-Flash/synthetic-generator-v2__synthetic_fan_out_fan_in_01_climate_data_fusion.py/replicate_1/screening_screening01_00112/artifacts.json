@@ -1,0 +1,19 @@
+{
+  "checksums": {
+    "pipeline.py": "5446ec56273d875ccae0860cfe6d260bbd34378395b7542c72b63533fc4ed3c1"
+  },
+  "effective_target_version": "2.8",
+  "entrypoint": "pipeline.py",
+  "files": [
+    "pipeline.py"
+  ],
+  "kb_backfill_job_id": null,
+  "kb_context_source": "disabled_by_flag",
+  "kb_context_target_version": "2.8",
+  "kb_pack_id": null,
+  "mode": "llm-assisted",
+  "pipeline_id": "climate_data_fusion_pipeline",
+  "requested_target_version": "2.8",
+  "target": "airflow",
+  "target_version": "2.8"
+}

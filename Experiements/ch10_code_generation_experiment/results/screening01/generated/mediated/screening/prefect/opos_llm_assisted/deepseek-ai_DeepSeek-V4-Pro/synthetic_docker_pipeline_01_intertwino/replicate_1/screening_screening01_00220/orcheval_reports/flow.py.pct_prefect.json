@@ -1,0 +1,337 @@
+{
+  "evaluation_type": "platform_compliance",
+  "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/prefect/opos_llm_assisted/deepseek-ai_DeepSeek-V4-Pro/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00220/flow.py",
+  "orchestrator": "prefect",
+  "timestamp": "2026-05-03T04:57:19.047595",
+  "metadata": {
+    "file_size_bytes": 4748,
+    "line_count": 150,
+    "knowledge_pack": {
+      "mode_selected": "legacy",
+      "mode_effective": "legacy",
+      "status": "legacy_bypass",
+      "applied": false,
+      "orchestrator": "prefect",
+      "orchestrator_version": "3.x",
+      "resolved_version": null,
+      "pack_id": null,
+      "pack_version": null,
+      "schema_version": null,
+      "pack_path": null,
+      "source": "none",
+      "capabilities": {},
+      "rule_params": {},
+      "uncertainty": [],
+      "errors": []
+    },
+    "warnings": [],
+    "PCT": 7.9,
+    "platform_gate_passed": true,
+    "Passed": true,
+    "PCT_dimensions": {
+      "loadability": 10.0,
+      "structure_validity": 8.0,
+      "configuration_validity": 5.0,
+      "task_validity": 6.5,
+      "executability": 10.0
+    }
+  },
+  "gates_passed": true,
+  "gate_checks": [
+    {
+      "name": "syntax_valid",
+      "passed": true,
+      "message": "Code has valid Python syntax",
+      "is_critical": true,
+      "details": {}
+    },
+    {
+      "name": "minimum_structure",
+      "passed": true,
+      "message": "Has minimum pipeline structure",
+      "is_critical": true,
+      "details": {
+        "has_flow": true,
+        "has_tasks": true,
+        "flow_tokens": [
+          "@flow"
+        ],
+        "task_tokens": [
+          "@task",
+          "def "
+        ],
+        "provenance": {
+          "flow_tokens": {
+            "check_id": "pct.prefect.minimum_structure.flow_tokens",
+            "rule_source": "core",
+            "capability_refs": [
+              "supports_flow_task_decorators"
+            ],
+            "knowledge_pack_applied": false,
+            "resolution_status": "legacy_bypass",
+            "pack_id": null,
+            "pack_version": null
+          },
+          "task_tokens": {
+            "check_id": "pct.prefect.minimum_structure.task_tokens",
+            "rule_source": "core",
+            "capability_refs": [
+              "supports_flow_task_decorators"
+            ],
+            "knowledge_pack_applied": false,
+            "resolution_status": "legacy_bypass",
+            "pack_id": null,
+            "pack_version": null
+          }
+        }
+      }
+    },
+    {
+      "name": "critical_imports",
+      "passed": true,
+      "message": "Found 18 imports",
+      "is_critical": true,
+      "details": {}
+    }
+  ],
+  "scores": {
+    "loadability": {
+      "name": "loadability",
+      "raw_score": 10.0,
+      "weight": 1.0,
+      "penalties_applied": 0.0,
+      "error": null,
+      "details": {
+        "imports": {
+          "total_imports": 5,
+          "standard_lib": 2,
+          "third_party": 3
+        },
+        "platform_load": {
+          "prefect_available": true,
+          "prefect_version": "3.6.18",
+          "module_loadable": true,
+          "flows_found": [
+            "column_extension",
+            "flow",
+            "load_and_modify",
+            "openmeteo_extension",
+            "pipeline_execution_dag",
+            "reconciliation",
+            "save"
+          ],
+          "tasks_found": [],
+          "python_executable": "/Users/abubakarialidu/spec-matters/.venv-prefect-eval/bin/python",
+          "python_version": "3.10.13",
+          "sys_path_head": [
+            "/Users/abubakarialidu/orcheval",
+            "/Users/abubakarialidu/orcheval/src",
+            "/Users/abubakarialidu/.pyenv/versions/3.10.13/lib/python310.zip",
+            "/Users/abubakarialidu/.pyenv/versions/3.10.13/lib/python3.10",
+            "/Users/abubakarialidu/.pyenv/versions/3.10.13/lib/python3.10/lib-dynload",
+            "/Users/abubakarialidu/spec-matters/.venv-prefect-eval/lib/python3.10/site-packages"
+          ],
+          "temp_module_path": "/var/folders/tj/464jl5ls75l9zfnpxmsx2lrh0000gn/T/tmplridevec.py",
+          "exception": null
+        },
+        "module_structure": {
+          "has_functions": true,
+          "has_classes": false,
+          "function_count": 6,
+          "class_count": 0,
+          "has_main_guard": true
+        },
+        "_safe_dimension_eval": {
+          "ok": true
+        }
+      },
+      "issues": []
+    },
+    "structure_validity": {
+      "name": "structure_validity",
+      "raw_score": 8.0,
+      "weight": 1.0,
+      "penalties_applied": 0.0,
+      "error": null,
+      "details": {
+        "constructs": {
+          "has_flow": true,
+          "has_tasks": true,
+          "flow_count": 1,
+          "task_count": 5
+        },
+        "dependency_graph": {
+          "has_dependencies": false,
+          "dependency_count": 0
+        },
+        "orphan_check": {
+          "task_count": 6,
+          "orphan_count": 0
+        },
+        "_safe_dimension_eval": {
+          "ok": true
+        }
+      },
+      "issues": [
+        {
+          "severity": "major",
+          "category": "structure",
+          "message": "Multiple tasks (6) but no dependencies defined",
+          "line": null,
+          "tool": null,
+          "details": {}
+        }
+      ]
+    },
+    "configuration_validity": {
+      "name": "configuration_validity",
+      "raw_score": 5.0,
+      "weight": 1.0,
+      "penalties_applied": 0.0,
+      "error": null,
+      "details": {
+        "schedule": {
+          "has_schedule": false,
+          "has_deployment": false,
+          "schedule_type": null
+        },
+        "default_args": {
+          "has_task_runner": false,
+          "has_log_prints": false,
+          "has_result_storage": false
+        },
+        "connections": {
+          "connection_count": 0,
+          "has_connections": false
+        },
+        "security": {
+          "hardcoded_secrets": false,
+          "uses_env_vars": true
+        },
+        "_safe_dimension_eval": {
+          "ok": true
+        }
+      },
+      "issues": []
+    },
+    "task_validity": {
+      "name": "task_validity",
+      "raw_score": 6.5,
+      "weight": 1.0,
+      "penalties_applied": 0.0,
+      "error": null,
+      "details": {
+        "definitions": {
+          "task_count": 5,
+          "flow_count": 1,
+          "has_docstrings": false,
+          "has_names": false
+        },
+        "operator_usage": {
+          "uses_flow_decorator": true,
+          "uses_task_decorator": true,
+          "has_proper_imports": true
+        },
+        "parameters": {
+          "has_task_ids": false,
+          "has_retries": false,
+          "has_timeouts": false
+        },
+        "_safe_dimension_eval": {
+          "ok": true
+        }
+      },
+      "issues": [
+        {
+          "severity": "minor",
+          "category": "task",
+          "message": "No explicit task identifiers found",
+          "line": null,
+          "tool": null,
+          "details": {}
+        }
+      ]
+    },
+    "executability": {
+      "name": "executability",
+      "raw_score": 10.0,
+      "weight": 1.0,
+      "penalties_applied": 0.0,
+      "error": null,
+      "details": {
+        "dryrun": {
+          "prefect_available": true,
+          "can_validate": true,
+          "test_patterns": [
+            "@flow",
+            "def "
+          ],
+          "provenance": {
+            "check_id": "pct.prefect.dryrun.test_patterns",
+            "rule_source": "core",
+            "capability_refs": [
+              "supports_flow_runtime_invocation"
+            ],
+            "knowledge_pack_applied": false,
+            "resolution_status": "legacy_bypass",
+            "pack_id": null,
+            "pack_version": null
+          }
+        },
+        "runtime_safety": {
+          "bare_except_count": 0
+        },
+        "external_deps": {
+          "requires_docker": false,
+          "requires_network": false,
+          "requires_filesystem": false
+        },
+        "_safe_dimension_eval": {
+          "ok": true
+        }
+      },
+      "issues": []
+    }
+  },
+  "issues": [
+    {
+      "severity": "major",
+      "category": "structure",
+      "message": "Multiple tasks (6) but no dependencies defined",
+      "line": null,
+      "tool": null,
+      "details": {}
+    },
+    {
+      "severity": "minor",
+      "category": "task",
+      "message": "No explicit task identifiers found",
+      "line": null,
+      "tool": null,
+      "details": {}
+    }
+  ],
+  "_subprocess": {
+    "cmd": [
+      "/Users/abubakarialidu/spec-matters/.venv-prefect-eval/bin/python",
+      "-m",
+      "orcheval.platform_compliance.pct_cli",
+      "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/prefect/opos_llm_assisted/deepseek-ai_DeepSeek-V4-Pro/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00220/flow.py",
+      "--orchestrator",
+      "prefect",
+      "--out",
+      "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/prefect/opos_llm_assisted/deepseek-ai_DeepSeek-V4-Pro/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00220/orcheval_reports/flow.py.pct_prefect.json",
+      "--knowledge-pack-mode",
+      "legacy",
+      "--orchestrator-version",
+      "3.x"
+    ],
+    "module_name": "orcheval.platform_compliance.pct_cli",
+    "script_path": null,
+    "cwd": "/Users/abubakarialidu/orcheval",
+    "returncode": 0,
+    "timed_out": false,
+    "stdout_tail": "Wrote: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/prefect/opos_llm_assisted/deepseek-ai_DeepSeek-V4-Pro/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00220/orcheval_reports/flow.py.pct_prefect.json\n",
+    "stderr_tail": "INFO - Running PCT (penalty-free) for prefect: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/prefect/opos_llm_assisted/deepseek-ai_DeepSeek-V4-Pro/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00220/flow.py\n"
+  }
+}

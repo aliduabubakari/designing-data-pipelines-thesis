@@ -1,0 +1,737 @@
+{
+  "pipespec_version": "1.0",
+  "metadata": {
+    "analysis_timestamp": "2024-11-01T00:00:00Z",
+    "source_file": "canonical_intent.md",
+    "llm_provider": "deepinfra",
+    "llm_model": "openai/gpt-oss-120b"
+  },
+  "pipeline_summary": {
+    "name": "pcd-etl",
+    "description": "ETL pipeline for PCD data with multiple HTTP API calls and Kubernetes jobs, ending with email notification",
+    "flow_patterns": [
+      "dag"
+    ],
+    "task_executors": [
+      "http",
+      "custom",
+      "email"
+    ],
+    "complexity": "high"
+  },
+  "components": [
+    {
+      "id": "Check_PCD_SFTP_Folder",
+      "name": "Check PCD SFTP Folder",
+      "category": "Custom",
+      "executor_type": "custom",
+      "io_spec": [
+        {
+          "name": "result",
+          "direction": "output",
+          "kind": "object",
+          "format": "json"
+        }
+      ]
+    },
+    {
+      "id": "Check_PCD_Shared_Folder",
+      "name": "Check PCD Shared Folder",
+      "category": "Custom",
+      "executor_type": "custom",
+      "io_spec": [
+        {
+          "name": "result",
+          "direction": "output",
+          "kind": "object",
+          "format": "json"
+        }
+      ]
+    },
+    {
+      "id": "Start_PCD_Extract_1",
+      "name": "Start PCD Extract Phase 1",
+      "category": "Custom",
+      "executor_type": "custom",
+      "io_spec": [
+        {
+          "name": "trigger",
+          "direction": "output",
+          "kind": "object",
+          "format": "json"
+        }
+      ]
+    },
+    {
+      "id": "Start_PCD_Extract_2",
+      "name": "Start PCD Extract Phase 2",
+      "category": "Custom",
+      "executor_type": "custom",
+      "io_spec": [
+        {
+          "name": "trigger",
+          "direction": "output",
+          "kind": "object",
+          "format": "json"
+        }
+      ]
+    },
+    {
+      "id": "Financial_Expense",
+      "name": "Financial Expense",
+      "category": "Extractor",
+      "executor_type": "http",
+      "io_spec": [
+        {
+          "name": "financial_expense",
+          "direction": "output",
+          "kind": "object",
+          "format": "json"
+        }
+      ]
+    },
+    {
+      "id": "UPCC_Financial_Reportingr",
+      "name": "UPCC Financial Reporting",
+      "category": "Extractor",
+      "executor_type": "http",
+      "io_spec": [
+        {
+          "name": "upcc_financial_reporting",
+          "direction": "output",
+          "kind": "object",
+          "format": "json"
+        }
+      ]
+    },
+    {
+      "id": "CHC_Financial_reporting",
+      "name": "CHC Financial Reporting",
+      "category": "Extractor",
+      "executor_type": "http",
+      "io_spec": [
+        {
+          "name": "chc_financial_reporting",
+          "direction": "output",
+          "kind": "object",
+          "format": "json"
+        }
+      ]
+    },
+    {
+      "id": "PCN_Financial_Reporting",
+      "name": "PCN Financial Reporting",
+      "category": "Extractor",
+      "executor_type": "http",
+      "io_spec": [
+        {
+          "name": "pcn_financial_reporting",
+          "direction": "output",
+          "kind": "object",
+          "format": "json"
+        }
+      ]
+    },
+    {
+      "id": "NPPCC_Financial_Reporting",
+      "name": "NPPCC Financial Reporting",
+      "category": "Extractor",
+      "executor_type": "http",
+      "io_spec": [
+        {
+          "name": "nppcc_financial_reporting",
+          "direction": "output",
+          "kind": "object",
+          "format": "json"
+        }
+      ]
+    },
+    {
+      "id": "Fiscal_Year_Reporting_Dates",
+      "name": "Fiscal Year Reporting Dates",
+      "category": "Extractor",
+      "executor_type": "http",
+      "io_spec": [
+        {
+          "name": "fiscal_year_reporting_dates",
+          "direction": "output",
+          "kind": "object",
+          "format": "json"
+        }
+      ]
+    },
+    {
+      "id": "UPCC_Primary_Care_Patient_Services",
+      "name": "UPCC Primary Care Patient Services",
+      "category": "Extractor",
+      "executor_type": "http",
+      "io_spec": [
+        {
+          "name": "upcc_pcps",
+          "direction": "output",
+          "kind": "object",
+          "format": "json"
+        }
+      ]
+    },
+    {
+      "id": "CHC_Primary_Care_Patient_Services",
+      "name": "CHC Primary Care Patient Services",
+      "category": "Extractor",
+      "executor_type": "http",
+      "io_spec": [
+        {
+          "name": "chc_pcps",
+          "direction": "output",
+          "kind": "object",
+          "format": "json"
+        }
+      ]
+    },
+    {
+      "id": "Practitioner_Role_Mapping",
+      "name": "Practitioner Role Mapping",
+      "category": "Extractor",
+      "executor_type": "http",
+      "io_spec": [
+        {
+          "name": "practitioner_role_mapping",
+          "direction": "output",
+          "kind": "object",
+          "format": "json"
+        }
+      ]
+    },
+    {
+      "id": "Status_Tracker",
+      "name": "Status Tracker",
+      "category": "Extractor",
+      "executor_type": "http",
+      "io_spec": [
+        {
+          "name": "status_tracker",
+          "direction": "output",
+          "kind": "object",
+          "format": "json"
+        }
+      ]
+    },
+    {
+      "id": "HR_Records",
+      "name": "HR Records",
+      "category": "Extractor",
+      "executor_type": "http",
+      "io_spec": [
+        {
+          "name": "hr_records",
+          "direction": "output",
+          "kind": "object",
+          "format": "json"
+        }
+      ]
+    },
+    {
+      "id": "Provincial_Risk_Tracking",
+      "name": "Provincial Risk Tracking",
+      "category": "Extractor",
+      "executor_type": "http",
+      "io_spec": [
+        {
+          "name": "provincial_risk_tracking",
+          "direction": "output",
+          "kind": "object",
+          "format": "json"
+        }
+      ]
+    },
+    {
+      "id": "Decision_Log",
+      "name": "Decision Log",
+      "category": "Extractor",
+      "executor_type": "http",
+      "io_spec": [
+        {
+          "name": "decision_log",
+          "direction": "output",
+          "kind": "object",
+          "format": "json"
+        }
+      ]
+    },
+    {
+      "id": "HA_Hierarchy",
+      "name": "HA Hierarchy",
+      "category": "Extractor",
+      "executor_type": "http",
+      "io_spec": [
+        {
+          "name": "ha_hierarchy",
+          "direction": "output",
+          "kind": "object",
+          "format": "json"
+        }
+      ]
+    },
+    {
+      "id": "UPPC_Budget",
+      "name": "UPPC Budget",
+      "category": "Extractor",
+      "executor_type": "http",
+      "io_spec": [
+        {
+          "name": "uppc_budget",
+          "direction": "output",
+          "kind": "object",
+          "format": "json"
+        }
+      ]
+    },
+    {
+      "id": "CHC_Budget",
+      "name": "CHC Budget",
+      "category": "Extractor",
+      "executor_type": "http",
+      "io_spec": [
+        {
+          "name": "chc_budget",
+          "direction": "output",
+          "kind": "object",
+          "format": "json"
+        }
+      ]
+    },
+    {
+      "id": "PCN_Budget",
+      "name": "PCN Budget",
+      "category": "Extractor",
+      "executor_type": "http",
+      "io_spec": [
+        {
+          "name": "pcn_budget",
+          "direction": "output",
+          "kind": "object",
+          "format": "json"
+        }
+      ]
+    },
+    {
+      "id": "NPPCC_Budget",
+      "name": "NPPCC Budget",
+      "category": "Extractor",
+      "executor_type": "http",
+      "io_spec": [
+        {
+          "name": "nppcc_budget",
+          "direction": "output",
+          "kind": "object",
+          "format": "json"
+        }
+      ]
+    },
+    {
+      "id": "PCD_file_upload",
+      "name": "PCD File Upload",
+      "category": "Custom",
+      "executor_type": "custom",
+      "io_spec": [
+        {
+          "name": "upload_result",
+          "direction": "output",
+          "kind": "object",
+          "format": "json"
+        }
+      ]
+    },
+    {
+      "id": "ETL_Notification",
+      "name": "ETL Notification",
+      "category": "Notifier",
+      "executor_type": "email",
+      "io_spec": [
+        {
+          "name": "notification_status",
+          "direction": "output",
+          "kind": "object",
+          "format": "json"
+        }
+      ]
+    }
+  ],
+  "flow_structure": {
+    "pattern": "dag",
+    "entry_points": [
+      "Check_PCD_SFTP_Folder"
+    ],
+    "nodes": {
+      "Check_PCD_SFTP_Folder": {
+        "kind": "Task",
+        "component_type_id": "Check_PCD_SFTP_Folder",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": []
+      },
+      "Check_PCD_Shared_Folder": {
+        "kind": "Task",
+        "component_type_id": "Check_PCD_Shared_Folder",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": []
+      },
+      "Start_PCD_Extract_1": {
+        "kind": "Task",
+        "component_type_id": "Start_PCD_Extract_1",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": []
+      },
+      "Start_PCD_Extract_2": {
+        "kind": "Task",
+        "component_type_id": "Start_PCD_Extract_2",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": []
+      },
+      "Financial_Expense": {
+        "kind": "Task",
+        "component_type_id": "Financial_Expense",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": []
+      },
+      "UPCC_Financial_Reportingr": {
+        "kind": "Task",
+        "component_type_id": "UPCC_Financial_Reportingr",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": []
+      },
+      "CHC_Financial_reporting": {
+        "kind": "Task",
+        "component_type_id": "CHC_Financial_reporting",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": []
+      },
+      "PCN_Financial_Reporting": {
+        "kind": "Task",
+        "component_type_id": "PCN_Financial_Reporting",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": []
+      },
+      "NPPCC_Financial_Reporting": {
+        "kind": "Task",
+        "component_type_id": "NPPCC_Financial_Reporting",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": []
+      },
+      "Fiscal_Year_Reporting_Dates": {
+        "kind": "Task",
+        "component_type_id": "Fiscal_Year_Reporting_Dates",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": []
+      },
+      "UPCC_Primary_Care_Patient_Services": {
+        "kind": "Task",
+        "component_type_id": "UPCC_Primary_Care_Patient_Services",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": []
+      },
+      "CHC_Primary_Care_Patient_Services": {
+        "kind": "Task",
+        "component_type_id": "CHC_Primary_Care_Patient_Services",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": []
+      },
+      "Practitioner_Role_Mapping": {
+        "kind": "Task",
+        "component_type_id": "Practitioner_Role_Mapping",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": []
+      },
+      "Status_Tracker": {
+        "kind": "Task",
+        "component_type_id": "Status_Tracker",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": []
+      },
+      "HR_Records": {
+        "kind": "Task",
+        "component_type_id": "HR_Records",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": []
+      },
+      "Provincial_Risk_Tracking": {
+        "kind": "Task",
+        "component_type_id": "Provincial_Risk_Tracking",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": []
+      },
+      "Decision_Log": {
+        "kind": "Task",
+        "component_type_id": "Decision_Log",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": []
+      },
+      "HA_Hierarchy": {
+        "kind": "Task",
+        "component_type_id": "HA_Hierarchy",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": []
+      },
+      "UPPC_Budget": {
+        "kind": "Task",
+        "component_type_id": "UPPC_Budget",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": []
+      },
+      "CHC_Budget": {
+        "kind": "Task",
+        "component_type_id": "CHC_Budget",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": []
+      },
+      "PCN_Budget": {
+        "kind": "Task",
+        "component_type_id": "PCN_Budget",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": []
+      },
+      "NPPCC_Budget": {
+        "kind": "Task",
+        "component_type_id": "NPPCC_Budget",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": []
+      },
+      "PCD_file_upload": {
+        "kind": "Task",
+        "component_type_id": "PCD_file_upload",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": []
+      },
+      "ETL_Notification": {
+        "kind": "Task",
+        "component_type_id": "ETL_Notification",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": []
+      }
+    },
+    "edges": [
+      { "from": "Check_PCD_SFTP_Folder", "to": "Check_PCD_Shared_Folder", "edge_type": "success" },
+      { "from": "Check_PCD_Shared_Folder", "to": "Start_PCD_Extract_1", "edge_type": "success" },
+      { "from": "Start_PCD_Extract_1", "to": "Status_Tracker", "edge_type": "success" },
+      { "from": "Start_PCD_Extract_1", "to": "Financial_Expense", "edge_type": "success" },
+      { "from": "Start_PCD_Extract_1", "to": "UPCC_Financial_Reportingr", "edge_type": "success" },
+      { "from": "Start_PCD_Extract_1", "to": "CHC_Financial_reporting", "edge_type": "success" },
+      { "from": "Start_PCD_Extract_1", "to": "PCN_Financial_Reporting", "edge_type": "success" },
+      { "from": "Start_PCD_Extract_1", "to": "NPPCC_Financial_Reporting", "edge_type": "success" },
+      { "from": "Start_PCD_Extract_1", "to": "Fiscal_Year_Reporting_Dates", "edge_type": "success" },
+      { "from": "Start_PCD_Extract_1", "to": "UPCC_Primary_Care_Patient_Services", "edge_type": "success" },
+      { "from": "Start_PCD_Extract_1", "to": "CHC_Primary_Care_Patient_Services", "edge_type": "success" },
+      { "from": "Start_PCD_Extract_1", "to": "Practitioner_Role_Mapping", "edge_type": "success" },
+      { "from": "Status_Tracker", "to": "Start_PCD_Extract_2", "edge_type": "success" },
+      { "from": "Financial_Expense", "to": "Start_PCD_Extract_2", "edge_type": "success" },
+      { "from": "UPCC_Financial_Reportingr", "to": "Start_PCD_Extract_2", "edge_type": "success" },
+      { "from": "CHC_Financial_reporting", "to": "Start_PCD_Extract_2", "edge_type": "success" },
+      { "from": "PCN_Financial_Reporting", "to": "Start_PCD_Extract_2", "edge_type": "success" },
+      { "from": "NPPCC_Financial_Reporting", "to": "Start_PCD_Extract_2", "edge_type": "success" },
+      { "from": "Fiscal_Year_Reporting_Dates", "to": "Start_PCD_Extract_2", "edge_type": "success" },
+      { "from": "UPCC_Primary_Care_Patient_Services", "to": "Start_PCD_Extract_2", "edge_type": "success" },
+      { "from": "CHC_Primary_Care_Patient_Services", "to": "Start_PCD_Extract_2", "edge_type": "success" },
+      { "from": "Practitioner_Role_Mapping", "to": "Start_PCD_Extract_2", "edge_type": "success" },
+      { "from": "Start_PCD_Extract_2", "to": "Provincial_Risk_Tracking", "edge_type": "success" },
+      { "from": "Start_PCD_Extract_2", "to": "Decision_Log", "edge_type": "success" },
+      { "from": "Start_PCD_Extract_2", "to": "HA_Hierarchy", "edge_type": "success" },
+      { "from": "Start_PCD_Extract_2", "to": "HR_Records", "edge_type": "success" },
+      { "from": "Start_PCD_Extract_2", "to": "UPPC_Budget", "edge_type": "success" },
+      { "from": "Start_PCD_Extract_2", "to": "CHC_Budget", "edge_type": "success" },
+      { "from": "Start_PCD_Extract_2", "to": "PCN_Budget", "edge_type": "success" },
+      { "from": "Start_PCD_Extract_2", "to": "NPPCC_Budget", "edge_type": "success" },
+      { "from": "Provincial_Risk_Tracking", "to": "PCD_file_upload", "edge_type": "success" },
+      { "from": "Decision_Log", "to": "PCD_file_upload", "edge_type": "success" },
+      { "from": "HA_Hierarchy", "to": "PCD_file_upload", "edge_type": "success" },
+      { "from": "HR_Records", "to": "PCD_file_upload", "edge_type": "success" },
+      { "from": "UPPC_Budget", "to": "PCD_file_upload", "edge_type": "success" },
+      { "from": "CHC_Budget", "to": "PCD_file_upload", "edge_type": "success" },
+      { "from": "PCN_Budget", "to": "PCD_file_upload", "edge_type": "success" },
+      { "from": "NPPCC_Budget", "to": "PCD_file_upload", "edge_type": "success" },
+      { "from": "PCD_file_upload", "to": "ETL_Notification", "edge_type": "success" }
+    ]
+  },
+  "parameters": {
+    "pipeline": {},
+    "schedule": {
+      "start_date": "2021-01-01T00:00:00Z",
+      "type": "unknown",
+      "catchup": false
+    },
+    "execution": {},
+    "components": {},
+    "environment": {}
+  },
+  "integrations": {
+    "connections": [
+      {
+        "id": "http_api",
+        "name": "PCD API",
+        "type": "api",
+        "config": {
+          "base_url": "https://api.pcd.example.com"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "Financial_Expense",
+          "UPCC_Financial_Reportingr",
+          "CHC_Financial_reporting",
+          "PCN_Financial_Reporting",
+          "NPPCC_Financial_Reporting",
+          "Fiscal_Year_Reporting_Dates",
+          "UPCC_Primary_Care_Patient_Services",
+          "CHC_Primary_Care_Patient_Services",
+          "Practitioner_Role_Mapping",
+          "Status_Tracker",
+          "HR_Records",
+          "Provincial_Risk_Tracking",
+          "Decision_Log",
+          "HA_Hierarchy",
+          "UPPC_Budget",
+          "CHC_Budget",
+          "PCN_Budget",
+          "NPPCC_Budget"
+        ],
+        "direction": "input"
+      },
+      {
+        "id": "kubernetes",
+        "name": "Kubernetes Cluster",
+        "type": "other",
+        "config": {
+          "cluster_endpoint": "https://k8s.example.com"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "Check_PCD_SFTP_Folder",
+          "Check_PCD_Shared_Folder",
+          "PCD_file_upload"
+        ],
+        "direction": "input"
+      },
+      {
+        "id": "email",
+        "name": "Email Service",
+        "type": "smtp",
+        "config": {
+          "smtp_server": "smtp.example.com",
+          "port": 587
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "ETL_Notification"
+        ],
+        "direction": "output"
+      },
+      {
+        "id": "filesystem",
+        "name": "PCD Shared Folder",
+        "type": "filesystem",
+        "config": {
+          "path": "/mnt/pcd/shared"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [],
+        "direction": "input"
+      },
+      {
+        "id": "ftp",
+        "name": "PCD SFTP Folder",
+        "type": "filesystem",
+        "config": {
+          "host": "sftp.pcd.example.com",
+          "path": "/incoming"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [],
+        "direction": "input"
+      }
+    ],
+    "data_lineage": {
+      "sources": [],
+      "sinks": [],
+      "intermediate_datasets": []
+    }
+  }
+}

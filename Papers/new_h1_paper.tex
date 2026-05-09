@@ -1,0 +1,1943 @@
+% =====================================================================
+% Overleaf Draft Plan (5-section conference-paper outline + placeholders)
+% Title: Execution-Grounded Failure Analysis for Text-to-Workflow Code Generation
+% Focus: method + taxonomy + insights (pilot); prompting protocols are appendix-only
+% =====================================================================
+
+\documentclass[11pt]{article}
+
+% -----------------------------
+% Packages
+% -----------------------------
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{amsmath, amssymb}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins, breakable}
+\usepackage{fvextra}
+\usepackage{threeparttable}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{threeparttablex}
+
+% For Figure A (gate diagram)
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric}
+
+% -----------------------------
+% Title / Authors
+% -----------------------------
+\title{\textbf{Execution-Grounded Failure Analysis for Text-to-Workflow Code Generation}}
+\author{Author Name(s) \\
+Institution \\
+\texttt{email@domain}}
+\date{} % no date for submission
+
+% -----------------------------
+% Convenience
+% -----------------------------
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\metric}[1]{\textsc{#1}}
+\newcommand{\strategy}[1]{\textsc{#1}}
+
+% =====================================================================
+\begin{document}
+\maketitle
+
+% =====================================================================
+
+\begin{abstract}
+Text-to-workflow code generation targets orchestration frameworks where correctness is enforced at \emph{module load time}: a workflow definition must import successfully for discovery and must satisfy framework-specific construction and validation rules under a pinned API version. Standard text-to-code evaluations rarely measure this import-time boundary.
+
+We present an execution-grounded evaluation method for text-to-workflow generation with a two-gate executability criterion: (i) import smoke testing (compile + import/exec) and (ii) platform compliance testing (framework structural validation). All checks run in isolated environments pinned to Apache Airflow 2.8.4, Prefect 3.6.9, and Dagster 1.12.8. We also provide a post-hoc failure analysis pipeline that extracts error events from unified logs, normalizes tracebacks into stable signatures, and clusters recurring mechanisms.
+
+In a pilot study of 1{,}440 runs across 10 pipelines using one fixed model endpoint, pass rates are 83.1\% (Airflow), 82.5\% (Prefect), and 47.1\% (Dagster), with Dagster failures dominated by import-time breakdowns. Across 839 extracted error events, workflow-specific API/contract violations and constructibility failures account for 50.1\%, while Python syntax errors account for 5.5\%. Many failures recur as signature-identifiable clusters, suggesting practical mitigations such as version-pinned templates, version-scoped retrieval, signature-aware preflight checks, and traceback-conditioned repair. This pilot is limited to one model endpoint; multi-model replication is future work.
+\end{abstract}
+
+% =====================================================================
+\section{Introduction}
+\label{sec:intro}
+
+\subsection{Motivation and problem statement}
+\label{sec:intro-motivation}
+
+Modern data and ML systems rely on workflow orchestrators to schedule, monitor, and recover multi-step pipelines that integrate heterogeneous
+external services (databases, object stores, APIs, and notification systems). As organizations increasingly express pipeline requirements in
+natural language (tickets, runbooks, and design docs), a practical goal is \emph{text-to-workflow} generation: automatically translating a textual
+pipeline specification into executable orchestration code (e.g., Airflow DAGs, Prefect flows, Dagster jobs). Recent work has begun to treat this as
+a first-class synthesis problem for workflow data pipelines, explicitly targeting executability rather than code style alone \cite{alidu2025prompt2dag}.
+
+In parallel, large language models have demonstrated strong capability for natural-language-to-code generation and are now widely deployed as
+developer-facing assistants \cite{chen2021codex}. However, most code-generation evaluations emphasize snippet-level functional correctness (e.g.,
+unit-test execution on self-contained functions), whereas workflow definitions are \emph{systems code}: they encode schedules, retries, dependency
+graphs, and integration contracts that must be accepted by a specific orchestrator runtime. Moreover, workflow orchestration is increasingly
+positioned as a substrate for broader automation settings (e.g., agentic process automation), where correctness depends on selecting and composing
+the right calls under the right execution semantics \cite{fan2024workflowllm}.
+
+This motivates the problem setting of this paper: even when an LLM produces syntactically valid Python, generated workflow modules can still be
+non-executable due to orchestrator-specific API contracts, version drift, and framework wiring rules. In production, such failures are operationally
+costly because they prevent registration, scheduling, and monitoring of the pipeline, and they often surface only when the orchestrator attempts to
+import and validate the workflow definition. Therefore, for text-to-workflow generation, the central quality criterion is not “looks plausible” code,
+but \emph{executability under a pinned framework interface}. This paper studies this gap through execution-grounded evaluation and failure analysis.
+
+\subsection{Why workflows are uniquely brittle}
+\label{sec:intro-brittle}
+
+Workflow orchestration code is a particularly brittle target for text-to-code generation because correctness is enforced at
+\emph{definition time}, not only at task runtime. In contrast to many code-generation benchmarks that evaluate isolated functions,
+workflow definitions are loaded by an orchestrator, registered for scheduling, and validated against framework-specific construction rules.
+Empirical evidence from Airflow shows that developers disproportionately struggle with workflow definition and execution configuration,
+with root causes that include incorrect configuration, dependency/environment complexity, and breaking changes \cite{yasmin2025airflowWac}.
+
+We highlight three properties that make workflow generation failure-prone and motivate execution-grounded evaluation.
+
+\paragraph{Import-time discovery (workflow registration as module execution).}
+Most orchestration systems discover workflows by importing Python modules and extracting top-level workflow objects.
+In Airflow, the scheduler loads DAGs from Python source files by executing each file and collecting DAG instances that exist at the module top level
+\cite{airflowDagsLoading}. Since DAG files are processed repeatedly (and often frequently) for discovery and refresh, any import-time exception
+prevents registration and immediately yields a non-executable pipeline. Airflow documentation explicitly warns that top-level code—including imports—
+is executed during DAG parsing and can introduce errors or undesirable side effects if it depends on unavailable resources or heavy dependencies
+\cite{airflowBestPracticesTopLevel,airflowDagfileProcessing}. This import-time execution model creates a sharp failure boundary for generated code:
+syntactic validity is necessary but insufficient; the module must also be \emph{safe to import} in the orchestrator environment.
+
+\paragraph{Versioned API contracts (the interface surface is a moving target).}
+Workflow code is tightly coupled to the orchestrator’s API surface and configuration schema, which evolve rapidly.
+A generated workflow can reference a real symbol yet violate its contract (wrong keyword argument, renamed field, changed type),
+and these failures typically surface during import or framework load. Prefect provides a concrete example in its migration guidance:
+the \code{schedule} argument was removed in Prefect 3 in favor of \code{schedules}, so previously plausible patterns fail with
+\texttt{unexpected keyword argument} errors under pinned versions \cite{prefectMigration3Schedule}. Similarly, Dagster documentation emphasizes that
+a \code{Definitions} object is loaded from a specific Python module as the unit of registration; older tutorials may use earlier patterns
+(e.g., repositories), and mixed-version snippets can therefore be plausible but incompatible with a pinned target \cite{dagsterDefinitionsNote,dagsterCodeLocations}.
+These versioned contracts imply that workflow generation must be conditioned on a specific orchestrator version, not merely the framework name.
+
+\paragraph{Structural validity (workflow objects must be constructible).}
+Even when a module imports successfully and uses correct symbol names, orchestrators enforce structural constraints on workflow objects.
+Airflow DAGs must encode a valid dependency graph and parameterization; Dagster requires jobs/graphs/assets to be constructible from the provided
+definitions and wiring; Prefect separates scheduling concerns into deployment artifacts.
+These constraints are framework-specific and can invalidate workflows that are superficially plausible.
+The broader workflow-engineering literature similarly observes that data pipelines and ML workflows incur operational complexity and maintenance burden
+from configuration, environment, and dependency entanglement \cite{munappy2020pipelines,sculley2015techdebt}.
+For text-to-workflow generation, the implication is that evaluation must check not only Python compilation, but import-time loadability and
+framework-level constructibility under a pinned interface.
+
+\subsection{Thesis and hypotheses (pilot)}
+\label{sec:intro-hypotheses}
+
+This paper is a failure analysis study of \emph{text-to-workflow} code generation under execution-grounded evaluation. Rather than ranking
+prompting strategies or models, we aim to explain what breaks when an LLM generates workflow orchestration code and why these failures are
+systematic under pinned framework interfaces.
+
+\begin{quote}
+\textbf{H1 (core).} Execution failures in text-to-workflow generation are 
+dominated by \emph{workflow-specific API/contract and constructibility errors},
+not Python syntax errors.
+\end{quote}
+
+H1 reflects a key distinction between workflow code and typical snippet-level 
+code-generation tasks. In workflow orchestration, syntactically valid Python 
+can still be non-executable because workflow definitions must (i) import 
+successfully for registration and discovery, and (ii) satisfy 
+framework-specific construction and validation rules 
+(Section~\ref{sec:evaluator}).
+
+\begin{quote}
+\textbf{H2 (mechanism evidence).} Dominant failure signatures correspond to 
+\emph{wrong-but-plausible} idioms that coexist in the ecosystem (e.g., 
+mixed-version examples, deprecated imports, and alternative configuration 
+patterns), making version alignment and framework surface grounding a primary 
+bottleneck for executability.
+\end{quote}
+
+H2 is intentionally framed as \emph{mechanism evidence} rather than a causal 
+claim about training data composition. We evaluate it by connecting recurring 
+execution-grounded failure clusters (stable root signatures) to observable 
+ambiguity signals (public code patterns and community traces), and by showing 
+that these signatures recur across multiple pipelines and prompting conditions.
+
+\subsection{Contributions (method + taxonomy + insights)}
+\label{sec:intro-contrib}
+
+This paper is not a leaderboard study. Our goal is to make workflow-code generation failures \emph{observable, comparable, and explainable}
+under execution grounding and pinned orchestrator interfaces. Concretely, we contribute:
+
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Execution-grounded evaluation for text-to-workflow code.}
+  We implement a unified evaluation pipeline that operationalizes executability via a clear two-gate criterion:
+  an import smoke test (compile + import/exec) and platform compliance testing (PCT) for framework-specific structural validation.
+  All checks are executed in isolated environments with pinned orchestrator versions, enabling reproducible pass/fail judgments.
+
+  \item \textbf{Failure observability via signature stabilization and clustering.}
+  We extract structured error events from Unified JSON logs, normalize error messages to remove run-specific noise (paths, line numbers, ephemeral
+  module names), and compute stable root signatures. These signatures enable clustering recurring failure mechanisms across runs and pipelines,
+  turning raw tracebacks into analyzable recurring patterns.
+
+  \item \textbf{A post-hoc failure taxonomy for orchestrator code generation.}
+  We define an L1 taxonomy tailored to workflow-orchestration failures (API contract violations, deprecations, missing symbols, constructibility
+  failures, type/schema mismatches, scope errors, runtime assumptions, environment dependencies, and gate failures). Labels are assigned
+  conservatively via deterministic rules, with cluster-level enrichment applied to residual cases, yielding an interpretable basis for analysis.
+
+  \item \textbf{Pilot findings on platform-shaped failure profiles and fixable 
+clusters (H1 and H2).} Using the above instrumentation, we show that failure 
+modes differ substantially across orchestrators and concentrate into recurring 
+mechanisms (H1; Section~\ref{sec:results}). \color{blue} {We further connect these mechanisms to plausible but version-misaligned idioms
+attested in the public ecosystem under pinned versions (H2;
+Section~\ref{sec:results-h2}; Table~\ref{tab:h2-evidence}), and we discuss
+practical mitigation directions including version-pinned templates,
+signature-aware preflight checks, retrieval grounding, and trace-driven repair.}
+\end{enumerate}
+
+\subsection{Scope (explicit pilot framing)}
+\label{sec:intro-scope}
+
+This work is a pilot study designed to isolate workflow-specific failure mechanisms under controlled evaluation:
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Single model endpoint:} all generations use one fixed model endpoint (Qwen3-Coder) to reduce model-to-model confounding and
+  enable deeper failure analysis via recurring signatures.
+  \item \textbf{Three orchestrators with pinned versions:} Apache Airflow (2.8.4), Prefect (3.6.9), and Dagster (1.12.8), evaluated in isolated
+  environments to enforce a fixed API surface.
+  \item \textbf{Ten pipelines with heterogeneous structure:} a mixed corpus of 5 real-world (GitHub-sourced) and 5 synthetic (topology-designed)
+  pipelines to provide diversity in step count, dependency structure, and integration surface.
+  \item \textbf{Prompting protocols are secondary:} we include multiple prompting protocols only as a contextual factor to show that protocol choice
+  can shift the observed error mix; detailed prompting comparisons are reported in the Appendix.
+\end{itemize}
+
+\noindent
+We emphasize that the executability gate is an operational definition of correctness for this study: a run can be executable without being a
+semantically faithful implementation of the intended pipeline. We treat semantic fidelity as future work once failure observability and
+platform-aligned executability are well-instrumented.
+
+% =====================================================================
+\section{Experimental Setup and Methodology}
+\label{sec:method}
+
+This section describes the pilot study setup: task definition 
+(§\ref{sec:method}.1), orchestrator and version selection 
+(§§\ref{sec:method}.2--3), model and corpus design 
+(§§\ref{sec:method}.4--5), the executability gate 
+(§\ref{sec:evaluator}), the failure taxonomy pipeline (§\ref{sec:taxonomy-method}), and the H2 ecosystem triangulation protocol (§\ref{sec:h2-method}).
+
+
+\subsection{Task definition: text-to-workflow generation}
+We study \emph{text-to-workflow} code generation: given a textual specification of a data pipeline,
+a model generates workflow orchestration code that must be accepted by a target framework.
+
+\paragraph{Input.}
+Each pipeline is provided to the model in two \emph{representation formats} that preserve the same intended workflow content:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{C-S (structured)}: a labeled template with explicit sections (e.g., steps, dependency edges, external systems, data artifacts).
+  \item \textbf{C-P (prose)}: the same information rendered as unstructured natural language.
+\end{itemize}
+We include both representations to reflect common user inputs (structured specs vs ``describe what you want'') and to ensure
+that failure analysis is not specific to one specification style. In this pilot paper, representation format is treated as a
+\textbf{context variable} rather than a primary factor of interest; our analysis focuses on execution-grounded failure mechanisms.
+Appendix~\ref{app:prompt_excerpts} provides a compact C-S vs C-P rendering example for clarity.
+
+\paragraph{Output.}
+The model must produce a \textbf{single Python module} (\code{.py}) that defines a workflow in one of the target orchestrators.
+A generation is considered successful only if the module can be imported and structurally validated in an isolated environment
+(Section~\ref{sec:evaluator}).
+
+\subsection{Orchestrators selected (relevance and diversity)}
+We evaluate three widely used Python workflow orchestrators: \textbf{Apache Airflow}, \textbf{Prefect}, and \textbf{Dagster}.
+This set is motivated by two requirements: (i) \textbf{relevance} (substantial real-world use and community presence),
+and (ii) \textbf{semantic diversity} (distinct programming models and validation semantics that stress different failure modes).
+
+\paragraph{Semantic diversity (why these three differ).}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Airflow} emphasizes DAG registration and operator/sensor configuration; import-time construction and parameter contracts
+  are frequent failure points.
+  \item \textbf{Prefect} emphasizes decorator-based flows and a deployment/scheduling model that has evolved rapidly across major versions,
+  making import paths and scheduling idioms sensitive to version alignment.
+  \item \textbf{Dagster} emphasizes constructible jobs/Definitions and typed configuration; structural validity and type/schema constraints
+  often surface at import time.
+\end{itemize}
+
+\paragraph{Relevance signals (descriptive proxies).}
+Table~\ref{tab:orchestrator-relevance} summarizes simple, auditable relevance proxies used to justify focusing on these orchestrators.
+These signals are used for \emph{context} (selection justification), not as causal explanations of model performance.
+
+\begin{table}[t]
+\centering
+\caption{Orchestrator relevance proxies (descriptive). Google Trends uses a 5-year window; Prefect keyword is ``Prefect workflow'' to avoid ambiguity.}
+\label{tab:orchestrator-relevance}
+\footnotesize
+\begin{tabular}{l r r r}
+\toprule
+\textbf{Framework} & \textbf{Google Trends mean} & \textbf{SO tag total Qs} & \textbf{PyPI DL/mo (pkg)} \\
+\midrule
+Airflow & 31.87 & 10{,}837 & 17{,}719{,}337 \\
+Dagster & 21.34 & 177 & 4{,}862{,}537 \\
+Prefect & 0.42 & 218 & 9{,}563{,}457 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Additional selection context.}
+We provide expanded selection context in Appendix~\ref{app:orchestrator_relevance},
+including the full Google Trends summary (Table~\ref{tab:google-trends-summary}),
+StackOverflow tag statistics (Table~\ref{tab:stackoverflow-summary}),
+and GitHub corpus sampling summaries (Table~\ref{tab:github-exposure-summary}).
+These materials support reproducibility and transparency
+without expanding the main narrative beyond the pilot failure analysis focus.
+
+\subsection{Pinned orchestrator versions (and selection rationale)}
+\label{sec:pinned-versions}
+All execution checks are performed in isolated virtual environments with \textbf{pinned orchestrator versions}:
+\begin{itemize}[leftmargin=*]
+  \item Apache Airflow \textbf{2.8.4}
+  \item Prefect \textbf{3.6.9}
+  \item Dagster \textbf{1.12.8}
+\end{itemize}
+
+\paragraph{Why pin versions?}
+Workflow orchestration code is highly sensitive to version drift because orchestrator libraries evolve through
+(i) moved or removed imports, (ii) renamed keyword arguments, and (iii) tightened type/schema validation.
+Without pinning, the same generated module could pass or fail depending on the local environment.
+Pinning therefore serves two methodological purposes:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Reproducibility:} the evaluation targets a fixed, documented API surface.
+  \item \textbf{Interpretability:} import-time exceptions such as \emph{unexpected keyword argument} and \emph{cannot import name}
+  can be attributed to \textbf{version/API misalignment} rather than uncontrolled environment variation.
+\end{itemize}
+
+\paragraph{Why these versions?}
+We selected versions using auditable proxies for (a) \textbf{adoption} and (b) \textbf{within-line stability}, and we additionally report a
+web proxy for \textbf{version-addressable documentation footprint}.
+Table~\ref{tab:version-justification} summarizes these signals. We emphasize that these proxies are used to justify a reasonable, stable target
+environment for a pilot study; they are not intended as performance predictors.
+
+\begin{table}[t]
+\centering
+\begin{threeparttable}
+\caption{Pinned orchestrator versions and selection proxies (adoption + stability + version-addressable documentation footprint).}
+\label{tab:version-justification}
+\footnotesize
+\begin{tabular}{l l r r r r}
+\toprule
+\textbf{Framework} & \textbf{Version} & \textbf{DL/mo} & \textbf{Longev.\ pct} & \textbf{Patches/90d} & \textbf{Doc explicit\%} \\
+\midrule
+Airflow & 2.8.4 & 17,719,337 & 19.8 & 0 & 28.0 \\
+Dagster & 1.12.8 & 4,862,537  & 89.9 & 9 & 14.0 \\
+Prefect & 3.6.9  & 9,563,457  & 82.2 & 11 & 8.0  \\
+\bottomrule
+\end{tabular}
+
+\begin{tablenotes}[flushleft]
+\footnotesize
+\item \textit{DL/mo}: package-level PyPI downloads over the last month (adoption proxy).
+\item \textit{Longev.\ pct}: percentile of ``days as latest stable release'' within each package's own release history.
+\item \textit{Patches/90d}: follow-on patch releases within 90 days after the pinned release (within-minor stability proxy).
+\item \textit{Doc explicit\%}: fraction of top web results across versioned queries (documentation/tutorial/example/changelog/migration) that explicitly mention the pinned version.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+
+%\paragraph{Caveat.}
+Documentation footprint and download volume are \emph{contextual} signals; the central reason for pinning is to evaluate
+generated code against a fixed and reproducible framework interface.
+
+\subsection{Model selection (pilot LLM)}
+\label{sec:model-selection}
+We use a \textbf{single fixed model endpoint} throughout this pilot study:
+\textbf{Qwen/Qwen3-Coder-480B-A35B-Instruct-Turbo} served via DeepInfra.
+
+\paragraph{Why one model?}
+The primary goal of this paper is \textbf{method + taxonomy + insights} rather than model ranking.
+Using one endpoint reduces confounding and allows clearer attribution of observed failures to
+\textbf{orchestrator API surfaces}, \textbf{version alignment}, and \textbf{workflow constructibility constraints}.
+Multi-model replication is planned future work (Section~\ref{sec:conclusion}).
+
+\paragraph{Why Qwen3-Coder for the pilot?}
+We selected Qwen3-Coder based on three high-level considerations:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Reproducibility:} Qwen3-Coder corresponds to an open-weight checkpoint with a stable HuggingFace identifier and release date,
+  reducing the risk of silent model updates that are common in proprietary APIs.
+  \item \textbf{Task relevance:} it is a coding-focused model family (\texttt{*-Coder}), aligned with code generation tasks.
+  \item \textbf{External credibility signals:} non-trivial community usage and reporting presence in coding benchmark discussions.
+\end{itemize}
+
+\subsection{Dataset: pipeline corpus (10 pipelines) and diversity rationale}
+\label{sec:dataset}
+The evaluation corpus contains \textbf{10 pipelines}: \textbf{5 real-world} pipelines sourced from public GitHub repositories and
+\textbf{5 synthetic} pipelines programmatically generated to cover canonical workflow topology patterns.
+
+\paragraph{Why a mixed corpus?}
+With a small pilot corpus, a purely real-world sample risks missing important topology patterns (e.g., sensor-gated or branch/merge workflows),
+while a purely synthetic sample risks omitting realistic integration and configuration details.
+The mixed design provides complementary coverage:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Real pipelines (ecological validity):} reflect real integration patterns and engineering conventions.
+  \item \textbf{Synthetic pipelines (controlled topology coverage):} ensure representation of stress-inducing structures such as
+  fan-out/fan-in, branch/merge routing, and sensor-gated dependencies.
+\end{itemize}
+
+\paragraph{Diversity by construction.}
+Across the ten pipelines, we cover multiple topology families (linear, fan-out-only, fan-out/fan-in, staged ETL, branch/merge, sensor-gated),
+a wide step-count range (2--24 steps), and diverse integration surfaces (external systems and data artifacts in structured specs).
+This diversity is important for failure analysis because orchestration frameworks differ in how they encode dependencies,
+configuration, scheduling, and external integration hooks.
+
+\begin{table}[t]
+\centering
+\caption{Evaluation corpus (10 pipelines; balanced real vs synthetic; diverse topologies).}
+\label{tab:pipeline-inventory}
+\footnotesize
+\begin{tabularx}{\textwidth}{l l l l r}
+\toprule
+Pipeline & Source & Domain & Topology & Steps \\
+\midrule
+AirVisual ETL & Real & Environmental Monitoring & Linear & 3 \\
+MedIS PCD-ETL & Real & Healthcare & Fan-out/in & 24 \\
+Ensembl Import & Real & Genomics & Linear & 2 \\
+Global DAG & Real & Government Data & Staged ETL & 24 \\
+Magento Customer & Real & E-Commerce & Linear & 3 \\
+Fraud Triage & Synthetic & Fraud Detection & Branch/Merge & 5 \\
+E-Commerce Analytics & Synthetic & E-Commerce & Fan-out/in & 11 \\
+Marketing Campaign & Synthetic & Marketing & Fan-out-only & 4 \\
+Sensor-Gated ETL & Synthetic & Sales & Sensor-gated & 3 \\
+Healthcare Claims & Synthetic & Healthcare & Staged ETL & 5 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Reporting and appendix tables.}
+We summarize the corpus inventory in Table~\ref{tab:pipeline-inventory}. To substantiate that the pilot benchmark exercises
+non-trivial structural and integration variation, Appendix~\ref{app:dataset_diversity} reports:
+\textbf{(i)} structural complexity metrics per pipeline (Table~\ref{tab:dataset-structural-complexity}),
+\textbf{(ii)} information-layer coverage in C-S specifications (Table~\ref{tab:dataset-layer-coverage}), and
+\textbf{(iii)} an external system matrix describing integration surface (Table~\ref{tab:dataset-external-systems}).
+These tables provide an auditable basis for the corpus design claims used throughout the failure analysis.
+
+The eight prompting variants consist of five distinct protocols (Direct, CoT, Plan-then-Code, Self-Refine, ReAct) plus three repetition variants of the direct prompt with varied phrasing. The prompting protocol appendix (Appendix~\ref{app:prompting-protocols}) aggregates the three repetition variants into a single row labeled 'Prompt repetition (all)', which represents a combined sample three times larger than each of the other rows.
+
+\subsection{Evaluator architecture and primary metric (executability gate)}
+\label{sec:evaluator}
+
+\paragraph{Primary outcome (executability).}
+
+We evaluate \emph{executability} using a binary gate: the generated workflow module must (i) compile and import successfully
+under the target orchestrator environment, and (ii) satisfy framework-specific structural compliance checks.
+We define:
+\[
+\metric{Passed} = \mathbf{1}\bigl[\metric{ImportOK} \land \metric{ComplianceOK}\bigr].
+\]
+
+\paragraph{Operationalization (Unified JSON mapping).}
+In the Unified JSON evaluation record, these correspond to \code{import\_smoke.ok} (\metric{ImportOK}),
+\code{platform\_compliance.gates\_passed} (\metric{ComplianceOK}), and \code{summary.passed} (\metric{Passed}).
+
+\paragraph{Secondary diagnostic rates (minimal).}
+We additionally report the two gate components to localize failures:
+\begin{itemize}[leftmargin=*]
+  \item \metric{ImportOK} rate = \(P(\metric{ImportOK})\): the fraction of modules the Python
+  interpreter can fully execute at load time. This gate is non-trivial for workflow code because
+  orchestrator decorators (\texttt{@dag}, \texttt{@flow}, \texttt{@job}) evaluate their arguments
+  and construct framework objects during import, so API contract violations---wrong keyword
+  arguments, missing required parameters, invalid type signatures---surface as
+  \texttt{TypeError} or \texttt{ImportError} before any task is scheduled or run.
+
+  \item \metric{ComplianceOK} rate = \(P(\metric{ComplianceOK} \mid \metric{ImportOK})\):
+  the fraction of \emph{successfully imported} modules that additionally satisfy the
+  orchestrator's structural validation layer---rules enforced by the framework itself rather
+  than by the Python interpreter (e.g.\ acyclicity of the task graph, valid schedule
+  expressions, required field presence). A module can be syntactically valid Python and
+  import cleanly yet still fail this gate, because framework compliance is checked against
+  the constructed workflow object, not the source text.
+\end{itemize}
+Together, the two gates separate \emph{Python-level} correctness from
+\emph{framework-level} correctness, reflecting that workflow code must satisfy two
+distinct specification layers: the Python language and the orchestrator's own contract.
+\paragraph{Evaluator architecture (implementation note).}
+The import smoke test executes \emph{compile} and \emph{import/exec} in an orchestrator-specific virtual environment
+(pinned framework version), and sets \code{PIPELINE\_SMOKE\_TEST=1} to allow generated code to guard import-time side effects.
+
+\paragraph{Figure A (main paper): Executability gate diagram.}
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  node distance=12mm,
+  box/.style={draw, rounded corners, align=center, inner sep=6pt, font=\small, minimum width=3.45cm},
+  decision/.style={draw, diamond, aspect=1.8, align=center, inner sep=2pt, font=\small},
+  arrow/.style={-Latex, thick}
+]
+
+% Place nodes vertically
+\node[box] (code) {Generated Python module\\\code{pipeline.py}};
+
+\node[box, below=of code] (smoke) {\textbf{Gate 1: Import smoke}\\(compile + import/exec)};
+
+\node[box, below=of smoke] (pct) {\textbf{Gate 2: Platform compliance (PCT)}\\(structural validation)};
+
+\node[decision, below=of pct] (pass) {Executable?};
+
+% Decision branches - positioned horizontally from the decision node
+\node[box, left=25mm of pass, fill=green!10] (yes) {\textbf{PASS}\\Executable};
+\node[box, right=25mm of pass, fill=red!10] (no) {\textbf{FAIL}\\Not executable};
+
+% Vertical arrows for main flow
+\draw[arrow] (code) -- (smoke);
+\draw[arrow] (smoke) -- (pct);
+\draw[arrow] (pct) -- (pass);
+
+% Horizontal arrows for decision branches
+\draw[arrow] (pass.east) -- node[above, font=\scriptsize]{no} (no.west);
+\draw[arrow] (pass.west) -- node[above, font=\scriptsize]{yes} (yes.east);
+
+\end{tikzpicture}
+\caption{Executability gate used throughout the paper. A run passes iff it succeeds in the import smoke test and passes platform compliance checks.}
+\label{fig:exec-gate}
+\end{figure}
+
+\subsection{Failure observability, taxonomy, and signature clustering}
+\label{sec:taxonomy-method}
+
+Execution-grounded evaluation produces rich but heterogeneous failure evidence (tracebacks, gate results, and framework-specific
+load errors). To make these failures analyzable at scale, we transform per-run logs into a structured set of \emph{error events},
+stabilize them into recurring \emph{signatures}, and assign interpretable taxonomy labels. This taxonomy pipeline is strictly
+\emph{post-hoc}: it does not change prompts or generations, but provides an instrument for explaining where and why runs fail.
+
+\paragraph{Event extraction from Unified JSON.}
+Each run yields a Unified JSON record that embeds outputs from multiple checkpoints in the evaluation gate:
+(i) an \emph{import smoke test} (compile + module import/exec in the target orchestrator environment),
+and (ii) \emph{platform compliance testing (PCT)} (framework-specific structural validation and loadability checks).
+From this record we extract a flat list of error events from three sources:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Import smoke exceptions:} compile-time and import/exec-time failures (e.g., syntax errors, missing modules, unexpected kwargs).
+  \item \textbf{PCT gate failures:} critical compliance checks that fail before deeper scoring dimensions can be evaluated.
+  \item \textbf{Platform load exceptions:} exceptions raised while the orchestrator attempts to load and validate the workflow object(s).
+\end{itemize}
+To avoid inflating counts by repeated reporting of the same underlying error within a single run, downstream analyses treat
+events as unique per run after signature-based deduplication (see signature stabilization paragraph below). Figure~\ref{fig:taxonomy-pipeline} summarizes the transformation from Unified JSON execution logs to stabilized, labeled, and enriched failure clusters used in our analyses. Throughout the paper, taxonomy tables report \emph{event-level} counts: a single failing run may contribute multiple distinct error events after within-run deduplication by stabilized signature.
+Run-level prevalence metrics (e.g., the fraction of failing runs containing at least one event of a given L1 type) are deferred to future work (Section~\ref{sec:conclusion-future}).
+
+\paragraph{Signature stabilization and recurring clusters.}
+Raw exception messages contain run-specific tokens (absolute paths, line numbers, temporary module names) that obscure recurrence.
+We normalize messages by stripping these volatile components and collapsing formatting differences. From the normalized representation,
+we compute a stable \emph{root signature hash} that captures the error type and the canonicalized message. We then cluster events across
+runs by root signature (and later by taxonomy label). This clustering step is central for the paper’s claims about systematic failure:
+if many independent generations share a root signature, the corresponding failure mode is likely driven by a recurring contract or
+construction pitfall rather than random noise.
+
+\paragraph{L1 taxonomy (deterministic; high precision).}
+After signatures are stabilized, each event (or cluster) is assigned a first-level label (L1) using conservative deterministic rules.
+These rules are designed for precision: when a rule fires, the class is intended to be unambiguous (e.g., a missing symbol import,
+an unexpected keyword argument, or a known constructibility violation).
+Table~\ref{tab:l1-taxonomy} defines the L1 classes used throughout the paper.
+
+\begin{table}[t]
+\centering
+\caption{L1 failure taxonomy with paper-friendly definitions. The taxonomy targets execution-grounded failure modes that arise under
+pinned orchestrator versions (Airflow 2.8.4, Prefect 3.6.9, Dagster 1.12.8).}
+\label{tab:l1-taxonomy}
+\small
+\begin{tabularx}{\textwidth}{l X}
+\toprule
+\textbf{L1 class} & \textbf{Definition (what the reader should understand)} \\
+\midrule
+\texttt{model\_wrong\_api\_contract} &
+Symbol exists in the pinned version, but keyword arguments or configuration fields are invalid (e.g., \emph{unexpected keyword argument},
+wrong field name). \\
+\texttt{model\_deprecated\_api} &
+Symbol existed historically but has been removed or moved in the pinned version (migration drift). \\
+\texttt{model\_api\_hallucination} &
+Import refers to a symbol that does not exist in the installed orchestrator package. \\
+\texttt{model\_invalid\_definition} &
+Workflow object cannot be constructed because framework wiring/definition rules are violated (Dagster-heavy; e.g., job/op wiring constraints). \\
+\texttt{model\_wrong\_type\_or\_schema} &
+Parameter name is correct, but type/schema is invalid (e.g., \texttt{dict} instead of a required typed object such as Dagster \texttt{RetryPolicy};
+\texttt{timedelta} vs seconds). \\
+\texttt{model\_scope\_error} &
+Name/context errors (e.g., used before defined, context-managed objects created outside required scope). \\
+\texttt{model\_runtime\_assumption} &
+Code assumes runtime resources at import time (e.g., database connections, Airflow \texttt{Variable} lookup), causing import-time failures. \\
+\texttt{env\_dependency} &
+Missing third-party dependency in the evaluation environment (e.g., \texttt{No module named ...}); not an orchestrator API mismatch. \\
+\texttt{syntax\_error} &
+Generated code is not syntactically valid Python. \\
+\texttt{import\_error} &
+Import error from a \emph{non-orchestrator} package (i.e., failures not attributable to the orchestrator library itself). \\
+\texttt{pct\_gate\_failure} &
+Platform compliance gate fails before deeper checks can execute (e.g., unreadable/empty file or a pre-validation gate failure). \\
+\texttt{other} &
+Residual clusters not classified by the rule set after enrichment. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Enrichment: extended rules + human review of residual clusters.}
+Deterministic rules are deliberately conservative, which leaves a residual set of clusters initially labeled \texttt{other}.
+We reduce this residual via a two-stage enrichment procedure aligned with the taxonomy pipeline used in the presentation:
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Extended deterministic rules:} additional high-precision rules are added based on recurring \texttt{other} clusters
+  observed during pilot analysis, converting frequent but previously uncovered patterns into explicit rules.
+  \item \textbf{Human review for remaining clusters:} the remaining residual clusters are inspected by a single human reviewer
+  who assigns a proposed L1 label per cluster by examining the canonical error signature and representative member events.
+  Cluster labels are accepted when the reviewer can identify a clear, unambiguous failure cause; clusters without a
+  confidently assignable label remain \texttt{other}.
+\end{enumerate}
+Importantly, enrichment is performed \emph{at the cluster level} (signature groups), and the accepted label is then applied to all
+member events. This cluster-first design improves consistency: the same recurring failure signature receives the same label across
+runs and orchestrators, which is necessary for Figures~\ref{fig:taxonomy-by-orch} and~\ref{fig:pareto-clusters}.
+
+% --- Compact taxonomy pipeline figure (paper style; TikZ) ---
+% Place this near Section~\ref{sec:taxonomy-method}.
+\begin{figure}[t]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  node distance=8mm and 10mm,
+  box/.style={draw, rounded corners, align=center, inner sep=5pt, font=\small, minimum width=3.2cm, minimum height=1.05cm},
+  arrow/.style={-Latex, thick},
+  note/.style={font=\scriptsize, text width=3.4cm, align=center},
+]
+\node[box] (ujson) {Execution-grounded logs\\(Unified JSON per run)};
+\node[box, right=of ujson] (extract) {Event extraction\\(\texttt{error\_events})};
+\node[box, right=of extract] (norm) {Normalization\\\& signatures\\(\texttt{root\_signature})};
+\node[box, right=of norm] (l1) {Deterministic L1\\classification};
+\node[box, right=of l1] (cluster) {Cluster recurring\\failures\\(by signature)};
+\node[box, right=of cluster] (enrich) {Enrichment\\(extended rules\\+ human review)};
+% arrows
+\draw[arrow] (ujson) -- (extract);
+\draw[arrow] (extract) -- (norm);
+\draw[arrow] (norm) -- (l1);
+\draw[arrow] (l1) -- (cluster);
+\draw[arrow] (cluster) -- (enrich);
+% outputs (small notes under key stages)
+\node[note, below=3mm of extract] {deduplicate within-run\\by stabilized signature};
+\node[note, below=3mm of l1] {high-precision\\rule matches};
+\node[note, below=3mm of enrich] {apply cluster label\\to member events};
+\end{tikzpicture}%
+}
+\caption{Taxonomy pipeline used for failure analysis. Unified evaluator outputs are transformed into structured error events, stabilized into recurring signatures, assigned L1 classes via deterministic rules, clustered by signature, and enriched post-hoc for residual cases.}
+\label{fig:taxonomy-pipeline}
+\end{figure}
+\paragraph{Mechanism consolidation for Pareto analysis.}
+Raw signature clusters capture exact normalized error patterns, which can 
+produce multiple distinct cluster rows for the same underlying model error 
+when it manifests across different pipelines. For example, the same op-wiring 
+mistake in \code{@job pipeline\_A} and \code{@job pipeline\_B} produces two 
+clusters with different job-name tokens but structurally identical error 
+patterns. For the recurring-mechanism analysis 
+(Figure~\ref{fig:pareto-clusters} and Table~\ref{tab:top-clusters}), we apply 
+a consolidation step: clusters sharing the same L1 label and matching a 
+canonical error pattern (identified by regular expression on the normalized 
+message) are merged into a single mechanism entry and their event counts 
+summed. All other analyses in this paper 
+(Tables~\ref{tab:l1-overall},~\ref{tab:l1-by-orchestrator}, and 
+Figure~\ref{fig:taxonomy-by-orch}) use raw event-level or cluster-level 
+counts without this consolidation. The consolidation is applied identically 
+to both Figure~\ref{fig:pareto-clusters} and Table~\ref{tab:top-clusters}, 
+ensuring that the two are directly comparable.
+
+\subsection{H2 ecosystem triangulation protocol (four-layer evidence)}
+\label{sec:h2-method}
+
+H2 posits that dominant execution-grounded failure mechanisms correspond to
+\emph{wrong-but-plausible} workflow idioms that coexist in the public ecosystem
+under version pinning (e.g., mixed-version tutorials, deprecated interfaces, and
+cross-framework pattern transfer). Because the model’s training corpus is not
+observable, we treat H2 as a mechanism-evidence claim and evaluate it via a
+four-layer triangulation protocol applied to a subset of recurring benchmark
+mechanisms with code-searchable signatures.
+
+We construct a canonical \emph{mechanism registry} keyed by benchmark mechanism
+rank (M1--M19) that maps each benchmark mechanism to the corresponding
+\texttt{signature\_id} used in each evidence layer’s dataset. This registry
+serves as the join key across heterogeneous outputs (code prevalence, community
+traces, verified-repository scanning, and public-file execution), and it encodes
+whether a mechanism is excluded from execution confirmation when the wrong
+pattern is not expected to raise at import/load time under the pinned versions.
+
+\textbf{Layer~1 (public-code prevalence).} For each mechanism we define a
+wrong-pattern GitHub code-search query and, when meaningful, a right-pattern
+query. Queries are restricted to \texttt{language:Python extension:py}. For
+broad queries that saturate API result caps, we partition queries into disjoint
+file-size buckets and aggregate counts to reduce truncation bias. We report
+\textit{Wrong\textsubscript{pub}} (estimated matched public files) and a smoothed
+wrong/right prevalence ratio \(\textit{W/R}=(n_{\text{wrong}}+1)/(n_{\text{right}}+1)\).
+Layer~1 is used as a descriptive proxy for ecosystem ambiguity at retrieval time;
+it does not imply training-data attribution.
+
+\textbf{Layer~2 (community confusion).} We query the official framework
+repositories for mechanism terms in GitHub Issues and GitHub Discussions and
+report \textit{Comm} as Issues$+$Discussions counts for the matched query. Stack
+Overflow was probed as an auxiliary signal during pilot analysis; in this
+snapshot it contributed negligible counts for the mechanism-specific terms and
+is therefore not used in \textit{Comm}.
+
+\textbf{Layer~3 (verified workflow repository exposure and version context).} We
+assemble a corpus of \emph{verified workflow repositories} for each framework,
+scan their Python files for wrong-pattern signatures, and report per-mechanism
+\textit{Verified} hit counts. Repository verification uses a conservative,
+precision-oriented heuristic (AST + framework usage patterns) to reduce
+contamination from unrelated files. We additionally parse repository dependency
+specifications (e.g., \texttt{requirements.txt}, \texttt{pyproject.toml}) to
+extract framework version constraints and classify pinned repositories as
+pre-break vs.\ post-break relative to known API change versions for the
+corresponding mechanism family.
+
+\textbf{Layer~4 (direct execution under pinned versions).} For mechanisms
+expected to fail at import/load time, we re-execute matched public files under
+the same pinned orchestrator environments used in the benchmark (Airflow~2.8.4,
+Prefect~3.6.9, Dagster~1.12.8) using the same two-gate executability criterion
+(\metric{ImportOK} \(\wedge\) \metric{ComplianceOK}). We record the file-level
+failure rate (\textit{Exec\%}). Because public files can contain co-occurring
+errors (syntax issues, missing dependencies, or multiple wrong idioms), we
+qualify Layer~4 with an execution-evidence quality label:
+\texttt{confirmed}, \texttt{partial}, \texttt{failure\_only},
+\texttt{proxy\_mismatch}, \texttt{insufficient}, \texttt{no\_files}, and
+\texttt{not\_import\_time}. These quality labels are summarized as QA symbols in
+Table~\ref{tab:h2-evidence}.
+
+We summarize multi-layer support using an evidence-tier label (Tier~A/B/C) based
+on the number of independent criteria satisfied.\footnote{
+\textbf{Tiering rule (pilot; fixed thresholds).} A mechanism earns one criterion for each of:
+(i)~\(\textit{Wrong\textsubscript{pub}} \ge 100\);
+(ii)~\(\textit{W/R} \ge 0.5\);
+(iii)~\(\textit{Comm} \ge 20\);
+(iv)~\(\textit{Verified} \ge 5\);
+(v)~\(\textit{Exec\%} \ge 50\%\) with \(n \ge 5\) tested files and execution quality
+\(\in\{\texttt{confirmed},\texttt{partial},\texttt{failure\_only}\}\).
+Execution is not credited for \texttt{proxy\_mismatch}, \texttt{insufficient},
+\texttt{no\_files}, or \texttt{not\_import\_time}.
+Tier~A: \(\ge 3\) criteria; Tier~B: 2; Tier~C: 1.}
+
+% =====================================================================
+\section{Results: Executability and Failure Taxonomy (Pilot)}
+\label{sec:results}
+
+This section reports execution-grounded outcomes under the executability gate
+defined in Section~\ref{sec:evaluator}. We organize results around two
+descriptive questions aligned with our pilot hypotheses:
+(i) what fraction of generated workflow modules are executable under pinned
+orchestrator versions and what execution failures dominate when they are not
+(H1), and (ii) whether the most frequent recurring failure mechanisms correspond
+to wrong-but-plausible idioms that are externally attested in the public
+ecosystem under version pinning (H2). Mechanistic interpretation and mitigation
+implications are deferred to Section~\ref{sec:discussion}.
+
+\subsection{H1: Executability and failure taxonomy (execution-grounded)}
+\label{sec:results-h1}
+
+\textbf{Executability across orchestrators.}
+Table~\ref{tab:pass-by-orchestrator} summarizes the executability-gate outcomes
+by orchestrator. Each orchestrator is evaluated in an isolated environment with
+a pinned version (Airflow 2.8.4, Prefect 3.6.9, Dagster 1.12.8), and each entry
+aggregates over $N=480$ runs per orchestrator (pooled across pipelines,
+specification formats, prompting protocols, and stochastic repetitions). A run
+is counted as \metric{Passed} only if it satisfies both gate components:
+\metric{ImportOK} (compile + import/exec) and \metric{ComplianceOK} (platform
+compliance/PCT).
+
+Across the three orchestrators, Airflow and Prefect exhibit similar pass rates
+(83.1\% and 82.5\%), while Dagster has a substantially lower pass rate (47.1\%).
+The gate decomposition indicates that this gap is driven primarily by import-time
+outcomes: Dagster’s \metric{ImportOK} rate is 47.5\%, closely matching its
+overall pass rate, whereas its \metric{ComplianceOK} rate remains high (97.5\%).
+By contrast, Airflow’s and Prefect’s \metric{ImportOK} rates are both above 83\%,
+and their \metric{ComplianceOK} rates are also high (99.6\% and 96.5\%).
+
+Consistent with this decomposition, the raw volume of extracted error events is
+larger for Dagster (510 error events) than for Airflow (163) and Prefect (166),
+reflecting the higher frequency of execution-gate failures in Dagster under this
+evaluation setup.
+
+\begin{table}[t]
+\centering
+\caption{Executability-gate outcomes by orchestrator (pilot). Each cell
+aggregates $N=480$ runs per orchestrator. A run is counted as \metric{Passed}
+iff it satisfies both gates: \metric{ImportOK} (compile + import/exec) and
+\metric{ComplianceOK} (platform compliance; PCT).}
+\label{tab:pass-by-orchestrator}
+\footnotesize
+\begin{tabular}{l r r r}
+\toprule
+Orchestrator & \metric{Passed} (\%) & \metric{ImportOK} (\%) & \metric{ComplianceOK} (\%) \\
+\midrule
+Airflow (2.8.4)  & 83.1 & 83.3 & 99.6 \\
+Prefect (3.6.9)  & 82.5 & 83.5 & 96.5 \\
+Dagster (1.12.8) & 47.1 & 47.5 & 97.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Overall failure taxonomy (event-level).}
+To evaluate H1, we aggregate extracted error events across all runs and assign
+each event an L1 label using the post-hoc taxonomy pipeline
+(Section~\ref{sec:taxonomy-method}). Table~\ref{tab:l1-overall} reports
+event-level counts (counting convention:
+Section~\ref{sec:taxonomy-method}, event extraction paragraph).
+
+Across all orchestrators, the dominant failure modes are workflow-specific.
+Wrong API contract and invalid workflow definition events account for
+approximately half of all observed error events, whereas \texttt{syntax\_error}
+events form a smaller fraction.
+
+\begin{table}[t]
+\centering
+\caption{Overall L1 failure distribution (event-level; enriched). Counts and
+percentages are computed over $N=839$ extracted error events.}
+\label{tab:l1-overall}
+\footnotesize
+\begin{tabular}{l r r}
+\toprule
+\textbf{L1 taxonomy} & \textbf{Count} & \textbf{\% of events} \\
+\midrule
+model\_wrong\_api\_contract & 214 & 25.5\% \\
+model\_invalid\_definition & 206 & 24.6\% \\
+model\_wrong\_type\_or\_schema & 96 & 11.4\% \\
+model\_api\_hallucination & 74 & 8.8\% \\
+env\_dependency & 56 & 6.7\% \\
+model\_scope\_error & 48 & 5.7\% \\
+syntax\_error & 46 & 5.5\% \\
+other & 32 & 3.8\% \\
+model\_deprecated\_api & 24 & 2.9\% \\
+import\_error & 18 & 2.1\% \\
+model\_runtime\_assumption & 14 & 1.7\% \\
+pct\_gate\_failure & 11 & 1.3\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Platform-shaped failure profiles.}
+Figure~\ref{fig:taxonomy-by-orch} decomposes extracted error events by
+orchestrator using the enriched L1 taxonomy. The resulting distributions differ
+substantially across platforms, indicating that observed failure modes are
+shaped by framework-specific API contracts and workflow construction rules. In
+Dagster, \texttt{model\_invalid\_definition} is a major category, reflecting
+failures where workflow objects cannot be constructed under Dagster’s
+definition/wiring constraints. Airflow’s error profile is dominated by
+\texttt{model\_wrong\_api\_contract} and includes a noticeable share of
+\texttt{model\_scope\_error}, consistent with contract-sensitive operator/sensor
+configuration and DAG-context constraints. Prefect shows a distinct
+concentration in \texttt{model\_deprecated\_api} and contract mismatch
+categories, consistent with version-sensitive import paths and scheduling idioms.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{paper_figures/figB_taxonomy_by_orchestrator_pct.pdf}
+\caption{Failure taxonomy by orchestrator (event-level; enriched final L1).
+Percentages are normalized within orchestrator and computed over all extracted
+error events under pinned versions: Airflow 2.8.4, Prefect 3.6.9, and Dagster
+1.12.8.}
+\label{fig:taxonomy-by-orch}
+\end{figure}
+
+\textbf{Pipeline-level heterogeneity.}
+In addition to aggregating results by orchestrator, we report pipeline-level
+outcomes to make heterogeneity explicit and to check whether the platform
+effects in Table~\ref{tab:pass-by-orchestrator} and
+Figure~\ref{fig:taxonomy-by-orch} are driven by a small number of pipelines.
+Pipeline-level metrics are computed from the same Unified JSON evaluation logs
+and the enriched error-event table (Appendix~\ref{app:taxonomy-audit}); they
+aggregate across specification formats, prompting protocols, and stochastic
+repetitions.
+
+Figure~\ref{fig:pipeline-pass-rates} shows executability-gate pass rates per
+pipeline and orchestrator. Each heatmap cell aggregates $n=48$ runs for a fixed
+(pipeline, orchestrator) pair. Pass rates vary across pipelines, including
+within the same orchestrator, indicating that pipeline structure and integration
+surface interact with platform constraints. Dagster pass rates, in particular,
+span a wide range across the corpus rather than being uniformly low.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{paper_figures/figD_pipeline_pass_rates.pdf}
+\caption{Executability-gate pass rate by pipeline and orchestrator. Each cell
+aggregates $n=48$ runs for a fixed (pipeline, orchestrator) pair. Pipelines are
+annotated with step counts in brackets; the dashed line separates real-world
+pipelines (top) from synthetic pipelines (bottom).}
+\label{fig:pipeline-pass-rates}
+\end{figure}
+
+Figure~\ref{fig:pipeline-error-profile} reports the L1 error composition per
+pipeline, computed over all extracted error events attributed to that pipeline
+(after enrichment). Percentages are normalized within pipeline (bars sum to
+100\%) and aggregate across orchestrators and runs. This view complements
+Figure~\ref{fig:taxonomy-by-orch} by showing that pipelines differ not only in
+pass rate, but also in the relative frequency of failure categories when
+failures occur.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{paper_figures/figE_pipeline_error_profile.pdf}
+\caption{L1 error category distribution per pipeline, expressed as a percentage
+of all extracted error events attributed to that pipeline (after taxonomy
+enrichment). Pipeline codes on the x-axis are: \textbf{ENS} (Ensembl Import),
+\textbf{AIR} (AirVisual ETL), \textbf{MAG} (Magento Customer), \textbf{SGE}
+(Sensor-Gated ETL), \textbf{MKT} (Marketing Campaign), \textbf{FRD} (Fraud
+Triage), \textbf{HCC} (Healthcare Claims), \textbf{ECA} (E-Commerce Analytics),
+\textbf{GLB} (Global DAG), \textbf{MED} (MedIS PCD-ETL). Step counts are shown
+beneath each bar. The dashed line separates real-world (left) from synthetic
+(right) pipelines. \textit{Other / unclassified} denotes residual clusters that
+remain unlabeled after enrichment.}
+\label{fig:pipeline-error-profile}
+\end{figure}
+
+\textbf{Recurring failure mechanisms are systematic.}
+Beyond category totals, failures recur as stable, signature-identifiable
+mechanisms across independent runs and pipelines.
+Figure~\ref{fig:pareto-clusters} and Table~\ref{tab:top-clusters} rank the most
+frequent mechanisms after message normalization, root-signature hashing, taxonomy
+enrichment, and mechanism-level consolidation
+(Section~\ref{sec:taxonomy-method}). The largest single mechanism is a Dagster
+\texttt{@job} constructibility failure (\texttt{received too many inputs} wiring
+error; 164 events), followed by Dagster \texttt{ScheduleDefinition} keyword drift
+(58 events) and an Airflow \texttt{ExternalTaskSensor} state-type mismatch (44
+events). This concentration into a small set of recurring mechanisms motivates
+targeted mitigations such as version-pinned templates, retrieval of versioned
+documentation patterns, and signature-aware preflight checks; we return to these
+implications in Section~\ref{sec:discussion}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{paper_figures/figC_pareto_top_clusters.pdf}
+\caption{Top recurring failure mechanisms after signature stabilization, taxonomy
+enrichment, and mechanism-level consolidation (Section~\ref{sec:taxonomy-method}).
+Each bar represents one distinct error mechanism; clusters sharing the same L1
+label and error pattern but differing only in pipeline-specific identifiers are
+merged and their event counts summed. Rank identifiers M1--M19 correspond
+directly to Table~\ref{tab:top-clusters}. Bar color encodes the L1 taxonomy
+category (legend). The cumulative curve (top axis) shows the share of all
+mechanism-matched events accounted for by the displayed ranks.}
+\label{fig:pareto-clusters}
+\end{figure}
+
+\subsection{H2: Ecosystem triangulation for recurring failure mechanisms}
+\label{sec:results-h2}
+
+We next evaluate H2: whether dominant benchmark failure mechanisms correspond to
+wrong-but-plausible idioms that are externally attested in the public workflow
+ecosystem under version pinning. The evidence collection protocol (four-layer
+triangulation; evidence tiers; execution-quality flags) is defined in
+Section~\ref{sec:h2-method}. Table~\ref{tab:h2-evidence} summarizes the resulting
+mechanism-level evidence across Layers~1--4 for the subset of recurring benchmark
+mechanisms where code-searchable signatures are available (11 mechanisms in this
+pilot). Tier labels summarize how many independent criteria are satisfied (Tier~A:
+$\ge 3$; Tier~B: 2; Tier~C: 1), and QA symbols qualify Layer~4 execution evidence
+(e.g., $\checkmark$ confirmed, $\approx$ adjacent/partial, $\dagger$ not import-time).
+
+%\input{h2_results/h2_evidence_table.tex}
+
+% H2 consolidated evidence table
+% Generated by analyze_h2_results.py
+\begin{table*}[t]
+\centering
+\caption{H2 consolidated evidence across four layers: code prevalence in public repositories (Layer~1), community confusion records (Layer~2), verified workflow repository exposure (Layer~3), and direct execution under pinned orchestrator versions (Layer~4). \textit{Wrong\textsubscript{pub}}: public files matching wrong-pattern code search query; \textit{W/R}: smoothed wrong/right prevalence ratio. \textit{Comm}: GH Issues~+~Discussions score. \textit{Verified}: hits in 348 verified workflow repositories. \textit{Exec\%}: failure rate for wrong-pattern files tested under pinned version; QA symbols: $\checkmark$~confirmed (expected L1 reproduced); $\approx$~partial (adjacent L1); $\times$~failure only (L1 mismatch); $\sim$~proxy mismatch (syntax errors dominate, evidence unreliable); $\dagger$~not import-time (runtime-only failure); ---~no testable files found. Tier: \textbf{A}~$\geq$3 independent criteria; B~$=$~2; \textit{C}~$=$~1.}
+\label{tab:h2-evidence}
+\scriptsize
+\begin{tabular}{r p{4.0cm} l r r r r r l r}
+\toprule
+\textbf{M} & \textbf{Mechanism} & \textbf{FW} & \textbf{Wrong\textsubscript{pub}} & \textbf{W/R} & \textbf{Comm} & \textbf{Verified} & \textbf{Exec\%} & \textbf{QA} & \textbf{Tier} \\
+\midrule
+  M1 & \texttt{@job op wiring (too many inputs)} & DG & 166 & 0.94 & 46 & 244 & 91.7\% & $\sim$ & \textbf{A} \\
+  M2 & \texttt{ScheduleDefinition(start\_date=...)} & DG & 541 & 0.27 & 7 & 20 & 93.8\% & $\checkmark$ & \textbf{A} \\
+  M3 & \texttt{ExternalTaskSensor(allowed\_states) string vs enum} & AF & 572 & 3.35 & 22 & 8 & — & $\dagger$ & \textbf{A} \\
+\midrule
+  M4 & \texttt{retry\_policy=dict() instead of RetryPolicy()} & DG & 352 & 1.08 & 12 & — & — & — & B \\
+\midrule
+  M5 & \texttt{@op In(dagster\_type=) wrong type} & DG & 138 & 0.14 & 22 & 46 & — & $\dagger$ & \textbf{A} \\
+\midrule
+  M7 & \texttt{import EventMetadata (removed in Dagster 1.0)} & DG & 259 & 0.08 & 8 & — & — & — & \textit{C} \\
+\midrule
+  M9 & \texttt{@flow(schedule=...) kwarg removed in Prefect 3.x} & PF & 438 & 0.71 & 759 & 6 & 66.7\% & $\approx$ & \textbf{A} \\
+\midrule
+  M10 & \texttt{RetryPolicy(delay=timedelta()) wrong type} & DG & 107 & 0.48 & 1 & — & — & — & \textit{C} \\
+\midrule
+  M12 & \texttt{CronSchedule wrong import path} & PF & 299 & 0.39 & 34 & 1 & 100.0\%$^{\S}$ & $\S$ & B \\
+  M16 & \texttt{InvokedNodeOutputHandle legacy API} & DG & 90 & 0.11 & 5 & 5 & 62.5\% & $\times$ & B \\
+\midrule
+  M19 & \texttt{Variable.get() at module level} & AF & 10,464 & 4.52 & 149 & 11 & — & $\dagger$ & \textbf{A} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+
+Three mechanisms illustrate how different layers contribute complementary support:
+
+\textbf{Prefect scheduling drift (M9: \texttt{@flow(schedule=...)}).}
+M9 corresponds to Prefect’s \texttt{@flow(schedule=...)} decorator kwarg,
+a wrong-but-plausible idiom under Prefect~3.x. In the public corpus it appears
+in 438 matched files (\textit{Wrong\textsubscript{pub}}), with a smoothed
+wrong/right ratio of 0.71, and it has the strongest community confusion signal
+in the pilot (Comm=759). In verified workflow repositories, the pattern appears
+in 6 files. Layer~4 execution yields a 66.7\% failure rate under Prefect~3.6.9,
+with partial confirmation ($\approx$) because some failing files manifest under
+an adjacent L1 label rather than the benchmark-expected label. Taken together,
+these signals are consistent with the interpretation that version-sensitive
+scheduling idioms remain plausible and frequently reproduced in the ecosystem.
+
+\textbf{Dagster schedule contract violation (M2: \texttt{ScheduleDefinition(start\_date=...)}).}
+M2 corresponds to a Dagster \texttt{ScheduleDefinition} keyword-argument drift
+that fails deterministically under Dagster~1.12.8. The wrong pattern appears in
+541 matched public files (W/R=0.27) and occurs in 20 verified workflow files.
+In Layer~4 re-execution, 93.8\% of tested matched files fail under the pinned
+version and the expected L1 label is directly reproduced in at least one case
+($\checkmark$). While public-file failures can reflect co-occurring issues, this
+result provides direct evidence that a widely present wrong-pattern idiom can
+be non-executable under pinned Dagster versions.
+
+\textbf{Airflow sensor state typing (M3: \texttt{ExternalTaskSensor allowed\_states} string vs.\ enum).}
+M3 corresponds to an Airflow \texttt{ExternalTaskSensor} usage where string
+states are used instead of enum values. Layer~1 indicates strong ecosystem
+ambiguity: the wrong pattern is more prevalent than the right pattern in the
+indexed public corpus (W/R=3.35; 572 matched files), and the pattern appears in
+8 verified workflow files (Comm=22). However, Layer~4 execution is marked as not
+import-time ($\dagger$) because the relevant validation can be deferred to sensor
+execution rather than import/load time under the pinned Airflow evaluation
+configuration. This mechanism therefore supports H2 through Layers~1--3 but is
+not expected to be confirmed by import-gated re-execution.
+
+\textbf{Layer~4 limitation (file-level confounding).}
+Layer~4 evaluates file-level executability under pinned versions; it does not
+isolate a single root cause per file. Public files can fail due to co-occurring
+syntax errors, missing dependencies, or multiple wrong idioms, and proxy queries
+may match non-representative files (captured via the QA symbol $\sim$ for
+proxy-mismatch cases). We therefore interpret \textit{Exec\%} as evidence about
+non-executability of wrong-pattern–matched files under pinned environments,
+not as a mechanism-level causal estimate.
+% =====================================================================
+\section{Discussion: Failure Mechanisms, Ecosystem Evidence, and Implications}
+\label{sec:discussion}
+
+Section~\ref{sec:results} shows that text-to-workflow generation failures under
+execution grounding are dominated by workflow-specific interface and
+constructibility breakdowns rather than generic Python syntax errors. Two
+empirical properties are particularly salient for downstream tooling. First,
+failures are strongly \emph{platform-shaped}: Dagster exhibits substantially lower
+executability than Airflow and Prefect under identical generation conditions
+(Table~\ref{tab:pass-by-orchestrator}). Second, failures are \emph{systematic}:
+a large share of error events concentrates into a small number of recurring,
+signature-identifiable mechanisms (Figure~\ref{fig:pareto-clusters};
+Table~\ref{tab:top-clusters}).
+
+This section interprets these findings under pinned orchestrator versions. We
+first explain three recurring mechanisms that account for much of the observed
+failure mass and platform differences. We then provide brief case studies as
+actionable exemplars. Finally, we summarize practical implications for data
+engineering teams using LLMs to generate workflow code as part of CI/CD
+pipelines.
+
+\subsection{Why executability fails under pinned orchestrator interfaces}
+\label{sec:discussion-mechanisms}
+
+\textbf{(1) Definition-time interface mismatches dominate import failures.}
+The overall taxonomy (Table~\ref{tab:l1-overall}) indicates that a large
+fraction of failure events arise from calling real framework symbols with
+incorrect keyword arguments, field names, or value types
+(\texttt{model\_wrong\_api\_contract} and \texttt{model\_wrong\_type\_or\_schema}),
+as well as from missing/moved imports (\texttt{model\_api\_hallucination} and
+\texttt{model\_deprecated\_api}). These errors are often ``close to correct'' in
+the sense that the targeted class or function exists, but the pinned-version
+contract is violated.
+
+Because orchestrators discover workflows by importing Python modules, many of
+these interface mismatches surface immediately at module import/load time, which
+directly depresses \metric{ImportOK}. This import sensitivity is visible in the
+gate decomposition: Dagster’s \metric{ImportOK} rate (47.5\%) nearly matches its
+overall \metric{Passed} rate (47.1\%), while \metric{ComplianceOK} remains high
+(Table~\ref{tab:pass-by-orchestrator}). In other words, in this pilot, Dagster’s
+executability deficit is primarily an import/load problem rather than a
+post-import compliance problem.
+
+H2 further contextualizes why these interface errors recur. For multiple top
+benchmark mechanisms, the corresponding wrong idioms are attested in public code
+and in verified workflow repositories, and in several cases matched public files
+fail when re-executed under pinned versions (Table~\ref{tab:h2-evidence}). This
+does not establish training-data attribution, but it supports the narrower
+mechanism-evidence claim that wrong-but-plausible idioms coexist in the ecosystem
+and remain executable under some versions, making them likely to be generated
+without explicit version grounding.
+
+\textbf{(2) Constructibility constraints create Dagster-heavy failure mass.}
+A second dominant mechanism is failure to construct a valid workflow object under
+framework wiring rules. In the L1 taxonomy this appears primarily as
+\texttt{model\_invalid\_definition}, which is concentrated in Dagster
+(Appendix Table~\ref{tab:l1-by-orchestrator}) and also appears as the single most
+frequent benchmark mechanism: Dagster \texttt{@job} / \texttt{@op} wiring errors
+(Figure~\ref{fig:pareto-clusters}, M1; Table~\ref{tab:top-clusters}). Unlike
+single-argument contract violations, invalid-definition failures can reflect
+non-local inconsistencies between the intended dependency structure and the
+framework’s composition semantics (e.g., mismatched op inputs/outputs or incorrect
+invocation patterns). These errors are still definition-time failures: they
+prevent the orchestrator from materializing the workflow object during module
+loading.
+
+Pipeline-level heterogeneity (Figure~\ref{fig:pipeline-pass-rates}) suggests that
+constructibility burden interacts with pipeline structure: Dagster pass rates are
+not uniformly low but vary substantially across pipelines. In this pilot corpus,
+the lowest Dagster outcomes occur on larger, dependency-rich workflows (e.g., the
+24-step pipelines), consistent with the hypothesis that wiring mistakes compound
+with graph size and topology complexity. We emphasize that this is descriptive
+evidence: step count, topology, and integration surface are confounded in a
+10-pipeline benchmark and require larger stratified datasets for causal claims.
+
+\textbf{(3) Import-time runtime assumptions and environment coupling remain a
+secondary but operationally important failure mode.}
+A smaller but practically relevant fraction of failures arises when generated
+modules assume runtime resources at import time (e.g., calling
+\texttt{airflow.models.Variable.get} without guarding for scheduler context) or
+when the module imports third-party libraries absent from the pinned evaluation
+environment (\texttt{env\_dependency}). Although these categories are not dominant
+in event share (Table~\ref{tab:l1-overall}), they are operationally costly because
+they can cause brittle behavior in production orchestrator deployments where DAG
+parsing must be cheap and side-effect-free. Importantly, these failures are
+actionable via simple structural guidelines: keep workflow modules importable,
+avoid top-level external calls, and isolate optional dependencies.
+
+\paragraph{Relation to developer-reported Airflow challenges (external interpretability context).}
+To provide interpretability context beyond benchmark execution logs, we compare our Airflow-facing L1 failure categories against the root-cause taxonomy reported by Yasmin et al.\ for Apache Airflow Workflows-as-Code challenges derived from 1{,}000 sampled Stack Overflow posts \cite{yasmin2025airflowWac}. Although their study characterizes \emph{human-authored} workflow issues across development and operations (not LLM outputs), several of their dominant root causes---incorrect workflow configuration, complex environmental configuration, missing dependencies, and breaking changes---align with the error surfaces captured by our execution-grounded taxonomy (e.g., \texttt{model\_wrong\_api\_contract}, \texttt{model\_wrong\_type\_or\_schema}, \texttt{env\_dependency}, and \texttt{model\_deprecated\_api}). Appendix Table~\ref{tab:yasmin-rootcause-to-l1} summarizes this mapping. We treat this alignment as contextual mechanism evidence: it suggests that many LLM executability failures occur along interface-configuration and environment-integration fault lines that are also documented as recurring practitioner challenges, without implying causal equivalence between human and model error processes.
+
+\subsection{Case studies (actionable exemplars)}
+\label{sec:discussion-cases}
+
+We provide three compact case studies that illustrate how recurring mechanisms
+manifest, why they fail under pinned versions, and what a minimal version-aligned
+idiom looks like. These are not intended as exhaustive fixes; they are teaching
+examples aligned with high-frequency benchmark mechanisms (Table~\ref{tab:top-clusters})
+and with externally attested wrong-pattern evidence where available
+(Table~\ref{tab:h2-evidence}).
+
+\textbf{Dagster 1.12.8: schedule contract drift (\texttt{start\_date} kwarg).}
+A frequent Dagster failure is using
+\code{ScheduleDefinition(\ldots, start\_date=\ldots)} which raises an unexpected
+keyword argument exception under the pinned version (Table~\ref{tab:top-clusters}, M2).
+This is a representative contract violation: the generated code selects a
+plausible scheduling concept that exists in other orchestrators but is not part
+of the pinned Dagster interface. This mechanism is externally attested as a
+wrong-but-plausible idiom (Table~\ref{tab:h2-evidence}, M2), and matched public
+files fail at high rates under pinned re-execution.
+
+\begin{verbatim}
+# Wrong (Dagster 1.12.8)
+ScheduleDefinition(job=my_job, cron_schedule="0 * * * *",
+                   start_date=datetime(2025, 1, 1))
+
+# Right (Dagster 1.12.8)
+ScheduleDefinition(job=my_job, cron_schedule="0 * * * *")
+\end{verbatim}
+
+\textbf{Prefect 3.6.9: \texttt{@flow(schedule=...)} decorator kwarg removal.}
+A frequent Prefect failure is \code{@flow(\ldots, schedule=\ldots)} raising an
+unexpected keyword argument exception at import time (Table~\ref{tab:top-clusters}, M9).
+Under Prefect~3.x, scheduling is not expressed as a \code{@flow} decorator
+keyword; it is configured through deployment-oriented constructs external to the
+flow definition. This mechanism also shows strong ecosystem support in H2
+(Table~\ref{tab:h2-evidence}, M9), including large community confusion signals
+and partial execution confirmation under pinned Prefect.
+
+\begin{verbatim}
+# Wrong (Prefect 3.6.9)
+@flow(name="etl", schedule="0 * * * *")
+def etl():
+    ...
+
+# Safer (keep module importable; scheduling handled externally)
+@flow(name="etl")
+def etl():
+    ...
+\end{verbatim}
+
+\textbf{Airflow 2.8.4: sensor state typing (\texttt{allowed\_states}).}
+A recurring Airflow mechanism involves passing string values such as
+\code{"success"} to \code{ExternalTaskSensor(allowed\_states=\ldots)} (Table~\ref{tab:top-clusters}, M3).
+In the pinned Airflow interface, \code{allowed\_states} is expected to be expressed
+using state enums (e.g., \code{TaskInstanceState.SUCCESS}) rather than strings.
+In our benchmark evaluation this mismatch surfaces as a definition-time/type
+error during DAG loading. In H2’s public-file execution layer, this mechanism is
+marked as not reliably import-time-confirmable because validation can be deferred
+depending on how the sensor is instantiated and exercised (Table~\ref{tab:h2-evidence}, M3;
+QA symbol $\dagger$). This illustrates a broader point: even when a failure is
+semantically a contract violation, whether it is caught at import time or only at
+runtime can depend on framework internals and evaluation configuration.
+
+\begin{verbatim}
+# Wrong (strings)
+ExternalTaskSensor(..., allowed_states=["success"])
+
+# Right (Airflow 2.8.4)
+from airflow.utils.state import TaskInstanceState
+ExternalTaskSensor(..., allowed_states=[TaskInstanceState.SUCCESS])
+\end{verbatim}
+
+\subsection{Implications for CI/CD and tool design}
+\label{sec:discussion-implications}
+
+Across platforms, the dominant failures in this pilot are consistent with an
+\emph{interface alignment} bottleneck: code that is syntactically valid Python
+often fails under pinned orchestrator interfaces due to contract drift,
+constructibility constraints, and definition-time assumptions. The following
+implications are grounded in H1’s execution-gate decomposition and signature
+recurrence (Table~\ref{tab:pass-by-orchestrator};
+Figure~\ref{fig:pareto-clusters}) and in H2’s external-attestation evidence for
+several dominant mechanisms (Table~\ref{tab:h2-evidence}). We emphasize
+practices that are compatible with typical CI/CD workflows (fast, import-time,
+and reproducible).
+
+\textbf{Version-pinned import smoke testing as a CI preflight gate.}
+Because many failures surface at module import/load time (Table~\ref{tab:pass-by-orchestrator})
+and concentrate into recurring mechanisms (Figure~\ref{fig:pareto-clusters}),
+a lightweight pinned-environment import smoke test can catch a large fraction of
+non-executable generations without executing tasks. This corresponds directly to
+Gate~1 in our evaluator (\metric{ImportOK}) and can be implemented as a CI job that
+imports candidate workflow modules inside orchestrator-specific containers or
+virtual environments.
+
+\textbf{Signature-aware preflight checks for high-frequency mechanisms.}
+The recurrence structure in Figure~\ref{fig:pareto-clusters} suggests high
+leverage from lightweight, signature-aware checks that flag known high-frequency
+invalid idioms before execution. Examples include matching
+\texttt{ScheduleDefinition(start\_date=...)} (Dagster), \texttt{@flow(schedule=...)}
+(Prefect), and sensor state typing patterns (Airflow). These checks can be
+implemented as static detectors (AST or regex) or as targeted rewrite rules.
+Risk: signature-based guardrails can overfit to a particular benchmark surface;
+they are best treated as maintainable lint rules for common failure clusters,
+not as general correctness proof.
+
+\textbf{Version-scoped templates and retrieval grounding.}
+Since several dominant mechanisms correspond to wrong-but-plausible ecosystem
+idioms (Table~\ref{tab:h2-evidence}), generation can be made more robust by
+conditioning on pinned versions and by providing version-aligned templates for
+common constructs (schedules, retries, sensors, IO). Retrieval grounding is most
+useful when it is explicitly version-scoped (e.g., pinned docs, migration notes,
+and changelogs), since unscoped retrieval can reproduce the same mixed-version
+ambiguity that drives many failures.
+
+\textbf{Traceback-conditioned repair with strict budgets.}
+When failures are import-time deterministic, feeding the actual traceback and the
+pinned version into a repair step provides concrete new information beyond
+self-critique. This is well-suited to CI pipelines when bounded: set maximum
+iterations, token budgets, and timeouts; and short-circuit on signatures known to
+require non-local redesign (e.g., Dagster constructibility refactors). Risk: some
+invalid-definition failures require structural rewiring rather than local edits,
+making unbounded repair loops cost-inefficient.
+
+\textbf{Summary.}
+In this pilot, execution grounding makes workflow-code failures observable at the
+import/load boundary, and signature stabilization shows that a small number of
+recurring mechanisms account for a substantial share of failures. H2’s
+triangulation results suggest that several of these mechanisms are externally
+attested wrong-but-plausible idioms under version pinning. Together, these
+findings motivate CI/CD-compatible mitigations centered on pinned-environment
+preflight gates, signature-aware linting, and version-scoped templates and repair.
+% =====================================================================
+\section{Conclusion, Limitations, and Future Work}
+\label{sec:conclusion}
+
+\subsection{Conclusion (what the reader should learn)}
+\label{sec:conclusion-main}
+
+This paper studies executability as the central correctness boundary for
+text-to-workflow code generation under pinned orchestrator interfaces. Across
+Airflow~2.8.4, Prefect~3.6.9, and Dagster~1.12.8, we find that execution
+failures are primarily constrained by \emph{workflow-specific correctness}
+rather than generic Python fluency (H1). Under execution grounding, many runs
+fail at module import and framework load time due to (i) API/contract
+misalignment (wrong keyword arguments, missing or moved symbols, and
+type/schema mismatches) and (ii) constructibility violations where the
+orchestrator cannot materialize a valid workflow object from the generated
+definition. These failures concentrate into recurring, signature-identifiable
+mechanisms, yielding platform-shaped failure profiles and substantial
+cross-pipeline recurrence.
+
+To contextualize why the same mechanisms recur, we evaluate H2 using a
+four-layer ecosystem triangulation protocol (Section~\ref{sec:h2-method};
+Section~\ref{sec:results-h2}). For several dominant mechanisms, wrong-pattern
+idioms are externally attested in public code, official community traces, and
+verified workflow repositories, and matched public files often fail when
+re-executed under the pinned benchmark versions (Table~\ref{tab:h2-evidence}).
+This evidence is consistent with H2 that many failures arise from
+wrong-but-plausible, version-misaligned idioms, while remaining non-causal with
+respect to model training data.
+
+Methodologically, we show that combining an explicit executability gate with
+structured failure observability (event extraction, message normalization,
+stable signature hashing, clustering, and post-hoc taxonomy) yields an
+interpretable instrument for diagnosing workflow-code generation failures.
+Practically, the concentration of errors into a small number of recurring
+mechanisms supports CI/CD-compatible mitigations such as version-pinned import
+smoke tests, signature-aware preflight checks, version-scoped templates and
+retrieval, and bounded traceback-conditioned repair.
+
+\subsection{Limitations}
+\label{sec:conclusion-limitations}
+
+This study is a pilot and has several limitations that bound the conclusions:
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Single model endpoint.} All generations use one fixed model
+  endpoint. While this isolates orchestrator effects and supports deeper
+  mechanism-level failure analysis, the observed distributions may shift under
+  different model families or training regimes.
+
+  \item \textbf{Limited corpus size.} The benchmark contains 10 pipelines.
+  Although the corpus is designed to cover heterogeneous topologies and
+  integration surfaces, topology- or domain-specific conclusions should be
+  treated as indicative rather than definitive.
+
+  \item \textbf{Executability is not semantic equivalence.} Passing the
+  executability gate implies that the module imports and satisfies platform
+  compliance checks under the pinned version, but it does not guarantee that the
+  generated workflow faithfully implements the intended pipeline semantics (e.g.,
+  correct external-system behavior or correct data transformations).
+
+  \item \textbf{H2 evidence is triangulated, not causal.} The H2 analysis
+  (Section~\ref{sec:results-h2}; Table~\ref{tab:h2-evidence}) triangulates public
+  code prevalence, community traces, verified workflow repository exposure, and
+  pinned-version re-execution. These signals help interpret why wrong-but-plausible
+  patterns recur, but they do not constitute causal proof about training data
+  composition or model internals. Layer~4 re-execution is file-level and can be
+  confounded by co-occurring syntax errors and dependencies.
+
+  \item \textbf{Version pinning is a deliberate constraint.} Pinning yields
+  reproducible judgments, but it sharpens failure boundaries for mixed-version
+  idioms. Some failures labeled as contract/deprecation errors under one pin may
+  pass under a different target version.
+\end{itemize}
+
+\subsection{Future work (next experiments)}
+\label{sec:conclusion-future}
+
+The pilot results motivate several next steps that would strengthen external
+validity and enable intervention studies:
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Multi-model replication.} Repeat the same execution-grounded
+  evaluation and taxonomy pipeline across additional open-weight coding models
+  and closed frontier models to test whether platform-shaped failure profiles
+  and dominant L1 categories persist.
+
+  \item \textbf{Run-level prevalence metrics.} Complement event-level counts with
+  run-level prevalence (e.g., percentage of failing runs containing each L1
+  category) to better connect taxonomy results to end-user failure likelihood.
+
+  \item \textbf{Traceback-conditioned repair under budgets.} Evaluate
+  traceback-conditioned repair loops under strict iteration/time/token budgets
+  to quantify how much of the dominant error mass is repairable by local edits
+  versus requiring structural redesign.
+
+  \item \textbf{Targeted interventions for top clusters.} Implement version-pinned
+  templates and version-scoped retrieval for the highest-frequency failure
+  mechanisms (Table~\ref{tab:top-clusters}, M1--M5) and measure changes in pass
+  rates and shifts in the remaining error distribution under the same
+  execution-grounded evaluator.
+
+  \item \textbf{Dataset scaling and stratification.} Expand the pipeline corpus
+  within topology and domain categories to test whether specific structures
+  (e.g., fan-out/in, sensor-gated flows) systematically amplify particular
+  failure modes under each orchestrator.
+
+  \item \textbf{Semantic fidelity evaluation.} Add checks for whether an
+  executable workflow is semantically faithful to the intended specification,
+  enabling separation of ``loads and validates'' from ``implements the intended
+  pipeline.''
+\end{itemize}
+
+% =====================================================================
+\bibliographystyle{plain}
+\bibliography{references}
+
+\appendix
+% ---------------------------------------------------------------------
+\section{Input Rendering Example (C-S structured vs C-P prose)}
+\label{app:prompt_excerpts}
+
+This appendix provides a compact illustration of the two input representation
+formats used in the pilot study: \textbf{C-S} (structured template) and
+\textbf{C-P} (prose rendering). The purpose is to clarify the \emph{format
+difference} in what the model receives; it is not intended as a primary
+experimental factor in this paper.
+
+\vspace{0.5em}
+
+\begin{tcolorbox}[
+  enhanced, breakable,
+  colback=white, colframe=black!25, boxrule=0.6pt,
+  title=\textbf{C-S (structured): labeled sections and explicit structural cues},
+]
+\VerbatimInput[
+  fontsize=\scriptsize,
+  breaklines=true,
+  breakanywhere=true,
+]{paper_assets/prompt_excerpts/airvisual_C0.txt}
+\end{tcolorbox}
+
+\vspace{0.8em}
+
+\begin{tcolorbox}[
+  enhanced, breakable,
+  colback=white, colframe=black!25, boxrule=0.6pt,
+  title=\textbf{C-P (prose): same content rendered as natural language (format-only variation)},
+]
+\VerbatimInput[
+  fontsize=\scriptsize,
+  breaklines=true,
+  breakanywhere=true,
+]{paper_assets/prompt_excerpts/airvisual_C9.txt}
+\end{tcolorbox}
+
+\vspace{0.5em}
+{\footnotesize \textit{Note:} Excerpts are truncated for readability; the full
+specifications contain additional fields and longer descriptions. C-S and C-P
+preserve the same intended pipeline content while varying presentation
+structure.}
+
+% ---------------------------------------------------------------------
+\section{Dataset Diversity Tables (Pilot Corpus)}
+\label{app:dataset_diversity}
+
+This appendix provides corpus-level evidence that the pilot evaluation set
+covers heterogeneous workflow structures and integration surfaces. All metrics
+are computed from the structured C-S specifications.
+
+\subsection{Structural complexity (graph- and control-related stressors)}
+
+\begin{table}[h]
+\centering
+\caption{Structural complexity metrics per pipeline.}
+\label{tab:dataset-structural-complexity}
+\footnotesize
+\begin{tabular}{l r r r r r r}
+\toprule
+\textbf{Pipeline} & \textbf{Steps} & \textbf{Edges} & \textbf{Parallel} & \textbf{Branch} & \textbf{Gates} & \textbf{Artifacts} \\
+\midrule
+AirVisual ETL & 3 & 2 & 0 & 0 & 0 & 8 \\
+MedIS PCD-ETL & 24 & 39 & 3 & 0 & 0 & 0 \\
+Ensembl Import & 2 & 1 & 0 & 0 & 0 & 8 \\
+Global DAG & 24 & 30 & 2 & 1 & 0 & 13 \\
+Magento Customer & 3 & 2 & 0 & 0 & 0 & 0 \\
+Fraud Triage & 5 & 5 & 0 & 1 & 0 & 1 \\
+E-Commerce Analytics & 11 & 13 & 2 & 0 & 0 & 5 \\
+Marketing Campaign & 4 & 3 & 1 & 0 & 0 & 1 \\
+Sensor-Gated ETL & 3 & 2 & 0 & 0 & 1 & 1 \\
+Healthcare Claims & 5 & 4 & 2 & 0 & 0 & 4 \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.3em}
+\scriptsize
+Parallel = number of parallel groups; Branch = branch points; Gates = explicit gating constructs; Artifacts = referenced data artifacts.
+\end{table}
+
+\subsection{Information-layer coverage (C-S specification fields)}
+
+\begin{table}[h]
+\centering
+\caption{Information-layer coverage in C-S structured specifications.}
+\label{tab:dataset-layer-coverage}
+\scriptsize
+\begin{tabular}{l c c c c c c c c r}
+\toprule
+\textbf{Pipeline} &
+\rotatebox{90}{Scheduling} &
+\rotatebox{90}{Control Flow} &
+\rotatebox{90}{Exec.\ Mech.} &
+\rotatebox{90}{Step Params} &
+\rotatebox{90}{Ext.\ Systems} &
+\rotatebox{90}{Data Artifacts} &
+\rotatebox{90}{Env/Infra} &
+\rotatebox{90}{Failure Hand.} &
+\textbf{Layers} \\
+\midrule
+AirVisual ETL & -- & -- & \checkmark & \checkmark & \checkmark & \checkmark & -- & \checkmark & 5 \\
+MedIS PCD-ETL & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & -- & -- & -- & 5 \\
+Ensembl Import & -- & -- & \checkmark & \checkmark & \checkmark & \checkmark & -- & \checkmark & 5 \\
+Global DAG & -- & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & -- & \checkmark & 6 \\
+Magento Customer & -- & -- & \checkmark & \checkmark & \checkmark & -- & -- & \checkmark & 4 \\
+Fraud Triage & \checkmark & \checkmark & \checkmark & -- & -- & \checkmark & -- & \checkmark & 5 \\
+E-Commerce Analytics & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & -- & \checkmark & 7 \\
+Marketing Campaign & \checkmark & \checkmark & \checkmark & -- & \checkmark & \checkmark & -- & \checkmark & 6 \\
+Sensor-Gated ETL & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & -- & \checkmark & 7 \\
+Healthcare Claims & \checkmark & \checkmark & \checkmark & -- & \checkmark & \checkmark & -- & \checkmark & 6 \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.3em}
+\scriptsize
+Layers summarize which specification categories are non-trivially populated; heterogeneity is intentional to avoid uniformly trivial inputs.
+\end{table}
+
+\subsection{External system matrix (integration surface)}
+
+\begin{table}[h]
+\centering
+\caption{External system categories referenced per pipeline (C-S).}
+\label{tab:dataset-external-systems}
+\scriptsize
+\begin{tabular}{l c c c c c c c c r}
+\toprule
+\textbf{Pipeline} &
+\rotatebox{90}{Cloud} &
+\rotatebox{90}{DB} &
+\rotatebox{90}{Email/SMTP} &
+\rotatebox{90}{Filesystem} &
+\rotatebox{90}{FTP} &
+\rotatebox{90}{HTTP API} &
+\rotatebox{90}{Obj.\ Store} &
+\rotatebox{90}{Other} &
+\textbf{Total} \\
+\midrule
+AirVisual ETL & -- & \checkmark & -- & \checkmark & -- & \checkmark & -- & -- & 3 \\
+MedIS PCD-ETL & \checkmark & -- & \checkmark & \checkmark & \checkmark & \checkmark & -- & -- & 5 \\
+Ensembl Import & \checkmark & -- & -- & -- & -- & \checkmark & \checkmark & -- & 3 \\
+Global DAG & -- & \checkmark & -- & -- & -- & \checkmark & -- & -- & 2 \\
+Magento Customer & -- & -- & -- & -- & -- & \checkmark & -- & -- & 1 \\
+Fraud Triage & -- & -- & -- & -- & -- & -- & -- & -- & 0 \\
+E-Commerce Analytics & -- & \checkmark & -- & -- & -- & -- & -- & -- & 1 \\
+Marketing Campaign & -- & -- & \checkmark & \checkmark & -- & \checkmark & -- & -- & 3 \\
+Sensor-Gated ETL & -- & -- & -- & -- & -- & -- & -- & \checkmark & 1 \\
+Healthcare Claims & \checkmark & \checkmark & -- & \checkmark & -- & -- & -- & -- & 3 \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.3em}
+\scriptsize
+These categories approximate integration surface area (e.g., credentials, network calls, sensors/hooks) that can trigger import-time and contract-level failures.
+\end{table}
+
+% ---------------------------------------------------------------------
+\section{Results audit and supplementary breakdowns}
+\label{app:taxonomy-audit}
+
+This appendix provides the audit tables referenced in Section~\ref{sec:results}.
+It serves two purposes: (i) clarify how \emph{error events} are counted for the
+event-level taxonomy results, and (ii) expose numeric breakdowns that complement
+the main-paper tables and figures.
+
+\subsection{Event-level definition and counting convention}
+\label{app:event-level-definition}
+
+All taxonomy results in Section~\ref{sec:results-h1} and
+Figure~\ref{fig:taxonomy-by-orch} are computed at the \emph{event level}.
+An \emph{error event} is a structured record extracted from a run’s Unified JSON
+evaluation output (Section~\ref{sec:taxonomy-method}), covering:
+(i) import smoke failures (compile and import/exec exceptions),
+(ii) platform compliance (PCT) critical gate failures, and
+(iii) platform load exceptions surfaced during orchestrator-level loading/validation.
+
+To reduce double counting within a run, we apply \textbf{within-run deduplication}
+using stabilized signatures: if multiple raw log entries map to the same stabilized
+signature in a single run, they contribute a single event for aggregation. A
+single run may still contribute multiple distinct events when multiple independent
+failures are surfaced (e.g., an import exception and a separate platform load
+exception).
+
+\subsection{L1 taxonomy by orchestrator (event counts)}
+\label{app:l1-by-orchestrator}
+
+Table~\ref{tab:l1-by-orchestrator} provides the event-count breakdown underlying
+Figure~\ref{fig:taxonomy-by-orch}.
+
+\begin{table}[t]
+\centering
+\caption{L1 taxonomy by orchestrator (event counts; enriched).}
+\label{tab:l1-by-orchestrator}
+\scriptsize
+\begin{tabular}{l r r r}
+\toprule
+\textbf{L1 taxonomy} & \textbf{Airflow} & \textbf{Prefect} & \textbf{Dagster} \\
+\midrule
+model\_wrong\_api\_contract      & 76 & 46 & 92 \\
+model\_invalid\_definition       & 0  & 0  & 206 \\
+model\_wrong\_type\_or\_schema   & 16 & 0  & 80 \\
+model\_api\_hallucination        & 8  & 30 & 36 \\
+env\_dependency                  & 14 & 16 & 26 \\
+model\_scope\_error              & 30 & 4  & 14 \\
+syntax\_error                    & 2  & 23 & 21 \\
+model\_deprecated\_api           & 0  & 24 & 0 \\
+import\_error                    & 0  & 8  & 10 \\
+model\_runtime\_assumption       & 12 & 2  & 0 \\
+pct\_gate\_failure               & 1  & 8  & 2 \\
+other                            & 4  & 5  & 23 \\
+\midrule
+\textbf{Total}                   & \textbf{163} & \textbf{166} & \textbf{510} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Optional count visualization.}
+For completeness, Figure~\ref{fig:taxonomy-by-orch-counts} shows the same breakdown as raw stacked counts.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{paper_figures/figB_taxonomy_by_orchestrator_counts.pdf}
+\caption{Failure taxonomy by orchestrator (raw event counts; enriched final L1).}
+\label{fig:taxonomy-by-orch-counts}
+\end{figure}
+
+% ---------------------------------------------------------------------
+\subsection{Top recurring failure clusters (mechanism-level)}
+\label{app:top-clusters}
+
+Table~\ref{tab:top-clusters} provides a mechanism-level audit view for
+Figure~\ref{fig:pareto-clusters}.
+
+% Auto-generated by paper_figures/make_tab_top_clusters_mechanisms.py
+\begin{table}[t]
+\centering
+\begin{threeparttable}
+\caption{Top recurring failure mechanisms (mechanism-level; consolidated;
+enriched). Rank identifiers M1--M19 correspond to
+Figure~\ref{fig:pareto-clusters}. Counts aggregate over stabilized
+signature clusters merged by canonical mechanism rules
+(Section~\ref{sec:taxonomy-method}).}
+\label{tab:top-clusters}
+\scriptsize
+\begin{tabular}{r r l r l p{7.2cm}}
+\toprule
+\textbf{Rank} & \textbf{Count} & \textbf{L1} & \textbf{Clusters} & \textbf{Platform} & \textbf{Mechanism (short)} \\
+\midrule
+M1  & 164 & Invalid definition  & 30 & Dagster & @job input wiring error (too many inputs) \\
+M2  & 58  & Wrong API contract  & 2  & Dagster & ScheduleDefinition.\_\_init\_\_() got an unexpected keyword argument 'start\_date' \\
+M3  & 44  & Wrong type / schema & 2  & Airflow & Valid values for `allowed\_states`, `skipped\_states` and `failed\_states` when `external\_task\_\ldots \\
+M4  & 32  & Wrong type / schema & 1  & Dagster & Param ``retry\_policy'' is not a RetryPolicy. Got \{'max\_retries': 2, 'delay': 300\}. \\
+M5  & 28  & Invalid definition  & 16 & Dagster & @job input type error \\
+M6  & 28  & Env / dependency    & 1  & All    & No module named 'matplotlib' \\
+M7  & 28  & API hallucination   & 1  & Dagster & cannot import name 'EventMetadata' from 'dagster' (\ldots) \\
+M8  & 28  & Wrong API contract  & 26 & Airflow & Invalid arguments were passed to SparkKubernetesOperator (task\_id: process\_ensembl\_with\_spar\ldots)$^{\ddagger}$ \\
+M9  & 26  & Wrong API contract  & 2  & Prefect & FlowDecorator.\_\_call\_\_() got an unexpected keyword argument 'schedule' \\
+M10 & 18  & Wrong type / schema & 1  & Dagster & Param ``delay'' is not one of ['float', 'int']. Got datetime.timedelta(seconds=300). \\
+M11 & 14  & Syntax error        & 1  & All    & Syntax error at line N: invalid syntax \\
+M12 & 14  & API hallucination   & 1  & Prefect & cannot import name 'CronSchedule' from 'prefect.schedules' (\ldots) \\
+M13 & 14  & Wrong type / schema & 2  & Airflow & unsupported type for timedelta seconds component: dict \\
+M14 & 14  & Scope error         & 2  & Airflow & name 'dag' is not defined \\
+M15 & 12  & PCT gate failure    & 1  & All    & File is empty \\
+M16 & 10  & Wrong API contract  & 2  & Dagster & 'InvokedNodeOutputHandle' object has no attribute 'after' \\
+M17 & 10  & Wrong API contract  & 4  & Prefect & 1 validation error for CronSchedule start\_date Extra inputs are not permitted [type=extra\_fo\ldots \\
+M18 & 10  & Scope error         & 4  & Dagster & Attempted to iterate over an InvokedNodeOutputHandle. This object represents the output ``res\ldots \\
+M19 & 10  & Runtime assumption  & 2  & Airflow & 'Variable pcd\_emtysftp\_job does not exist' \\
+\bottomrule
+\end{tabular}
+
+\begin{tablenotes}[flushleft]
+\scriptsize
+\item[\ddagger] M8 arises exclusively in Airflow generations of the Ensembl Import pipeline; the high cluster count (26) reflects minor message variations across independent runs rather than cross-pipeline recurrence.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+% ---------------------------------------------------------------------
+
+% ---------------------------------------------------------------------
+
+\subsection{Alignment of Airflow developer root causes with L1 failure taxonomy (context)}
+\label{app:airflow-rootcause-alignment}
+
+Table~\ref{tab:yasmin-rootcause-to-l1} maps the Airflow root-cause categories reported by Yasmin et al.\ \cite{yasmin2025airflowWac} to the closest corresponding L1 failure classes in our execution-grounded taxonomy (Table~\ref{tab:l1-taxonomy}). The mapping is qualitative and many-to-many: a single developer-reported root cause can manifest as multiple execution-time error types, and a given L1 category can be consistent with multiple root causes.
+
+\begin{table}[t]
+\centering
+\caption{Qualitative mapping from Yasmin et al.'s Airflow root-cause taxonomy (Stack Overflow study) to our L1 failure taxonomy. This mapping is used as interpretability context (alignment of failure \emph{axes}), not as causal attribution.}
+\label{tab:yasmin-rootcause-to-l1}
+\footnotesize
+\begin{tabularx}{\textwidth}{l X}
+\toprule
+\textbf{Yasmin et al.\ root cause (Airflow)} & \textbf{Closest corresponding L1 classes in this paper} \\
+\midrule
+Incorrect workflow configuration &
+\texttt{model\_wrong\_api\_contract}; \texttt{model\_wrong\_type\_or\_schema}; (occasionally) \texttt{model\_scope\_error} \\
+Complex environmental configuration &
+\texttt{env\_dependency}; \texttt{import\_error}; \texttt{pct\_gate\_failure} (when configuration yields non-loadable modules) \\
+Insufficient basic knowledge of Airflow concepts &
+\texttt{model\_scope\_error}; \texttt{model\_runtime\_assumption}; (sometimes) \texttt{model\_wrong\_api\_contract} \\
+Limitations/bugs in Airflow versions &
+\texttt{other} (residual); (sometimes) \texttt{pct\_gate\_failure} when failures arise from framework-side load errors \\
+Insufficient knowledge of external systems (integrations) &
+\texttt{model\_runtime\_assumption} (import-time external access); \texttt{model\_wrong\_api\_contract} (provider/operator contracts); \texttt{env\_dependency} \\
+Missing or incorrect dependencies &
+\texttt{env\_dependency}; \texttt{import\_error} \\
+Knowledge gaps in Python / DevOps practices &
+\texttt{syntax\_error}; \texttt{model\_scope\_error}; \texttt{env\_dependency} \\
+Incorrect or sub-optimal operator choice &
+\texttt{model\_wrong\_api\_contract}; \texttt{model\_api\_hallucination}; \texttt{model\_deprecated\_api} \\
+Complex workflows (dependency complexity, dynamic behavior) &
+\texttt{model\_scope\_error}; \texttt{model\_wrong\_api\_contract}; (framework-dependent) constructibility-related failures \\
+Breaking changes in Airflow &
+\texttt{model\_deprecated\_api}; \texttt{model\_api\_hallucination}; \texttt{model\_wrong\_api\_contract} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ---------------------------------------------------------------------
+
+\section{Pipeline-level supplementary tables (derived from Unified JSON logs)}
+\label{app:pipeline-tables}
+
+This appendix reports compact pipeline-level tables corresponding to the main-paper
+pipeline figures (Figure~\ref{fig:pipeline-pass-rates} and
+Figure~\ref{fig:pipeline-error-profile}). These tables are computed from the same
+Unified JSON evaluation logs and the enriched error-event table.
+
+% NOTE: Keep your existing pipeline tables here unchanged:
+% - Table~\ref{tab:pipeline-pass-rates}
+% - Table~\ref{tab:pipeline-complexity-vs-failure}
+% ---------------------------------------------------------------------
+
+% ---------------------------------------------------------------------
+\section{H2 ecosystem triangulation: operational details}
+\label{app:h2-method}
+
+This appendix documents the operational details of the H2 evidence pipeline that
+produces Table~\ref{tab:h2-evidence}. The goal is to triangulate whether
+benchmark-dominant failure mechanisms correspond to wrong-but-plausible public
+idioms under version pinning; it is not a training-data attribution study.
+
+\subsection{Mechanism registry and join keys}
+Evidence layers are produced by different pipelines and use heterogeneous
+\texttt{signature\_id} conventions. We therefore define a canonical mechanism
+registry keyed by benchmark mechanism rank (M1--M19) that maps each mechanism to
+the corresponding identifier in each layer’s output. The registry also encodes:
+(i) the expected L1 label, (ii) adjacent L1 labels accepted as partial execution
+confirmation, and (iii) whether the mechanism is excluded from Layer~4 because
+it is not import/load-time detectable under the pinned versions.
+
+\subsection{Layer~1: public-code prevalence (GitHub code search)}
+For each mechanism we define a wrong-pattern query and, when possible, a right-pattern
+query. Queries are restricted to \texttt{language:Python extension:py}. For broad
+queries that exceed the GitHub API result cap, counts are estimated by partitioning
+the query into disjoint file-size buckets and summing bucket-level counts. We report
+\textit{Wrong\textsubscript{pub}} and a smoothed ratio
+\(\textit{W/R} = (n_{\text{wrong}}+1)/(n_{\text{right}}+1)\). These measures are
+snapshots of the indexed public corpus and depend on query design; they are used as
+descriptive proxies for ecosystem ambiguity, not as ground-truth prevalence estimates.
+
+\subsection{Layer~2: community confusion traces (official repositories)}
+For each mechanism we query the official framework repository for mechanism-specific
+terms in GitHub Issues and GitHub Discussions. We report \textit{Comm} as the sum of
+matched Issues and Discussions counts. These counts indicate whether the same
+terms that appear in benchmark failures also appear in practitioner-facing debugging
+contexts. They do not imply that the model has seen these exact discussions.
+
+\subsection{Layer~3: verified workflow repository corpus and version constraints}
+We construct a corpus of verified workflow repositories per framework by:
+(i) identifying candidate repositories via framework usage patterns,
+(ii) cloning repositories and excluding \texttt{tests/}, \texttt{docs/}, and
+\texttt{examples/} directories, and (iii) applying a conservative AST-based heuristic
+to verify that the repository contains workflow definitions for the target framework.
+We scan verified Python files for wrong-pattern signatures and report \textit{Verified}
+hit counts per mechanism.
+
+To provide version context, we parse dependency specifications
+(\texttt{requirements.txt}, \texttt{pyproject.toml}, and common equivalents) to extract
+framework version constraints and classify pinned repositories as pre-break vs.\ post-break
+relative to the API break version associated with the mechanism family. This is a noisy proxy:
+repositories may not reflect their declared constraints at runtime, and constraints may be
+incomplete or indirect.
+
+\paragraph{Audit table: version pinning summary.}
+Table~\ref{tab:h2-version-audit} summarizes the framework-level version constraint
+evidence used in Layer~3. ``Pre-break'' is defined relative to the mechanism-family
+API break versions used by the H2 pipeline (Section~\ref{sec:h2-method}).
+
+\begin{table}[t]
+\centering
+\caption{Version constraint audit for verified workflow repositories (Layer~3).
+\textit{Pinned repos} counts repositories with an explicit orchestrator version constraint.
+\textit{Pre-break} counts pinned repositories whose constraint is classified as pre-break
+relative to the relevant API change version for the mechanism family.}
+\label{tab:h2-version-audit}
+\footnotesize
+\begin{tabular}{l r r r}
+\toprule
+\textbf{Framework} & \textbf{Pinned repos} & \textbf{Pre-break} & \textbf{Pre-break \% (of pinned)} \\
+\midrule
+Airflow  & 9  & 3  & 33.3 \\
+Prefect  & 40 & 28 & 70.0 \\
+Dagster  & 45 & 1  & 2.2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Layer~4: execution under pinned versions and QA symbols}
+For mechanisms expected to raise import-time/load-time failures, we select matched public
+files and execute them under the pinned benchmark environments (Airflow~2.8.4,
+Prefect~3.6.9, Dagster~1.12.8) using the same evaluator gate
+(\metric{ImportOK} $\wedge$ \metric{ComplianceOK}). We record \textit{Exec\%} as the
+file-level failure rate.
+
+Because public files often contain co-occurring errors, we additionally assign an
+execution-evidence quality label used to generate the QA symbol in Table~\ref{tab:h2-evidence}:
+\texttt{confirmed} (expected L1 observed in at least one file and syntax errors do not dominate),
+\texttt{partial} (adjacent L1 observed), \texttt{failure\_only} (fails without expected/adjacent L1),
+\texttt{proxy\_mismatch} (syntax errors dominate, suggesting an overly broad proxy),
+\texttt{insufficient} (\(0<n<5\)), \texttt{no\_files} (\(n=0\)), and
+\texttt{not\_import\_time} (excluded because the pattern is runtime-only or silently accepted).
+
+\paragraph{Audit table: Layer~4 execution sample sizes.}
+To improve auditability beyond the \textit{Exec\%} column in Table~\ref{tab:h2-evidence},
+Table~\ref{tab:h2-layer4-audit} reports the number of tested public files per mechanism for the
+mechanisms with non-empty Layer~4 execution runs in this pilot snapshot.
+
+% NOTE: This table is manually mirrored from the public_execution_*_summary.csv
+% outputs. If you re-run the H2 pipeline, update the numbers here (or generate
+% this table as a .tex artifact similarly to Table~\ref{tab:h2-evidence}).
+\begin{table}[t]
+\centering
+\caption{Layer~4 execution audit (public-file re-execution under pinned versions).
+\textit{QA} symbols match Table~\ref{tab:h2-evidence}.}
+\label{tab:h2-layer4-audit}
+\footnotesize
+\begin{tabular}{r l r r l}
+\toprule
+\textbf{M} & \textbf{Framework} & \(\boldsymbol{n_{\text{tested}}}\) & \textbf{Fail \%} & \textbf{QA} \\
+\midrule
+M1  & Dagster & 60 & 91.7 & $\sim$ \\
+M2  & Dagster & 16 & 93.8 & $\checkmark$ \\
+M9  & Prefect & 6  & 66.7 & $\approx$ \\
+M12 & Prefect & 1  & 100.0 & $\S$ \\
+M16 & Dagster & 8  & 62.5 & $\times$ \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.35em}
+\scriptsize
+$\sim$ = proxy mismatch (syntax dominates; evidence unreliable);
+$\checkmark$ = confirmed (expected L1 reproduced);
+$\approx$ = partial (adjacent L1);
+$\times$ = failure-only (L1 mismatch);
+$\S$ = insufficient sample size (\(n<5\)).
+\end{table}
+
+\subsection{Tier assignment}
+We compute Tier~A/B/C labels as a descriptive summary of how many independent criteria are met.
+The tiering rule and thresholds are fixed for this pilot snapshot and are not intended as a
+statistical significance test (full rule in the footnote in Section~\ref{sec:h2-method}).
+
+% ---------------------------------------------------------------------
+\section{Secondary analysis: prompting protocols}
+\label{app:prompting-protocols}
+
+This appendix reports pilot results across prompting protocols. The purpose is not
+to optimize prompting, but to show that (i) the platform effect persists across
+protocols and (ii) protocol choice can shift the observed error mix.
+
+\subsection{Pass rate by prompting strategy and orchestrator}
+\label{app:pass-rate-strategy}
+
+\begin{table}[t]
+\centering
+\begin{threeparttable}
+\caption{Pass rate by strategy and orchestrator (full table). Shows all prompting
+protocols across three platforms.}
+\label{tab:pass-rate-strategy}
+\small
+\setlength{\tabcolsep}{8pt}
+\renewcommand{\arraystretch}{1.1}
+
+\begin{tabular}{l r r r r r}
+\toprule
+\textbf{Strategy} & \textbf{n/orch.} & \textbf{Airflow} & \textbf{Prefect} & \textbf{Dagster} & \textbf{Overall} \\
+\midrule
+Direct            & 60  & 90.0\% & 91.7\% & 53.3\% & 78.3\% \\
+CoT               & 60  & 81.7\% & 93.3\% & 61.7\% & 78.9\% \\
+Plan-then-Code    & 60  & 81.7\% & 50.0\% & 33.3\% & 55.0\% \\
+Self-Refine       & 60  & 83.3\% & 55.0\% & 38.3\% & 58.9\% \\
+ReAct             & 60  & 70.0\% & 75.0\% & 48.3\% & 64.4\% \\
+Prompt rep.\ (all) & 180 & 86.1\% & 98.3\% & 47.2\% & 77.2\% \\
+\bottomrule
+\end{tabular}
+
+\begin{tablenotes}[flushleft]
+\footnotesize
+\item \textit{n/orch.}: runs per orchestrator per strategy row. ``Prompt repetition (all)''
+aggregates three phrasing variants of the direct prompt; its larger sample accounts for its
+weight in orchestrator-level averages.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+% ---------------------------------------------------------------------
+% OPTIONAL CUT SECTION (Selection context)
+% Keep labels to avoid breaking references, but you can remove this entire
+% section if space is limited. If you cut it, also remove the main-text
+% pointer to Appendix~\ref{app:orchestrator_relevance}.
+% ---------------------------------------------------------------------
+\section{Orchestrator Relevance Proxies (Selection Context) \;\; \textit{[optional cut]}}
+\label{app:orchestrator_relevance}
+
+% OPTIONAL: You may delete this entire appendix section for space. It does not
+% affect H1/H2 results; it only provides selection justification context.
+
+This appendix reports descriptive proxies used to justify focusing on Airflow,
+Prefect, and Dagster. These proxies are provided for transparency and context;
+they are not used as causal explanations of model performance.
+
+% OPTIONAL SUBCUTS:
+% - Google Trends and StackOverflow tables can be removed first if space is tight.
+% - If you remove subsections, also remove references to their table labels if any.
+
+\subsection{Google Trends (5-year window) \;\; \textit{[optional cut]}}
+% OPTIONAL CUT: remove this subsection if space is limited.
+\begin{table}[h]
+\centering
+\caption{Google Trends summary (5-year window). Prefect keyword is \texttt{Prefect workflow} to reduce ambiguity.}
+\label{tab:google-trends-summary}
+\footnotesize
+\begin{tabular}{l l r r r l r}
+\toprule
+\textbf{Framework} & \textbf{Keyword} & \textbf{N} & \textbf{Mean} & \textbf{Median} & \textbf{Peak date} & \textbf{Last-12m mean} \\
+\midrule
+Airflow & Apache Airflow & 262 & 31.87 & 28.0 & 2025-07-13 & 55.74 \\
+Dagster & Dagster & 262 & 21.34 & 19.0 & 2025-08-10 & 45.04 \\
+Prefect & Prefect workflow & 262 & 0.42 & 0.0 & 2026-02-01$^\dagger$ & 1.98 \\
+\bottomrule
+\end{tabular}
+\footnotesize{$^\dagger$Peak date reflects the data collection window end; the Google Trends series was retrieved in February 2026.}
+\end{table}
+
+\subsection{StackOverflow tag footprint \;\; \textit{[optional cut]}}
+% OPTIONAL CUT: remove this subsection if space is limited.
+\begin{table}[h]
+\centering
+\caption{StackOverflow tag summary (sampled; totals are tag-level counts).}
+\label{tab:stackoverflow-summary}
+\footnotesize
+\begin{tabular}{l l r r r r}
+\toprule
+\textbf{Framework} & \textbf{Tag} & \textbf{Total Qs} & \textbf{Answered \%} & \textbf{Avg views} & \textbf{Avg score} \\
+\midrule
+Airflow & apache-airflow & 10{,}837 & 23.0 & 183 & 0.32 \\
+Dagster & dagster & 177 & 52.0 & 855 & 0.79 \\
+Prefect & prefect & 218 & 51.0 & 738 & 0.59 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Verified workflow repository corpus summary (used for H2 Layer~3)}
+This table reports the verified workflow repository corpus used in H2 Layer~3
+(Section~\ref{sec:h2-method}; Appendix~\ref{app:h2-method}). It replaces the earlier
+selection-context sample to avoid inconsistencies with the H2 corpus.
+
+\begin{table}[h]
+\centering
+\caption{Verified workflow repository corpus used for H2 Layer~3. Total Python files scanned across the corpus: 7{,}339.}
+\label{tab:github-exposure-summary}
+\footnotesize
+\begin{tabular}{l r}
+\toprule
+\textbf{Framework} & \textbf{Repos verified} \\
+\midrule
+Airflow & 108 \\
+Prefect & 119 \\
+Dagster & 121 \\
+\midrule
+\textbf{Total} & \textbf{348} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+{\footnotesize \textit{Interpretation note:} repository and file counts depend on
+verification heuristics and exclusion rules (e.g., removing \texttt{tests/},
+\texttt{docs/}, \texttt{examples/}); the goal is precision-oriented workflow
+corpus construction for H2, not exhaustive enumeration of all workflow code.}
+
+\end{document}

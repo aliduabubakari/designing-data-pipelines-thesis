@@ -1,0 +1,329 @@
+{
+  "components": [
+    {
+      "category": "Extractor",
+      "executor": {
+        "type": "container"
+      },
+      "id": "load_and_modify",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "csv",
+          "integration_id": "shared_fs",
+          "kind": "file",
+          "name": "input_csv"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Load and Modify",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "integration_id": "shared_fs",
+          "kind": "file",
+          "name": "output_json"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Transformer",
+      "executor": {
+        "type": "container"
+      },
+      "id": "reconciliation",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "integration_id": "shared_fs",
+          "kind": "file",
+          "name": "input_json"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Reconciliation",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "integration_id": "shared_fs",
+          "kind": "file",
+          "name": "output_json"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Transformer",
+      "executor": {
+        "type": "container"
+      },
+      "id": "openmeteo_extension",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "integration_id": "shared_fs",
+          "kind": "file",
+          "name": "input_json"
+        }
+      ],
+      "integrations_used": [],
+      "name": "OpenMeteo Extension",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "integration_id": "shared_fs",
+          "kind": "file",
+          "name": "output_json"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Transformer",
+      "executor": {
+        "type": "container"
+      },
+      "id": "column_extension",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "integration_id": "shared_fs",
+          "kind": "file",
+          "name": "input_json"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Column Extension",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "integration_id": "shared_fs",
+          "kind": "file",
+          "name": "output_json"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Loader",
+      "executor": {
+        "type": "container"
+      },
+      "id": "save",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "integration_id": "shared_fs",
+          "kind": "file",
+          "name": "input_json"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Save Final CSV",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "csv",
+          "integration_id": "shared_fs",
+          "kind": "file",
+          "name": "final_csv"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    }
+  ],
+  "description": "Execute a linear containerized enrichment workflow that loads CSV files, reconciles values, enriches with OpenMeteo weather properties, extends columns, and saves a final CSV output.",
+  "flow": {
+    "edges": [
+      {
+        "edge_type": "success",
+        "from": "column_extension",
+        "to": "save"
+      },
+      {
+        "edge_type": "success",
+        "from": "load_and_modify",
+        "to": "reconciliation"
+      },
+      {
+        "edge_type": "success",
+        "from": "openmeteo_extension",
+        "to": "column_extension"
+      },
+      {
+        "edge_type": "success",
+        "from": "reconciliation",
+        "to": "openmeteo_extension"
+      }
+    ],
+    "entry_points": [
+      "load_and_modify"
+    ],
+    "pattern": "sequential"
+  },
+  "integrations": [
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "base_url": "http://column-extension:3000/api/extension",
+      "direction": "input",
+      "id": "column_extension_api",
+      "name": "Column Extension API",
+      "type": "api",
+      "used_by_components": [
+        "column_extension"
+      ]
+    },
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "base_url": "http://load-and-modify:3003/api/",
+      "direction": "input",
+      "id": "load_modify_api",
+      "name": "Load and Modify API",
+      "type": "api",
+      "used_by_components": [
+        "load_and_modify"
+      ]
+    },
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "base_url": "http://openmeteo:3000/api/extension",
+      "direction": "input",
+      "id": "openmeteo_api",
+      "name": "OpenMeteo Extension API",
+      "type": "api",
+      "used_by_components": [
+        "openmeteo_extension"
+      ]
+    },
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "base_url": "http://reconciliation:3000/api/reconciliation",
+      "direction": "input",
+      "id": "reconciliation_api",
+      "name": "Reconciliation API",
+      "type": "api",
+      "used_by_components": [
+        "reconciliation"
+      ]
+    },
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "direction": "input",
+      "id": "shared_fs",
+      "name": "Shared Data Directory",
+      "type": "filesystem",
+      "used_by_components": [
+        "column_extension",
+        "load_and_modify",
+        "openmeteo_extension",
+        "reconciliation",
+        "save"
+      ]
+    }
+  ],
+  "metadata": {
+    "complexity": "medium",
+    "created": "2024-06-01",
+    "domain": "general",
+    "generator": "llm",
+    "llm_model": "gpt-4",
+    "name": "pipeline_execution_dag",
+    "owner": "unknown"
+  },
+  "opos_version": "1.0",
+  "parameters": {
+    "business_domain": {
+      "default": "semantic_enrichment",
+      "description": "Domain area the pipeline belongs to",
+      "required": false,
+      "type": "STRING"
+    },
+    "default_retries": {
+      "default": 1,
+      "description": "Default number of retry attempts for tasks",
+      "required": true,
+      "type": "INT"
+    },
+    "description": {
+      "default": "Execute a linear containerized enrichment workflow that loads CSV files, reconciles values, enriches with OpenMeteo weather properties, extends columns, and saves a final CSV output.",
+      "description": "Purpose and high\u2011level description of the pipeline",
+      "required": true,
+      "type": "STRING"
+    },
+    "id": {
+      "default": "synthetic_docker_pipeline_01_intertwino",
+      "description": "Unique identifier of the pipeline",
+      "required": true,
+      "type": "STRING"
+    },
+    "model": {
+      "default": "batch",
+      "description": "Execution model of the pipeline",
+      "required": true,
+      "type": "STRING"
+    },
+    "name": {
+      "default": "pipeline_execution_dag",
+      "description": "Human\u2011readable name of the pipeline",
+      "required": true,
+      "type": "STRING"
+    }
+  },
+  "pipeline_id": "pipeline_execution_dag",
+  "provenance": {
+    "generated_at": "2024-06-01T12:00:00Z",
+    "generator_id": "openai",
+    "generator_version": "gpt-4",
+    "original_name": "pipeline_execution_dag",
+    "source_file": "canonical_intent.md",
+    "source_type": "step1_json"
+  },
+  "schedule": {
+    "catchup": false,
+    "enabled": false
+  }
+}

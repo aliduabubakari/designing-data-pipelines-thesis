@@ -1,0 +1,19 @@
+{
+  "ok": false,
+  "errors": [
+    "/parameters/execution/default_retries: 2 is not of type 'object'",
+    "/parameters/execution/retry_delay_seconds: 300 is not of type 'object'",
+    "/parameters/pipeline/business_domain: 'sales' is not of type 'object'",
+    "/parameters/pipeline/description: 'Linear reporting pipeline generating daily sales CSV, PDF chart, and emailing to management.' is not of type 'object'",
+    "/parameters/pipeline/execution_model: 'batch' is not of type 'object'",
+    "/parameters/pipeline/name: 'daily_sales_report' is not of type 'object'",
+    "/parameters/pipeline/pipeline_id: 'daily_sales_report' is not of type 'object'",
+    "/parameters/pipeline/purpose: 'Generate and deliver daily sales report.' is not of type 'object'",
+    "/parameters/pipeline/topology_pattern: 'linear' is not of type 'object'",
+    "/parameters/schedule/catchup: False is not of type 'object'",
+    "/parameters/schedule/expression: '@daily' is not of type 'object'",
+    "/parameters/schedule/start_date: '2024-01-01' is not of type 'object'",
+    "/parameters/schedule/type: 'cron' is not of type 'object'"
+  ],
+  "warnings": []
+}

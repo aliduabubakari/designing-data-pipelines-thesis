@@ -1,0 +1,19 @@
+{
+  "checksums": {
+    "definitions.py": "eea7258fd4c382d2848a07a28612c073ae030363099995762b7871224d8af47f"
+  },
+  "effective_target_version": "1.8",
+  "entrypoint": "definitions.py",
+  "files": [
+    "definitions.py"
+  ],
+  "kb_backfill_job_id": null,
+  "kb_context_source": "disabled_by_flag",
+  "kb_context_target_version": "1.8",
+  "kb_pack_id": null,
+  "mode": "llm-assisted",
+  "pipeline_id": "climate_data_fusion_pipeline",
+  "requested_target_version": "1.8",
+  "target": "dagster",
+  "target_version": "1.8"
+}

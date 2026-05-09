@@ -1,0 +1,11 @@
+{
+  "run_id": "run02",
+  "created_at": "2026-04-29T13:28:57.713161+00:00",
+  "start_date": "2022-01-01",
+  "end_date": "2026-04-29",
+  "pypi_days": 365,
+  "include_trends": true,
+  "include_stackoverflow": false,
+  "release_frequency_dir": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch08_orchestrator_analysis/results/run02/release_frequency",
+  "pypi_exposure_dir": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch08_orchestrator_analysis/results/run02/pypi_exposure"
+}

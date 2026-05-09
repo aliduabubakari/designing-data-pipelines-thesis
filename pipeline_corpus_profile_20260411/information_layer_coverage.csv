@@ -1,0 +1,9 @@
+layer,count_all,pct_all,count_original,pct_original,count_synthetic,pct_synthetic
+Scheduling,27,67.5,7,46.7,20,80.0
+Control flow,24,60.0,6,40.0,18,72.0
+Execution mechanism,40,100.0,15,100.0,25,100.0
+Step parameters,31,77.5,15,100.0,16,64.0
+External systems,38,95.0,15,100.0,23,92.0
+Data artifacts,36,90.0,12,80.0,24,96.0
+Environment / infra,8,20.0,2,13.3,6,24.0
+Failure handling,37,92.5,12,80.0,25,100.0

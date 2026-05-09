@@ -1,0 +1,159 @@
+\chapter{Executability Results, Failure Analysis, and Sustainability Findings}
+\label{ch:validation-execution-sustainability}
+\label{ch:framework}
+
+\section{Purpose of the Chapter}
+
+Chapter~\ref{ch:executability-framework} defined the executability framework as a staged, target-aware assessment stack. The purpose of this chapter is to report what that framework revealed when applied to the generated and transformed workflow artifacts in the thesis. The focus therefore shifts from system design to empirical evidence: what passed, what failed, where failures accumulated, how runtime behavior differed across targets and routes, and what sustainability-relevant observations emerged.
+
+The chapter does not redefine executability. Instead, it reads the unified evaluation records produced by the framework and interprets them across artifact families, orchestrator targets, and generation routes.
+
+To keep the analysis precise, the chapter reuses the evaluator notation introduced earlier. Static adequacy is discussed through $\Sigma$ and $\operatorname{SAT}$, import and load behavior through $\mathcal{I}_{\tau}$, declarative validity through $\Delta_{\tau}$, platform compliance through $\Pi_{\tau}$ and $\operatorname{PCT}_{\tau}$, execution admissibility through $X_{\tau}$, controlled execution through $\Gamma_{\tau}$, and sustainability-aware evidence through $\Omega_{\tau}$. This makes it possible to state results in terms of where the framework localized failure or success rather than only in terms of target names.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Framework symbols reused in the executability results chapter.}
+  \label{tab:executability-results-symbols}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.2\textwidth}X}
+    \toprule
+    Symbol & Interpretation in the results chapter \\
+    \midrule
+    $\Sigma(a)$, $\operatorname{SAT}(a)$ & static adequacy evidence for code-based artifacts \\
+    $\mathcal{I}_{\tau}(a)$ & compile and load behavior under target $\tau$ \\
+    $\Delta_{\tau}(a)$ & declarative specification validity under target $\tau$ \\
+    $\Pi_{\tau}(a)$, $\operatorname{PCT}_{\tau}(a)$ & target-compliance diagnostics and compliance score \\
+    $X_{\tau}(a)$ & gate deciding whether the artifact may enter controlled execution \\
+    $\Gamma_{\tau}(a)$ & normalized runtime execution evidence \\
+    $\Omega_{\tau}(a)$ & sustainability-aware evidence attached to the run \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{How the Results Are Read}
+\label{sec:executability-results-reading}
+
+The framework introduced in Chapter~\ref{ch:executability-framework} produces a staged record for every assessed artifact. Results in this chapter are therefore interpreted along the same stages:
+
+\begin{itemize}
+  \item \textbf{artifact-level validity:} whether the artifact is locally well formed;
+  \item \textbf{platform compliance:} whether it satisfies the contract of the target orchestrator;
+  \item \textbf{environment readiness:} whether dependencies and runtime assumptions are satisfied;
+  \item \textbf{controlled execution:} whether the artifact can be submitted and observed successfully;
+  \item \textbf{sustainability-aware observation:} what resource-sensitive patterns appear in successful or partially successful runs.
+\end{itemize}
+
+This structure matters because not all failures mean the same thing. A declarative workflow that fails specification validation reveals a different design problem from a Python workflow that parses correctly but fails when the target platform tries to construct it. The chapter therefore reports results as localized failures and successes rather than as one undifferentiated success rate.
+
+\section{Validation Outcomes by Artifact Family and Target}
+\label{sec:executability-validation-outcomes}
+
+The first result dimension concerns how artifacts behave before runtime execution begins. Here the most important contrast is still the difference between declarative and non-declarative artifacts.
+
+For declarative targets, the dominant early result types are specification acceptance, required-field failure, graph inconsistency, and invalid target-specific values. These results expose whether the generation route emitted a structurally admissible workflow document. For non-declarative targets, the dominant early result types are parsing success, import safety, workflow-object constructibility, and target-construct recognition. These expose whether the generated module behaves like a workflow program rather than merely resembling one textually.
+
+Results should therefore be reported in a way that keeps artifact family visible. Cross-target comparison is useful, but only when the reader can still see whether the artifact was being tested against a specification contract or a program-loading contract. This is also where the value of the Chapter~\ref{ch:orchestrators} discussion becomes evident: the results are interpretable precisely because the target validity boundaries were defined earlier.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Result dimensions reported by the executability framework.}
+  \label{tab:executability-result-dimensions}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.22\textwidth}XX}
+    \toprule
+    Result dimension & Typical reported outcomes & Interpretation role \\
+    \midrule
+    Artifact-level validity & schema pass/fail, parse pass/fail, import pass/fail & distinguishes local well-formedness from later platform or runtime issues \\
+    Platform compliance & accepted, rejected, warning-bearing, partially compliant & shows whether artifacts satisfy target-specific contracts \\
+    Environment readiness & dependency-ready, secret/config gaps, runtime mismatch & separates platform-valid artifacts from environment-blocked artifacts \\
+    Controlled execution & successful run, failed run, partial run, timeout & shows what happened after gated artifacts reached runtime \\
+    Sustainability-aware observation & duration, retries, data-movement signals, energy/carbon estimates & reveals resource-sensitive consequences of design choices \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Failure Taxonomy and Localization}
+\label{sec:executability-failure-taxonomy}
+
+One of the most useful outcomes of the framework is a localized failure model. Instead of treating all non-executable artifacts as equivalent, the results can be grouped into failure families tied to the stage at which the artifact was rejected or failed.
+
+\textbf{Representation-linked failures} arise when artifacts remain weakly grounded in upstream meaning. These often reflect missing structure, unresolved field commitments, or instability introduced before target realization even begins.
+
+\textbf{Generation-linked failures} arise when the route emits a superficially plausible artifact that does not preserve the necessary target contract. These failures often appear as malformed constructs, incomplete wiring, or target-specific misuse.
+
+\textbf{Platform-compliance failures} arise when the artifact is locally well formed but violates orchestrator-specific assumptions. They are especially useful because they show the point at which platform semantics become decisive.
+
+\textbf{Environment-linked failures} arise when an otherwise admissible artifact cannot execute because dependencies, services, configuration, paths, or runtime assumptions are missing or inconsistent.
+
+\textbf{Runtime and sustainability-linked failures} arise when the artifact executes poorly, retries excessively, times out, or reveals inefficient operational structure even when it is technically executable.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Failure families used to interpret executability results.}
+  \label{tab:executability-failure-taxonomy}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.23\textwidth}XX}
+    \toprule
+    Failure family & Typical manifestation & What it usually implies \\
+    \midrule
+    Representation-linked & missing structure, unstable interfaces, unresolved semantic fields & upstream meaning was not stabilized strongly enough before generation \\
+    Generation-linked & malformed constructs, broken task definitions, incorrect lowering & route-level transformation introduced target-invalid structure \\
+    Platform-compliance & orchestrator rejects artifact despite local well-formedness & target contract differs from the assumptions used during generation \\
+    Environment-linked & missing modules, secrets, services, paths, or runtime settings & artifact is structurally admissible but not operationally runnable as configured \\
+    Runtime / sustainability-linked & retries, timeouts, excessive duration, heavy data movement & design is executable but operationally weak, inefficient, or unstable \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+This taxonomy is analytically important because it closes the loop to the earlier lifecycle chapters. It becomes possible to say not only that an artifact failed, but whether the likely corrective action belongs in the description, the representation layer, the generation route, the target mapping, or the execution configuration.
+
+\section{Execution Observations}
+\label{sec:executability-execution-observations}
+
+Once artifacts pass the earlier gates, the executability framework records runtime behavior through controlled execution and normalized telemetry. The main results at this stage concern whether artifacts can be submitted successfully, whether tasks advance through expected state transitions, whether outputs are produced, and whether runtime behavior remains stable enough to count as operationally credible.
+
+Execution observations are particularly useful because they often reveal defects that design-time checks cannot. Some workflows pass local validity and platform compliance but still expose hidden dependency assumptions, brittle external calls, or unstable stage behavior once they are run. In these cases, runtime evidence is not merely confirmatory. It is diagnostic.
+
+The chapter should therefore interpret execution results along at least three dimensions:
+
+\begin{itemize}
+  \item \textbf{submission success:} whether the target platform accepts the artifact into its execution path;
+  \item \textbf{workflow progression:} whether tasks move through the expected runtime states;
+  \item \textbf{artifact outcome quality:} whether logs, outputs, and observed behavior are consistent with the intended workflow semantics.
+\end{itemize}
+
+This layered reporting is more informative than a flat run-success count because it shows where the operational bottleneck lies.
+
+\section{Sustainability Findings}
+\label{sec:executability-sustainability-findings}
+
+The executability framework also attaches sustainability-aware observations to the same evaluation record. This makes it possible to interpret successful execution not only in terms of correctness but also in terms of operational cost.
+
+Two classes of sustainability finding are especially important. The first arises from \textbf{static design properties}, such as excessive fan-out, repeated external calls, avoidable data movement, or topology choices likely to increase execution overhead. The second arises from \textbf{runtime behavior}, such as long duration, unstable retries, repeated failure-recovery cycles, or energy/carbon signals captured during controlled execution.
+
+The key value of these findings is comparative rather than absolute. They allow the thesis to ask which design patterns or generation routes tend to produce heavier operational footprints, which targets impose different efficiency trade-offs, and where redesign might reduce unnecessary cost without changing core workflow semantics.
+
+\section{Cross-Target and Cross-Route Interpretation}
+\label{sec:executability-cross-target-interpretation}
+
+The executability results are strongest when read comparatively. The framework makes it possible to compare declarative and non-declarative artifact outcomes, direct and mediated generation routes, and different target platforms without pretending that all failures are commensurable.
+
+From the target perspective, the framework can reveal where one orchestrator's contract is stricter or more fragile than another's. From the route perspective, it can show where representation-mediated generation produces artifacts that are easier to validate and execute than direct or weakly structured generation paths. From the sustainability perspective, it can highlight whether some routes or targets tend to accumulate heavier runtime costs, more retries, or more dependency-sensitive behavior.
+
+This comparative reading is what turns the chapter into more than a list of isolated failures. It allows the executability evidence to speak back to the design choices made earlier in the thesis.
+
+\section{Implications for Redesign and Lifecycle Feedback}
+\label{sec:executability-redesign-implications}
+
+The final contribution of the results chapter is not only to report outcomes, but to show how those outcomes feed back into pipeline redesign.
+
+If failures concentrate at the representation boundary, the implication is that upstream meaning capture needs strengthening. If failures concentrate in target compliance, the implication is that generation and lowering rules need refinement. If failures appear only at runtime, the implication is more likely to lie in environment assumptions, integration contracts, or execution topology. If sustainability concerns dominate otherwise successful runs, the implication is that design quality cannot be judged by correctness alone.
+
+This feedback view keeps the results chapter aligned with the broader lifecycle argument of the thesis. Executability findings do not end the pipeline story; they inform the next design iteration.
+
+\section{Chapter Summary}
+\label{sec:executability-results-summary}
+
+This chapter has reframed executability outcomes as structured evidence rather than simple pass/fail labels. Validation outcomes, platform-compliance checks, environment readiness, runtime observations, and sustainability-aware signals together form a richer picture of what it means for generated pipelines to be operationally credible.
+
+The most important result of this framing is localization. The framework makes it possible to identify where failures occur, how they differ across artifact families and targets, and what kinds of redesign they imply. These findings complete the technical lifecycle developed across the thesis and prepare the final conclusion, where the broader contribution of the work can be summarized.

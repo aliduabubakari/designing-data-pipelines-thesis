@@ -1,0 +1,8 @@
+
+Generation completed (Non-reasoning).
+Pipeline:      canonical_intents
+Variant:       synthetic-generator-v2__synthetic_staged_etl_00_healthcare_claims_processing.py
+Orchestrator:  airflow
+Tokens used:   2253
+Code file:     /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/airflow/direct_plain/google_gemma-4-26B-A4B-it/synthetic-generator-v2__synthetic_staged_etl_00_healthcare_claims_processing.py/replicate_1/core_core01_11671/artifact.py
+Metadata file: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/airflow/direct_plain/google_gemma-4-26B-A4B-it/synthetic-generator-v2__synthetic_staged_etl_00_healthcare_claims_processing.py/replicate_1/core_core01_11671/generation_metadata.json

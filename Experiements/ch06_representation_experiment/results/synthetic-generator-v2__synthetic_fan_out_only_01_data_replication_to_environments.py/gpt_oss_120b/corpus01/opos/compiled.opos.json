@@ -1,0 +1,307 @@
+{
+  "components": [
+    {
+      "category": "Extractor",
+      "executor": {
+        "type": "bash"
+      },
+      "id": "dump_prod_csv",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "sql",
+          "integration_id": "prod_db",
+          "kind": "table",
+          "name": "production_db"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Dump Production Database to CSV",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "csv",
+          "integration_id": "file_storage",
+          "kind": "file",
+          "name": "snapshot_file",
+          "path_pattern": "/tmp/prod_snapshot_$(date +%Y%m%d).csv"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 300,
+        "max_attempts": 2,
+        "retry_on": [],
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Loader",
+      "executor": {
+        "type": "bash"
+      },
+      "id": "copy_dev",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "csv",
+          "integration_id": "file_storage",
+          "kind": "file",
+          "name": "snapshot_file",
+          "path_pattern": "/tmp/prod_snapshot_$(date +%Y%m%d).csv"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Copy Snapshot to Development DB",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "sql",
+          "integration_id": "dev_db",
+          "kind": "table",
+          "name": "dev_db"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 300,
+        "max_attempts": 2,
+        "retry_on": [],
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Loader",
+      "executor": {
+        "type": "bash"
+      },
+      "id": "copy_qa",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "csv",
+          "integration_id": "file_storage",
+          "kind": "file",
+          "name": "snapshot_file",
+          "path_pattern": "/tmp/prod_snapshot_$(date +%Y%m%d).csv"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Copy Snapshot to QA DB",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "sql",
+          "integration_id": "qa_db",
+          "kind": "table",
+          "name": "qa_db"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 300,
+        "max_attempts": 2,
+        "retry_on": [],
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Loader",
+      "executor": {
+        "type": "bash"
+      },
+      "id": "copy_staging",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "csv",
+          "integration_id": "file_storage",
+          "kind": "file",
+          "name": "snapshot_file",
+          "path_pattern": "/tmp/prod_snapshot_$(date +%Y%m%d).csv"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Copy Snapshot to Staging DB",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "sql",
+          "integration_id": "staging_db",
+          "kind": "table",
+          "name": "staging_db"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 300,
+        "max_attempts": 2,
+        "retry_on": [],
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    }
+  ],
+  "description": "Dump a production database snapshot and replicate it independently to development, staging, and QA environments.",
+  "flow": {
+    "edges": [
+      {
+        "edge_type": "success",
+        "from": "dump_prod_csv",
+        "to": "copy_dev"
+      },
+      {
+        "edge_type": "success",
+        "from": "dump_prod_csv",
+        "to": "copy_qa"
+      },
+      {
+        "edge_type": "success",
+        "from": "dump_prod_csv",
+        "to": "copy_staging"
+      }
+    ],
+    "entry_points": [
+      "dump_prod_csv"
+    ],
+    "pattern": "dag"
+  },
+  "integrations": [
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "direction": "output",
+      "id": "dev_db",
+      "name": "Development Database",
+      "type": "database",
+      "used_by_components": [
+        "copy_dev"
+      ]
+    },
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "base_path": "/tmp",
+      "direction": "both",
+      "id": "file_storage",
+      "name": "File System Storage",
+      "type": "filesystem",
+      "used_by_components": [
+        "copy_dev",
+        "copy_qa",
+        "copy_staging",
+        "dump_prod_csv"
+      ]
+    },
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "direction": "input",
+      "id": "prod_db",
+      "name": "Production Database",
+      "type": "database",
+      "used_by_components": [
+        "dump_prod_csv"
+      ]
+    },
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "direction": "output",
+      "id": "qa_db",
+      "name": "QA Database",
+      "type": "database",
+      "used_by_components": [
+        "copy_qa"
+      ]
+    },
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "direction": "output",
+      "id": "staging_db",
+      "name": "Staging Database",
+      "type": "database",
+      "used_by_components": [
+        "copy_staging"
+      ]
+    }
+  ],
+  "metadata": {
+    "complexity": "medium",
+    "created": "2024-11-04",
+    "domain": "general",
+    "generator": "llm",
+    "llm_model": "gpt-4o",
+    "name": "database_replication_fanout",
+    "owner": "unknown"
+  },
+  "opos_version": "1.0",
+  "parameters": {
+    "copy_dev.target_environment": {
+      "default": "dev",
+      "description": "Target environment for copy_dev",
+      "required": true,
+      "type": "STRING"
+    },
+    "copy_qa.target_environment": {
+      "default": "qa",
+      "description": "Target environment for copy_qa",
+      "required": true,
+      "type": "STRING"
+    },
+    "copy_staging.target_environment": {
+      "default": "staging",
+      "description": "Target environment for copy_staging",
+      "required": true,
+      "type": "STRING"
+    },
+    "default_retries": {
+      "default": 2,
+      "description": "Default number of retries for tasks",
+      "required": true,
+      "type": "INT"
+    },
+    "id": {
+      "default": "synthetic-generator-v2__synthetic_fan_out_only_01_data_replication_to_environments.py",
+      "description": "Unique identifier of the pipeline",
+      "required": true,
+      "type": "STRING"
+    },
+    "model": {
+      "default": "batch",
+      "description": "Execution model",
+      "required": true,
+      "type": "STRING"
+    },
+    "name": {
+      "default": "database_replication_fanout",
+      "description": "Human readable name",
+      "required": true,
+      "type": "STRING"
+    },
+    "retry_delay_seconds": {
+      "default": 300,
+      "description": "Default delay between retries in seconds",
+      "required": true,
+      "type": "INT"
+    }
+  },
+  "pipeline_id": "database_replication_fanout",
+  "provenance": {
+    "generated_at": "2024-11-04T12:00:00Z",
+    "generator_id": "openai",
+    "generator_version": "gpt-4o",
+    "original_name": "database_replication_fanout",
+    "source_file": "canonical_intent.md",
+    "source_type": "step1_json"
+  },
+  "schedule": {
+    "catchup": false,
+    "enabled": false
+  }
+}

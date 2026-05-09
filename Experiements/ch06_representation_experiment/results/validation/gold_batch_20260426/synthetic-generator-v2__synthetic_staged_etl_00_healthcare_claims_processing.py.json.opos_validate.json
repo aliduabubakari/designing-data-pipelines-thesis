@@ -1,0 +1,16 @@
+{
+  "summary": {
+    "valid": true,
+    "error_count": 0,
+    "warning_count": 1,
+    "schema_version": "1.0"
+  },
+  "errors": [],
+  "warnings": [
+    {
+      "code": "SEM010",
+      "message": "category 'Notifier' incompatible with executor 'python_script'",
+      "path": "$.components[4]"
+    }
+  ]
+}

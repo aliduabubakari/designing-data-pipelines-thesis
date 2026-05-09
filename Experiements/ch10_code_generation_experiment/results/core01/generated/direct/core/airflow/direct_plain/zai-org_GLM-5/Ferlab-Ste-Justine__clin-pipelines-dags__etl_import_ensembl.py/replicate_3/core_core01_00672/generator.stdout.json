@@ -1,0 +1,8 @@
+
+Generation completed (Non-reasoning).
+Pipeline:      canonical_intents
+Variant:       Ferlab-Ste-Justine__clin-pipelines-dags__etl_import_ensembl.py
+Orchestrator:  airflow
+Tokens used:   4228
+Code file:     /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/airflow/direct_plain/zai-org_GLM-5/Ferlab-Ste-Justine__clin-pipelines-dags__etl_import_ensembl.py/replicate_3/core_core01_00672/artifact.py
+Metadata file: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/airflow/direct_plain/zai-org_GLM-5/Ferlab-Ste-Justine__clin-pipelines-dags__etl_import_ensembl.py/replicate_3/core_core01_00672/generation_metadata.json

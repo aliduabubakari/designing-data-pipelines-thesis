@@ -1,0 +1,8 @@
+
+Generation completed (Non-reasoning).
+Pipeline:      canonical_intents
+Variant:       multilingual_product_review_pipeline
+Orchestrator:  airflow
+Tokens used:   2446
+Code file:     /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/airflow/direct_plain/deepseek-ai_DeepSeek-V3.2-Exp/multilingual_product_review_pipeline/replicate_1/core_core01_04552/artifact.py
+Metadata file: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/airflow/direct_plain/deepseek-ai_DeepSeek-V3.2-Exp/multilingual_product_review_pipeline/replicate_1/core_core01_04552/generation_metadata.json

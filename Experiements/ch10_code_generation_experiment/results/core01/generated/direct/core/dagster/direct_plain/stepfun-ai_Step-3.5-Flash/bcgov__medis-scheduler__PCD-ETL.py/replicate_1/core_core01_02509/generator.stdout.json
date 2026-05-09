@@ -1,0 +1,8 @@
+
+Generation completed (Non-reasoning).
+Pipeline:      canonical_intents
+Variant:       bcgov__medis-scheduler__PCD-ETL.py
+Orchestrator:  dagster
+Tokens used:   18921
+Code file:     /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/dagster/direct_plain/stepfun-ai_Step-3.5-Flash/bcgov__medis-scheduler__PCD-ETL.py/replicate_1/core_core01_02509/artifact.py
+Metadata file: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/dagster/direct_plain/stepfun-ai_Step-3.5-Flash/bcgov__medis-scheduler__PCD-ETL.py/replicate_1/core_core01_02509/generation_metadata.json

@@ -1,0 +1,522 @@
+{
+  "pipespec_version": "1.0",
+  "metadata": {
+    "analysis_timestamp": "2024-11-04T12:00:00Z",
+    "source_file": "canonical_intent.md",
+    "llm_provider": "openai",
+    "llm_model": "gpt-4"
+  },
+  "pipeline_summary": {
+    "name": "climate_data_fusion_pipeline",
+    "description": "Download weather-station data from five meteorological agencies, normalize each source independently, and merge the normalized outputs into one unified climate dataset.",
+    "flow_patterns": [
+      "dag"
+    ],
+    "task_executors": [
+      "python"
+    ],
+    "complexity": "medium"
+  },
+  "components": [
+    {
+      "id": "download_noaa",
+      "name": "Download NOAA",
+      "category": "Extractor",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "noaa_data",
+          "direction": "output",
+          "kind": "file",
+          "format": "csv",
+          "connection_id": "conn_noaa_ftp"
+        }
+      ]
+    },
+    {
+      "id": "download_ecmwf",
+      "name": "Download ECMWF",
+      "category": "Extractor",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "ecmwf_data",
+          "direction": "output",
+          "kind": "file",
+          "format": "csv",
+          "connection_id": "conn_ecmwf_api"
+        }
+      ]
+    },
+    {
+      "id": "download_jma",
+      "name": "Download JMA",
+      "category": "Extractor",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "jma_data",
+          "direction": "output",
+          "kind": "file",
+          "format": "csv",
+          "connection_id": "conn_jma_api"
+        }
+      ]
+    },
+    {
+      "id": "download_metoffice",
+      "name": "Download MetOffice",
+      "category": "Extractor",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "metoffice_data",
+          "direction": "output",
+          "kind": "file",
+          "format": "csv",
+          "connection_id": "conn_metoffice_api"
+        }
+      ]
+    },
+    {
+      "id": "download_bom",
+      "name": "Download BOM",
+      "category": "Extractor",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "bom_data",
+          "direction": "output",
+          "kind": "file",
+          "format": "csv",
+          "connection_id": "conn_bom_api"
+        }
+      ]
+    },
+    {
+      "id": "normalize_noaa",
+      "name": "Normalize NOAA",
+      "category": "Transformer",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "noaa_data",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv"
+        },
+        {
+          "name": "normalized_noaa_data",
+          "direction": "output",
+          "kind": "file",
+          "format": "csv"
+        }
+      ]
+    },
+    {
+      "id": "normalize_ecmwf",
+      "name": "Normalize ECMWF",
+      "category": "Transformer",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "ecmwf_data",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv"
+        },
+        {
+          "name": "normalized_ecmwf_data",
+          "direction": "output",
+          "kind": "file",
+          "format": "csv"
+        }
+      ]
+    },
+    {
+      "id": "normalize_jma",
+      "name": "Normalize JMA",
+      "category": "Transformer",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "jma_data",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv"
+        },
+        {
+          "name": "normalized_jma_data",
+          "direction": "output",
+          "kind": "file",
+          "format": "csv"
+        }
+      ]
+    },
+    {
+      "id": "normalize_metoffice",
+      "name": "Normalize MetOffice",
+      "category": "Transformer",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "metoffice_data",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv"
+        },
+        {
+          "name": "normalized_metoffice_data",
+          "direction": "output",
+          "kind": "file",
+          "format": "csv"
+        }
+      ]
+    },
+    {
+      "id": "normalize_bom",
+      "name": "Normalize BOM",
+      "category": "Transformer",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "bom_data",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv"
+        },
+        {
+          "name": "normalized_bom_data",
+          "direction": "output",
+          "kind": "file",
+          "format": "csv"
+        }
+      ]
+    },
+    {
+      "id": "merge_climate_data",
+      "name": "Merge Climate Data",
+      "category": "Loader",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "normalized_noaa_data",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv"
+        },
+        {
+          "name": "normalized_ecmwf_data",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv"
+        },
+        {
+          "name": "normalized_jma_data",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv"
+        },
+        {
+          "name": "normalized_metoffice_data",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv"
+        },
+        {
+          "name": "normalized_bom_data",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv"
+        },
+        {
+          "name": "unified_climate_dataset",
+          "direction": "output",
+          "kind": "file",
+          "format": "parquet"
+        }
+      ]
+    }
+  ],
+  "flow_structure": {
+    "pattern": "dag",
+    "entry_points": [
+      "download_noaa",
+      "download_ecmwf",
+      "download_jma",
+      "download_metoffice",
+      "download_bom"
+    ],
+    "nodes": {
+      "download_noaa": {
+        "kind": "Task",
+        "component_type_id": "download_noaa",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": [
+          "normalize_noaa"
+        ]
+      },
+      "download_ecmwf": {
+        "kind": "Task",
+        "component_type_id": "download_ecmwf",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": [
+          "normalize_ecmwf"
+        ]
+      },
+      "download_jma": {
+        "kind": "Task",
+        "component_type_id": "download_jma",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": [
+          "normalize_jma"
+        ]
+      },
+      "download_metoffice": {
+        "kind": "Task",
+        "component_type_id": "download_metoffice",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": [
+          "normalize_metoffice"
+        ]
+      },
+      "download_bom": {
+        "kind": "Task",
+        "component_type_id": "download_bom",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": [
+          "normalize_bom"
+        ]
+      },
+      "normalize_noaa": {
+        "kind": "Task",
+        "component_type_id": "normalize_noaa",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": [
+          "merge_climate_data"
+        ]
+      },
+      "normalize_ecmwf": {
+        "kind": "Task",
+        "component_type_id": "normalize_ecmwf",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": [
+          "merge_climate_data"
+        ]
+      },
+      "normalize_jma": {
+        "kind": "Task",
+        "component_type_id": "normalize_jma",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": [
+          "merge_climate_data"
+        ]
+      },
+      "normalize_metoffice": {
+        "kind": "Task",
+        "component_type_id": "normalize_metoffice",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": [
+          "merge_climate_data"
+        ]
+      },
+      "normalize_bom": {
+        "kind": "Task",
+        "component_type_id": "normalize_bom",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": [
+          "merge_climate_data"
+        ]
+      },
+      "merge_climate_data": {
+        "kind": "Task",
+        "component_type_id": "merge_climate_data",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": []
+      }
+    },
+    "edges": [
+      {
+        "from": "download_noaa",
+        "to": "normalize_noaa",
+        "edge_type": "success"
+      },
+      {
+        "from": "download_ecmwf",
+        "to": "normalize_ecmwf",
+        "edge_type": "success"
+      },
+      {
+        "from": "download_jma",
+        "to": "normalize_jma",
+        "edge_type": "success"
+      },
+      {
+        "from": "download_metoffice",
+        "to": "normalize_metoffice",
+        "edge_type": "success"
+      },
+      {
+        "from": "download_bom",
+        "to": "normalize_bom",
+        "edge_type": "success"
+      },
+      {
+        "from": "normalize_noaa",
+        "to": "merge_climate_data",
+        "edge_type": "success"
+      },
+      {
+        "from": "normalize_ecmwf",
+        "to": "merge_climate_data",
+        "edge_type": "success"
+      },
+      {
+        "from": "normalize_jma",
+        "to": "merge_climate_data",
+        "edge_type": "success"
+      },
+      {
+        "from": "normalize_metoffice",
+        "to": "merge_climate_data",
+        "edge_type": "success"
+      },
+      {
+        "from": "normalize_bom",
+        "to": "merge_climate_data",
+        "edge_type": "success"
+      }
+    ]
+  },
+  "parameters": {
+    "pipeline": {},
+    "schedule": {
+      "type": {
+        "value": "cron"
+      },
+      "expression": {
+        "value": "@daily"
+      },
+      "catchup": {
+        "value": false
+      }
+    },
+    "execution": {
+      "model": {
+        "type": "batch"
+      }
+    },
+    "components": {},
+    "environment": {}
+  },
+  "integrations": {
+    "connections": [
+      {
+        "id": "conn_noaa_ftp",
+        "name": "NOAA FTP",
+        "type": "filesystem",
+        "config": {
+          "url": "ftp://noaa.gov/weather/stations.csv"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "download_noaa"
+        ],
+        "direction": "input"
+      },
+      {
+        "id": "conn_ecmwf_api",
+        "name": "ECMWF API",
+        "type": "api",
+        "config": {
+          "base_url": "https://ecmwf.int/data/stations.csv"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "download_ecmwf"
+        ],
+        "direction": "input"
+      },
+      {
+        "id": "conn_jma_api",
+        "name": "JMA API",
+        "type": "api",
+        "config": {
+          "base_url": "https://jma.go.jp/weather/stations.csv"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "download_jma"
+        ],
+        "direction": "input"
+      },
+      {
+        "id": "conn_metoffice_api",
+        "name": "MetOffice API",
+        "type": "api",
+        "config": {
+          "base_url": "https://metoffice.gov.uk/data/stations.csv"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "download_metoffice"
+        ],
+        "direction": "input"
+      },
+      {
+        "id": "conn_bom_api",
+        "name": "BOM API",
+        "type": "api",
+        "config": {
+          "base_url": "https://bom.gov.au/observations/stations.csv"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "download_bom"
+        ],
+        "direction": "input"
+      }
+    ],
+    "data_lineage": {
+      "sources": [],
+      "sinks": [],
+      "intermediate_datasets": []
+    }
+  },
+  "notes": {
+    "timezone": "unknown",
+    "start_date": "2024-01-01"
+  }
+}

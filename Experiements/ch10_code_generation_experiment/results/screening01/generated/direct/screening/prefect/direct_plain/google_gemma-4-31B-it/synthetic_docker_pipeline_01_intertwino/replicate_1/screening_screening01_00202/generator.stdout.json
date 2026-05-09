@@ -1,0 +1,8 @@
+
+Generation completed (Non-reasoning).
+Pipeline:      canonical_intents
+Variant:       synthetic_docker_pipeline_01_intertwino
+Orchestrator:  prefect
+Tokens used:   2836
+Code file:     /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/google_gemma-4-31B-it/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00202/artifact.py
+Metadata file: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/google_gemma-4-31B-it/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00202/generation_metadata.json

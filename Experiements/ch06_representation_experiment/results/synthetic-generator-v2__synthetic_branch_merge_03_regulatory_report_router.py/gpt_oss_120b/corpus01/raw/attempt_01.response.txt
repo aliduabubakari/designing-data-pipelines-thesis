@@ -1,0 +1,484 @@
+{
+  "pipespec_version": "1.0",
+  "metadata": {
+    "analysis_timestamp": "2024-11-04T12:00:00Z",
+    "source_file": "canonical_intent.md",
+    "llm_provider": "deepinfra",
+    "llm_model": "openai/gpt-oss-120b"
+  },
+  "pipeline_summary": {
+    "name": "regulatory_report_router",
+    "description": "Read a financial transaction CSV batch, route transactions by account type to FATCA or IRS reporting, and archive the resulting reports.",
+    "flow_patterns": [
+      "dag"
+    ],
+    "task_executors": [
+      "python"
+    ],
+    "complexity": "medium"
+  },
+  "components": [
+    {
+      "id": "read_csv",
+      "name": "Read CSV",
+      "category": "Extractor",
+      "description": "Read the financial transaction CSV file from filesystem.",
+      "executor_type": "python",
+      "executor_config": null,
+      "io_spec": [
+        {
+          "name": "financial_transaction_csv_file",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv",
+          "path_pattern": null,
+          "connection_id": "fs_conn"
+        },
+        {
+          "name": "csv_data_processed",
+          "direction": "output",
+          "kind": "file",
+          "format": "csv",
+          "path_pattern": null,
+          "connection_id": null
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "description": "Entry point, no upstream dependencies.",
+        "timeout_seconds": null
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      },
+      "connections": [
+        {
+          "id": "fs_conn",
+          "type": "filesystem",
+          "purpose": "Read input CSV file"
+        }
+      ],
+      "datasets": {
+        "consumes": [
+          "financial transaction CSV file"
+        ],
+        "produces": [
+          "csv_data_processed"
+        ]
+      }
+    },
+    {
+      "id": "account_check",
+      "name": "Account Check",
+      "category": "Transformer",
+      "description": "Determine routing based on the transaction account type.",
+      "executor_type": "python",
+      "executor_config": null,
+      "io_spec": [
+        {
+          "name": "csv_data_processed",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv",
+          "path_pattern": null,
+          "connection_id": null
+        },
+        {
+          "name": "routing_decision",
+          "direction": "output",
+          "kind": "object",
+          "format": "json",
+          "path_pattern": null,
+          "connection_id": null
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "description": "Runs after CSV is read.",
+        "timeout_seconds": null
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      },
+      "connections": [],
+      "datasets": {
+        "consumes": [
+          "csv_data_processed"
+        ],
+        "produces": [
+          "routing_decision"
+        ]
+      }
+    },
+    {
+      "id": "route_to_fatca",
+      "name": "Route to FATCA",
+      "category": "Loader",
+      "description": "Produce FATCA reports for international accounts.",
+      "executor_type": "python",
+      "executor_config": null,
+      "io_spec": [
+        {
+          "name": "csv_data_processed",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv",
+          "path_pattern": null,
+          "connection_id": null
+        },
+        {
+          "name": "fatca_report_generated",
+          "direction": "output",
+          "kind": "file",
+          "format": "pdf",
+          "path_pattern": null,
+          "connection_id": "fatca_conn"
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "description": "Runs after account check.",
+        "timeout_seconds": null
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      },
+      "connections": [
+        {
+          "id": "fatca_conn",
+          "type": "other",
+          "purpose": "Send FATCA report to regulatory system"
+        }
+      ],
+      "datasets": {
+        "consumes": [
+          "csv_data_processed"
+        ],
+        "produces": [
+          "fatca_report_generated"
+        ]
+      }
+    },
+    {
+      "id": "route_to_irs",
+      "name": "Route to IRS",
+      "category": "Loader",
+      "description": "Produce IRS reports for domestic accounts.",
+      "executor_type": "python",
+      "executor_config": null,
+      "io_spec": [
+        {
+          "name": "csv_data_processed",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv",
+          "path_pattern": null,
+          "connection_id": null
+        },
+        {
+          "name": "irs_report_generated",
+          "direction": "output",
+          "kind": "file",
+          "format": "pdf",
+          "path_pattern": null,
+          "connection_id": "irs_conn"
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "description": "Runs after account check.",
+        "timeout_seconds": null
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      },
+      "connections": [
+        {
+          "id": "irs_conn",
+          "type": "other",
+          "purpose": "Send IRS report to regulatory system"
+        }
+      ],
+      "datasets": {
+        "consumes": [
+          "csv_data_processed"
+        ],
+        "produces": [
+          "irs_report_generated"
+        ]
+      }
+    },
+    {
+      "id": "archive_reports",
+      "name": "Archive Reports",
+      "category": "Loader",
+      "description": "Archive all generated regulatory reports. Archive target path is unspecified.",
+      "executor_type": "python",
+      "executor_config": null,
+      "io_spec": [
+        {
+          "name": "fatca_report_generated",
+          "direction": "input",
+          "kind": "file",
+          "format": "pdf",
+          "path_pattern": null,
+          "connection_id": "fatca_conn"
+        },
+        {
+          "name": "irs_report_generated",
+          "direction": "input",
+          "kind": "file",
+          "format": "pdf",
+          "path_pattern": null,
+          "connection_id": "irs_conn"
+        },
+        {
+          "name": "reports_archived",
+          "direction": "output",
+          "kind": "object",
+          "format": "json",
+          "path_pattern": null,
+          "connection_id": "obj_store_conn"
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "description": "Runs after both report generation tasks complete.",
+        "timeout_seconds": null
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      },
+      "connections": [
+        {
+          "id": "obj_store_conn",
+          "type": "object_store",
+          "purpose": "Store archived reports"
+        }
+      ],
+      "datasets": {
+        "consumes": [
+          "fatca_report_generated",
+          "irs_report_generated"
+        ],
+        "produces": [
+          "reports_archived"
+        ]
+      }
+    }
+  ],
+  "flow_structure": {
+    "pattern": "dag",
+    "entry_points": [
+      "read_csv"
+    ],
+    "nodes": {
+      "read_csv": {
+        "kind": "Task",
+        "component_type_id": "read_csv",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "account_check"
+        ],
+        "branch_config": null,
+        "sensor_config": null,
+        "parallel_config": null
+      },
+      "account_check": {
+        "kind": "Task",
+        "component_type_id": "account_check",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "route_to_fatca",
+          "route_to_irs"
+        ],
+        "branch_config": null,
+        "sensor_config": null,
+        "parallel_config": null
+      },
+      "route_to_fatca": {
+        "kind": "Task",
+        "component_type_id": "route_to_fatca",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "archive_reports"
+        ],
+        "branch_config": null,
+        "sensor_config": null,
+        "parallel_config": null
+      },
+      "route_to_irs": {
+        "kind": "Task",
+        "component_type_id": "route_to_irs",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "archive_reports"
+        ],
+        "branch_config": null,
+        "sensor_config": null,
+        "parallel_config": null
+      },
+      "archive_reports": {
+        "kind": "Task",
+        "component_type_id": "archive_reports",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [],
+        "branch_config": null,
+        "sensor_config": null,
+        "parallel_config": null
+      }
+    },
+    "edges": [
+      {
+        "from": "read_csv",
+        "to": "account_check",
+        "edge_type": "success",
+        "condition": null,
+        "metadata": {}
+      },
+      {
+        "from": "account_check",
+        "to": "route_to_fatca",
+        "edge_type": "success",
+        "condition": null,
+        "metadata": {}
+      },
+      {
+        "from": "account_check",
+        "to": "route_to_irs",
+        "edge_type": "success",
+        "condition": null,
+        "metadata": {}
+      },
+      {
+        "from": "route_to_fatca",
+        "to": "archive_reports",
+        "edge_type": "success",
+        "condition": null,
+        "metadata": {}
+      },
+      {
+        "from": "route_to_irs",
+        "to": "archive_reports",
+        "edge_type": "success",
+        "condition": null,
+        "metadata": {}
+      }
+    ]
+  },
+  "parameters": {
+    "pipeline": {},
+    "schedule": {
+      "type": "cron",
+      "expression": "@daily",
+      "start_date": "2024-01-01",
+      "catchup": false
+    },
+    "execution": {
+      "model": "batch"
+    },
+    "components": {},
+    "environment": {}
+  },
+  "integrations": {
+    "connections": [
+      {
+        "id": "fs_conn",
+        "name": "Filesystem Storage",
+        "type": "filesystem",
+        "config": {},
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "read_csv"
+        ],
+        "direction": "input",
+        "rate_limit": null,
+        "datasets": null
+      },
+      {
+        "id": "fatca_conn",
+        "name": "FATCA Reporting System",
+        "type": "other",
+        "config": {},
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "route_to_fatca",
+          "archive_reports"
+        ],
+        "direction": "output",
+        "rate_limit": null,
+        "datasets": null
+      },
+      {
+        "id": "irs_conn",
+        "name": "IRS Reporting System",
+        "type": "other",
+        "config": {},
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "route_to_irs",
+          "archive_reports"
+        ],
+        "direction": "output",
+        "rate_limit": null,
+        "datasets": null
+      },
+      {
+        "id": "obj_store_conn",
+        "name": "Secure Archive Object Store",
+        "type": "object_store",
+        "config": {},
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "archive_reports"
+        ],
+        "direction": "output",
+        "rate_limit": null,
+        "datasets": null
+      }
+    ],
+    "data_lineage": {
+      "sources": [],
+      "sinks": [],
+      "intermediate_datasets": []
+    }
+  }
+}

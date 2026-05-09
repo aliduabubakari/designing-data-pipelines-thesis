@@ -1,0 +1,8 @@
+
+Generation completed (Non-reasoning).
+Pipeline:      canonical_intents
+Variant:       nazzang49__gcp-tutorials__airflow_db_cleanup.py
+Orchestrator:  airflow
+Tokens used:   5226
+Code file:     /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/airflow/direct_plain/deepseek-ai_DeepSeek-V3.2-Exp/nazzang49__gcp-tutorials__airflow_db_cleanup.py/replicate_1/core_core01_04876/artifact.py
+Metadata file: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/airflow/direct_plain/deepseek-ai_DeepSeek-V3.2-Exp/nazzang49__gcp-tutorials__airflow_db_cleanup.py/replicate_1/core_core01_04876/generation_metadata.json

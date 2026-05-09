@@ -1,0 +1,26 @@
+{
+  "ok": false,
+  "errors": [
+    "/: Additional properties are not allowed ('notes' was unexpected)",
+    "/parameters/execution/model: 'default' is a required property",
+    "/parameters/execution/model: 'description' is a required property",
+    "/parameters/execution/model: 'required' is a required property",
+    "/parameters/execution/model/type: 'batch' is not one of ['string', 'integer', 'float', 'boolean', 'array', 'object', 'datetime']",
+    "/parameters/schedule/catchup: 'default' is a required property",
+    "/parameters/schedule/catchup: 'description' is a required property",
+    "/parameters/schedule/catchup: 'required' is a required property",
+    "/parameters/schedule/catchup: 'type' is a required property",
+    "/parameters/schedule/catchup: Additional properties are not allowed ('value' was unexpected)",
+    "/parameters/schedule/expression: 'default' is a required property",
+    "/parameters/schedule/expression: 'description' is a required property",
+    "/parameters/schedule/expression: 'required' is a required property",
+    "/parameters/schedule/expression: 'type' is a required property",
+    "/parameters/schedule/expression: Additional properties are not allowed ('value' was unexpected)",
+    "/parameters/schedule/type: 'default' is a required property",
+    "/parameters/schedule/type: 'description' is a required property",
+    "/parameters/schedule/type: 'required' is a required property",
+    "/parameters/schedule/type: 'type' is a required property",
+    "/parameters/schedule/type: Additional properties are not allowed ('value' was unexpected)"
+  ],
+  "warnings": []
+}

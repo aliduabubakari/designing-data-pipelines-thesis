@@ -1,0 +1,30 @@
+{
+  "run_type": "non_reasoning",
+  "timestamp": "2026-05-04T07:35:20.060172",
+  "input_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/Tezz1999__Covid-19-Realtime-Stream__hive_connection.py.md",
+  "pipeline_id": "canonical_intents",
+  "class_id": "Tezz1999",
+  "class_name": "_Covid-19-Realtime-Stream__hive_connection.py",
+  "variant_stem": "Tezz1999__Covid-19-Realtime-Stream__hive_connection.py",
+  "orchestrator": "airflow",
+  "model_info": {
+    "provider": "deepinfra",
+    "model_key": "selected",
+    "model_name": "Qwen/Qwen3.6-35B-A3B",
+    "input_price_per_mtok": null,
+    "output_price_per_mtok": null,
+    "cached_input_price_per_mtok": null
+  },
+  "token_usage": {
+    "input_tokens": 720,
+    "output_tokens": 4135,
+    "token_count_source": "provider_usage",
+    "token_count_quality": "exact",
+    "token_count_method": "response.usage.prompt_tokens_completion_tokens"
+  },
+  "prompt_sha256": "a1214f81840b292569e4d078e54c68410c33c736e7f56035dcab3945e910c2ac",
+  "prompt_chars": 1264,
+  "docker_based_detected": false,
+  "resolved_output_dir": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/airflow/direct_plain/Qwen_Qwen3.6-35B-A3B/Tezz1999__Covid-19-Realtime-Stream__hive_connection.py/replicate_3/core_core01_01947",
+  "resolved_output_filename": "artifact.py"
+}

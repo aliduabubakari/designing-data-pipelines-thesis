@@ -1,0 +1,17 @@
+{
+  "run_type": "opos_llm_assisted",
+  "timestamp": "2026-04-30T05:50:14.150924+00:00",
+  "input_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/opos/synthetic_docker_pipeline_01_intertwino.json",
+  "pipeline_id": "synthetic_docker_pipeline_01_intertwino",
+  "orchestrator": "dagster",
+  "target_version": "1.8",
+  "model_info": {
+    "provider": "deepinfra",
+    "model_name": "zai-org/GLM-4.6",
+    "model_key": "zai-org/GLM-4.6"
+  },
+  "resolved_output_dir": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/dagster/opos_llm_assisted/zai-org_GLM-4.6/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00249",
+  "resolved_output_filename": "",
+  "code_file": ".",
+  "strategy": "opos_llm_assisted"
+}

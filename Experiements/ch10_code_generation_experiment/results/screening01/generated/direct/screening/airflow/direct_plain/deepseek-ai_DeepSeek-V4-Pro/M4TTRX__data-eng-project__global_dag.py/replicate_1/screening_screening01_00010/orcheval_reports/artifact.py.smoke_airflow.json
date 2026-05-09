@@ -1,0 +1,42 @@
+{
+  "evaluation_type": "import_smoke_test",
+  "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/airflow/direct_plain/deepseek-ai_DeepSeek-V4-Pro/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00010/artifact.py",
+  "orchestrator": "airflow",
+  "timestamp": "2026-04-30T22:06:06.799539",
+  "ok": true,
+  "stages": {
+    "compile_ok": true,
+    "import_exec_ok": true
+  },
+  "metadata": {
+    "python": "/Users/abubakarialidu/spec-matters/.venv-airflow-eval/bin/python",
+    "python_version": "3.10.13",
+    "smoke_env_flag": "PIPELINE_SMOKE_TEST=1",
+    "carbon_tracking_requested": false,
+    "carbon_scale_factor": 1.0
+  },
+  "error": null,
+  "_subprocess": {
+    "cmd": [
+      "/Users/abubakarialidu/spec-matters/.venv-airflow-eval/bin/python",
+      "-m",
+      "orcheval.import_smoke_test_cli",
+      "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/airflow/direct_plain/deepseek-ai_DeepSeek-V4-Pro/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00010/artifact.py",
+      "--orchestrator",
+      "airflow",
+      "--out",
+      "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/airflow/direct_plain/deepseek-ai_DeepSeek-V4-Pro/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00010/orcheval_reports/artifact.py.smoke_airflow.json",
+      "--carbon-measure-power-secs",
+      "1",
+      "--carbon-scale-factor",
+      "1.0"
+    ],
+    "module_name": "orcheval.import_smoke_test_cli",
+    "script_path": null,
+    "cwd": "/Users/abubakarialidu/orcheval",
+    "returncode": 0,
+    "timed_out": false,
+    "stdout_tail": "",
+    "stderr_tail": "/Users/abubakarialidu/spec-matters/.venv-airflow-eval/lib/python3.10/site-packages/airflow/models/baseoperator.py:437 RemovedInAirflow3Warning: none_failed_or_skipped Trigger Rule is deprecated. Please use `none_failed_min_one_success`.\n"
+  }
+}

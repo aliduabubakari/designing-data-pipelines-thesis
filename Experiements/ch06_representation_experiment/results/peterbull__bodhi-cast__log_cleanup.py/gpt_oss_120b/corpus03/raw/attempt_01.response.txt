@@ -1,0 +1,231 @@
+{
+  "pipespec_version": "1.0",
+  "metadata": {
+    "analysis_timestamp": "2024-06-01T12:00:00Z",
+    "source_file": "canonical_intent.md",
+    "llm_provider": "openai",
+    "llm_model": "gpt-4"
+  },
+  "pipeline_summary": {
+    "name": "airflow-log-cleanup",
+    "description": "Periodically clean out task logs to prevent them from growing too large",
+    "flow_patterns": [
+      "dag"
+    ],
+    "task_executors": [
+      "bash"
+    ],
+    "complexity": "medium"
+  },
+  "components": [
+    {
+      "id": "start",
+      "name": "Start",
+      "category": "Custom",
+      "description": "Initialize the log cleanup workflow",
+      "executor_type": "bash",
+      "executor_config": null,
+      "io_spec": [],
+      "upstream_policy": {
+        "type": "all_success",
+        "description": "Entry point of the pipeline",
+        "timeout_seconds": null
+      },
+      "retry_policy": {
+        "max_attempts": 1,
+        "delay_seconds": 0,
+        "exponential_backoff": false,
+        "retry_on": []
+      },
+      "concurrency": {
+        "supports_parallelism": false,
+        "supports_dynamic_mapping": false,
+        "map_over_param": null,
+        "max_parallel_instances": null
+      },
+      "connections": [],
+      "datasets": {
+        "consumes": [],
+        "produces": []
+      },
+      "notes": "Mechanism for start task is unknown; using bash placeholder."
+    },
+    {
+      "id": "log_cleanup_worker_num_1_dir_0",
+      "name": "Log Cleanup Worker",
+      "category": "Custom",
+      "description": "Clean up old log files from the specified directory",
+      "executor_type": "bash",
+      "executor_config": null,
+      "io_spec": [
+        {
+          "name": "directory",
+          "direction": "input",
+          "kind": "object",
+          "format": "string",
+          "path_pattern": null,
+          "connection_id": null
+        },
+        {
+          "name": "sleep_time",
+          "direction": "input",
+          "kind": "object",
+          "format": "integer",
+          "path_pattern": null,
+          "connection_id": null
+        },
+        {
+          "name": "maxLogAgeInDays",
+          "direction": "input",
+          "kind": "object",
+          "format": "integer",
+          "path_pattern": null,
+          "connection_id": null
+        },
+        {
+          "name": "LOG_CLEANUP_PROCESS_LOCK_FILE",
+          "direction": "output",
+          "kind": "file",
+          "format": "txt",
+          "path_pattern": "/tmp/log_cleanup.lock",
+          "connection_id": "fs_airflow_logs"
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "description": "Runs after start task succeeds",
+        "timeout_seconds": null
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 60,
+        "exponential_backoff": false,
+        "retry_on": []
+      },
+      "concurrency": {
+        "supports_parallelism": true,
+        "supports_dynamic_mapping": false,
+        "map_over_param": null,
+        "max_parallel_instances": null
+      },
+      "connections": [
+        {
+          "id": "fs_airflow_logs",
+          "type": "filesystem",
+          "purpose": "Access Airflow log directory and write lock file"
+        }
+      ],
+      "datasets": {
+        "consumes": [
+          "Airflow log directory"
+        ],
+        "produces": [
+          "LOG_CLEANUP_PROCESS_LOCK_FILE"
+        ]
+      }
+    }
+  ],
+  "flow_structure": {
+    "pattern": "dag",
+    "entry_points": [
+      "start"
+    ],
+    "nodes": {
+      "start": {
+        "kind": "Task",
+        "component_type_id": "start",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "log_cleanup_worker_num_1_dir_0"
+        ],
+        "branch_config": null,
+        "sensor_config": null,
+        "parallel_config": null
+      },
+      "log_cleanup_worker_num_1_dir_0": {
+        "kind": "Task",
+        "component_type_id": "log_cleanup_worker_num_1_dir_0",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [],
+        "branch_config": null,
+        "sensor_config": null,
+        "parallel_config": null
+      }
+    },
+    "edges": [
+      {
+        "from": "start",
+        "to": "log_cleanup_worker_num_1_dir_0",
+        "edge_type": "success",
+        "condition": null,
+        "metadata": {}
+      }
+    ]
+  },
+  "parameters": {
+    "pipeline": {
+      "id": "peterbull__bodhi-cast__log_cleanup.py",
+      "business_domain": "infrastructure_maintenance"
+    },
+    "schedule": {
+      "type": "cron",
+      "expression": "@daily",
+      "catchup": false
+    },
+    "execution": {
+      "model": "batch"
+    },
+    "components": {
+      "log_cleanup_worker_num_1_dir_0": {
+        "directory": "BASE_LOG_FOLDER",
+        "sleep_time": 3,
+        "maxLogAgeInDays": null
+      }
+    },
+    "environment": {}
+  },
+  "integrations": {
+    "connections": [
+      {
+        "id": "fs_airflow_logs",
+        "name": "Airflow Log Directory",
+        "type": "filesystem",
+        "config": {
+          "base_path": "BASE_LOG_FOLDER"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "log_cleanup_worker_num_1_dir_0"
+        ],
+        "direction": "input",
+        "rate_limit": null,
+        "datasets": null
+      }
+    ],
+    "data_lineage": {
+      "sources": [
+        {
+          "name": "Airflow Log Directory",
+          "type": "filesystem",
+          "connection_id": "fs_airflow_logs"
+        }
+      ],
+      "sinks": [
+        {
+          "name": "LOG_CLEANUP_PROCESS_LOCK_FILE",
+          "type": "file",
+          "connection_id": "fs_airflow_logs"
+        }
+      ],
+      "intermediate_datasets": []
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "ok": false,
+  "normalized_for_validation": true,
+  "errors": [
+    "/components/0: Additional properties are not allowed ('notes' was unexpected)"
+  ],
+  "warnings": []
+}

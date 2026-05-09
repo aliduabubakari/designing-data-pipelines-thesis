@@ -1,0 +1,292 @@
+{
+  "report_version": "1.0",
+  "tool": "pipespec-validator",
+  "generated_at": "2026-04-26T14:28:36.290789Z",
+  "pipespec_schema_version": "1.0",
+  "pipespec_schema_id": "https://raw.githubusercontent.com/<org>/pipespec/main/schema/pipespec_schema_v1.json",
+  "source_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/M4TTRX__data-eng-project__global_dag.py/gpt_oss_120b/run02/raw/generated.pipespec.json",
+  "ok": false,
+  "summary": {
+    "error_count": 8,
+    "warning_count": 0,
+    "hint_count": 1,
+    "llm_escalation_needed": false
+  },
+  "errors": [
+    {
+      "kind": "schema",
+      "message": "'default' is a required property",
+      "instance_path": "/parameters/execution/retry_policy",
+      "schema_path": "/properties/parameters/properties/execution/additionalProperties/required",
+      "details": {
+        "validator": "required",
+        "validator_value": [
+          "description",
+          "type",
+          "default",
+          "required"
+        ]
+      },
+      "rule_id": null
+    },
+    {
+      "kind": "schema",
+      "message": "'description' is a required property",
+      "instance_path": "/parameters/execution/retry_policy",
+      "schema_path": "/properties/parameters/properties/execution/additionalProperties/required",
+      "details": {
+        "validator": "required",
+        "validator_value": [
+          "description",
+          "type",
+          "default",
+          "required"
+        ]
+      },
+      "rule_id": null
+    },
+    {
+      "kind": "schema",
+      "message": "'required' is a required property",
+      "instance_path": "/parameters/execution/retry_policy",
+      "schema_path": "/properties/parameters/properties/execution/additionalProperties/required",
+      "details": {
+        "validator": "required",
+        "validator_value": [
+          "description",
+          "type",
+          "default",
+          "required"
+        ]
+      },
+      "rule_id": null
+    },
+    {
+      "kind": "schema",
+      "message": "'type' is a required property",
+      "instance_path": "/parameters/execution/retry_policy",
+      "schema_path": "/properties/parameters/properties/execution/additionalProperties/required",
+      "details": {
+        "validator": "required",
+        "validator_value": [
+          "description",
+          "type",
+          "default",
+          "required"
+        ]
+      },
+      "rule_id": null
+    },
+    {
+      "kind": "schema",
+      "message": "Additional properties are not allowed ('default_delay_seconds', 'default_max_attempts' were unexpected)",
+      "instance_path": "/parameters/execution/retry_policy",
+      "schema_path": "/properties/parameters/properties/execution/additionalProperties/additionalProperties",
+      "details": {
+        "validator": "additionalProperties",
+        "validator_value": false
+      },
+      "rule_id": null
+    },
+    {
+      "kind": "schema",
+      "message": "False is not of type 'object'",
+      "instance_path": "/parameters/schedule/catchup",
+      "schema_path": "/properties/parameters/properties/schedule/additionalProperties/type",
+      "details": {
+        "validator": "type",
+        "validator_value": "object"
+      },
+      "rule_id": null
+    },
+    {
+      "kind": "schema",
+      "message": "None is not of type 'object'",
+      "instance_path": "/parameters/schedule/expression",
+      "schema_path": "/properties/parameters/properties/schedule/additionalProperties/type",
+      "details": {
+        "validator": "type",
+        "validator_value": "object"
+      },
+      "rule_id": null
+    },
+    {
+      "kind": "schema",
+      "message": "'manual' is not of type 'object'",
+      "instance_path": "/parameters/schedule/type",
+      "schema_path": "/properties/parameters/properties/schedule/additionalProperties/type",
+      "details": {
+        "validator": "type",
+        "validator_value": "object"
+      },
+      "rule_id": null
+    }
+  ],
+  "warnings": [],
+  "hints": [
+    {
+      "code": "HINT-MISSING-REQUIRED",
+      "tier": "structural",
+      "severity": "medium",
+      "message": "Object at '/parameters/execution/retry_policy' is missing required field(s): default, description, required, type.",
+      "paths": [
+        "/parameters/execution/retry_policy"
+      ],
+      "suggested_action": "Re-run --autofix; missing structural fields can be stubbed.",
+      "details": {
+        "missing_fields": [
+          "default",
+          "description",
+          "required",
+          "type"
+        ],
+        "parent_segment": "parameters",
+        "needs_llm": false
+      }
+    }
+  ],
+  "fix_actions": [],
+  "autofix_rounds": 1,
+  "post_autofix": {
+    "ok": false,
+    "summary": {
+      "error_count": 8,
+      "warning_count": 0,
+      "hint_count": 1,
+      "llm_escalation_needed": false
+    },
+    "errors": [
+      {
+        "kind": "schema",
+        "message": "'default' is a required property",
+        "instance_path": "/parameters/execution/retry_policy",
+        "schema_path": "/properties/parameters/properties/execution/additionalProperties/required",
+        "details": {
+          "validator": "required",
+          "validator_value": [
+            "description",
+            "type",
+            "default",
+            "required"
+          ]
+        },
+        "rule_id": null
+      },
+      {
+        "kind": "schema",
+        "message": "'description' is a required property",
+        "instance_path": "/parameters/execution/retry_policy",
+        "schema_path": "/properties/parameters/properties/execution/additionalProperties/required",
+        "details": {
+          "validator": "required",
+          "validator_value": [
+            "description",
+            "type",
+            "default",
+            "required"
+          ]
+        },
+        "rule_id": null
+      },
+      {
+        "kind": "schema",
+        "message": "'required' is a required property",
+        "instance_path": "/parameters/execution/retry_policy",
+        "schema_path": "/properties/parameters/properties/execution/additionalProperties/required",
+        "details": {
+          "validator": "required",
+          "validator_value": [
+            "description",
+            "type",
+            "default",
+            "required"
+          ]
+        },
+        "rule_id": null
+      },
+      {
+        "kind": "schema",
+        "message": "'type' is a required property",
+        "instance_path": "/parameters/execution/retry_policy",
+        "schema_path": "/properties/parameters/properties/execution/additionalProperties/required",
+        "details": {
+          "validator": "required",
+          "validator_value": [
+            "description",
+            "type",
+            "default",
+            "required"
+          ]
+        },
+        "rule_id": null
+      },
+      {
+        "kind": "schema",
+        "message": "Additional properties are not allowed ('default_delay_seconds', 'default_max_attempts' were unexpected)",
+        "instance_path": "/parameters/execution/retry_policy",
+        "schema_path": "/properties/parameters/properties/execution/additionalProperties/additionalProperties",
+        "details": {
+          "validator": "additionalProperties",
+          "validator_value": false
+        },
+        "rule_id": null
+      },
+      {
+        "kind": "schema",
+        "message": "False is not of type 'object'",
+        "instance_path": "/parameters/schedule/catchup",
+        "schema_path": "/properties/parameters/properties/schedule/additionalProperties/type",
+        "details": {
+          "validator": "type",
+          "validator_value": "object"
+        },
+        "rule_id": null
+      },
+      {
+        "kind": "schema",
+        "message": "None is not of type 'object'",
+        "instance_path": "/parameters/schedule/expression",
+        "schema_path": "/properties/parameters/properties/schedule/additionalProperties/type",
+        "details": {
+          "validator": "type",
+          "validator_value": "object"
+        },
+        "rule_id": null
+      },
+      {
+        "kind": "schema",
+        "message": "'manual' is not of type 'object'",
+        "instance_path": "/parameters/schedule/type",
+        "schema_path": "/properties/parameters/properties/schedule/additionalProperties/type",
+        "details": {
+          "validator": "type",
+          "validator_value": "object"
+        },
+        "rule_id": null
+      }
+    ],
+    "warnings": [],
+    "hints": [
+      {
+        "code": "HINT-MISSING-REQUIRED",
+        "tier": "structural",
+        "severity": "medium",
+        "message": "Object at '/parameters/execution/retry_policy' is missing required field(s): default, description, required, type.",
+        "paths": [
+          "/parameters/execution/retry_policy"
+        ],
+        "suggested_action": "Re-run --autofix; missing structural fields can be stubbed.",
+        "details": {
+          "missing_fields": [
+            "default",
+            "description",
+            "required",
+            "type"
+          ],
+          "parent_segment": "parameters",
+          "needs_llm": false
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "evaluation_type": "import_smoke_test",
+  "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/google_gemma-4-31B-it/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00230/artifact.py",
+  "orchestrator": "dagster",
+  "timestamp": "2026-04-30T22:09:55.904167",
+  "ok": false,
+  "stages": {
+    "compile_ok": true,
+    "import_exec_ok": false
+  },
+  "metadata": {
+    "python": "/Users/abubakarialidu/spec-matters/.venv-dagster-eval/bin/python",
+    "python_version": "3.10.13",
+    "smoke_env_flag": "PIPELINE_SMOKE_TEST=1",
+    "carbon_tracking_requested": false,
+    "carbon_scale_factor": 1.0
+  },
+  "error": {
+    "stage": "import_exec",
+    "error_type": "TypeError",
+    "message": "ResourceDefinition.__init__() missing 1 required positional argument: 'resource_fn'",
+    "traceback": "Traceback (most recent call last):\n  File \"/Users/abubakarialidu/orcheval/src/orcheval/import_smoke_test_cli.py\", line 169, in main\n    spec.loader.exec_module(module)\n  File \"<frozen importlib._bootstrap_external>\", line 883, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/google_gemma-4-31B-it/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00230/artifact.py\", line 27, in <module>\n    @docker_runner := resource(DockerRunnerResource())\n  File \"/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster/_core/decorator_utils.py\", line 198, in wrapped_with_pre_call_fn\n    return fn(*args, **kwargs)\nTypeError: ResourceDefinition.__init__() missing 1 required positional argument: 'resource_fn'\n"
+  },
+  "_subprocess": {
+    "cmd": [
+      "/Users/abubakarialidu/spec-matters/.venv-dagster-eval/bin/python",
+      "-m",
+      "orcheval.import_smoke_test_cli",
+      "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/google_gemma-4-31B-it/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00230/artifact.py",
+      "--orchestrator",
+      "dagster",
+      "--out",
+      "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/google_gemma-4-31B-it/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00230/orcheval_reports/artifact.py.smoke_dagster.json",
+      "--carbon-measure-power-secs",
+      "1",
+      "--carbon-scale-factor",
+      "1.0"
+    ],
+    "module_name": "orcheval.import_smoke_test_cli",
+    "script_path": null,
+    "cwd": "/Users/abubakarialidu/orcheval",
+    "returncode": 0,
+    "timed_out": false,
+    "stdout_tail": "",
+    "stderr_tail": ""
+  }
+}

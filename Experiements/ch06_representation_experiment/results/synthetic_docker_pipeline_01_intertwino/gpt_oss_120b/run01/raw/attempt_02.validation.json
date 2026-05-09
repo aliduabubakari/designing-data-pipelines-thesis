@@ -1,0 +1,12 @@
+{
+  "ok": false,
+  "errors": [
+    "/parameters/execution/model: 'batch' is not of type 'object'",
+    "/parameters/pipeline/id: 'synthetic_docker_pipeline_01_intertwino' is not of type 'object'",
+    "/parameters/pipeline/name: 'pipeline_execution_dag' is not of type 'object'",
+    "/parameters/schedule/catchup: False is not of type 'object'",
+    "/parameters/schedule/expression: None is not of type 'object'",
+    "/parameters/schedule/type: 'manual' is not of type 'object'"
+  ],
+  "warnings": []
+}

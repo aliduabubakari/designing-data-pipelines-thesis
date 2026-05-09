@@ -1,0 +1,265 @@
+{
+  "pipespec_version": "1.0",
+  "metadata": {
+    "analysis_timestamp": "2024-10-07T12:00:00Z",
+    "source_file": "canonical_intent.md",
+    "llm_provider": "openai",
+    "llm_model": "gpt-4"
+  },
+  "pipeline_summary": {
+    "name": "ftp_vendor_inventory_processor",
+    "description": "Wait for a vendor inventory file on FTP, download it, cleanse the vendor data, and merge it with internal inventory records.",
+    "flow_patterns": [
+      "dag"
+    ],
+    "task_executors": [
+      "python"
+    ],
+    "complexity": "medium"
+  },
+  "components": [
+    {
+      "id": "wait_for_ftp_file",
+      "name": "Wait for FTP File",
+      "category": "Sensor",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "vendor_inventory.csv",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv",
+          "connection_id": "ftp_conn"
+        },
+        {
+          "name": "file_detected",
+          "direction": "output",
+          "kind": "object",
+          "format": "json",
+          "connection_id": null
+        }
+      ]
+    },
+    {
+      "id": "download_vendor_file",
+      "name": "Download Vendor File",
+      "category": "Extractor",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "vendor_inventory.csv",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv",
+          "connection_id": "ftp_conn"
+        },
+        {
+          "name": "/tmp/vendor_inventory.csv",
+          "direction": "output",
+          "kind": "file",
+          "format": "csv",
+          "connection_id": "local_fs_conn"
+        }
+      ]
+    },
+    {
+      "id": "cleanse_vendor_data",
+      "name": "Cleanse Vendor Data",
+      "category": "Transformer",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "/tmp/vendor_inventory.csv",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv",
+          "connection_id": "local_fs_conn"
+        },
+        {
+          "name": "cleansed_vendor_data",
+          "direction": "output",
+          "kind": "object",
+          "format": "json",
+          "connection_id": null
+        }
+      ]
+    },
+    {
+      "id": "merge_with_internal_inventory",
+      "name": "Merge with Internal Inventory",
+      "category": "Loader",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "cleansed_vendor_data",
+          "direction": "input",
+          "kind": "object",
+          "format": "json",
+          "connection_id": null
+        },
+        {
+          "name": "internal inventory",
+          "direction": "input",
+          "kind": "table",
+          "format": "sql",
+          "connection_id": "internal_db_conn"
+        },
+        {
+          "name": "updated_internal_inventory",
+          "direction": "output",
+          "kind": "table",
+          "format": "sql",
+          "connection_id": "internal_db_conn"
+        }
+      ]
+    }
+  ],
+  "flow_structure": {
+    "pattern": "dag",
+    "entry_points": [
+      "wait_for_ftp_file"
+    ],
+    "nodes": {
+      "wait_for_ftp_file": {
+        "kind": "Task",
+        "component_type_id": "wait_for_ftp_file",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "download_vendor_file"
+        ]
+      },
+      "download_vendor_file": {
+        "kind": "Task",
+        "component_type_id": "download_vendor_file",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "cleanse_vendor_data"
+        ]
+      },
+      "cleanse_vendor_data": {
+        "kind": "Task",
+        "component_type_id": "cleanse_vendor_data",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "merge_with_internal_inventory"
+        ]
+      },
+      "merge_with_internal_inventory": {
+        "kind": "Task",
+        "component_type_id": "merge_with_internal_inventory",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": []
+      }
+    },
+    "edges": [
+      {
+        "from": "wait_for_ftp_file",
+        "to": "download_vendor_file",
+        "edge_type": "success"
+      },
+      {
+        "from": "download_vendor_file",
+        "to": "cleanse_vendor_data",
+        "edge_type": "success"
+      },
+      {
+        "from": "cleanse_vendor_data",
+        "to": "merge_with_internal_inventory",
+        "edge_type": "success"
+      }
+    ]
+  },
+  "parameters": {
+    "pipeline": {},
+    "schedule": {
+      "type": "cron",
+      "expression": "@daily",
+      "start_date": "2024-01-01",
+      "catchup": false
+    },
+    "execution": {
+      "model": "batch"
+    },
+    "components": {},
+    "environment": {}
+  },
+  "integrations": {
+    "connections": [
+      {
+        "id": "ftp_conn",
+        "name": "FTP Server",
+        "type": "filesystem",
+        "config": {
+          "host": "ftp.example.com",
+          "port": 21,
+          "protocol": "ftp"
+        },
+        "authentication": {
+          "type": "basic",
+          "details": "unknown"
+        },
+        "used_by_components": [
+          "wait_for_ftp_file",
+          "download_vendor_file"
+        ],
+        "direction": "input"
+      },
+      {
+        "id": "local_fs_conn",
+        "name": "Local Filesystem",
+        "type": "filesystem",
+        "config": {
+          "base_path": "/tmp"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "download_vendor_file",
+          "cleanse_vendor_data"
+        ],
+        "direction": "input"
+      },
+      {
+        "id": "internal_db_conn",
+        "name": "Internal Inventory Database",
+        "type": "database",
+        "config": {
+          "connection_string": "postgresql://user:pass@db.example.com/inventory"
+        },
+        "authentication": {
+          "type": "basic",
+          "details": "unknown"
+        },
+        "used_by_components": [
+          "merge_with_internal_inventory"
+        ],
+        "direction": "input"
+      }
+    ],
+    "data_lineage": {
+      "sources": [
+        "vendor_inventory.csv"
+      ],
+      "sinks": [
+        "updated_internal_inventory"
+      ],
+      "intermediate_datasets": [
+        "cleansed_vendor_data",
+        "/tmp/vendor_inventory.csv"
+      ]
+    }
+  }
+}

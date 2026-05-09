@@ -1,0 +1,47 @@
+{
+  "evaluation_type": "import_smoke_test",
+  "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/google_gemma-4-26B-A4B-it/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00229/artifact.py",
+  "orchestrator": "dagster",
+  "timestamp": "2026-04-30T22:09:54.489945",
+  "ok": false,
+  "stages": {
+    "compile_ok": true,
+    "import_exec_ok": false
+  },
+  "metadata": {
+    "python": "/Users/abubakarialidu/spec-matters/.venv-dagster-eval/bin/python",
+    "python_version": "3.10.13",
+    "smoke_env_flag": "PIPELINE_SMOKE_TEST=1",
+    "carbon_tracking_requested": false,
+    "carbon_scale_factor": 1.0
+  },
+  "error": {
+    "stage": "import_exec",
+    "error_type": "DagsterInvalidDefinitionError",
+    "message": "In @job pipeline_execution_dag, received too many inputs for invocation load_and_modify. Only 1 defined, received 2",
+    "traceback": "Traceback (most recent call last):\n  File \"/Users/abubakarialidu/orcheval/src/orcheval/import_smoke_test_cli.py\", line 169, in main\n    spec.loader.exec_module(module)\n  File \"<frozen importlib._bootstrap_external>\", line 883, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/google_gemma-4-26B-A4B-it/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00229/artifact.py\", line 147, in <module>\n    def pipeline_execution_dag(\n  File \"/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster/_core/definitions/decorators/job_decorator.py\", line 88, in __call__\n    ) = do_composition(\n  File \"/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster/_core/definitions/composition.py\", line 944, in do_composition\n    output = fn(**kwargs)\n  File \"/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/google_gemma-4-26B-A4B-it/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00229/artifact.py\", line 158, in pipeline_execution_dag\n    table_data = load_and_modify(load_cfg, container_env)\n  File \"/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster/_core/definitions/op_definition.py\", line 476, in __call__\n    return super().__call__(*args, **kwargs)\n  File \"/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster/_core/definitions/node_definition.py\", line 203, in __call__\n    return self.get_pending_invocation()(*args, **kwargs)\n  File \"/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster/_core/definitions/composition.py\", line 419, in __call__\n    raise DagsterInvalidDefinitionError(\ndagster._core.errors.DagsterInvalidDefinitionError: In @job pipeline_execution_dag, received too many inputs for invocation load_and_modify. Only 1 defined, received 2\n"
+  },
+  "_subprocess": {
+    "cmd": [
+      "/Users/abubakarialidu/spec-matters/.venv-dagster-eval/bin/python",
+      "-m",
+      "orcheval.import_smoke_test_cli",
+      "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/google_gemma-4-26B-A4B-it/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00229/artifact.py",
+      "--orchestrator",
+      "dagster",
+      "--out",
+      "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/google_gemma-4-26B-A4B-it/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00229/orcheval_reports/artifact.py.smoke_dagster.json",
+      "--carbon-measure-power-secs",
+      "1",
+      "--carbon-scale-factor",
+      "1.0"
+    ],
+    "module_name": "orcheval.import_smoke_test_cli",
+    "script_path": null,
+    "cwd": "/Users/abubakarialidu/orcheval",
+    "returncode": 0,
+    "timed_out": false,
+    "stdout_tail": "",
+    "stderr_tail": "/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster_shared/utils/warnings.py:167: ConfigArgumentWarning: Parameter 'container' on op/asset function 'load_and_modify' was annotated as a dagster.Config type. Did you mean to name this parameter 'config' instead?\n\nTo mute this warning, invoke warnings.filterwarnings(\"ignore\", category=dagster.ConfigArgumentWarning) or use one of the other methods described at https://docs.python.org/3/library/warnings.html#describing-warning-filters.\n  warnings.warn(\n/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster_shared/utils/warnings.py:167: ConfigArgumentWarning: Parameter 'container' on op/asset function 'reconciliation' was annotated as a dagster.Config type. Did you mean to name this parameter 'config' instead?\n\nTo mute this warning, invoke warnings.filterwarnings(\"ignore\", category=dagster.ConfigArgumentWarning) or use one of the other methods described at https://docs.python.org/3/library/warnings.html#describing-warning-filters.\n  warnings.warn(\n/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster_shared/utils/warnings.py:167: ConfigArgumentWarning: Parameter 'container' on op/asset function 'openmeteo_extension' was annotated as a dagster.Config type. Did you mean to name this parameter 'config' instead?\n\nTo mute this warning, invoke warnings.filterwarnings(\"ignore\", category=dagster.ConfigArgumentWarning) or use one of the other methods described at https://docs.python.org/3/library/warnings.html#describing-warning-filters.\n  warnings.warn(\n/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster_shared/utils/warnings.py:167: ConfigArgumentWarning: Parameter 'container' on op/asset function 'column_extension' was annotated as a dagster.Config type. Did you mean to name this parameter 'config' instead?\n\nTo mute this warning, invoke warnings.filterwarnings(\"ignore\", category=dagster.ConfigArgumentWarning) or use one of the other methods described at https://docs.python.org/3/library/warnings.html#describing-warning-filters.\n  warnings.warn(\n/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster_shared/utils/warnings.py:167: ConfigArgumentWarning: Parameter 'container' on op/asset function 'save' was annotated as a dagster.Config type. Did you mean to name this parameter 'config' instead?\n\nTo mute this warning, invoke warnings.filterwarnings(\"ignore\", category=dagster.ConfigArgumentWarning) or use one of the other methods described at https://docs.python.org/3/library/warnings.html#describing-warning-filters.\n  warnings.warn(\n/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster/_core/definitions/composition.py:158: UserWarning: While in @job context 'pipeline_execution_dag', received an uninvoked op 'load_and_modify'.\n  warnings.warn(warning_message.strip())\n"
+  }
+}

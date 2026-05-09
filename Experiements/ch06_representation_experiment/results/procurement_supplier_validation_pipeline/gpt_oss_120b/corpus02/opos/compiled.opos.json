@@ -1,0 +1,200 @@
+{
+  "components": [
+    {
+      "category": "Extractor",
+      "executor": {
+        "type": "container"
+      },
+      "id": "load_and_modify_suppliers",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "csv",
+          "integration_id": "fs_conn",
+          "kind": "file",
+          "name": "suppliers_csv",
+          "path_pattern": "suppliers.csv"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Load and Modify Suppliers",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "integration_id": "fs_conn",
+          "kind": "file",
+          "name": "table_data_2_json",
+          "path_pattern": "table_data_2.json"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Reconciliator",
+      "executor": {
+        "type": "container"
+      },
+      "id": "reconcile_supplier_entities",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "integration_id": "fs_conn",
+          "kind": "file",
+          "name": "table_data_2_json",
+          "path_pattern": "table_data_2.json"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Reconcile Supplier Entities",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "integration_id": "fs_conn",
+          "kind": "file",
+          "name": "reconciled_table_2_json",
+          "path_pattern": "reconciled_table_2.json"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Loader",
+      "executor": {
+        "type": "container"
+      },
+      "id": "save_validated_suppliers",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "integration_id": "fs_conn",
+          "kind": "file",
+          "name": "reconciled_table_2_json",
+          "path_pattern": "reconciled_table_2.json"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Save Validated Suppliers",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "csv",
+          "integration_id": "fs_conn",
+          "kind": "file",
+          "name": "enriched_data_2_csv",
+          "path_pattern": "enriched_data_2.csv"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    }
+  ],
+  "description": "Standardize supplier CSV data, reconcile supplier names against Wikidata entities, and export an enriched validated supplier dataset.",
+  "flow": {
+    "edges": [
+      {
+        "edge_type": "success",
+        "from": "load_and_modify_suppliers",
+        "to": "reconcile_supplier_entities"
+      },
+      {
+        "edge_type": "success",
+        "from": "reconcile_supplier_entities",
+        "to": "save_validated_suppliers"
+      }
+    ],
+    "entry_points": [
+      "load_and_modify_suppliers"
+    ],
+    "pattern": "sequential"
+  },
+  "integrations": [
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "direction": "input",
+      "id": "fs_conn",
+      "name": "Host Filesystem",
+      "type": "filesystem",
+      "used_by_components": [
+        "load_and_modify_suppliers",
+        "reconcile_supplier_entities",
+        "save_validated_suppliers"
+      ]
+    },
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "base_url": "https://www.wikidata.org",
+      "direction": "input",
+      "id": "wikidata_conn",
+      "name": "Wikidata Entity Reconciliation Service",
+      "type": "api",
+      "used_by_components": [
+        "reconcile_supplier_entities"
+      ]
+    }
+  ],
+  "metadata": {
+    "complexity": "medium",
+    "created": "2024-06-01",
+    "domain": "general",
+    "generator": "llm",
+    "llm_model": "gpt-4",
+    "name": "procurement_supplier_validation_v1",
+    "owner": "unknown"
+  },
+  "opos_version": "1.0",
+  "parameters": {
+    "default_retries": {
+      "default": 1,
+      "description": "Default retries",
+      "required": false,
+      "type": "INT"
+    },
+    "id": {
+      "default": "procurement_supplier_validation_pipeline",
+      "description": "Id",
+      "required": false,
+      "type": "STRING"
+    },
+    "name": {
+      "default": "procurement_supplier_validation_v1",
+      "description": "Name",
+      "required": false,
+      "type": "STRING"
+    }
+  },
+  "pipeline_id": "procurement_supplier_validation_v1",
+  "provenance": {
+    "generated_at": "2024-06-01T12:00:00Z",
+    "generator_id": "openai",
+    "generator_version": "gpt-4",
+    "original_name": "procurement_supplier_validation_v1",
+    "source_file": "canonical_intent.md",
+    "source_type": "step1_json"
+  },
+  "schedule": {
+    "catchup": false,
+    "enabled": false
+  }
+}

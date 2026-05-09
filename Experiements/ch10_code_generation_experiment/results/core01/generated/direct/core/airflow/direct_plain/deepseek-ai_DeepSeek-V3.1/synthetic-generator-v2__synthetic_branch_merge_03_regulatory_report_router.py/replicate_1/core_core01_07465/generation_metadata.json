@@ -1,0 +1,30 @@
+{
+  "run_type": "non_reasoning",
+  "timestamp": "2026-05-07T01:40:41.444769",
+  "input_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/synthetic-generator-v2__synthetic_branch_merge_03_regulatory_report_router.py.md",
+  "pipeline_id": "canonical_intents",
+  "class_id": "synthetic-generator-v2",
+  "class_name": "_synthetic_branch_merge_03_regulatory_report_router.py",
+  "variant_stem": "synthetic-generator-v2__synthetic_branch_merge_03_regulatory_report_router.py",
+  "orchestrator": "airflow",
+  "model_info": {
+    "provider": "deepinfra",
+    "model_key": "selected",
+    "model_name": "deepseek-ai/DeepSeek-V3.1",
+    "input_price_per_mtok": null,
+    "output_price_per_mtok": null,
+    "cached_input_price_per_mtok": null
+  },
+  "token_usage": {
+    "input_tokens": 1286,
+    "output_tokens": 981,
+    "token_count_source": "provider_usage",
+    "token_count_quality": "exact",
+    "token_count_method": "response.usage.prompt_tokens_completion_tokens"
+  },
+  "prompt_sha256": "17c112359dd86f955c9a189ee8275ca0329f6c3acfd984dabd63ba980a4ab192",
+  "prompt_chars": 3523,
+  "docker_based_detected": false,
+  "resolved_output_dir": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/airflow/direct_plain/deepseek-ai_DeepSeek-V3.1/synthetic-generator-v2__synthetic_branch_merge_03_regulatory_report_router.py/replicate_1/core_core01_07465",
+  "resolved_output_filename": "artifact.py"
+}

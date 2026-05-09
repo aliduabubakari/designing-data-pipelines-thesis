@@ -1,0 +1,46 @@
+study_id: ch06_representation_experiment
+use_legacy_gold_corpus: false
+toolchain:
+  venv_dir: .venv
+  pipespec_repo: /Users/abubakarialidu/pipespec
+  opos_repo: /Users/abubakarialidu/opos
+  cli_commands:
+    - pipespec
+    - pipespec-validate
+    - pipespec2opos
+    - opos-validate
+    - opos-diff
+dataset:
+  source_manifest: manifests/pipeline_manifest.csv
+  source_case_root: data/dataset_input/source_cases
+  canonical_intent_root: data/dataset_input/canonical_intents
+  gold_pipespec_root: data/gold_annotations/pipespec
+  gold_opos_root: data/gold_annotations/opos
+input_policy:
+  primary_input: canonical_structured_intent
+  auxiliary_sources:
+    - original_pipeline_source_when_available
+    - repo_readme_or_notes_when_available
+    - legacy_corpus_variants_for_context_only
+  explicit_unknown_token: unknown
+evaluation_scope:
+  questions:
+    - schema_coverage
+    - representation_quality
+    - semantic_validation
+    - portability
+  defer_downstream_usefulness: true
+run_policy:
+  repeats_per_pipeline_model: 1
+  allow_repair_loop: true
+  retain_raw_outputs: true
+  strict_opos_compile: true
+  strict_opos_validate: true
+  default_max_tokens: 20000
+  dotenv_file: .env
+portability_targets:
+  required:
+    - airflow
+    - prefect
+  optional:
+    - dagster

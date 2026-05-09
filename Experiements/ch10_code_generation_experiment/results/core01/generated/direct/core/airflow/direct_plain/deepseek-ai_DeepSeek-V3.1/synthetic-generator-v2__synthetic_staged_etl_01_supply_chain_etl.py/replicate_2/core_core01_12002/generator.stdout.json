@@ -1,0 +1,8 @@
+
+Generation completed (Non-reasoning).
+Pipeline:      canonical_intents
+Variant:       synthetic-generator-v2__synthetic_staged_etl_01_supply_chain_etl.py
+Orchestrator:  airflow
+Tokens used:   2370
+Code file:     /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/airflow/direct_plain/deepseek-ai_DeepSeek-V3.1/synthetic-generator-v2__synthetic_staged_etl_01_supply_chain_etl.py/replicate_2/core_core01_12002/artifact.py
+Metadata file: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/airflow/direct_plain/deepseek-ai_DeepSeek-V3.1/synthetic-generator-v2__synthetic_staged_etl_01_supply_chain_etl.py/replicate_2/core_core01_12002/generation_metadata.json

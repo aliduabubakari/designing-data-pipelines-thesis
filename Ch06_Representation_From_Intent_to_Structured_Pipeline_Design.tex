@@ -1,0 +1,581 @@
+\chapter{Representation: From Intent to Structured Pipeline Design}
+\label{ch:representation}
+
+\section{Chapter Purpose}
+\label{sec:representation-purpose}
+
+Reliable pipeline generation depends on explicit intermediate representations. A pipeline description must be transformed into artifacts that preserve task identity, dependency structure, execution assumptions, data movement, external integrations, and validation constraints before it is rendered as Airflow, Prefect, Dagster, Kestra, or another target runtime. This chapter develops that representation layer of the lifecycle toolbox.
+
+Two representations do the central work. \emph{PipeSpec} is the design-facing representation: it captures the orchestration skeleton in a form that is structured enough for validation but still close to the user's intent. \emph{OPOS} is the canonical orchestration representation: it normalizes PipeSpec into a stable abstraction that can be validated, compared, and projected into target-specific artifacts. Together, PipeSpec and OPOS create a controlled passage from intent to implementation.
+
+The argument draws on results from the thesis papers and experiments. The Prompt2DAG work motivates staged generation and orchestrator-neutral analysis~\cite{alidu2025prompt2dag_sse}. The SemT work motivates domain-specific representation for enrichment workflows, especially operations such as reconciliation and extension~\cite{alidu2025semt_esocc,alidu2025llm_dag_semt}. The specification-quality and failure-analysis experiments provide additional evidence that representation choices are not merely cosmetic: missing dependency edges, missing execution mechanisms, and missing framework contracts materially affect generated workflow quality.
+
+\section{The Representation Problem}
+\label{sec:representation-problem}
+
+Natural language is useful for expressing intent, but it is weak as the only source of truth for pipeline construction. A user may say that a pipeline should ``fetch weather data, enrich city records, and save the result'', but the sentence does not necessarily specify which task is first, which columns are inputs to which external services, whether enrichment calls can run in parallel, which outputs are persisted, which credentials are required, or which orchestrator constructs should be used. A generated program may therefore be syntactically plausible while still misrepresenting the pipeline.
+
+This problem is sharper for workflow orchestration than for ordinary script generation. Workflow artifacts are interpreted by runtimes with their own discovery and construction rules. Airflow discovers DAG objects at import time, Prefect expects importable flow and task structures, and Dagster loads jobs, assets, ops, and definitions through its own code-location model~\cite{apache_airflow_docs_2026,prefect_docs_2026,dagster_docs_2026}. Recent empirical work on Airflow developer challenges also shows that workflow definition, configuration, environment setup, and platform concepts are recurring sources of difficulty~\cite{yasmin2025airflow_challenges}. This means that a representation must capture more than a list of steps. It must encode the structure that makes a workflow meaningful to both humans and orchestrators.
+
+The thesis experiments reinforce this point. In the specification-quality experiment, the same 40-pipeline corpus was rendered into controlled description variants and generated across Airflow, Dagster, and Prefect. The results showed that platform validity and structural alignment are different outcome families. Platform validity was strongly shaped by the target orchestrator, while structure-level alignment was especially sensitive to whether the representation preserved explicit control-flow edges and per-step execution mechanisms. In the failure-analysis experiment, a pilot study of 1,440 generated workflow runs found that many failures were not simple Python syntax problems. Instead, workflow-specific API contracts, constructibility constraints, version-sensitive idioms, and framework-level validation rules were dominant failure sources. These results justify the chapter's premise: representation is a quality-control layer, not a documentation afterthought.
+
+\section{Why Pipeline Representation Must Be Implemented}
+\label{sec:representation-why-implemented}
+
+The need for pipeline representation is visible across both workflow literature and practical systems. Mature workflow environments rarely execute directly from prose. They require some explicit contract that states what the units of work are, how those units depend on one another, which data objects and external systems they use, and which runtime assumptions govern execution. Airflow materializes this contract through Python DAG objects, Prefect through flows and tasks, Dagster through assets and jobs, Kestra through declarative flows, and portable workflow languages such as CWL and WDL through structured workflow descriptions~\cite{apache_airflow_docs_2026,prefect_docs_2026,dagster_docs_2026,kestra_docs_2026,cwl_spec_2026,openwdl_spec_2026}. This convergence is important: it shows that representation is not an optional layer added after implementation, but a precondition for reliable workflow construction.
+
+The first motivation is translation from underspecified sources. The thesis routes begin from natural-language descriptions, notebooks, and UI-guided enrichment actions. These artifacts are useful because they are close to human intent, but they do not automatically encode a complete execution graph, data dependency structure, retry policy, secret reference model, or target-runtime contract. Workflow-pattern research already showed that workflow systems differ in the control-flow structures they can express~\cite{vanderaalst2003workflowpatterns}. Dataflow research similarly showed that modern data processing requires explicit semantic choices about ordering, event time, windows, latency, and cost~\cite{akidau2015dataflow}. A representation layer is therefore needed to translate human-facing intent into a form where such choices are visible before code is generated.
+
+The second motivation is portability. When pipeline meaning is embedded only in one engine's native code, the representation becomes part of the lock-in surface. CWL, WDL, Nextflow, and Snakemake all demonstrate the value of textual workflow descriptions for reproducibility, modularity, and transport across execution contexts~\cite{cwl_spec_2026,openwdl_spec_2026,nextflow_docs_2026,snakemake_docs_2026}. However, the thesis problem begins even earlier than those workflow languages: it must normalize descriptions, notebooks, and enrichment actions before any single target engine is chosen. This motivates a representation that treats Airflow, Prefect, Dagster, Kestra, and related platforms as projection targets rather than as the source of truth.
+
+The third motivation is validation before execution. Pipeline defects are often semantic rather than syntactic. Airflow developers report recurring challenges around workflow definition, execution, environment setup, platform concepts, and external-system integration~\cite{yasmin2025airflow_challenges}. Broader data-pipeline quality studies identify compatibility, data-type, ingestion, and integration issues as recurring problem areas for developers~\cite{foidl2024data_pipeline_quality}. A representation layer cannot remove all such failures, but it moves many of them earlier in the lifecycle. Missing edges, unknown entry points, undeclared integrations, invalid secret references, and inconsistent schedules can be detected as design defects before a generated workflow is deployed.
+
+The fourth motivation is provenance, auditability, and evolution. Provenance work distinguishes the intended workflow from the execution record: YesWorkflow recovers prospective workflow structure from scripts, PROV-O standardizes a model for provenance exchange, CWLProv packages interoperable retrospective provenance for workflow runs, and OpenLineage standardizes lineage metadata for jobs, runs, and datasets~\cite{mcphillips2015yesworkflow,w3c_prov_o_2013,khan2019cwlprov,openlineage_docs_2026}. These systems show that pipeline meaning needs to be inspectable before, during, and after execution. Without a stable representation, lineage and audit information remain partial, engine-specific, or purely retrospective.
+
+The final motivation is domain semantics. The SemT enrichment route illustrates this most clearly. A \texttt{reconcile} operation is not merely a generic API call, and an \texttt{extend} operation is not merely a generic transformation. These operations carry domain meaning about entity matching, external identifiers, enrichment services, requested properties, and user-mediated interpretation. A useful representation must preserve that meaning while still allowing the pipeline to be transformed into notebooks, DAGs, validation reports, and execution artifacts.
+
+\section{Existing Representation Families and Their Limits}
+\label{sec:representation-existing-families}
+
+The literature and tool ecosystem already contain many representation families. They are valuable, but each emphasizes a different part of the problem. Table~\ref{tab:representation-families} summarizes the main families and the limitation that prevents any one of them from serving as the complete representation layer required by this thesis.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Existing pipeline and workflow representation families.}
+  \label{tab:representation-families}
+  \scriptsize
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.18\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}X}
+    \toprule
+    Representation family & Examples & Main contribution & Limit for this thesis \\
+    \midrule
+    Workflow patterns and DAG forms & Workflow patterns, Airflow DAGs, Prefect flows, Dagster jobs/assets, Kestra flows & Make tasks, dependencies, schedules, and runtime structure explicit. & Usually tied to a specific engine or assumes that task structure is already known~\cite{vanderaalst2003workflowpatterns,apache_airflow_docs_2026,prefect_docs_2026,dagster_docs_2026,kestra_docs_2026}. \\
+    Dataflow models & Google Dataflow, Beam-like dataflow semantics, channel-oriented workflow systems & Provide strong semantics for concurrency, event time, windows, ordering, latency, and cost. & Often execution-centric and too runtime-oriented to serve as the first human-near design contract~\cite{akidau2015dataflow}. \\
+    Portable workflow languages & CWL, WDL, Nextflow, Snakemake & Support structured workflow description, validation, modularity, portability, and reproducibility. & Strong as workflow languages, but not designed as a thesis-wide canonical bridge from prose, notebooks, and UI actions into multiple target ecosystems~\cite{cwl_spec_2026,openwdl_spec_2026,nextflow_docs_2026,snakemake_docs_2026}. \\
+    Provenance and lineage models & PROV-O, YesWorkflow, CWLProv, OpenLineage & Capture prospective structure, retrospective execution records, lineage metadata, and auditability. & Necessary companion layer, but not sufficient as a full execution-planning or code-generation representation~\cite{w3c_prov_o_2013,mcphillips2015yesworkflow,khan2019cwlprov,openlineage_docs_2026}. \\
+    Visual workflow systems & BPMN, KNIME, Node-RED, Galaxy & Improve communication, stakeholder accessibility, and graphical construction of workflows. & Useful for design and explanation, but large visual flows can be harder to diff, version, normalize, and lower deterministically~\cite{omg_bpmn_2010,berthold2008knime,nodered_docs_2026,afgan2018galaxy}. \\
+    Low-level workflow IRs & SWIRL and related compilation-oriented representations & Provide formal lowering targets for distributed execution plans and optimization. & Deliberately poor as human-facing authoring artifacts or early design-capture representations~\cite{colonnelli2024swirl}. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+This landscape suggests a design tension. Human-facing representations are easier to write, review, and discuss, but may lack enough precision for deterministic validation or target generation. Runtime-facing representations are precise and executable, but may encode engine-specific assumptions too early. Provenance representations are excellent for auditability, but do not fully define execution. Visual representations are accessible, but become difficult to compare and version at scale. Low-level IRs support optimization, but are intentionally distant from user intent. The thesis therefore requires a representation strategy that does not choose only one side of these trade-offs.
+
+\section{Requirements for a Thesis-Level Pipeline Representation}
+\label{sec:representation-requirements}
+
+The representation layer required by this thesis must sit between heterogeneous source artifacts and target-specific workflow code. It must be close enough to intent that a human or LLM can produce and review it, but formal enough to support validation, semantic comparison, and deterministic lowering. The requirements in Table~\ref{tab:representation-requirements} synthesize the literature above with the needs of the three thesis routes.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Requirements for the thesis representation layer.}
+  \label{tab:representation-requirements}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.23\textwidth}X}
+    \toprule
+    Requirement & What the representation should provide \\
+    \midrule
+    Syntax and semantics & A schema or grammar with unambiguous meaning for components, edges, I/O contracts, execution mechanisms, configuration, schedules, and integrations. \\
+    Expressiveness & Support for branching, joins, fan-out/fan-in, conditions where available, mixed execution mechanisms, and domain-specific operations such as reconciliation and extension. \\
+    Composability & Stable identifiers, reusable components, subgraph-friendly structure, and mapping boundaries that allow routes and targets to evolve independently. \\
+    Validation & Schema checks, graph invariants, type/category checks, cross-reference checks, deterministic normalization, and actionable error messages. \\
+    Portability & A target-neutral core that can preserve meaning before lowering into Airflow, Prefect, Dagster, Kestra, or another runtime. \\
+    Provenance and versioning & Metadata, lineage hooks, stable serialization, semantic diffing, and enough identity information to support audit and evolution. \\
+    Operational fit & Representation of retries, schedules, secrets by reference, integrations, observability hooks, runtime assumptions, and deployment-sensitive metadata. \\
+    Usability and tooling & Human readability, LLM compatibility, editor/tool support, visualization potential, repair workflows, and compatibility with ordinary software-versioning practices. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+These requirements also explain why a single representation layer is not enough. A representation close to user intent should not be forced to encode every target-runtime detail. Conversely, a canonical representation used for validation and target mapping should not preserve the ambiguity of a natural-language request. This motivates a two-level approach: first a design-facing representation that captures intent in a structured form, and then a canonical orchestration abstraction that normalizes the design for validation, comparison, and projection.
+
+\section{Why PipeSpec and OPOS Fit the Thesis Problem}
+\label{sec:representation-pipespec-opos-fit}
+
+PipeSpec and OPOS are proposed as the best fit for this thesis problem, not as universal replacements for every workflow language, visual tool, provenance standard, or orchestration runtime. The thesis problem has specific requirements: heterogeneous source routes, LLM-assisted extraction, human-reviewable intent capture, schema and semantic validation, deterministic normalization, semantic diff, and controlled lowering into multiple target runtimes. Existing approaches provide parts of this picture, but not the complete bridge.
+
+PipeSpec addresses the design-facing side of the problem. It is structured enough to expose tasks, topology, execution mechanisms, I/O, parameters, integrations, and lineage, but close enough to the user's description to support review and correction. This aligns with recent evidence that structured domain-specific representations can improve understanding, speed, ease of use, and quality in data-engineering contexts~\cite{heltweg2025dsl_data_pipelines}. It also aligns with the thesis's LLM methodology: the model is asked to produce a bounded artifact that can be checked, not to define validity on its own.
+
+OPOS addresses the canonical side of the problem. It separates understanding from normalization and target projection. Without a canonical layer, every source route must map directly to every target runtime, creating an \(N \times M\) integration problem. With OPOS, each source route maps into one canonical representation, and each target adapter maps out from that representation, yielding an \(N + M\) integration structure. This design is supported by the broader role of intermediate representations in workflow and compiler-like settings: they make transformation boundaries explicit, allow validation before lowering, and support stable comparison across generated artifacts~\cite{colonnelli2024swirl}.
+
+The strongest claim is therefore contextual: PipeSpec and OPOS are the best overall fit for the lifecycle toolbox because they combine a human-near design contract with a canonical orchestration document. PipeSpec preserves pipeline meaning before code generation; OPOS stabilizes that meaning for validation, diffing, portability, and target-specific lowering. The remaining sections of this chapter evaluate whether that claim holds empirically for the three running cases and the 40-pipeline corpus.
+
+\section{Evidence Used in This Chapter}
+\label{sec:representation-evidence}
+
+Table~\ref{tab:representation-evidence} summarizes the main evidence sources used in the chapter. Some are published papers, while others are thesis-internal experiments or implemented tools. The chapter distinguishes already measured evidence from protocols that define how later corpus-wide measurements are evaluated.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Evidence sources for the representation chapter.}
+  \label{tab:representation-evidence}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.30\textwidth}X}
+    \toprule
+    Evidence source & Representation insight & How it is used in this chapter \\
+    \midrule
+    Prompt2DAG work & Decomposes text-to-workflow generation into staged analysis, intermediate artifacts, generation, and evaluation. & Motivates the movement from informal descriptions into structured JSON/YAML before executable workflow code. \\
+    Prompt-representation experiment & Compares multiple ways of writing the same pipeline intent while holding underlying facts constant. & Provides upstream methodological evidence, developed in Chapter~\ref{ch:llm-methodology}, for why PipeSpec extraction begins from structured intent. \\
+    PipeSpec tooling & Defines a platform-agnostic, LLM-friendly schema for pipeline skeletons. & Provides the design-facing representation used to capture tasks, topology, I/O, parameters, integrations, and lineage. \\
+    OPOS tooling & Provides canonical orchestration abstraction, deterministic PipeSpec-to-OPOS compilation, schema validation, semantic validation, and semantic diff. & Provides the normalized representation used before target-specific generation. \\
+    Specification-quality experiment & Shows that explicit dependency edges and execution mechanisms are especially important for structure-level alignment. & Supports the claim that topology and execution mechanism are Tier-1 fields in a useful pipeline representation. \\
+    Execution-grounded failure analysis & Shows that workflow failures often arise from orchestrator contracts and constructibility constraints rather than syntax alone. & Supports the need for representation-level validation and target-aware contracts before execution. \\
+    SemT enrichment work & Shows that enrichment workflows include domain-specific operations such as reconcile and extend. & Grounds the JoT enrichment pipeline as a running example where domain semantics must be preserved. \\
+    Representation literature & Provides evidence from workflow patterns, dataflow semantics, portable workflow languages, provenance models, visual systems, and low-level IRs. & Positions PipeSpec and OPOS as a two-level response to known representation trade-offs rather than as an isolated thesis invention. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{PipeSpec as a Design-Facing Representation}
+\label{sec:representation-pipespec}
+
+PipeSpec is the first explicit representation used in the text-to-pipeline route. Its role is to capture what the pipeline is intended to do without prematurely committing that intent to a specific orchestrator. It is deliberately design-facing: it is close enough to the user's description to remain interpretable, but structured enough to support validation, correction, comparison, and downstream compilation.
+
+In the toolbox, PipeSpec captures the orchestration skeleton of a pipeline:
+
+\begin{itemize}
+  \item a pipeline summary, including name, purpose, and high-level description;
+  \item components or tasks, including categories and executor types;
+  \item flow topology, including nodes, entry points, and directed edges;
+  \item structured inputs and outputs;
+  \item parameters, environment variables, and secret references;
+  \item external integrations, data artifacts, and coarse lineage.
+\end{itemize}
+
+PipeSpec does not attempt to embed full business-logic payloads such as complete SQL scripts, large Python functions, or full notebooks. This boundary is important. The purpose of PipeSpec is not to replace executable code; it is to make pipeline design explicit before code is generated. In this sense, PipeSpec is similar to an architectural sketch that is formal enough to be checked. It captures task roles, dependency assumptions, integration references, and dataflow structure, leaving detailed implementation bodies to later stages.
+
+PipeSpec is defined as JSON and validated against a canonical JSON Schema. YAML is accepted as a tooling convenience by parsing it into the same underlying data model. For LLM-assisted generation, the toolbox uses three controls: JSON-mode generation to reduce syntax errors, a compact PipeSpec prompt profile to guide field selection, and a validation-plus-repair loop to enforce schema conformance after generation. This arrangement separates the normative contract from the generation aid: the schema is the source of truth, while the prompt profile is an ergonomic helper.
+
+\section{PipeSpec Schema Definition}
+\label{sec:representation-pipespec-schema}
+
+Because PipeSpec is a thesis artifact rather than only an implementation detail, its schema must be described explicitly. The canonical implementation and machine-readable schema are maintained in the public PipeSpec repository at \url{https://github.com/aliduabubakari/pipespec.git}. For the thesis itself, the important point is the contract: PipeSpec requires seven top-level fields, namely \texttt{pipespec\_version}, \texttt{metadata}, \texttt{pipeline\_summary}, \texttt{components}, \texttt{flow\_structure}, \texttt{parameters}, and \texttt{integrations}. It also defines an optional \texttt{extensions} object for experimental or organization-specific fields. Table~\ref{tab:pipespec-schema-top-level} summarizes the top-level contract used in this chapter.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Top-level PipeSpec v1 schema contract.}
+  \label{tab:pipespec-schema-top-level}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.18\textwidth}X}
+    \toprule
+    Field & Status & Representation role \\
+    \midrule
+    \texttt{pipespec\_version} & required & Identifies the schema version and supports reproducible validation. \\
+    \texttt{metadata} & required & Records provenance, authoring, source, and document-level metadata. \\
+    \texttt{pipeline\_summary} & required & Captures name, description, flow patterns, executor families, and complexity. \\
+    \texttt{components} & required & Defines the task/component catalogue, including categories, executor types, I/O, retry, concurrency, and connection references. \\
+    \texttt{flow\_structure} & required & Defines the abstract graph through pattern, nodes, entry points, and directed edges. \\
+    \texttt{parameters} & required & Captures pipeline, schedule, execution, component, and environment parameters without exposing secret values. \\
+    \texttt{integrations} & required & Defines external connections and coarse data lineage through sources, sinks, and intermediate datasets. \\
+    \texttt{extensions} & optional & Provides a non-normative extension point for experimental or organization-specific metadata. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+The schema definitions also expose the conceptual vocabulary of PipeSpec. The main definitions include identifiers, pipeline summaries, components, executor configuration, I/O specifications, upstream policies, retry policies, concurrency, flow nodes, flow edges, parameter groups, integration connections, and data lineage. The detailed field inventory is placed in Appendix~\ref{app:representation-schemas} so that this chapter can focus on the role of the schema rather than reproducing the full JSON Schema inline.
+
+\section{What Must Be Preserved}
+\label{sec:representation-preservation}
+
+The specification-quality experiment provides a useful lesson for representation design. It treated specification quality as two separate dimensions: informational completeness and presentation structure. The benchmark used 40 pipelines, 10 deterministic description variants, three target orchestrators, three generation configurations, and three repetitions per cell, yielding 10,800 generated workflow artifacts. The resulting evidence suggests that not all information categories contribute equally to generated workflow quality.
+
+Two categories stood out for structure-level alignment. First, control-flow edges were essential because they define the intended graph. When dependency edges are omitted, the model may still produce tasks, but the generated workflow can lose the intended topology. Second, execution mechanisms were essential because they identify how each step should run: Python, SQL, HTTP, container, Bash, Spark, email, or another mechanism. When mechanism labels are omitted, generated code may preserve an approximate step order while choosing the wrong operational abstraction.
+
+This leads to a practical principle for the thesis:
+
+\begin{quote}
+  A minimal useful pipeline representation must make dependency edges and per-step execution mechanisms explicit.
+\end{quote}
+
+Table~\ref{tab:representation-tier-fields} translates that principle into representation fields. The table distinguishes Tier-1 fields that should be present before generation from fields that may be progressively enriched.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Representation fields by importance for controlled pipeline generation.}
+  \label{tab:representation-tier-fields}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.18\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}X}
+    \toprule
+    Field tier & Representation fields & Rationale \\
+    \midrule
+    Tier 1 & task identifiers, task roles, dependency edges, execution mechanisms, entry points & Required to preserve the pipeline graph and the operational meaning of each step. Missing values here directly affect structure-level alignment. \\
+    Tier 2 & I/O artifacts, integration references, parameters, secret references, schedules, retry policy & Required for executable, secure, and maintainable generated workflows; some can be completed through review or target-specific defaults. \\
+    Tier 3 & quality notes, non-functional preferences, monitoring hints, optimization hints, documentation metadata & Useful for production readiness and later lifecycle stages, but usually not enough to define the core pipeline graph on their own. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{PipeSpec Validation and Repair}
+\label{sec:representation-pipespec-validation}
+
+Because PipeSpec is used as an intermediate contract, it must be validated before downstream compilation. The validation layer performs two kinds of checks. Schema checks verify that the document has the required structure, fields, primitive types, and enumerated values. Semantic checks verify graph and cross-field properties that a JSON Schema cannot fully express, such as acyclicity, valid edge references, known entry points, and consistency between components and integrations.
+
+The repair loop is intentionally bounded. When an LLM produces malformed JSON, missing required fields, invalid enum values, or graph inconsistencies, the validator produces concrete errors that can be fed back to a repair step. If deterministic repair is possible, the tool can normalize identifiers, clean syntax artifacts, or apply conservative defaults. If repair requires semantic judgment, an LLM-assisted correction step may be used, but the corrected document must still pass the same validator. The important design choice is that the model does not get to define validity; it only proposes a new artifact that the validator accepts or rejects.
+
+This pattern follows a broader lesson from the Prompt2DAG work: intermediate artifacts should be explicit and versioned. In Prompt2DAG, a natural-language description is first analyzed into an orchestrator-agnostic JSON artifact, then mapped into an orchestrator-specific but still declarative YAML specification, and only then rendered into executable workflow code~\cite{alidu2025prompt2dag_sse}. PipeSpec generalizes this idea into a thesis-level representation layer: generation becomes a sequence of checked transformations rather than a single opaque model response.
+
+\section{OPOS as a Canonical Orchestration Abstraction}
+\label{sec:representation-opos}
+
+PipeSpec captures the pipeline from a design-facing perspective. OPOS then normalizes that design into a canonical orchestration abstraction. The role of OPOS is to separate three concerns:
+
+\begin{enumerate}
+  \item understanding pipeline intent from source artifacts such as descriptions, specifications, notebooks, or UI-guided operations;
+  \item normalizing that intent into one stable canonical form;
+  \item projecting the canonical form into target-specific workflow artifacts.
+\end{enumerate}
+
+Without a canonical layer, every source format would need a direct mapping to every target orchestrator. If there are \(N\) source routes and \(M\) targets, this creates \(N \times M\) mappings. With OPOS, each source route maps once into OPOS, and each target compiler maps once out of OPOS. The integration burden becomes \(N + M\) around a stable core. This is not only an engineering convenience; it is a methodological contribution because it makes representation, validation, and comparison reusable across the toolbox.
+
+OPOS preserves pipeline meaning through deterministic normalization rules. Component names and executor types are normalized to canonical enums. Components are ordered by topological DAG order with deterministic tie-breaks. Edges are sorted as logical pairs. Optional empty fields are omitted where appropriate. Serialization is stable. These rules allow the same PipeSpec input and compiler version to produce semantically identical OPOS output, which supports reproducible builds, regression tests, and semantic diffing.
+
+\section{OPOS Schema Definition}
+\label{sec:representation-opos-schema}
+
+The canonical implementation and machine-readable schema for OPOS are maintained in the public OPOS repository at \url{https://github.com/aliduabubakari/opos.git}. The schema is titled \emph{Open Pipeline Orchestration Specification (OPOS) v1.0}. It requires six top-level fields: \texttt{opos\_version}, \texttt{pipeline\_id}, \texttt{description}, \texttt{metadata}, \texttt{components}, and \texttt{flow}. It also defines optional fields for schedule, parameters, variables, secrets, integrations, container runtime, error handling, observability, OTS export, and provenance. Table~\ref{tab:opos-schema-top-level} summarizes the OPOS contract.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Top-level OPOS v1 schema contract.}
+  \label{tab:opos-schema-top-level}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.18\textwidth}X}
+    \toprule
+    Field & Status & Representation role \\
+    \midrule
+    \texttt{opos\_version} & required & Identifies the OPOS document version. \\
+    \texttt{pipeline\_id} & required & Provides a stable canonical identifier for the pipeline. \\
+    \texttt{description} & required & Preserves the normalized pipeline description. \\
+    \texttt{metadata} & required & Captures name, source, complexity, and other canonical metadata. \\
+    \texttt{components} & required & Defines normalized executable units, executor types, I/O contracts, integration usage, resources, and retry policy. \\
+    \texttt{flow} & required & Defines canonical graph pattern, entry points, and directed edges. \\
+    \texttt{schedule} & optional & Captures scheduling intent where available. \\
+    \texttt{parameters}, \texttt{variables}, \texttt{secrets} & optional & Capture configurable values and secret references without embedding raw credentials. \\
+    \texttt{integrations} & optional & Captures external systems used by components and I/O contracts. \\
+    \texttt{container\_runtime} & optional & Describes shared container/runtime assumptions. \\
+    \texttt{error\_handling}, \texttt{observability}, \texttt{provenance} & optional & Preserve operational and audit metadata for later lifecycle stages. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+OPOS is therefore stricter than an informal pipeline description but still more abstract than generated workflow code. Its required fields preserve the canonical identity, component catalogue, and graph. Its optional fields allow the representation to grow toward production concerns without forcing every early-stage pipeline design to specify all operational metadata. This matters for the thesis experiments because schema coverage should not be measured as ``every optional field is filled''. Instead, coverage should distinguish required structural coverage from progressive operational enrichment.
+
+\section{Semantic Validation and Diff}
+\label{sec:representation-semantic-validation}
+
+OPOS validation is layered. The schema validator checks document structure, while semantic validators check graph-level and cross-field invariants. Examples include whether entry points exist in the component set, whether every edge endpoint references a known component, whether the flow graph is acyclic, whether referenced integrations and secrets are declared, whether identifiers are unique, and whether schedules include required timing information.
+
+These checks matter because many workflow defects are semantic rather than syntactic. The execution-grounded failure-analysis experiment found that generated workflow artifacts often fail because they violate framework contracts, construct workflows incorrectly, or use version-misaligned APIs. A representation layer cannot eliminate all such failures, but it can reduce preventable ones by checking the graph and operational assumptions before target rendering.
+
+OPOS also supports semantic diffing. A raw text diff can report irrelevant changes caused by formatting, ordering, or renderer style. A semantic diff compares components, integrations, edges, and meaning-bearing fields. This makes it possible to classify changes as breaking, non-breaking, or informational. For a thesis concerned with design, this is important: it allows pipeline evolution to be reviewed at the level of pipeline meaning, not merely at the level of generated code.
+
+\section{From OPOS to Target IR}
+\label{sec:representation-target-ir}
+
+The final representation boundary before code generation is the Target IR used by \texttt{pipeline-codegen}. The generation path is:
+
+\[
+  \texttt{OPOS} \rightarrow \texttt{OrchMapper} \rightarrow \texttt{Target IR} \rightarrow \texttt{Renderer} \rightarrow \texttt{Verifier}
+\]
+
+The OrchMapper performs deterministic semantic mapping from OPOS into a target-specific intermediate contract. The Renderer then emits target artifacts such as Airflow DAG files, Prefect flow files, Dagster definitions, or Kestra YAML. The Verifier checks manifest integrity, syntax or structure expectations, and checksums. This design keeps target-specific details out of PipeSpec and OPOS while still allowing each orchestrator to receive artifacts in its own idiom.
+
+The restriction on LLM involvement is deliberate. In the current toolbox design, LLM-assisted generation may help fill bounded task-body fields or documentation-like content, but it should not control graph wiring, task typing, dependency structure, retry semantics, or schedule triggers. Those are representation-level decisions. This supports the lifecycle principle introduced in Chapter~\ref{ch:toolbox}: use LLMs where they add value, but keep deterministic mechanisms responsible for semantics that must be stable.
+
+\section{Representation Pathway}
+\label{sec:representation-pathway}
+
+Figure~\ref{fig:representation-pipespec-opos} summarizes the representation pathway for the text-to-pipeline route. The figure emphasizes that each transition creates an inspectable artifact and that validation is interleaved with transformation.
+
+\begin{figure}[htbp]
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[
+    node distance=1.65cm,
+    artifact/.style={rectangle, rounded corners, draw=black, fill=blue!7, minimum width=3.1cm, minimum height=1cm, align=center},
+    process/.style={rectangle, rounded corners, draw=black, fill=green!8, minimum width=3.1cm, minimum height=1cm, align=center},
+    check/.style={diamond, draw=black, fill=orange!12, aspect=2.2, align=center, inner sep=1pt},
+    arrow/.style={-{Latex[length=2.5mm]}, thick}
+  ]
+    \node[artifact] (intent) {User intent\\or description};
+    \node[process, right=of intent] (extract) {LLM-assisted\\extraction};
+    \node[artifact, right=of extract] (pipespec) {PipeSpec\\design skeleton};
+    \node[check, below=of pipespec] (pval) {schema +\\semantic checks};
+    \node[process, right=of pipespec] (compile) {deterministic\\normalization};
+    \node[artifact, right=of compile] (opos) {OPOS\\canonical document};
+    \node[check, below=of opos] (oval) {schema +\\semantic checks};
+    \node[process, right=of opos] (map) {OrchMapper};
+    \node[artifact, right=of map] (target) {Target IR};
+    \node[process, right=of target] (render) {Renderer +\\Verifier};
+    \node[artifact, right=of render] (code) {workflow\\artifact};
+
+    \draw[arrow] (intent) -- (extract);
+    \draw[arrow] (extract) -- (pipespec);
+    \draw[arrow] (pipespec) -- (compile);
+    \draw[arrow] (compile) -- (opos);
+    \draw[arrow] (opos) -- (map);
+    \draw[arrow] (map) -- (target);
+    \draw[arrow] (target) -- (render);
+    \draw[arrow] (render) -- (code);
+    \draw[arrow] (pipespec) -- (pval);
+    \draw[arrow] (opos) -- (oval);
+    \draw[arrow, dashed] (pval.east) -- node[below, font=\small] {repair or reject} (compile.south);
+    \draw[arrow, dashed] (oval.east) -- node[below, font=\small] {repair or reject} (map.south);
+  \end{tikzpicture}}
+  \caption{Representation pathway from intent through PipeSpec, OPOS, Target IR, and verified workflow artifacts.}
+  \label{fig:representation-pipespec-opos}
+\end{figure}
+
+\section{Representation Across the Three Toolbox Routes}
+\label{sec:representation-routes}
+
+The toolbox has three major routes into pipeline generation, and each route reaches representation differently.
+
+Figure~\ref{fig:representation-routes} summarizes these three representation entry paths and highlights why a single thesis needs more than one representation story.
+
+In the text-to-pipeline route, representation is explicit from the beginning. A user description is transformed into PipeSpec, PipeSpec is normalized into OPOS, OPOS is mapped into Target IR, and Target IR is rendered into a workflow artifact. This is the cleanest route for studying representation because each artifact has a clear schema boundary.
+
+In the notebook-to-pipeline route, representation is initially implicit. A notebook may contain imports, exploratory cells, comments, manual checks, temporary variables, and partially ordered transformations. The task is to recover structure: identify stages, classify cell roles, infer dependencies, detect inputs and outputs, and create executable stage scripts. Here the representation layer is partly reconstructed from notebook structure and partly imposed by the DAG Builder's stage contract.
+
+In the SemT enrichment route, representation begins from domain-specific operations. The user may interact with a frontend or write a SemT-py notebook whose operations include loading a table, reconciling a column, extending a reconciled entity with properties, extending the table with weather or other external attributes, and downloading the final result. The representation problem is not only to order tasks; it is to preserve enrichment semantics. A \texttt{reconcile} operation is not merely a generic API call. It links table values to external identifiers. An \texttt{extend} operation is not merely a transformation. It uses those identifiers to retrieve and integrate new attributes.
+
+\begin{figure}[htbp]
+  \centering
+  \resizebox{0.96\textwidth}{!}{%
+  \begin{tikzpicture}[
+    node distance=1.2cm,
+    source/.style={rectangle, rounded corners, draw=black, fill=gray!10, minimum width=3.4cm, minimum height=0.9cm, align=center},
+    rep/.style={rectangle, rounded corners, draw=black, fill=blue!7, minimum width=3.4cm, minimum height=0.9cm, align=center},
+    outputnode/.style={rectangle, rounded corners, draw=black, fill=green!8, minimum width=3.4cm, minimum height=0.9cm, align=center},
+    arrow/.style={-{Latex[length=2.5mm]}, thick}
+  ]
+    \node[source] (text) {Text description};
+    \node[rep, right=of text] (textrep) {PipeSpec + OPOS};
+    \node[outputnode, right=of textrep] (textout) {Target workflow};
+
+    \node[source, below=of text] (notebook) {Existing notebook};
+    \node[rep, right=of notebook] (noterep) {stage contract +\\inferred dependencies};
+    \node[outputnode, right=of noterep] (noteout) {scripts + DAG};
+
+    \node[source, below=of notebook] (semt) {SemT UI / SemT-py};
+    \node[rep, right=of semt] (semtrep) {load / reconcile /\\extend / download};
+    \node[outputnode, right=of semtrep] (semtout) {enrichment notebook\\+ Airflow DAG};
+
+    \draw[arrow] (text) -- (textrep);
+    \draw[arrow] (textrep) -- (textout);
+    \draw[arrow] (notebook) -- (noterep);
+    \draw[arrow] (noterep) -- (noteout);
+    \draw[arrow] (semt) -- (semtrep);
+    \draw[arrow] (semtrep) -- (semtout);
+  \end{tikzpicture}}
+  \caption{Representation roles across text, notebook, and SemT enrichment routes.}
+  \label{fig:representation-routes}
+\end{figure}
+
+Table~\ref{tab:representation-route-contracts} summarizes the representation contract for each route.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Representation contracts across the three toolbox routes.}
+  \label{tab:representation-route-contracts}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}X}
+    \toprule
+    Route & Source artifact & Main representation & Critical preservation requirement \\
+    \midrule
+    Text-to-pipeline & Natural-language description or structured request & PipeSpec, OPOS, Target IR & Preserve tasks, topology, execution mechanisms, integrations, and parameters before code rendering. \\
+    Notebook-to-pipeline & Existing Jupyter notebook & stage contract, role classification, dependency/state handoff & Recover implicit cell structure and preserve data dependencies across generated scripts. \\
+    SemT enrichment-to-pipeline & SemT frontend actions or SemT-py notebook & domain operation sequence: load, reconcile, extend, download & Preserve enrichment semantics, especially reconciliation targets, context columns, extenders, properties, and service identifiers. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Running Example: JoT Enrichment Pipeline}
+\label{sec:representation-jot}
+
+The JoT pipeline is especially useful for this chapter because it is not a conventional ETL example. It is an enrichment pipeline. Its central logic is to augment a tabular dataset by linking records to external identifiers and then retrieving additional attributes. This makes it a good stress test for representation: if the representation treats every step as a generic transformation, it loses the meaning of the enrichment process.
+
+The SemT papers describe this class of workflow through the Explore--Design--Operate lifecycle. In the design phase, SemT-py operations can express a reproducible enrichment sequence. A typical sequence loads source table data, reconciles a location or city column using a reconciler such as \texttt{geocodingHere}, extends the reconciled column with identifier and name properties, extends the table again with weather attributes using an external service such as OpenMeteo, and then saves or downloads the enriched result. The thesis representation must preserve these operations and their parameters.
+
+Table~\ref{tab:representation-jot-example} gives a representation-oriented view of the JoT pipeline. The table intentionally reports operation-level representation requirements rather than notebook-specific column names, because the chapter's concern is whether enrichment semantics survive abstraction.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Representation view of the JoT SemT enrichment pipeline.}
+  \label{tab:representation-jot-example}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.20\textwidth}>{\raggedright\arraybackslash}p{0.32\textwidth}X}
+    \toprule
+    Operation & Representation fields & Dependency meaning \\
+    \midrule
+    Load table & dataset identifier, table identifier, input file or backend source & Produces the initial tabular state used by later enrichment operations. \\
+    Reconcile location/city & column name, reconciler id, context columns, backend endpoint & Produces reconciled entity candidates and selected identifiers, typically using a city or location column with contextual disambiguation. \\
+    Extend reconciled entity & column name, extender id, requested properties & Depends on successful reconciliation because it uses reconciliation metadata to request additional entity properties. \\
+    Extend weather attributes & column name, weather extender id, requested metrics, date column & Depends on location identifiers or coordinates plus date information; preserves the distinction between ordinary transformation and service-backed enrichment. \\
+    Save/download result & output path, format, destination, lineage metadata & Produces the final enriched table and records lineage from source table through reconciliation and extension. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+This example clarifies a broader design point. Representation must be domain-aware enough to preserve task meaning, but not so domain-specific that it cannot be transformed. The SemT route therefore keeps enrichment operations explicit at the source-route level, while the broader toolbox can still map the resulting operation sequence into stage scripts, Airflow tasks, and execution reports.
+
+\section{Representation Evaluation Design}
+\label{sec:representation-evaluation-design}
+
+The representation-specific evaluation does not merely ask whether final generated code runs. Instead, it asks whether PipeSpec and OPOS preserve enough design meaning to support reliable generation, validation, and portability. Chapter~\ref{ch:corpus-experiments} defines the corpus, running cases, reference artifacts, and experiment-family map; this section states the representation-specific questions and metrics that are interpreted in this chapter.
+
+An upstream question also matters here: how should pipeline intent itself be written before extraction? Chapter~\ref{ch:llm-methodology}, Section~\ref{sec:llm-intent-structuring}, answered that question provisionally using exploratory prompt-family evidence. The remaining questions in this section focus on the formal representation layer after that initial intent has been structured.
+
+The evaluation is organized around five questions:
+
+\begin{enumerate}
+  \item \textbf{Schema coverage.} Does PipeSpec capture the concepts needed by the selected pipelines and the broader corpus?
+  \item \textbf{Representation quality.} Does the extracted representation preserve tasks, dependencies, inputs, outputs, parameters, integrations, and domain-specific operations?
+  \item \textbf{Semantic validation.} Can the representation layer detect invalid graphs, unresolved references, inconsistent integrations, and other design-level problems before code generation?
+  \item \textbf{Portability.} Can OPOS preserve pipeline meaning while supporting multiple target orchestrators?
+  \item \textbf{Downstream usefulness.} Do structured intermediate representations improve generated workflow reliability compared with direct generation?
+\end{enumerate}
+
+The first four questions form the core representation experiment. The fifth question uses Prompt2DAG as supporting evidence because it connects representation quality to downstream workflow reliability. In Prompt2DAG, direct non-reasoning generation achieved a 41.9\% pass rate, while Prompt2DAG LLM and Prompt2DAG Hybrid achieved 70.3\% and 79.0\%, respectively~\cite{alidu2025prompt2dag_sse}. These results are interpreted in this chapter as downstream evidence that intermediate representation is useful, while the PipeSpec and OPOS experiments provide direct evidence about representation quality.
+
+The three running examples provide deep qualitative and quantitative checks, while the 40-pipeline corpus tests whether the representation layer generalizes beyond those cases. The three-case study uses manually reviewed or manually reviewed-and-normalized reference representations to compare tasks, edges, I/O, parameters, integrations, and domain operations. The broader corpus study reports aggregate preservation, validation, and OPOS-compilation outcomes across the full 40-pipeline design space. Together, they keep the evaluation anchored in the evidence base without re-describing the full corpus protocol inside this chapter.
+
+Table~\ref{tab:representation-metrics} defines the metrics used to interpret PipeSpec and OPOS representations. Some metrics are binary gates, while others are coverage or similarity scores. The aim is not to create one global score that hides detail. The aim is to expose which part of representation succeeds or fails.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Metrics for evaluating PipeSpec and OPOS representations.}
+  \label{tab:representation-metrics}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.24\textwidth}X}
+    \toprule
+    Metric & Measurement & Interpretation \\
+    \midrule
+    Schema coverage & Fraction of expected schema sections and fields populated for a pipeline. & Measures whether PipeSpec can express the concepts needed by the case or corpus item. Required and optional fields should be reported separately. \\
+    Task/component preservation & Precision, recall, and F1 against reference task/component set. & Measures whether the representation identifies the right pipeline units. \\
+    Edge preservation & Precision, recall, and F1 against reference dependency edges. & Measures topology preservation and should be central for the synthetic case. \\
+    I/O coverage & Fraction of expected inputs, outputs, datasets, and artifacts represented. & Measures whether the representation preserves data movement. \\
+    Integration coverage & Fraction of expected external systems/services represented and linked to components. & Measures whether APIs, databases, files, knowledge graphs, and enrichment services are visible. \\
+    Parameter and secret-reference coverage & Fraction of expected parameters and secret references represented without exposing secret values. & Measures operational readiness and safe configuration. \\
+    Semantic-operation preservation & Operation-level match for domain operations such as \texttt{reconcile} and \texttt{extend}. & Measures whether enrichment semantics survive abstraction. This is crucial for JoT. \\
+    PipeSpec validation outcome & Parse/schema status plus \texttt{PIPESPEC-SEM-*} warnings. & Measures whether design-level problems are detectable before OPOS compilation. \\
+    OPOS validation outcome & Schema status plus \texttt{SEM*} errors and warnings. & Measures whether canonical representation catches graph, integration, schedule, and compatibility problems. \\
+    Portability outcome & Successful projection from OPOS into selected target profiles or Target IRs. & Measures whether OPOS preserves meaning across orchestrator targets. \\
+    Semantic diff stability & Difference between repeated OPOS compilations from the same PipeSpec. & Measures deterministic compilation and canonical serialization. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+For the preservation metrics used in the pilot and the corpus-wide summary, the comparison was operationalized as set matching against manually reviewed gold PipeSpec annotations. Task/component preservation compares tuples of \texttt{(component id, category, executor type)}. Edge preservation compares tuples of \texttt{(from, to, edge\_type)}. I/O preservation compares tuples of \texttt{(component id, direction, kind, format)} rather than raw filenames alone, because the intent is to measure whether the representation preserved the structure of data movement. Integration preservation compares tuples of \texttt{(integration id, type, direction)}. For each metric, precision, recall, and F1 were computed against the gold set. The chapter mainly reports F1 for compactness, while the full experiment outputs retain precision and recall separately.
+
+In the broader experimental design, semantic validation can be evaluated through natural errors and controlled mutations. The controlled mutations intentionally break representation-level properties such as missing entry points, broken edge references, cycle injection, duplicate component identifiers, undeclared integrations, missing secret references, invalid schedules, incompatible category/executor pairs, unreachable components, disconnected subgraphs, and retry-policy incoherence. For each mutation family, the intended measurement is whether the PipeSpec validator detected it, whether the OPOS validator detected it, whether the error was localized to the expected field path, and whether the message was actionable. This mutation-based layer is best understood as a planned extension of the pilot reported here rather than as completed corpus-wide evidence in the current chapter.
+
+Portability is evaluated first by compiling the same PipeSpec into OPOS and then, where compilation succeeds, by projecting the resulting OPOS document into supported target profiles such as Airflow, Prefect, Dagster, and Kestra. The key metric is not whether target artifacts look identical. They should not look identical, because orchestrators have different idioms. The question is whether the same OPOS meaning survives target projection: tasks, edges, executor types, integrations, schedule assumptions, and graph invariants must remain stable across target profiles.
+
+\subsection{Three-Case Pilot Results}
+\label{sec:representation-pilot-results}
+
+The first representation results were obtained on three manually reviewed running cases: a synthetic climate-data fan-out/fan-in pipeline, a containerized semantic-enrichment pipeline, and a government data integration pipeline. The goal of this pilot was not LLM comparison. Instead, it was to test whether one strong extraction configuration could produce valid PipeSpec documents across structurally different cases and then pass those documents into the OPOS layer. The extraction configuration used the same DeepInfra-hosted model throughout, namely \texttt{openai/gpt-oss-120b}, together with JSON-mode extraction, bounded retries, deterministic parameter normalization, and the standard PipeSpec validator.
+
+Table~\ref{tab:representation-pilot-results} summarizes the observed outcomes. Across all three cases, a valid PipeSpec document was obtained. Two cases required deterministic parameter normalization before validation, while one case validated directly from the raw extraction output. After aligning the OPOS compiler input profile with the validated PipeSpec v1 shape and normalizing a small number of canonical OPOS fields deterministically, all three cases compiled successfully into OPOS and passed OPOS validation.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Three-case pilot results for PipeSpec extraction and OPOS compilation.}
+  \label{tab:representation-pilot-results}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.14\textwidth}>{\raggedright\arraybackslash}p{0.15\textwidth}>{\raggedright\arraybackslash}p{0.14\textwidth}X}
+    \toprule
+    Case & Raw PipeSpec valid & Deterministic normalization needed & Final PipeSpec valid & OPOS outcome \\
+    \midrule
+    Climate data fusion & no & yes & yes & compiled and validated \\
+    Containerized semantic enrichment & yes & no & yes & compiled and validated \\
+    Government data integration & no & yes & yes & compiled and validated \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+To answer the representation-quality question more directly, the validated pilot outputs were compared against manually reviewed pilot gold annotations using task/component, edge, I/O, and integration preservation scores. Table~\ref{tab:representation-pilot-preservation} reports the resulting F1 values. Task and edge preservation were perfect across all three cases. I/O and integration preservation were also perfect in the containerized semantic-enrichment and government-data-integration cases. The climate-data-fusion case remained slightly lower on I/O and integration coverage because its independently drafted gold annotation retained a richer set of external data artifacts and connections than the extracted representation surfaced explicitly, even though the extracted graph structure and component set were correct.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Pilot preservation scores against manually reviewed gold PipeSpec annotations.}
+  \label{tab:representation-pilot-preservation}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedleft\arraybackslash}p{0.11\textwidth}>{\raggedleft\arraybackslash}p{0.11\textwidth}>{\raggedleft\arraybackslash}p{0.11\textwidth}>{\raggedleft\arraybackslash}p{0.13\textwidth}>{\raggedright\arraybackslash}X}
+    \toprule
+    Case & Task F1 & Edge F1 & I/O F1 & Integration F1 & Interpretation \\
+    \midrule
+    Climate data fusion & 1.00 & 1.00 & 0.87 & 0.91 & Correct graph and components; slightly lower artifact and integration recall against richer independent gold. \\
+    Containerized semantic enrichment & 1.00 & 1.00 & 1.00 & 1.00 & Full preservation against the reviewed pilot gold. \\
+    Government data integration & 1.00 & 1.00 & 1.00 & 1.00 & Full preservation against the reviewed pilot gold. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+These results support four careful interpretations. First, the pilot provides positive evidence for schema coverage: PipeSpec was expressive enough to capture three structurally different pipelines, including branching, parallel extraction, mixed executor types, file and database artifacts, and explicit integration references. Second, the results support representation quality at the design-facing layer: the extracted artifacts were strong enough to be normalized and validated into schema-conformant PipeSpec documents. Third, the results support semantic validation as a meaningful control layer rather than a cosmetic check. Invalid intermediate outputs were detected before downstream compilation, and bounded deterministic normalization corrected recurrent structural issues in a transparent way.
+
+Fourth, the pilot now provides direct positive evidence at the canonical portability layer. Valid PipeSpec documents compiled into OPOS successfully in all three representative cases, and the resulting OPOS documents passed schema and semantic validation. This means that the thesis architecture is not merely aspirational at the PipeSpec-to-OPOS boundary: the canonical layer was reached in practice for branching, containerized, and mixed-mechanism ETL-style cases.
+
+The portability claim should still be scoped carefully. In the current experiment, target-facing projections were evaluated through the OPOS adapter layer and produced target-specific stub IR reports for Airflow, Prefect, and Dagster rather than full orchestrator-native workflow artifacts. The pilot therefore demonstrates successful canonical portability and adapter-level target reachability, while full end-to-end target rendering from OPOS remains a later implementation step.
+
+\subsection{Forty-Pipeline Corpus Summary}
+\label{sec:representation-corpus-summary}
+
+The broader corpus study used the same manually re-annotated gold-reference strategy and scored the latest valid representation produced for each of the 40 pipelines. Across the full corpus, all 40 pipelines reached valid PipeSpec and valid OPOS. This means that the representation layer generalized beyond the three running examples and remained workable across synthetic pipelines, real Airflow maintenance workflows, ETL/import pipelines, API-driven workflows, and mixed integration cases.
+
+Table~\ref{tab:representation-corpus-summary} reports the macro-averaged preservation results across the full 40-pipeline set. The strongest aggregate scores were obtained for I/O preservation and task/component preservation. Edge preservation also remained high, showing that the control-flow structure was usually recovered correctly. Integration preservation was the weakest dimension, although it still remained high in absolute terms. This pattern is analytically useful: once extraction and normalization became stable, the main residual error source was not graph shape but how external systems were named, typed, or grouped.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Macro-averaged preservation results across the full 40-pipeline corpus.}
+  \label{tab:representation-corpus-summary}
+  \small
+  \begin{tabularx}{0.82\textwidth}{>{\raggedright\arraybackslash}p{0.34\textwidth}>{\raggedleft\arraybackslash}p{0.18\textwidth}X}
+    \toprule
+    Metric & Macro F1 & Interpretation \\
+    \midrule
+    Task/component preservation & 0.9688 & The extracted representations almost always recovered the intended pipeline units with the correct role and execution mechanism. \\
+    Edge preservation & 0.9500 & Dependency structure remained highly stable across the corpus, with only a small number of cases affected by under-specified or training-style workflows. \\
+    I/O preservation & 0.9756 & Inputs and outputs were preserved very strongly, indicating that the representation layer retained most observed data-movement structure. \\
+    Integration preservation & 0.9094 & External systems were usually preserved correctly, but this remained the weakest dimension because naming and abstraction granularity varied across cases. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+These corpus-wide results sharpen the interpretation of the pilot. The pilot showed that valid PipeSpec and valid OPOS could be reached on three representative cases. The 40-pipeline corpus shows that this was not a narrow artifact of case selection. The representation layer generalized well across the broader design space, with preservation scores above 0.90 on three of the four main dimensions and above 0.95 on task/component, edge, and I/O structure. The remaining weakness was integration preservation, which confirms that external-system abstraction is the most fragile part of representation quality in this corpus.
+
+The corpus also helps explain where the residual mismatches came from. The lowest task-preservation outlier was the fraud-detection-triage synthetic case, where the extracted representation preserved the graph but drifted on component categorization. The lowest I/O and integration outliers were cases such as healthcare-claims processing and multi-region analytics, where the gold annotations retained richer artifact or connection detail than the extracted representation surfaced explicitly. In other words, the dominant errors were usually representational granularity mismatches rather than complete graph failure.
+
+Prompt2DAG remains important supporting evidence, but its role is carefully bounded. It does not replace the PipeSpec/OPOS experiment because its Step~1 JSON and Step~2 YAML are not identical to the final thesis representations. Instead, it provides prior evidence for the general claim that staged intermediate representation improves generated workflow reliability.
+
+\section{Prompt2DAG as Supporting Evidence}
+\label{sec:representation-prompt2dag-evidence}
+
+In the Prompt2DAG experiment, the generation process was decomposed into pipeline analysis, structured workflow specification, executable workflow code generation, and automated evaluation~\cite{alidu2025prompt2dag_sse}. The evaluation used multiple layers: semantic fidelity, abstract DAG validity, intermediate YAML validity, static code quality, platform conformance, and orchestration robustness. The most useful representation-chapter interpretation is that the intermediate artifacts made the pipeline lifecycle observable and measurable.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Prompt2DAG evidence for downstream usefulness of intermediate representation.}
+  \label{tab:representation-prompt2dag-evidence}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.10\textwidth}>{\raggedright\arraybackslash}X}
+    \toprule
+    Method & Intermediate representation & Pass rate & ORT & Interpretation \\
+    \midrule
+    Direct non-reasoning & none & 41.9\% & 5.78 & Baseline where intent is mapped directly to workflow code. \\
+    Prompt2DAG LLM & Step~1 JSON + Step~2 YAML & 70.3\% & 7.16 & Staged representation improves reliability compared with direct prompting. \\
+    Prompt2DAG Hybrid & Step~1 JSON + Step~2 YAML & 79.0\% & 7.33 & Combining structured representation with controlled generation gives the strongest reported reliability in this comparison. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+The representation argument therefore combines new PipeSpec/OPOS experiments with this earlier Prompt2DAG evidence. The new experiments provide initial direct evidence that the thesis representations are expressive, validatable, and canonically portable across the PipeSpec-to-OPOS boundary. Prompt2DAG answers why that representation layer matters for downstream generation.
+
+\section{Chapter Summary}
+\label{sec:representation-summary}
+
+Representation is the hinge between pipeline intent and executable workflow artifacts. Natural language is expressive but underspecified. Generated code is executable but often too late as the first explicit design artifact. PipeSpec and OPOS occupy the middle: PipeSpec captures the design-facing pipeline skeleton, while OPOS normalizes that skeleton into a canonical orchestration abstraction that supports validation, deterministic mapping, semantic diffing, and target-specific generation.
+
+As Chapter~\ref{ch:llm-methodology} showed, the representation story begins even before PipeSpec. The exploratory prompt-family experiment suggests that LLMs respond better to compact structured intent descriptions than to purely narrative workflow prose, while graph-explicit layouts remain especially important for branching and enrichment-heavy pipelines. This supports the thesis choice to move from structured intent into PipeSpec rather than from unconstrained prose directly into code.
+
+The same representation logic connects the three toolbox routes. Text-to-pipeline generation uses PipeSpec and OPOS explicitly. Notebook-to-pipeline generation reconstructs implicit structure through stage boundaries and state handoff. SemT enrichment-to-pipeline generation preserves domain-specific operations such as reconcile and extend. Across these routes, the core lesson is the same: efficient and effective pipeline design requires structured representations that make task meaning, topology, execution mechanisms, and validation assumptions visible before execution.

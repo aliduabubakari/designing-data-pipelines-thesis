@@ -1,0 +1,31 @@
+{
+  "ok": false,
+  "errors": [
+    "/components/0/io_spec/0/name: 'stations.csv' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/0/io_spec/1/name: 'table_data_2.json' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/1/io_spec/0/name: 'table_data_2.json' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/1/io_spec/1/name: 'reconciled_table_2.json' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/2/io_spec/0/name: 'reconciled_table_2.json' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/2/io_spec/1/name: 'open_meteo_2.json' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/3/io_spec/0/name: 'open_meteo_2.json' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/3/io_spec/1/name: 'land_use_2.json' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/4/io_spec/0/name: 'land_use_2.json' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/4/io_spec/1/name: 'pop_density_2.json' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/5/io_spec/0/name: 'pop_density_2.json' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/5/io_spec/1/name: 'column_extended_2.json' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/6/io_spec/0/name: 'column_extended_2.json' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/6/io_spec/1/name: 'enriched_data_2.csv' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/parameters/execution/default_retries: 'default' is a required property",
+    "/parameters/execution/default_retries: 'description' is a required property",
+    "/parameters/execution/default_retries: 'required' is a required property",
+    "/parameters/execution/default_retries: 'type' is a required property",
+    "/parameters/execution/default_retries: Additional properties are not allowed ('max_attempts' was unexpected)",
+    "/parameters/pipeline/business_domain: 'environmental_monitoring' is not of type 'object'",
+    "/parameters/pipeline/description: 'Enrich station data with context and compute risk scores.' is not of type 'object'",
+    "/parameters/pipeline/execution_model: 'batch' is not of type 'object'",
+    "/parameters/pipeline/id: 'environmental_monitoring_pipeline' is not of type 'object'",
+    "/parameters/pipeline/name: 'environmental_monitoring_network_v1' is not of type 'object'",
+    "/parameters/pipeline/topology_pattern: 'linear' is not of type 'object'"
+  ],
+  "warnings": []
+}

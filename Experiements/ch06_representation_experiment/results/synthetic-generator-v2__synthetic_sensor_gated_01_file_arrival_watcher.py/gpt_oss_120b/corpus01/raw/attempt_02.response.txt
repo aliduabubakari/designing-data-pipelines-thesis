@@ -1,0 +1,195 @@
+{
+  "pipespec_version": "1.0",
+  "metadata": {
+    "analysis_timestamp": "2024-10-07T12:00:00Z",
+    "source_file": "canonical_intent.md",
+    "llm_provider": "openai",
+    "llm_model": "gpt-4"
+  },
+  "pipeline_summary": {
+    "name": "file_arrival_watcher",
+    "description": "Wait for a dated transaction file to arrive, validate its schema, and load the validated data into PostgreSQL.",
+    "flow_patterns": [
+      "dag"
+    ],
+    "task_executors": [
+      "bash",
+      "python"
+    ],
+    "complexity": "medium"
+  },
+  "components": [
+    {
+      "id": "wait_for_file",
+      "name": "Wait for File",
+      "category": "Sensor",
+      "executor_type": "bash",
+      "io_spec": [
+        {
+          "name": "transactions_file",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv"
+        },
+        {
+          "name": "transactions_file",
+          "direction": "output",
+          "kind": "file",
+          "format": "csv"
+        }
+      ]
+    },
+    {
+      "id": "validate_schema",
+      "name": "Validate Schema",
+      "category": "Transformer",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "transactions_file",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv"
+        },
+        {
+          "name": "validation_result",
+          "direction": "output",
+          "kind": "object",
+          "format": "json"
+        }
+      ]
+    },
+    {
+      "id": "load_db",
+      "name": "Load to Database",
+      "category": "Loader",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "transactions_file",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv"
+        },
+        {
+          "name": "transactions_table",
+          "direction": "output",
+          "kind": "table",
+          "format": "sql"
+        }
+      ]
+    }
+  ],
+  "flow_structure": {
+    "pattern": "dag",
+    "entry_points": [
+      "wait_for_file"
+    ],
+    "nodes": {
+      "wait_for_file": {
+        "kind": "Task",
+        "component_type_id": "wait_for_file",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "validate_schema"
+        ]
+      },
+      "validate_schema": {
+        "kind": "Task",
+        "component_type_id": "validate_schema",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "load_db"
+        ]
+      },
+      "load_db": {
+        "kind": "Task",
+        "component_type_id": "load_db",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": []
+      }
+    },
+    "edges": [
+      {
+        "from": "wait_for_file",
+        "to": "validate_schema",
+        "edge_type": "success"
+      },
+      {
+        "from": "validate_schema",
+        "to": "load_db",
+        "edge_type": "success"
+      }
+    ]
+  },
+  "parameters": {
+    "pipeline": {},
+    "schedule": {
+      "type": "cron",
+      "expression": "@daily",
+      "start_date": "2024-01-01",
+      "catchup": false
+    },
+    "execution": {
+      "model": "batch"
+    },
+    "components": {},
+    "environment": {}
+  },
+  "integrations": {
+    "connections": [
+      {
+        "id": "fs_conn",
+        "name": "Incoming Transactions Filesystem",
+        "type": "filesystem",
+        "config": {
+          "base_path": "/data/incoming"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "wait_for_file"
+        ],
+        "direction": "input"
+      },
+      {
+        "id": "pg_conn",
+        "name": "PostgreSQL Database",
+        "type": "database",
+        "config": {
+          "host": "localhost",
+          "port": 5432,
+          "database": "postgres"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "load_db"
+        ],
+        "direction": "output"
+      }
+    ],
+    "data_lineage": {
+      "sources": [
+        "transactions_file"
+      ],
+      "sinks": [
+        "transactions_table"
+      ],
+      "intermediate_datasets": [
+        "validation_result"
+      ]
+    }
+  }
+}

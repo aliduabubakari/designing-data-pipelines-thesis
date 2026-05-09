@@ -1,0 +1,17 @@
+{
+  "run_type": "opos_llm_assisted",
+  "timestamp": "2026-04-30T05:49:12.027863+00:00",
+  "input_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/opos/M4TTRX__data-eng-project__global_dag.py.json",
+  "pipeline_id": "M4TTRX__data-eng-project__global_dag.py",
+  "orchestrator": "prefect",
+  "target_version": "3.x",
+  "model_info": {
+    "provider": "deepinfra",
+    "model_name": "deepseek-ai/DeepSeek-V4-Pro",
+    "model_key": "deepseek-ai/DeepSeek-V4-Pro"
+  },
+  "resolved_output_dir": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/prefect/opos_llm_assisted/deepseek-ai_DeepSeek-V4-Pro/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00052",
+  "resolved_output_filename": "",
+  "code_file": ".",
+  "strategy": "opos_llm_assisted"
+}

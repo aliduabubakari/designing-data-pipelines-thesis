@@ -1,0 +1,19 @@
+{
+  "ok": false,
+  "normalized_for_validation": true,
+  "errors": [
+    "/components/0/io_spec/0/name: 'facilities.csv' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/0/io_spec/1/name: 'table_data_2.json' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/1/io_spec/0/name: 'table_data_2.json' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/1/io_spec/1/name: 'reconciled_table_2.json' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/2/io_spec/0/name: 'reconciled_table_2.json' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/2/io_spec/1/name: 'transport_stops.geojson' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/2/io_spec/2/name: 'distance_pt_2.json' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/3/io_spec/0/name: 'distance_pt_2.json' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/3/io_spec/1/name: 'residential_areas.geojson' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/3/io_spec/2/name: 'column_extended_2.json' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/4/io_spec/0/name: 'column_extended_2.json' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/4/io_spec/1/name: 'enriched_data_2.csv' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'"
+  ],
+  "warnings": []
+}

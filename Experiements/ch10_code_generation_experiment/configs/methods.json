@@ -1,0 +1,39 @@
+{
+  "methods": [
+    {
+      "id": "direct_plain",
+      "route_family": "direct",
+      "input_kind": "canonical_intent_text",
+      "first_pass_only": true,
+      "script_path": "/Users/abubakarialidu/spec-matters/scripts/direct_prompting_non_reasoning.py",
+      "description": "Single-pass direct text-to-code generation baseline."
+    },
+    {
+      "id": "direct_taxonomy_guided",
+      "route_family": "direct",
+      "input_kind": "canonical_intent_text",
+      "first_pass_only": true,
+      "script_path": "/Users/abubakarialidu/spec-matters/scripts/direct_prompting_non_reasoning_with_error_v1.py",
+      "description": "Direct prompting strengthened with target-aware error taxonomy guidance."
+    },
+    {
+      "id": "opos_template",
+      "route_family": "mediated",
+      "input_kind": "gold_or_accepted_opos",
+      "first_pass_only": true,
+      "mode": "template",
+      "entrypoint": "pipeline-codegen",
+      "description": "Deterministic OPOS-to-target generation without LLM task-body assistance."
+    },
+    {
+      "id": "opos_llm_assisted",
+      "route_family": "mediated",
+      "input_kind": "gold_or_accepted_opos",
+      "first_pass_only": true,
+      "mode": "llm-assisted",
+      "entrypoint": "pipeline-codegen",
+      "description": "Bounded OPOS-to-target generation with constrained LLM assistance."
+    }
+  ]
+}
+

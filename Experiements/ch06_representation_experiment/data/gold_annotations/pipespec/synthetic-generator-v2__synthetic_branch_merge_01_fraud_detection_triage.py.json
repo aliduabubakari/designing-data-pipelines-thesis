@@ -1,0 +1,334 @@
+{
+  "components": [
+    {
+      "category": "QualityCheck",
+      "description": "Analyze the transaction batch and calculate fraud risk scores.",
+      "executor_type": "python",
+      "id": "analyze_transactions",
+      "io_spec": [
+        {
+          "connection_id": "transaction_batch_fs",
+          "direction": "input",
+          "format": "csv",
+          "kind": "file",
+          "name": "transaction_batch",
+          "path_pattern": "transaction_batch.csv"
+        },
+        {
+          "connection_id": null,
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "risk_score"
+        }
+      ],
+      "name": "Analyze Transactions"
+    },
+    {
+      "category": "Custom",
+      "description": "Route transactions based on the computed risk score.",
+      "executor_type": "python",
+      "id": "route_transaction",
+      "io_spec": [
+        {
+          "connection_id": null,
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "risk_score"
+        },
+        {
+          "connection_id": null,
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "routing_decision"
+        }
+      ],
+      "name": "Route Transaction"
+    },
+    {
+      "category": "Custom",
+      "description": "Process high-risk transactions through the manual-review path.",
+      "executor_type": "python",
+      "id": "route_to_manual_review",
+      "io_spec": [
+        {
+          "connection_id": null,
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "routing_decision"
+        },
+        {
+          "connection_id": null,
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "manual_review_status"
+        }
+      ],
+      "name": "Route to Manual Review"
+    },
+    {
+      "category": "Custom",
+      "description": "Auto-approve low-risk transactions.",
+      "executor_type": "python",
+      "id": "route_to_auto_approve",
+      "io_spec": [
+        {
+          "connection_id": null,
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "routing_decision"
+        },
+        {
+          "connection_id": null,
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "auto_approval_status"
+        }
+      ],
+      "name": "Route to Auto Approve"
+    },
+    {
+      "category": "Notifier",
+      "description": "Send a completion notification after transaction processing finishes.",
+      "executor_type": "custom",
+      "id": "send_notification",
+      "io_spec": [
+        {
+          "connection_id": null,
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "manual_review_status"
+        },
+        {
+          "connection_id": null,
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "auto_approval_status"
+        },
+        {
+          "connection_id": "notification_service",
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "processing_complete_notification"
+        }
+      ],
+      "name": "Send Notification"
+    }
+  ],
+  "flow_structure": {
+    "edges": [
+      {
+        "edge_type": "success",
+        "from": "analyze_transactions",
+        "to": "route_transaction"
+      },
+      {
+        "edge_type": "success",
+        "from": "route_transaction",
+        "to": "route_to_manual_review"
+      },
+      {
+        "edge_type": "success",
+        "from": "route_transaction",
+        "to": "route_to_auto_approve"
+      },
+      {
+        "edge_type": "success",
+        "from": "route_to_manual_review",
+        "to": "send_notification"
+      },
+      {
+        "edge_type": "success",
+        "from": "route_to_auto_approve",
+        "to": "send_notification"
+      }
+    ],
+    "entry_points": [
+      "analyze_transactions"
+    ],
+    "nodes": {
+      "analyze_transactions": {
+        "component_type_id": "analyze_transactions",
+        "kind": "Task",
+        "next_nodes": [
+          "route_transaction"
+        ],
+        "upstream_policy": {
+          "timeout_seconds": null,
+          "type": "all_success"
+        }
+      },
+      "route_to_auto_approve": {
+        "component_type_id": "route_to_auto_approve",
+        "kind": "Task",
+        "next_nodes": [
+          "send_notification"
+        ],
+        "upstream_policy": {
+          "timeout_seconds": null,
+          "type": "all_success"
+        }
+      },
+      "route_to_manual_review": {
+        "component_type_id": "route_to_manual_review",
+        "kind": "Task",
+        "next_nodes": [
+          "send_notification"
+        ],
+        "upstream_policy": {
+          "timeout_seconds": null,
+          "type": "all_success"
+        }
+      },
+      "route_transaction": {
+        "component_type_id": "route_transaction",
+        "kind": "Branch",
+        "next_nodes": [
+          "route_to_manual_review",
+          "route_to_auto_approve"
+        ],
+        "upstream_policy": {
+          "timeout_seconds": null,
+          "type": "all_success"
+        }
+      },
+      "send_notification": {
+        "component_type_id": "send_notification",
+        "kind": "Task",
+        "next_nodes": [],
+        "upstream_policy": {
+          "timeout_seconds": null,
+          "type": "one_success"
+        }
+      }
+    },
+    "pattern": "conditional"
+  },
+  "integrations": {
+    "connections": [
+      {
+        "authentication": {
+          "type": "none"
+        },
+        "config": {
+          "root_path": "."
+        },
+        "direction": "input",
+        "id": "transaction_batch_fs",
+        "name": "Transaction Batch Filesystem",
+        "type": "filesystem",
+        "used_by_components": [
+          "analyze_transactions"
+        ]
+      },
+      {
+        "authentication": {
+          "type": "none"
+        },
+        "config": {},
+        "direction": "output",
+        "id": "notification_service",
+        "name": "Notification Service",
+        "type": "other",
+        "used_by_components": [
+          "send_notification"
+        ]
+      }
+    ],
+    "data_lineage": {
+      "intermediate_datasets": [
+        "risk_score",
+        "routing_decision",
+        "manual_review_status",
+        "auto_approval_status"
+      ],
+      "sinks": [
+        "processing_complete_notification"
+      ],
+      "sources": [
+        "transaction_batch.csv"
+      ]
+    }
+  },
+  "metadata": {
+    "analysis_timestamp": "2026-04-26T19:30:00Z",
+    "llm_model": "manual_gold_annotation",
+    "llm_provider": "human_curated",
+    "source_file": "canonical_intent.md"
+  },
+  "parameters": {
+    "components": {},
+    "environment": {},
+    "execution": {
+      "model": {
+        "default": "batch",
+        "description": "Execution model for the pipeline.",
+        "required": true,
+        "type": "string"
+      }
+    },
+    "pipeline": {
+      "id": {
+        "default": "synthetic-generator-v2__synthetic_branch_merge_01_fraud_detection_triage.py",
+        "description": "Unique identifier for the pipeline.",
+        "required": true,
+        "type": "string"
+      },
+      "name": {
+        "default": "fraud_detection_triage",
+        "description": "Human-readable pipeline name.",
+        "required": true,
+        "type": "string"
+      }
+    },
+    "schedule": {
+      "catchup": {
+        "default": false,
+        "description": "Whether catchup/backfill is enabled.",
+        "required": true,
+        "type": "boolean"
+      },
+      "expression": {
+        "default": "@daily",
+        "description": "Schedule expression.",
+        "required": true,
+        "type": "string"
+      },
+      "start_date": {
+        "default": "2024-01-01T00:00:00Z",
+        "description": "Observed schedule start date.",
+        "required": false,
+        "type": "datetime"
+      },
+      "type": {
+        "default": "cron",
+        "description": "Schedule type.",
+        "required": true,
+        "type": "string"
+      }
+    }
+  },
+  "pipeline_summary": {
+    "complexity": "medium",
+    "description": "Branch-merge fraud-triage workflow that analyzes transactions, routes by risk, and rejoins both branches at a notification step.",
+    "flow_patterns": [
+      "conditional",
+      "dag"
+    ],
+    "name": "fraud_detection_triage",
+    "task_executors": [
+      "python",
+      "custom"
+    ]
+  },
+  "pipespec_version": "1.0"
+}

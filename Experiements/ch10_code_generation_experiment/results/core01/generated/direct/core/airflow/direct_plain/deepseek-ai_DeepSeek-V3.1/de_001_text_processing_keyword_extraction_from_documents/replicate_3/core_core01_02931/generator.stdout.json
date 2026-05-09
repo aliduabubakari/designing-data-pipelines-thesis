@@ -1,0 +1,8 @@
+
+Generation completed (Non-reasoning).
+Pipeline:      canonical_intents
+Variant:       de_001_text_processing_keyword_extraction_from_documents
+Orchestrator:  airflow
+Tokens used:   2760
+Code file:     /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/airflow/direct_plain/deepseek-ai_DeepSeek-V3.1/de_001_text_processing_keyword_extraction_from_documents/replicate_3/core_core01_02931/artifact.py
+Metadata file: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/airflow/direct_plain/deepseek-ai_DeepSeek-V3.1/de_001_text_processing_keyword_extraction_from_documents/replicate_3/core_core01_02931/generation_metadata.json

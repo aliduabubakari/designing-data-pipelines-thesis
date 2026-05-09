@@ -1,0 +1,8 @@
+
+Generation completed (Non-reasoning).
+Pipeline:      canonical_intents
+Variant:       customer_data_quality_scoring_dag
+Orchestrator:  prefect
+Tokens used:   2852
+Code file:     /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/prefect/direct_plain/google_gemma-4-31B-it/customer_data_quality_scoring_dag/replicate_3/core_core01_02712/artifact.py
+Metadata file: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/prefect/direct_plain/google_gemma-4-31B-it/customer_data_quality_scoring_dag/replicate_3/core_core01_02712/generation_metadata.json

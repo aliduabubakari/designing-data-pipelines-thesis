@@ -1,0 +1,8 @@
+
+Generation completed (Non-reasoning).
+Pipeline:      canonical_intents
+Variant:       de_001_text_processing_keyword_extraction_from_documents
+Orchestrator:  airflow
+Tokens used:   3606
+Code file:     /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/airflow/direct_plain/zai-org_GLM-4.6/de_001_text_processing_keyword_extraction_from_documents/replicate_2/core_core01_02936/artifact.py
+Metadata file: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/airflow/direct_plain/zai-org_GLM-4.6/de_001_text_processing_keyword_extraction_from_documents/replicate_2/core_core01_02936/generation_metadata.json

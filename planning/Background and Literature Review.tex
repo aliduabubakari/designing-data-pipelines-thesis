@@ -1,0 +1,56 @@
+\chapter{Background and Literature Review}
+
+\section*{Chapter Goal}
+Build the conceptual and scholarly foundation of the thesis by situating data pipelines within existing work on workflow systems, software design, generation, validation, and sustainability.
+
+\section*{Narrative Role}
+This chapter explains where the thesis sits in the literature and why the thesis needs an integrated perspective. It should show that existing work contains many relevant strands, but these strands are often fragmented. This fragmentation motivates the thesis toolbox as an integrated lifecycle rather than a collection of unrelated tools.
+
+\section*{Main Literature Areas}
+\begin{itemize}
+  \item data pipelines and workflow orchestration
+  \item software design quality and architecture
+  \item formal and semi-formal workflow representations
+  \item LLM-based code generation and workflow generation
+  \item validation, testing, and failure analysis
+  \item sustainability in software and data engineering
+\end{itemize}
+
+\section*{Detailed Section Plan}
+\subsection*{1. Data Pipelines as Software Artifacts}
+Review the role of pipelines in data engineering and analytics. Discuss pipelines as more than scripts: they are orchestrated, multi-step, cross-system artifacts with design choices that affect robustness and maintainability.
+
+\subsection*{2. Workflow Orchestration Systems}
+Review Airflow, Prefect, Dagster, and related systems. The goal is not a product survey, but a design discussion about how orchestrators expose structure, dependencies, tasks, schedules, and environment assumptions.
+
+\subsection*{3. Design Quality in Pipeline and Workflow Systems}
+Connect the thesis to broader software design concepts such as modularity, clarity, portability, maintainability, and architectural fitness. This section gives theoretical depth to the design perspective.
+
+\subsection*{4. Representations and Abstractions}
+Review existing work on workflow specifications, schemas, DSLs, intermediate representations, and canonical models. This section should make clear why representation is a central design problem.
+
+\subsection*{5. Large Language Models for Generation}
+Review code generation, workflow generation, notebook transformation, and prompt-based synthesis. Highlight both opportunities and weaknesses, especially where reliability and structure matter.
+
+\subsection*{6. Validation and Failure Analysis}
+Review prior work on static analysis, schema validation, workflow quality gates, testing, and workflow-specific errors. This is where the literature begins to connect with the later validation chapter.
+
+\subsection*{7. Sustainability and Green Software}
+Review sustainability in software engineering and data systems. This section should argue that environmental and efficiency concerns are increasingly part of quality, not merely optional external concerns.
+
+\subsection*{8. Literature Gap and Thesis Positioning}
+End by showing the gap: much work exists on isolated pieces, but not enough work unifies representation, generation, validation, and sustainability into a coherent design framework for pipelines. This section should explicitly position the toolbox as the thesis response to that gap.
+
+\section*{Running Examples in This Chapter}
+Use the examples sparingly. They should appear mainly as brief motivating anchors showing that the thesis will cover different kinds of pipelines: realistic, structurally rich, and enrichment-oriented.
+
+\section*{Material to Reuse}
+\begin{itemize}
+  \item related-work sections from existing papers
+  \item orchestration background from papers and implementation docs
+  \item sustainability framing from evaluation and execution tooling
+  \item literature that helps distinguish a research toolbox from a software portfolio
+\end{itemize}
+
+\section*{Expected Output of the Chapter}
+The reader should understand the scholarly context and see clearly why the thesis contributes an integrated, design-centered account rather than a narrow tool report.

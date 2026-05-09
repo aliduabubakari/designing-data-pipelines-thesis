@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "errors": [
+    "/components/0/io_spec/0/kind: 'database' is not one of ['file', 'table', 'api', 'object', 'stream']",
+    "/components/1/io_spec/1/kind: 'database' is not one of ['file', 'table', 'api', 'object', 'stream']",
+    "/components/2/io_spec/1/kind: 'database' is not one of ['file', 'table', 'api', 'object', 'stream']",
+    "/components/3/io_spec/1/kind: 'database' is not one of ['file', 'table', 'api', 'object', 'stream']",
+    "/parameters/execution/model: 'batch' is not of type 'object'",
+    "/parameters/pipeline/id: 'synthetic-generator-v2__synthetic_fan_out_only_01_data_replication_to_environments.py' is not of type 'object'",
+    "/parameters/pipeline/name: 'database_replication_fanout' is not of type 'object'",
+    "/parameters/pipeline/purpose: 'Dump a production database snapshot and replicate it independently to development, staging, and QA environments.' is not of type 'object'",
+    "/parameters/schedule/catchup: False is not of type 'object'",
+    "/parameters/schedule/expression: '@daily' is not of type 'object'",
+    "/parameters/schedule/type: 'cron' is not of type 'object'",
+    "/pipeline_summary/complexity: 'unknown' is not one of ['low', 'medium', 'high']"
+  ],
+  "warnings": []
+}

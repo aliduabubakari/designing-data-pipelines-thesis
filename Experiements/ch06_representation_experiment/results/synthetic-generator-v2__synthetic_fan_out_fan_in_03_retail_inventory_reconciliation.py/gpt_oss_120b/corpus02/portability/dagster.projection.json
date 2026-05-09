@@ -1,0 +1,11 @@
+{
+  "artifact_type": "stub_ir",
+  "content": {
+    "component_count": 10,
+    "pipeline_id": "retail_inventory_reconciliation",
+    "runtime_style": "imperative",
+    "target": "dagster"
+  },
+  "status": "ok",
+  "target": "dagster"
+}

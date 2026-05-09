@@ -1,0 +1,10 @@
+{
+  "run_id": "core01",
+  "rows_considered": 1,
+  "evaluated": 1,
+  "passed_executable": 1,
+  "skipped_generation_failed": 0,
+  "skipped_unsupported_target": 0,
+  "evaluation_failed": 0,
+  "records_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/evaluation_records.csv"
+}

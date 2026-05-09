@@ -1,0 +1,290 @@
+{
+  "pipespec_version": "1.0",
+  "metadata": {
+    "analysis_timestamp": "2024-11-04T12:00:00Z",
+    "source_file": "canonical_intent.md",
+    "llm_provider": "openai",
+    "llm_model": "gpt-4"
+  },
+  "pipeline_summary": {
+    "name": "database_replication_fanout",
+    "description": "Dump a production database snapshot and replicate it independently to development, staging, and QA environments.",
+    "flow_patterns": [
+      "dag"
+    ],
+    "task_executors": [
+      "bash"
+    ],
+    "complexity": "medium"
+  },
+  "components": [
+    {
+      "id": "dump_prod_csv",
+      "name": "Dump Production Database to CSV",
+      "category": "Extractor",
+      "executor_type": "bash",
+      "io_spec": [
+        {
+          "name": "production_db",
+          "direction": "input",
+          "kind": "database",
+          "format": "sql",
+          "connection_id": "prod_db"
+        },
+        {
+          "name": "snapshot_file",
+          "direction": "output",
+          "kind": "file",
+          "format": "csv",
+          "path_pattern": "/tmp/prod_snapshot_$(date +%Y%m%d).csv",
+          "connection_id": null
+        }
+      ]
+    },
+    {
+      "id": "copy_dev",
+      "name": "Copy Snapshot to Development DB",
+      "category": "Loader",
+      "executor_type": "bash",
+      "io_spec": [
+        {
+          "name": "snapshot_file",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv",
+          "path_pattern": "/tmp/prod_snapshot_$(date +%Y%m%d).csv",
+          "connection_id": null
+        },
+        {
+          "name": "dev_db",
+          "direction": "output",
+          "kind": "database",
+          "format": "sql",
+          "connection_id": "dev_db"
+        }
+      ]
+    },
+    {
+      "id": "copy_staging",
+      "name": "Copy Snapshot to Staging DB",
+      "category": "Loader",
+      "executor_type": "bash",
+      "io_spec": [
+        {
+          "name": "snapshot_file",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv",
+          "path_pattern": "/tmp/prod_snapshot_$(date +%Y%m%d).csv",
+          "connection_id": null
+        },
+        {
+          "name": "staging_db",
+          "direction": "output",
+          "kind": "database",
+          "format": "sql",
+          "connection_id": "staging_db"
+        }
+      ]
+    },
+    {
+      "id": "copy_qa",
+      "name": "Copy Snapshot to QA DB",
+      "category": "Loader",
+      "executor_type": "bash",
+      "io_spec": [
+        {
+          "name": "snapshot_file",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv",
+          "path_pattern": "/tmp/prod_snapshot_$(date +%Y%m%d).csv",
+          "connection_id": null
+        },
+        {
+          "name": "qa_db",
+          "direction": "output",
+          "kind": "database",
+          "format": "sql",
+          "connection_id": "qa_db"
+        }
+      ]
+    }
+  ],
+  "flow_structure": {
+    "pattern": "dag",
+    "entry_points": [
+      "dump_prod_csv"
+    ],
+    "nodes": {
+      "dump_prod_csv": {
+        "kind": "Task",
+        "component_type_id": "dump_prod_csv",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "copy_dev",
+          "copy_staging",
+          "copy_qa"
+        ]
+      },
+      "copy_dev": {
+        "kind": "Task",
+        "component_type_id": "copy_dev",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": []
+      },
+      "copy_staging": {
+        "kind": "Task",
+        "component_type_id": "copy_staging",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": []
+      },
+      "copy_qa": {
+        "kind": "Task",
+        "component_type_id": "copy_qa",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": []
+      }
+    },
+    "edges": [
+      {
+        "from": "dump_prod_csv",
+        "to": "copy_dev",
+        "edge_type": "success"
+      },
+      {
+        "from": "dump_prod_csv",
+        "to": "copy_staging",
+        "edge_type": "success"
+      },
+      {
+        "from": "dump_prod_csv",
+        "to": "copy_qa",
+        "edge_type": "success"
+      }
+    ]
+  },
+  "parameters": {
+    "pipeline": {
+      "id": { "value": "synthetic-generator-v2__synthetic_fan_out_only_01_data_replication_to_environments.py" },
+      "name": { "value": "database_replication_fanout" },
+      "purpose": { "value": "Dump a production database snapshot and replicate it independently to development, staging, and QA environments." }
+    },
+    "schedule": {
+      "type": { "value": "cron" },
+      "expression": { "value": "@daily" },
+      "catchup": { "value": false }
+    },
+    "execution": {
+      "model": { "value": "batch" }
+    },
+    "components": {
+      "copy_dev": {
+        "target_environment": { "value": "dev" }
+      },
+      "copy_staging": {
+        "target_environment": { "value": "staging" }
+      },
+      "copy_qa": {
+        "target_environment": { "value": "qa" }
+      }
+    },
+    "environment": {}
+  },
+  "integrations": {
+    "connections": [
+      {
+        "id": "prod_db",
+        "name": "Production Database",
+        "type": "database",
+        "config": {},
+        "authentication": {
+          "type": "unknown"
+        },
+        "used_by_components": [
+          "dump_prod_csv"
+        ],
+        "direction": "input"
+      },
+      {
+        "id": "dev_db",
+        "name": "Development Database",
+        "type": "database",
+        "config": {},
+        "authentication": {
+          "type": "unknown"
+        },
+        "used_by_components": [
+          "copy_dev"
+        ],
+        "direction": "output"
+      },
+      {
+        "id": "staging_db",
+        "name": "Staging Database",
+        "type": "database",
+        "config": {},
+        "authentication": {
+          "type": "unknown"
+        },
+        "used_by_components": [
+          "copy_staging"
+        ],
+        "direction": "output"
+      },
+      {
+        "id": "qa_db",
+        "name": "QA Database",
+        "type": "database",
+        "config": {},
+        "authentication": {
+          "type": "unknown"
+        },
+        "used_by_components": [
+          "copy_qa"
+        ],
+        "direction": "output"
+      }
+    ],
+    "data_lineage": {
+      "sources": [
+        {
+          "connection_id": "prod_db",
+          "artifact": "production_db"
+        }
+      ],
+      "sinks": [
+        {
+          "connection_id": "dev_db",
+          "artifact": "dev_db"
+        },
+        {
+          "connection_id": "staging_db",
+          "artifact": "staging_db"
+        },
+        {
+          "connection_id": "qa_db",
+          "artifact": "qa_db"
+        }
+      ],
+      "intermediate_datasets": [
+        {
+          "artifact": "snapshot_file",
+          "path_pattern": "/tmp/prod_snapshot_$(date +%Y%m%d).csv"
+        }
+      ]
+    }
+  }
+}

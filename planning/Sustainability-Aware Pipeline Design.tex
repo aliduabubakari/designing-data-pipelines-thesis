@@ -1,0 +1,42 @@
+\chapter{Sustainability-Aware Pipeline Design}
+
+\section*{Chapter Goal}
+Show that sustainability should be treated as a first-class concern in the design of data pipelines.
+
+\section*{Narrative Role}
+This chapter expands the toolbox's notion of quality. After correctness and validation, it adds efficiency and environmental impact as part of what it means to design effective pipelines.
+
+\section*{Core Claim}
+Pipeline quality includes sustainability because design choices affect compute usage, data movement, execution overhead, and emissions. Sustainability is therefore part of pipeline design, not only a runtime afterthought.
+
+\section*{Detailed Section Plan}
+\subsection*{1. Why Sustainability Belongs in the Thesis}
+Explain why this chapter is not optional or decorative. Connect environmental and efficiency concerns to the broader concept of effective pipeline design.
+
+\subsection*{2. Static Sustainability Assessment}
+Describe methods for evaluating sustainability before running a pipeline. Explain why pre-execution reasoning is valuable.
+
+\subsection*{3. Runtime and Post-Run Measurement}
+Discuss carbon and energy measurement during or after execution. This is the right place to use the Pipeline Execution Service and CodeCarbon-related material as the toolbox's feedback layer.
+
+\subsection*{4. Sustainability and Design Choices}
+Show how topology, orchestration style, external-system use, and execution strategy influence sustainability outcomes.
+
+\subsection*{5. Tradeoffs}
+Discuss tradeoffs between flexibility, richness of orchestration, reliability, and environmental cost.
+
+\subsection*{6. Design Lessons}
+End by translating the measurements and methods into actionable design principles.
+
+\section*{Running Examples in This Chapter}
+Use all three examples. The comparison between them should help show that different pipeline styles carry different sustainability implications.
+
+\section*{Material to Reuse}
+\begin{itemize}
+  \item static sustainability testing work
+  \item execution service with carbon tracking
+  \item energy-aware evaluation notes from orcheval
+\end{itemize}
+
+\section*{Expected Output of the Chapter}
+The reader should see sustainability as part of the design vocabulary of pipelines rather than as a disconnected measurement exercise.

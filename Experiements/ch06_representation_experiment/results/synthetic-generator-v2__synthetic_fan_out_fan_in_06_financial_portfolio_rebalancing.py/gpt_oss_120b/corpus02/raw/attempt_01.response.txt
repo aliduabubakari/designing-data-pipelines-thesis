@@ -1,0 +1,511 @@
+{
+  "pipespec_version": "1.0",
+  "metadata": {
+    "analysis_timestamp": "2024-10-07T12:00:00Z",
+    "source_file": "canonical_intent.md",
+    "llm_provider": "deepinfra",
+    "llm_model": "openai/gpt-4o"
+  },
+  "pipeline_summary": {
+    "name": "Financial Portfolio Rebalancing",
+    "description": "Fetch holdings from five brokerage accounts, analyze each portfolio independently, aggregate the results into a rebalancing plan, and generate trade orders.",
+    "flow_patterns": [
+      "dag"
+    ],
+    "task_executors": [
+      "python"
+    ],
+    "complexity": "medium"
+  },
+  "components": [
+    {
+      "id": "fetch_brokerage_holdings_1",
+      "name": "Fetch Brokerage Holdings 1",
+      "category": "Extractor",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "brokerage_id",
+          "direction": "input",
+          "kind": "object",
+          "format": "string"
+        },
+        {
+          "name": "holdings_data_1",
+          "direction": "output",
+          "kind": "object",
+          "format": "json",
+          "connection_id": "brokerage_api"
+        }
+      ],
+      "retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      }
+    },
+    {
+      "id": "fetch_brokerage_holdings_2",
+      "name": "Fetch Brokerage Holdings 2",
+      "category": "Extractor",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "brokerage_id",
+          "direction": "input",
+          "kind": "object",
+          "format": "string"
+        },
+        {
+          "name": "holdings_data_2",
+          "direction": "output",
+          "kind": "object",
+          "format": "json",
+          "connection_id": "brokerage_api"
+        }
+      ],
+      "retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      }
+    },
+    {
+      "id": "fetch_brokerage_holdings_3",
+      "name": "Fetch Brokerage Holdings 3",
+      "category": "Extractor",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "brokerage_id",
+          "direction": "input",
+          "kind": "object",
+          "format": "string"
+        },
+        {
+          "name": "holdings_data_3",
+          "direction": "output",
+          "kind": "object",
+          "format": "json",
+          "connection_id": "brokerage_api"
+        }
+      ],
+      "retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      }
+    },
+    {
+      "id": "fetch_brokerage_holdings_4",
+      "name": "Fetch Brokerage Holdings 4",
+      "category": "Extractor",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "brokerage_id",
+          "direction": "input",
+          "kind": "object",
+          "format": "string"
+        },
+        {
+          "name": "holdings_data_4",
+          "direction": "output",
+          "kind": "object",
+          "format": "json",
+          "connection_id": "brokerage_api"
+        }
+      ],
+      "retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      }
+    },
+    {
+      "id": "fetch_brokerage_holdings_5",
+      "name": "Fetch Brokerage Holdings 5",
+      "category": "Extractor",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "brokerage_id",
+          "direction": "input",
+          "kind": "object",
+          "format": "string"
+        },
+        {
+          "name": "holdings_data_5",
+          "direction": "output",
+          "kind": "object",
+          "format": "json",
+          "connection_id": "brokerage_api"
+        }
+      ],
+      "retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      }
+    },
+    {
+      "id": "analyze_portfolio_1",
+      "name": "Analyze Portfolio 1",
+      "category": "Transformer",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "holdings_data_1",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "portfolio_analysis_1",
+          "direction": "output",
+          "kind": "object",
+          "format": "json"
+        }
+      ]
+    },
+    {
+      "id": "analyze_portfolio_2",
+      "name": "Analyze Portfolio 2",
+      "category": "Transformer",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "holdings_data_2",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "portfolio_analysis_2",
+          "direction": "output",
+          "kind": "object",
+          "format": "json"
+        }
+      ]
+    },
+    {
+      "id": "analyze_portfolio_3",
+      "name": "Analyze Portfolio 3",
+      "category": "Transformer",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "holdings_data_3",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "portfolio_analysis_3",
+          "direction": "output",
+          "kind": "object",
+          "format": "json"
+        }
+      ]
+    },
+    {
+      "id": "analyze_portfolio_4",
+      "name": "Analyze Portfolio 4",
+      "category": "Transformer",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "holdings_data_4",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "portfolio_analysis_4",
+          "direction": "output",
+          "kind": "object",
+          "format": "json"
+        }
+      ]
+    },
+    {
+      "id": "analyze_portfolio_5",
+      "name": "Analyze Portfolio 5",
+      "category": "Transformer",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "holdings_data_5",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "portfolio_analysis_5",
+          "direction": "output",
+          "kind": "object",
+          "format": "json"
+        }
+      ]
+    },
+    {
+      "id": "aggregate_and_rebalance",
+      "name": "Aggregate and Rebalance",
+      "category": "Reconciliator",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "portfolio_analysis_1",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "portfolio_analysis_2",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "portfolio_analysis_3",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "portfolio_analysis_4",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "portfolio_analysis_5",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "rebalancing_plan",
+          "direction": "output",
+          "kind": "object",
+          "format": "json"
+        }
+      ]
+    },
+    {
+      "id": "generate_trade_orders",
+      "name": "Generate Trade Orders",
+      "category": "Loader",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "rebalancing_plan",
+          "direction": "input",
+          "kind": "object",
+          "format": "json"
+        },
+        {
+          "name": "trade_orders_{date}.csv",
+          "direction": "output",
+          "kind": "file",
+          "format": "csv",
+          "connection_id": "filesystem"
+        }
+      ]
+    }
+  ],
+  "flow_structure": {
+    "pattern": "dag",
+    "entry_points": [
+      "fetch_brokerage_holdings_1",
+      "fetch_brokerage_holdings_2",
+      "fetch_brokerage_holdings_3",
+      "fetch_brokerage_holdings_4",
+      "fetch_brokerage_holdings_5"
+    ],
+    "nodes": {
+      "fetch_brokerage_holdings_1": {
+        "kind": "Task",
+        "component_type_id": "fetch_brokerage_holdings_1",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": ["analyze_portfolio_1"]
+      },
+      "fetch_brokerage_holdings_2": {
+        "kind": "Task",
+        "component_type_id": "fetch_brokerage_holdings_2",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": ["analyze_portfolio_2"]
+      },
+      "fetch_brokerage_holdings_3": {
+        "kind": "Task",
+        "component_type_id": "fetch_brokerage_holdings_3",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": ["analyze_portfolio_3"]
+      },
+      "fetch_brokerage_holdings_4": {
+        "kind": "Task",
+        "component_type_id": "fetch_brokerage_holdings_4",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": ["analyze_portfolio_4"]
+      },
+      "fetch_brokerage_holdings_5": {
+        "kind": "Task",
+        "component_type_id": "fetch_brokerage_holdings_5",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": ["analyze_portfolio_5"]
+      },
+      "analyze_portfolio_1": {
+        "kind": "Task",
+        "component_type_id": "analyze_portfolio_1",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": ["aggregate_and_rebalance"]
+      },
+      "analyze_portfolio_2": {
+        "kind": "Task",
+        "component_type_id": "analyze_portfolio_2",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": ["aggregate_and_rebalance"]
+      },
+      "analyze_portfolio_3": {
+        "kind": "Task",
+        "component_type_id": "analyze_portfolio_3",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": ["aggregate_and_rebalance"]
+      },
+      "analyze_portfolio_4": {
+        "kind": "Task",
+        "component_type_id": "analyze_portfolio_4",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": ["aggregate_and_rebalance"]
+      },
+      "analyze_portfolio_5": {
+        "kind": "Task",
+        "component_type_id": "analyze_portfolio_5",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": ["aggregate_and_rebalance"]
+      },
+      "aggregate_and_rebalance": {
+        "kind": "Task",
+        "component_type_id": "aggregate_and_rebalance",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": ["generate_trade_orders"]
+      },
+      "generate_trade_orders": {
+        "kind": "Task",
+        "component_type_id": "generate_trade_orders",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": []
+      }
+    },
+    "edges": [
+      {"from": "fetch_brokerage_holdings_1", "to": "analyze_portfolio_1", "edge_type": "success"},
+      {"from": "fetch_brokerage_holdings_2", "to": "analyze_portfolio_2", "edge_type": "success"},
+      {"from": "fetch_brokerage_holdings_3", "to": "analyze_portfolio_3", "edge_type": "success"},
+      {"from": "fetch_brokerage_holdings_4", "to": "analyze_portfolio_4", "edge_type": "success"},
+      {"from": "fetch_brokerage_holdings_5", "to": "analyze_portfolio_5", "edge_type": "success"},
+      {"from": "analyze_portfolio_1", "to": "aggregate_and_rebalance", "edge_type": "success"},
+      {"from": "analyze_portfolio_2", "to": "aggregate_and_rebalance", "edge_type": "success"},
+      {"from": "analyze_portfolio_3", "to": "aggregate_and_rebalance", "edge_type": "success"},
+      {"from": "analyze_portfolio_4", "to": "aggregate_and_rebalance", "edge_type": "success"},
+      {"from": "analyze_portfolio_5", "to": "aggregate_and_rebalance", "edge_type": "success"},
+      {"from": "aggregate_and_rebalance", "to": "generate_trade_orders", "edge_type": "success"}
+    ]
+  },
+  "parameters": {
+    "pipeline": {
+      "id": "synthetic-generator-v2__synthetic_fan_out_fan_in_06_financial_portfolio_rebalancing.py",
+      "name": "Financial Portfolio Rebalancing",
+      "purpose": "Fetch holdings from five brokerage accounts, analyze each portfolio independently, aggregate the results into a rebalancing plan, and generate trade orders."
+    },
+    "schedule": {},
+    "execution": {
+      "model": "batch"
+    },
+    "components": {},
+    "environment": {}
+  },
+  "integrations": {
+    "connections": [
+      {
+        "id": "brokerage_api",
+        "name": "Brokerage API",
+        "type": "api",
+        "config": {
+          "base_url": "unknown"
+        },
+        "authentication": {
+          "type": "unknown"
+        },
+        "used_by_components": [
+          "fetch_brokerage_holdings_1",
+          "fetch_brokerage_holdings_2",
+          "fetch_brokerage_holdings_3",
+          "fetch_brokerage_holdings_4",
+          "fetch_brokerage_holdings_5"
+        ],
+        "direction": "input"
+      },
+      {
+        "id": "filesystem",
+        "name": "Filesystem",
+        "type": "filesystem",
+        "config": {
+          "root_path": "unknown"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "generate_trade_orders"
+        ],
+        "direction": "output"
+      }
+    ],
+    "data_lineage": {
+      "sources": [],
+      "sinks": [],
+      "intermediate_datasets": []
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "artifact_type": "stub_ir",
+  "content": {
+    "component_count": 3,
+    "pipeline_id": "executive_sales_dashboard",
+    "runtime_style": "imperative",
+    "target": "airflow"
+  },
+  "status": "ok",
+  "target": "airflow"
+}

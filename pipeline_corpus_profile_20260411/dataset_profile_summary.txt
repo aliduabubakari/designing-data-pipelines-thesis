@@ -1,0 +1,37 @@
+PIPELINE CORPUS PROFILE
+=======================
+
+The corpus contains 40 pipeline specifications stored as normalized
+`pipelinespec.json` records. Provenance metadata separates the corpus into
+15 repository-derived original workflows and 25 synthetic
+workflows. The synthetic portion comes from two internal sources:
+`synthetic-generator-v2` and `synthetic-data-engineering`.
+
+Coverage summary
+- Topology families represented: 7 (Branch/merge, Fan-out only, Fan-out/fan-in, Linear, Mixed, Sensor-gated, Staged ETL)
+- Business domains represented: 26 (Bioinformatics/Clinical Genomics, Climate, Content Moderation, Data Platform Maintenance, Data Quality, Data Science, Data Warehouse, Database Maintenance, E Commerce, Ecommerce, Environmental Monitoring, Finance ...)
+- External-system categories represented: 8 (Cloud service, Database, Email/SMTP, FTP, Filesystem, HTTP API, Object storage, Other)
+- Step-count range: 1 to 24 tasks
+
+Source-composition summary
+- Original workflows primarily contribute naturally occurring linear and fan-out/fan-in designs.
+- Synthetic workflows fill targeted topology gaps, especially branch/merge, sensor-gated, staged ETL, and fan-out-only patterns.
+- This means the synthetic subset is best interpreted as controlled structural augmentation rather than as a replacement for ecological validity.
+
+Complexity summary
+- Simple: 5
+- Moderate: 15
+- Complex: 12
+- Very complex: 8
+
+The rule-based complexity rubric is intentionally structural. It rewards
+step count, parallel groups, branch points, gates, external-system breadth,
+artifact richness, non-linear topology, and composite control-flow
+interactions. Because the rubric uses only corpus metadata, it can be
+applied before any generation or evaluation experiment.
+
+Methodological reading
+- The original subset contributes ecological realism.
+- The synthetic subset increases coverage of canonical workflow designs.
+- The joint corpus therefore supports both repository realism and
+  topology-controlled analysis.

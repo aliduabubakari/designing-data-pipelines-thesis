@@ -1,0 +1,17 @@
+{
+  "experiment_id": "screening_screening01_00210",
+  "run_id": "screening01",
+  "target": "prefect",
+  "method_id": "direct_plain",
+  "route_family": "direct",
+  "model_id": "stepfun-ai/Step-3.5-Flash",
+  "pipeline_id": "synthetic_docker_pipeline_01_intertwino",
+  "replicate": "1",
+  "status": "skipped_generation_failed",
+  "started_at": "2026-04-30T20:09:51.673640+00:00",
+  "finished_at": "2026-04-30T20:09:51.673946+00:00",
+  "duration_s": 0.0,
+  "artifact_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/stepfun-ai_Step-3.5-Flash/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00210/artifact.py",
+  "evaluation_file": "",
+  "passed_executable": false
+}

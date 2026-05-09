@@ -1,0 +1,17 @@
+{
+  "ok": false,
+  "errors": [
+    "/components/0/io_spec/0/name: 'reviews.csv' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/0/io_spec/1/name: 'table_data_2.json' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/1/io_spec/0/name: 'table_data_2.json' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/1/io_spec/1/name: 'lang_detected_2.json' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/2/io_spec/0/name: 'lang_detected_2.json' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/2/io_spec/1/name: 'sentiment_analyzed_2.json' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/3/io_spec/0/name: 'sentiment_analyzed_2.json' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/3/io_spec/1/name: 'column_extended_2.json' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/4/io_spec/0/name: 'column_extended_2.json' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/4/io_spec/1/name: 'enriched_data_2.csv' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/parameters/execution/mode: 'batch' is not of type 'object'"
+  ],
+  "warnings": []
+}

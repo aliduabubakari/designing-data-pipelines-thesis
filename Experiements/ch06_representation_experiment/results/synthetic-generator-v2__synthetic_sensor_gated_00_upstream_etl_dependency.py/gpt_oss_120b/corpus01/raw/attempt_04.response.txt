@@ -1,0 +1,258 @@
+{
+  "pipespec_version": "1.0",
+  "metadata": {
+    "analysis_timestamp": "2024-11-04T12:00:00Z",
+    "source_file": "canonical_intent.md",
+    "llm_provider": "deepinfra",
+    "llm_model": "openai/gpt-oss-120b"
+  },
+  "pipeline_summary": {
+    "name": "executive_sales_dashboard",
+    "description": "Wait for an upstream daily sales aggregation workflow, then load its output and generate an executive dashboard.",
+    "flow_patterns": [
+      "dag"
+    ],
+    "task_executors": [
+      "python"
+    ],
+    "complexity": "medium"
+  },
+  "components": [
+    {
+      "id": "wait_for_sales_aggregation",
+      "name": "Wait for Sales Aggregation",
+      "category": "Sensor",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "external_workflow_completion",
+          "direction": "output",
+          "kind": "object",
+          "format": "json",
+          "connection_id": "external_workflow"
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "description": "Entry point, runs without upstream dependencies",
+        "timeout_seconds": null
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      }
+    },
+    {
+      "id": "load_sales_csv",
+      "name": "Load Sales CSV",
+      "category": "Extractor",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "aggregated_sales_csv",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv",
+          "connection_id": "sales_csv_file"
+        },
+        {
+          "name": "validated_sales_data",
+          "direction": "output",
+          "kind": "file",
+          "format": "parquet",
+          "connection_id": "validated_sales_data"
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "description": "Runs after successful wait step",
+        "timeout_seconds": null
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      }
+    },
+    {
+      "id": "generate_dashboard",
+      "name": "Generate Executive Dashboard",
+      "category": "Transformer",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "validated_sales_data",
+          "direction": "input",
+          "kind": "file",
+          "format": "parquet",
+          "connection_id": "validated_sales_data"
+        },
+        {
+          "name": "executive_dashboard",
+          "direction": "output",
+          "kind": "file",
+          "format": "html",
+          "connection_id": "dashboard_output"
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "description": "Runs after CSV load completes successfully",
+        "timeout_seconds": null
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      }
+    }
+  ],
+  "flow_structure": {
+    "pattern": "dag",
+    "entry_points": [
+      "wait_for_sales_aggregation"
+    ],
+    "nodes": {
+      "wait_for_sales_aggregation": {
+        "kind": "Task",
+        "component_type_id": "wait_for_sales_aggregation",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "load_sales_csv"
+        ]
+      },
+      "load_sales_csv": {
+        "kind": "Task",
+        "component_type_id": "load_sales_csv",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "generate_dashboard"
+        ]
+      },
+      "generate_dashboard": {
+        "kind": "Task",
+        "component_type_id": "generate_dashboard",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": []
+      }
+    },
+    "edges": [
+      {
+        "from": "wait_for_sales_aggregation",
+        "to": "load_sales_csv",
+        "edge_type": "success"
+      },
+      {
+        "from": "load_sales_csv",
+        "to": "generate_dashboard",
+        "edge_type": "success"
+      }
+    ]
+  },
+  "parameters": {
+    "pipeline": {
+      "id": "synthetic-generator-v2__synthetic_sensor_gated_00_upstream_etl_dependency.py",
+      "name": "executive_sales_dashboard",
+      "purpose": "Wait for an upstream daily sales aggregation workflow, then load its output and generate an executive dashboard."
+    },
+    "schedule": {
+      "type": "cron",
+      "expression": "@daily",
+      "start_date": "2024-01-01",
+      "catchup": false
+    },
+    "execution": {
+      "model": "batch"
+    },
+    "components": {},
+    "environment": {}
+  },
+  "integrations": {
+    "connections": [
+      {
+        "id": "external_workflow",
+        "name": "Daily Sales Aggregation Workflow",
+        "type": "other",
+        "config": {},
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "wait_for_sales_aggregation"
+        ],
+        "direction": "input"
+      },
+      {
+        "id": "sales_csv_file",
+        "name": "Aggregated Sales CSV File",
+        "type": "filesystem",
+        "config": {
+          "path_pattern": "unknown://aggregated_sales_csv"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "load_sales_csv"
+        ],
+        "direction": "input"
+      },
+      {
+        "id": "validated_sales_data",
+        "name": "Validated Sales Data",
+        "type": "filesystem",
+        "config": {
+          "path_pattern": "unknown://validated_sales_data"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "load_sales_csv",
+          "generate_dashboard"
+        ],
+        "direction": "both"
+      },
+      {
+        "id": "dashboard_output",
+        "name": "Executive Dashboard Output",
+        "type": "filesystem",
+        "config": {
+          "path_pattern": "unknown://executive_dashboard"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "generate_dashboard"
+        ],
+        "direction": "output"
+      }
+    ],
+    "data_lineage": {
+      "sources": [
+        "external_workflow",
+        "sales_csv_file"
+      ],
+      "sinks": [
+        "dashboard_output"
+      ],
+      "intermediate_datasets": [
+        "validated_sales_data"
+      ]
+    }
+  }
+}

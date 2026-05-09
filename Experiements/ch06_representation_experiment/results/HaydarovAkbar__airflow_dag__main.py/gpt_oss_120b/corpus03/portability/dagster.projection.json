@@ -1,0 +1,11 @@
+{
+  "artifact_type": "stub_ir",
+  "content": {
+    "component_count": 10,
+    "pipeline_id": "wf_main_datasets_load_l2_to_l2",
+    "runtime_style": "imperative",
+    "target": "dagster"
+  },
+  "status": "ok",
+  "target": "dagster"
+}

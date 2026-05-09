@@ -1,0 +1,8 @@
+
+Generation completed (Non-reasoning).
+Pipeline:      canonical_intents
+Variant:       multilingual_product_review_pipeline
+Orchestrator:  airflow
+Tokens used:   2231
+Code file:     /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/airflow/direct_plain/google_gemma-4-31B-it/multilingual_product_review_pipeline/replicate_3/core_core01_04548/artifact.py
+Metadata file: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/airflow/direct_plain/google_gemma-4-31B-it/multilingual_product_review_pipeline/replicate_3/core_core01_04548/generation_metadata.json

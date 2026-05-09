@@ -1,0 +1,47 @@
+{
+  "evaluation_type": "import_smoke_test",
+  "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/Qwen_Qwen3.5-397B-A17B/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00059/artifact.py",
+  "orchestrator": "dagster",
+  "timestamp": "2026-04-30T22:06:56.101543",
+  "ok": false,
+  "stages": {
+    "compile_ok": true,
+    "import_exec_ok": false
+  },
+  "metadata": {
+    "python": "/Users/abubakarialidu/spec-matters/.venv-dagster-eval/bin/python",
+    "python_version": "3.10.13",
+    "smoke_env_flag": "PIPELINE_SMOKE_TEST=1",
+    "carbon_tracking_requested": false,
+    "carbon_scale_factor": 1.0
+  },
+  "error": {
+    "stage": "import_exec",
+    "error_type": "ImportError",
+    "message": "cannot import name 'ExecutionContext' from 'dagster' (/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster/__init__.py)",
+    "traceback": "Traceback (most recent call last):\n  File \"/Users/abubakarialidu/orcheval/src/orcheval/import_smoke_test_cli.py\", line 169, in main\n    spec.loader.exec_module(module)\n  File \"<frozen importlib._bootstrap_external>\", line 883, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/Qwen_Qwen3.5-397B-A17B/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00059/artifact.py\", line 6, in <module>\n    from dagster import (\nImportError: cannot import name 'ExecutionContext' from 'dagster' (/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster/__init__.py)\n"
+  },
+  "_subprocess": {
+    "cmd": [
+      "/Users/abubakarialidu/spec-matters/.venv-dagster-eval/bin/python",
+      "-m",
+      "orcheval.import_smoke_test_cli",
+      "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/Qwen_Qwen3.5-397B-A17B/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00059/artifact.py",
+      "--orchestrator",
+      "dagster",
+      "--out",
+      "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/Qwen_Qwen3.5-397B-A17B/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00059/orcheval_reports/artifact.py.smoke_dagster.json",
+      "--carbon-measure-power-secs",
+      "1",
+      "--carbon-scale-factor",
+      "1.0"
+    ],
+    "module_name": "orcheval.import_smoke_test_cli",
+    "script_path": null,
+    "cwd": "/Users/abubakarialidu/orcheval",
+    "returncode": 0,
+    "timed_out": false,
+    "stdout_tail": "",
+    "stderr_tail": ""
+  }
+}

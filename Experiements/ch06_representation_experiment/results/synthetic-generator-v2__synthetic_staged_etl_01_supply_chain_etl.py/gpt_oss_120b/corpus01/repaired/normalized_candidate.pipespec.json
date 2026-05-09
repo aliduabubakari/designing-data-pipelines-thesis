@@ -1,0 +1,432 @@
+{
+  "components": [
+    {
+      "category": "Extractor",
+      "executor_type": "python",
+      "id": "ingest_vendor_a",
+      "io_spec": [
+        {
+          "connection_id": "fs_conn",
+          "direction": "input",
+          "format": "csv",
+          "kind": "file",
+          "name": "vendor_a_file"
+        },
+        {
+          "connection_id": null,
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "vendor_a_data"
+        }
+      ],
+      "name": "Ingest Vendor A"
+    },
+    {
+      "category": "Extractor",
+      "executor_type": "python",
+      "id": "ingest_vendor_b",
+      "io_spec": [
+        {
+          "connection_id": "fs_conn",
+          "direction": "input",
+          "format": "csv",
+          "kind": "file",
+          "name": "vendor_b_file"
+        },
+        {
+          "connection_id": null,
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "vendor_b_data"
+        }
+      ],
+      "name": "Ingest Vendor B"
+    },
+    {
+      "category": "Extractor",
+      "executor_type": "python",
+      "id": "ingest_vendor_c",
+      "io_spec": [
+        {
+          "connection_id": "fs_conn",
+          "direction": "input",
+          "format": "csv",
+          "kind": "file",
+          "name": "vendor_c_file"
+        },
+        {
+          "connection_id": null,
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "vendor_c_data"
+        }
+      ],
+      "name": "Ingest Vendor C"
+    },
+    {
+      "category": "Transformer",
+      "executor_type": "python",
+      "id": "cleanse_data",
+      "io_spec": [
+        {
+          "connection_id": null,
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "vendor_a_data"
+        },
+        {
+          "connection_id": null,
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "vendor_b_data"
+        },
+        {
+          "connection_id": null,
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "vendor_c_data"
+        },
+        {
+          "connection_id": null,
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "cleansed_shipment_data"
+        }
+      ],
+      "name": "Cleanse Data"
+    },
+    {
+      "category": "Loader",
+      "executor_type": "python",
+      "id": "load_to_db",
+      "io_spec": [
+        {
+          "connection_id": null,
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "cleansed_shipment_data"
+        },
+        {
+          "connection_id": "db_conn",
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "db_load_complete"
+        }
+      ],
+      "name": "Load to DB"
+    },
+    {
+      "category": "Notifier",
+      "executor_type": "email",
+      "id": "send_summary_email",
+      "io_spec": [
+        {
+          "connection_id": null,
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "db_load_complete"
+        },
+        {
+          "connection_id": "email_conn",
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "summary_email_sent"
+        }
+      ],
+      "name": "Send Summary Email"
+    }
+  ],
+  "flow_structure": {
+    "edges": [
+      {
+        "edge_type": "success",
+        "from": "ingest_vendor_a",
+        "to": "cleanse_data"
+      },
+      {
+        "edge_type": "success",
+        "from": "ingest_vendor_b",
+        "to": "cleanse_data"
+      },
+      {
+        "edge_type": "success",
+        "from": "ingest_vendor_c",
+        "to": "cleanse_data"
+      },
+      {
+        "edge_type": "success",
+        "from": "cleanse_data",
+        "to": "load_to_db"
+      },
+      {
+        "edge_type": "success",
+        "from": "load_to_db",
+        "to": "send_summary_email"
+      }
+    ],
+    "entry_points": [
+      "ingest_vendor_a",
+      "ingest_vendor_b",
+      "ingest_vendor_c"
+    ],
+    "nodes": {
+      "cleanse_data": {
+        "component_type_id": "cleanse_data",
+        "kind": "Task",
+        "next_nodes": [
+          "load_to_db"
+        ],
+        "upstream_policy": {
+          "timeout_seconds": null,
+          "type": "all_success"
+        }
+      },
+      "ingest_vendor_a": {
+        "component_type_id": "ingest_vendor_a",
+        "kind": "Task",
+        "next_nodes": [
+          "cleanse_data"
+        ],
+        "upstream_policy": {
+          "timeout_seconds": null,
+          "type": "all_success"
+        }
+      },
+      "ingest_vendor_b": {
+        "component_type_id": "ingest_vendor_b",
+        "kind": "Task",
+        "next_nodes": [
+          "cleanse_data"
+        ],
+        "upstream_policy": {
+          "timeout_seconds": null,
+          "type": "all_success"
+        }
+      },
+      "ingest_vendor_c": {
+        "component_type_id": "ingest_vendor_c",
+        "kind": "Task",
+        "next_nodes": [
+          "cleanse_data"
+        ],
+        "upstream_policy": {
+          "timeout_seconds": null,
+          "type": "all_success"
+        }
+      },
+      "load_to_db": {
+        "component_type_id": "load_to_db",
+        "kind": "Task",
+        "next_nodes": [
+          "send_summary_email"
+        ],
+        "upstream_policy": {
+          "timeout_seconds": null,
+          "type": "all_success"
+        }
+      },
+      "send_summary_email": {
+        "component_type_id": "send_summary_email",
+        "kind": "Task",
+        "next_nodes": [],
+        "upstream_policy": {
+          "timeout_seconds": null,
+          "type": "all_success"
+        }
+      }
+    },
+    "pattern": "dag"
+  },
+  "integrations": {
+    "connections": [
+      {
+        "authentication": {
+          "type": "none"
+        },
+        "config": {
+          "base_path": "/data/shipments"
+        },
+        "direction": "input",
+        "id": "fs_conn",
+        "name": "Filesystem Connection",
+        "type": "filesystem",
+        "used_by_components": [
+          "ingest_vendor_a",
+          "ingest_vendor_b",
+          "ingest_vendor_c"
+        ]
+      },
+      {
+        "authentication": {
+          "password_secret": "POSTGRES_PASSWORD",
+          "type": "password",
+          "username": "etl_user"
+        },
+        "config": {
+          "database": "inventory",
+          "host": "inventory-db.example.com",
+          "port": 5432,
+          "schema": "public"
+        },
+        "direction": "output",
+        "id": "db_conn",
+        "name": "PostgreSQL Inventory DB",
+        "type": "database",
+        "used_by_components": [
+          "load_to_db"
+        ]
+      },
+      {
+        "authentication": {
+          "password_secret": "SMTP_PASSWORD",
+          "type": "password",
+          "username": "notification_user"
+        },
+        "config": {
+          "port": 587,
+          "smtp_server": "smtp.example.com",
+          "use_tls": true
+        },
+        "direction": "output",
+        "id": "email_conn",
+        "name": "Email Notification Service",
+        "type": "smtp",
+        "used_by_components": [
+          "send_summary_email"
+        ]
+      }
+    ],
+    "data_lineage": {
+      "intermediate_datasets": [],
+      "sinks": [],
+      "sources": []
+    }
+  },
+  "metadata": {
+    "analysis_timestamp": "2024-11-03T12:00:00Z",
+    "llm_model": "openai/gpt-oss-120b",
+    "llm_provider": "deepinfra",
+    "source_file": "canonical_intent.md"
+  },
+  "parameters": {
+    "components": {},
+    "environment": {},
+    "execution": {
+      "default_retry_policy": {
+        "default": true,
+        "description": "Default retry policy applied to all tasks",
+        "required": true,
+        "type": "retry"
+      }
+    },
+    "pipeline": {
+      "business_domain": {
+        "constraints": null,
+        "default": {
+          "value": "supply_chain"
+        },
+        "description": "Business domain",
+        "required": false,
+        "type": "object"
+      },
+      "execution_model": {
+        "constraints": null,
+        "default": {
+          "value": "batch"
+        },
+        "description": "Execution model",
+        "required": false,
+        "type": "object"
+      },
+      "id": {
+        "constraints": null,
+        "default": {
+          "value": "synthetic-generator-v2__synthetic_staged_etl_01_supply_chain_etl.py"
+        },
+        "description": "Id",
+        "required": false,
+        "type": "object"
+      },
+      "name": {
+        "constraints": null,
+        "default": {
+          "value": "supply_chain_shipment_etl"
+        },
+        "description": "Name",
+        "required": false,
+        "type": "object"
+      },
+      "topology_pattern": {
+        "constraints": null,
+        "default": {
+          "value": "staged_etl"
+        },
+        "description": "Topology pattern",
+        "required": false,
+        "type": "object"
+      }
+    },
+    "schedule": {
+      "catchup": {
+        "constraints": null,
+        "default": {
+          "value": false
+        },
+        "description": "Catchup",
+        "required": false,
+        "type": "object"
+      },
+      "expression": {
+        "constraints": null,
+        "default": {
+          "value": "@daily"
+        },
+        "description": "Expression",
+        "required": false,
+        "type": "object"
+      },
+      "start_date": {
+        "constraints": null,
+        "default": {
+          "value": "2024-01-01"
+        },
+        "description": "Start date",
+        "required": false,
+        "type": "object"
+      },
+      "type": {
+        "constraints": null,
+        "default": {
+          "value": "cron"
+        },
+        "description": "Type",
+        "required": false,
+        "type": "object"
+      }
+    }
+  },
+  "pipeline_summary": {
+    "complexity": "medium",
+    "description": "Ingest shipment extracts from three vendors, cleanse and normalize them, load the consolidated results into an inventory database, and send a summary notification.",
+    "flow_patterns": [
+      "dag"
+    ],
+    "name": "supply_chain_shipment_etl",
+    "task_executors": [
+      "python",
+      "email"
+    ]
+  },
+  "pipespec_version": "1.0"
+}

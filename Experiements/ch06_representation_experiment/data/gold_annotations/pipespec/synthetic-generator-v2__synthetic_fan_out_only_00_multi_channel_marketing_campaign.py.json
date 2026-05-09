@@ -1,0 +1,484 @@
+{
+  "components": [
+    {
+      "category": "Extractor",
+      "concurrency": {
+        "map_over_param": null,
+        "max_parallel_instances": null,
+        "supports_dynamic_mapping": false,
+        "supports_parallelism": false
+      },
+      "connections": [
+        {
+          "id": "filesystem_conn",
+          "purpose": "Read source CSV file",
+          "type": "filesystem"
+        }
+      ],
+      "datasets": {
+        "consumes": [
+          "customer_segment_csv"
+        ],
+        "produces": [
+          "customer_segments"
+        ]
+      },
+      "description": "Load customer segment data from a CSV file.",
+      "executor_config": null,
+      "executor_type": "python",
+      "id": "load_customer_segment_csv",
+      "io_spec": [
+        {
+          "connection_id": "filesystem_conn",
+          "direction": "input",
+          "format": "csv",
+          "kind": "file",
+          "name": "customer_segment_csv",
+          "path_pattern": "path/to/customer_segment.csv"
+        },
+        {
+          "connection_id": null,
+          "direction": "output",
+          "format": "parquet",
+          "kind": "table",
+          "name": "customer_segments",
+          "path_pattern": null
+        }
+      ],
+      "name": "Load Customer Segment CSV",
+      "retry_policy": {
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "max_attempts": 2,
+        "retry_on": []
+      },
+      "upstream_policy": {
+        "description": "No upstream dependencies.",
+        "timeout_seconds": null,
+        "type": "all_success"
+      }
+    },
+    {
+      "category": "Notifier",
+      "concurrency": {
+        "map_over_param": null,
+        "max_parallel_instances": null,
+        "supports_dynamic_mapping": false,
+        "supports_parallelism": false
+      },
+      "connections": [
+        {
+          "id": "email_api_conn",
+          "purpose": "Send email notifications",
+          "type": "api"
+        }
+      ],
+      "datasets": {
+        "consumes": [
+          "customer_segments"
+        ],
+        "produces": [
+          "email_campaign_results"
+        ]
+      },
+      "description": "Send the email campaign to the selected segment.",
+      "executor_config": null,
+      "executor_type": "python",
+      "id": "send_email_campaign",
+      "io_spec": [
+        {
+          "connection_id": null,
+          "direction": "input",
+          "format": "parquet",
+          "kind": "table",
+          "name": "customer_segments",
+          "path_pattern": null
+        },
+        {
+          "connection_id": "email_api_conn",
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "email_campaign_results",
+          "path_pattern": null
+        }
+      ],
+      "name": "Send Email Campaign",
+      "retry_policy": {
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "max_attempts": 2,
+        "retry_on": []
+      },
+      "upstream_policy": {
+        "description": "Runs after customer segment data is loaded.",
+        "timeout_seconds": null,
+        "type": "all_success"
+      }
+    },
+    {
+      "category": "Notifier",
+      "concurrency": {
+        "map_over_param": null,
+        "max_parallel_instances": null,
+        "supports_dynamic_mapping": false,
+        "supports_parallelism": false
+      },
+      "connections": [
+        {
+          "id": "sms_api_conn",
+          "purpose": "Send SMS notifications",
+          "type": "api"
+        }
+      ],
+      "datasets": {
+        "consumes": [
+          "customer_segments"
+        ],
+        "produces": [
+          "sms_campaign_results"
+        ]
+      },
+      "description": "Send the SMS campaign to the selected segment.",
+      "executor_config": null,
+      "executor_type": "python",
+      "id": "send_sms_campaign",
+      "io_spec": [
+        {
+          "connection_id": null,
+          "direction": "input",
+          "format": "parquet",
+          "kind": "table",
+          "name": "customer_segments",
+          "path_pattern": null
+        },
+        {
+          "connection_id": "sms_api_conn",
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "sms_campaign_results",
+          "path_pattern": null
+        }
+      ],
+      "name": "Send SMS Campaign",
+      "retry_policy": {
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "max_attempts": 2,
+        "retry_on": []
+      },
+      "upstream_policy": {
+        "description": "Runs after customer segment data is loaded.",
+        "timeout_seconds": null,
+        "type": "all_success"
+      }
+    },
+    {
+      "category": "Notifier",
+      "concurrency": {
+        "map_over_param": null,
+        "max_parallel_instances": null,
+        "supports_dynamic_mapping": false,
+        "supports_parallelism": false
+      },
+      "connections": [
+        {
+          "id": "push_api_conn",
+          "purpose": "Send push notifications",
+          "type": "api"
+        }
+      ],
+      "datasets": {
+        "consumes": [
+          "customer_segments"
+        ],
+        "produces": [
+          "push_notification_campaign_results"
+        ]
+      },
+      "description": "Send the push-notification campaign to the selected segment.",
+      "executor_config": null,
+      "executor_type": "python",
+      "id": "send_push_notification",
+      "io_spec": [
+        {
+          "connection_id": null,
+          "direction": "input",
+          "format": "parquet",
+          "kind": "table",
+          "name": "customer_segments",
+          "path_pattern": null
+        },
+        {
+          "connection_id": "push_api_conn",
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "push_notification_campaign_results",
+          "path_pattern": null
+        }
+      ],
+      "name": "Send Push Notification Campaign",
+      "retry_policy": {
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "max_attempts": 2,
+        "retry_on": []
+      },
+      "upstream_policy": {
+        "description": "Runs after customer segment data is loaded.",
+        "timeout_seconds": null,
+        "type": "all_success"
+      }
+    }
+  ],
+  "flow_structure": {
+    "edges": [
+      {
+        "condition": null,
+        "edge_type": "success",
+        "from": "load_customer_segment_csv",
+        "metadata": {},
+        "to": "send_email_campaign"
+      },
+      {
+        "condition": null,
+        "edge_type": "success",
+        "from": "load_customer_segment_csv",
+        "metadata": {},
+        "to": "send_sms_campaign"
+      },
+      {
+        "condition": null,
+        "edge_type": "success",
+        "from": "load_customer_segment_csv",
+        "metadata": {},
+        "to": "send_push_notification"
+      }
+    ],
+    "entry_points": [
+      "load_customer_segment_csv"
+    ],
+    "nodes": {
+      "load_customer_segment_csv": {
+        "branch_config": null,
+        "component_type_id": "load_customer_segment_csv",
+        "kind": "Task",
+        "next_nodes": [
+          "send_email_campaign",
+          "send_sms_campaign",
+          "send_push_notification"
+        ],
+        "parallel_config": null,
+        "sensor_config": null,
+        "upstream_policy": {
+          "timeout_seconds": null,
+          "type": "all_success"
+        }
+      },
+      "send_email_campaign": {
+        "branch_config": null,
+        "component_type_id": "send_email_campaign",
+        "kind": "Task",
+        "next_nodes": [],
+        "parallel_config": null,
+        "sensor_config": null,
+        "upstream_policy": {
+          "timeout_seconds": null,
+          "type": "all_success"
+        }
+      },
+      "send_push_notification": {
+        "branch_config": null,
+        "component_type_id": "send_push_notification",
+        "kind": "Task",
+        "next_nodes": [],
+        "parallel_config": null,
+        "sensor_config": null,
+        "upstream_policy": {
+          "timeout_seconds": null,
+          "type": "all_success"
+        }
+      },
+      "send_sms_campaign": {
+        "branch_config": null,
+        "component_type_id": "send_sms_campaign",
+        "kind": "Task",
+        "next_nodes": [],
+        "parallel_config": null,
+        "sensor_config": null,
+        "upstream_policy": {
+          "timeout_seconds": null,
+          "type": "all_success"
+        }
+      }
+    },
+    "pattern": "dag"
+  },
+  "integrations": {
+    "connections": [
+      {
+        "authentication": {
+          "type": "none"
+        },
+        "config": {
+          "base_path": "/data/input"
+        },
+        "datasets": null,
+        "direction": "input",
+        "id": "filesystem_conn",
+        "name": "Filesystem Connection",
+        "rate_limit": null,
+        "type": "filesystem",
+        "used_by_components": [
+          "load_customer_segment_csv"
+        ]
+      },
+      {
+        "authentication": {
+          "type": "none"
+        },
+        "config": {
+          "endpoint": "https://email.service/api/send"
+        },
+        "datasets": null,
+        "direction": "output",
+        "id": "email_api_conn",
+        "name": "Email Service API",
+        "rate_limit": null,
+        "type": "api",
+        "used_by_components": [
+          "send_email_campaign"
+        ]
+      },
+      {
+        "authentication": {
+          "type": "none"
+        },
+        "config": {
+          "endpoint": "https://sms.service/api/send"
+        },
+        "datasets": null,
+        "direction": "output",
+        "id": "sms_api_conn",
+        "name": "SMS Service API",
+        "rate_limit": null,
+        "type": "api",
+        "used_by_components": [
+          "send_sms_campaign"
+        ]
+      },
+      {
+        "authentication": {
+          "type": "none"
+        },
+        "config": {
+          "endpoint": "https://push.service/api/send"
+        },
+        "datasets": null,
+        "direction": "output",
+        "id": "push_api_conn",
+        "name": "Push Notification Service API",
+        "rate_limit": null,
+        "type": "api",
+        "used_by_components": [
+          "send_push_notification"
+        ]
+      }
+    ],
+    "data_lineage": {
+      "intermediate_datasets": [
+        "customer_segments"
+      ],
+      "sinks": [
+        "email_campaign_results",
+        "sms_campaign_results",
+        "push_notification_campaign_results"
+      ],
+      "sources": [
+        "customer_segment_csv"
+      ]
+    }
+  },
+  "metadata": {
+    "analysis_timestamp": "2024-11-01T12:00:00Z",
+    "llm_model": "openai/gpt-oss-120b",
+    "llm_provider": "deepinfra",
+    "source_file": "canonical_intent.md"
+  },
+  "parameters": {
+    "components": {},
+    "environment": {},
+    "execution": {
+      "model": {
+        "default": "batch",
+        "description": "Execution model of the pipeline (e.g., batch, streaming).",
+        "required": true,
+        "type": "string"
+      },
+      "retry_policy": {
+        "default": {
+          "delay_seconds": 300,
+          "exponential_backoff": false,
+          "max_attempts": 2
+        },
+        "description": "Default retry policy applied to tasks.",
+        "required": false,
+        "type": "object"
+      }
+    },
+    "pipeline": {
+      "id": {
+        "default": "synthetic-generator-v2__synthetic_fan_out_only_00_multi_channel_marketing_campaign.py",
+        "description": "Unique identifier of the pipeline.",
+        "required": true,
+        "type": "string"
+      },
+      "name": {
+        "default": "multi_channel_marketing_campaign",
+        "description": "Human‑readable name of the pipeline.",
+        "required": true,
+        "type": "string"
+      },
+      "purpose": {
+        "default": "Load customer‑segment data and trigger parallel email, SMS, and push‑notification campaigns.",
+        "description": "High‑level purpose of the pipeline.",
+        "required": true,
+        "type": "string"
+      }
+    },
+    "schedule": {
+      "catchup": {
+        "default": false,
+        "description": "Whether to perform backfill runs for missed schedules.",
+        "required": true,
+        "type": "boolean"
+      },
+      "expression": {
+        "default": "@daily",
+        "description": "Cron expression defining the schedule.",
+        "required": true,
+        "type": "string"
+      },
+      "start_date": {
+        "default": "2024-01-01",
+        "description": "ISO‑8601 start date for the schedule.",
+        "required": true,
+        "type": "string"
+      }
+    }
+  },
+  "pipeline_summary": {
+    "complexity": "medium",
+    "description": "Load customer-segment data and trigger parallel email, SMS, and push-notification campaigns.",
+    "flow_patterns": [
+      "dag"
+    ],
+    "name": "multi_channel_marketing_campaign",
+    "task_executors": [
+      "python"
+    ]
+  },
+  "pipespec_version": "1.0"
+}

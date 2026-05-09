@@ -1,0 +1,11 @@
+{
+  "ok": false,
+  "errors": [
+    "/components/0/io_spec/1/kind: 'signal' is not one of ['file', 'table', 'api', 'object', 'stream']",
+    "/integrations/data_lineage/intermediate_datasets/0: {'name': 'extracted_orders', 'type': 'object'} is not of type 'string'",
+    "/integrations/data_lineage/intermediate_datasets/1: {'name': 'transformed_orders', 'type': 'object'} is not of type 'string'",
+    "/integrations/data_lineage/sinks/0: {'name': 'fact_orders', 'type': 'table', 'connection_id': 'database_conn'} is not of type 'string'",
+    "/integrations/data_lineage/sources/0: {'name': 'orders', 'type': 'table', 'connection_id': 'database_conn'} is not of type 'string'"
+  ],
+  "warnings": []
+}

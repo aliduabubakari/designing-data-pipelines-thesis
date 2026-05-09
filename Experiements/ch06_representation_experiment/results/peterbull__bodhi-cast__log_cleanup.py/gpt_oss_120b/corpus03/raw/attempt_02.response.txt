@@ -1,0 +1,122 @@
+{
+  "pipespec_version": "1.0",
+  "metadata": {
+    "analysis_timestamp": "2024-06-01T12:00:00Z",
+    "source_file": "canonical_intent.md",
+    "llm_provider": "deepinfra",
+    "llm_model": "openai/gpt-oss-120b"
+  },
+  "pipeline_summary": {
+    "name": "airflow-log-cleanup",
+    "description": "Periodically clean out task logs to prevent them from growing too large",
+    "flow_patterns": [
+      "dag"
+    ],
+    "task_executors": [
+      "bash",
+      "custom"
+    ]
+  },
+  "components": [
+    {
+      "id": "start",
+      "name": "Start",
+      "category": "Custom",
+      "executor_type": "custom",
+      "io_spec": []
+    },
+    {
+      "id": "log_cleanup_worker_num_1_dir_0",
+      "name": "Log Cleanup Worker",
+      "category": "Transformer",
+      "executor_type": "bash",
+      "io_spec": [
+        {
+          "name": "LOG_CLEANUP_PROCESS_LOCK_FILE",
+          "direction": "output",
+          "kind": "file",
+          "format": "txt",
+          "connection_id": "fs_airflow_logs"
+        }
+      ]
+    }
+  ],
+  "flow_structure": {
+    "pattern": "dag",
+    "entry_points": [
+      "start"
+    ],
+    "nodes": {
+      "start": {
+        "kind": "Task",
+        "component_type_id": "start",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "log_cleanup_worker_num_1_dir_0"
+        ]
+      },
+      "log_cleanup_worker_num_1_dir_0": {
+        "kind": "Task",
+        "component_type_id": "log_cleanup_worker_num_1_dir_0",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": []
+      }
+    },
+    "edges": [
+      {
+        "from": "start",
+        "to": "log_cleanup_worker_num_1_dir_0",
+        "edge_type": "success"
+      }
+    ]
+  },
+  "parameters": {
+    "pipeline": {},
+    "schedule": {
+      "type": "cron",
+      "expression": "@daily",
+      "catchup": false
+    },
+    "execution": {
+      "model": "batch"
+    },
+    "components": {
+      "log_cleanup_worker_num_1_dir_0": {
+        "directory": "BASE_LOG_FOLDER",
+        "sleep_time": 3,
+        "maxLogAgeInDays": null
+      }
+    },
+    "environment": {}
+  },
+  "integrations": {
+    "connections": [
+      {
+        "id": "fs_airflow_logs",
+        "name": "Airflow Log Directory",
+        "type": "filesystem",
+        "config": {
+          "base_path": "/path/to/airflow/logs"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "log_cleanup_worker_num_1_dir_0"
+        ],
+        "direction": "output"
+      }
+    ],
+    "data_lineage": {
+      "sources": [],
+      "sinks": [],
+      "intermediate_datasets": []
+    }
+  }
+}

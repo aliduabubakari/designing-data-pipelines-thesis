@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "errors": [
+    "/integrations/data_lineage/intermediate_datasets/0: {'connection_id': 'fs_local', 'artifact_name': 'table_data_2_json'} is not of type 'string'",
+    "/integrations/data_lineage/intermediate_datasets/1: {'connection_id': 'fs_local', 'artifact_name': 'reconciled_table_2_json'} is not of type 'string'",
+    "/integrations/data_lineage/intermediate_datasets/2: {'connection_id': 'fs_local', 'artifact_name': 'open_meteo_2_json'} is not of type 'string'",
+    "/integrations/data_lineage/intermediate_datasets/3: {'connection_id': 'fs_local', 'artifact_name': 'land_use_2_json'} is not of type 'string'",
+    "/integrations/data_lineage/intermediate_datasets/4: {'connection_id': 'fs_local', 'artifact_name': 'pop_density_2_json'} is not of type 'string'",
+    "/integrations/data_lineage/intermediate_datasets/5: {'connection_id': 'fs_local', 'artifact_name': 'column_extended_2_json'} is not of type 'string'",
+    "/integrations/data_lineage/sinks/0: {'connection_id': 'fs_local', 'artifact_name': 'enriched_data_2_csv'} is not of type 'string'",
+    "/integrations/data_lineage/sources/0: {'connection_id': 'fs_local', 'artifact_name': 'stations_csv'} is not of type 'string'",
+    "/parameters/execution/default_retries: 1 is not of type 'object'",
+    "/parameters/pipeline/execution_model: 'batch' is not of type 'object'",
+    "/parameters/pipeline/id: 'environmental_monitoring_pipeline' is not of type 'object'",
+    "/parameters/pipeline/name: 'environmental_monitoring_network_v1' is not of type 'object'"
+  ],
+  "warnings": []
+}

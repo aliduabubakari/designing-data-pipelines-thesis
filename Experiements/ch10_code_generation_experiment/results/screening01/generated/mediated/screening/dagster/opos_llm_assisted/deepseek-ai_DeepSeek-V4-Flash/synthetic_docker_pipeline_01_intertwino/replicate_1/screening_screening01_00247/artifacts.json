@@ -1,0 +1,19 @@
+{
+  "checksums": {
+    "definitions.py": "8b7b7255c688bf9f14f9980f2a930343521daa04886bd0649a13c1971a6e3f63"
+  },
+  "effective_target_version": "1.8",
+  "entrypoint": "definitions.py",
+  "files": [
+    "definitions.py"
+  ],
+  "kb_backfill_job_id": null,
+  "kb_context_source": "disabled_by_flag",
+  "kb_context_target_version": "1.8",
+  "kb_pack_id": null,
+  "mode": "llm-assisted",
+  "pipeline_id": "pipeline_execution_dag",
+  "requested_target_version": "1.8",
+  "target": "dagster",
+  "target_version": "1.8"
+}

@@ -1,0 +1,30 @@
+{
+  "run_type": "non_reasoning",
+  "timestamp": "2026-05-03T14:13:20.722921",
+  "input_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/6587093polakornming__RiskAlertPM25__airvisual_pipeline_by_lat_long_review.py.md",
+  "pipeline_id": "canonical_intents",
+  "class_id": "6587093polakornming",
+  "class_name": "_RiskAlertPM25__airvisual_pipeline_by_lat_long_review.py",
+  "variant_stem": "6587093polakornming__RiskAlertPM25__airvisual_pipeline_by_lat_long_review.py",
+  "orchestrator": "dagster",
+  "model_info": {
+    "provider": "deepinfra",
+    "model_key": "selected",
+    "model_name": "google/gemma-4-26B-A4B-it",
+    "input_price_per_mtok": null,
+    "output_price_per_mtok": null,
+    "cached_input_price_per_mtok": null
+  },
+  "token_usage": {
+    "input_tokens": 1317,
+    "output_tokens": 1233,
+    "token_count_source": "provider_usage",
+    "token_count_quality": "exact",
+    "token_count_method": "response.usage.prompt_tokens_completion_tokens"
+  },
+  "prompt_sha256": "469e4e8649edcdae098761fdad1fa5314770057ac60b4f32325416682f53e970",
+  "prompt_chars": 3376,
+  "docker_based_detected": false,
+  "resolved_output_dir": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/dagster/direct_plain/google_gemma-4-26B-A4B-it/6587093polakornming__RiskAlertPM25__airvisual_pipeline_by_lat_long_review.py/replicate_3/core_core01_00225",
+  "resolved_output_filename": "artifact.py"
+}

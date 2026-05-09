@@ -1,0 +1,8 @@
+
+Generation completed (Non-reasoning).
+Pipeline:      canonical_intents
+Variant:       HaydarovAkbar__airflow_dag__main.py
+Orchestrator:  prefect
+Tokens used:   3637
+Code file:     /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/prefect/direct_plain/deepseek-ai_DeepSeek-V3.2-Exp/HaydarovAkbar__airflow_dag__main.py/replicate_2/core_core01_01421/artifact.py
+Metadata file: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/prefect/direct_plain/deepseek-ai_DeepSeek-V3.2-Exp/HaydarovAkbar__airflow_dag__main.py/replicate_2/core_core01_01421/generation_metadata.json

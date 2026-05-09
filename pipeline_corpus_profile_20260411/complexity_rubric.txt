@@ -1,0 +1,38 @@
+RULE-BASED COMPLEXITY RUBRIC
+============================
+
+Complexity is classified deterministically from pipeline structure.
+
+Score components
+1. Step-count band
+   - 0 points: 1--2 steps
+   - 1 point : 3--4 steps
+   - 2 points: 5--7 steps
+   - 3 points: 8+ steps
+
+2. Structural modifiers
+   - +1 if the pipeline has at least one parallel group
+   - +1 if the pipeline has at least one branch point
+   - +1 if the pipeline has at least one gate / sensor dependency
+   - +1 if the pipeline references 3 or more external systems
+   - +1 if the pipeline references 4 or more data artifacts
+   - +1 if the topology is non-linear:
+     fan-out/fan-in, branch/merge, sensor-gated, staged ETL, or mixed
+   - +1 if parallelism co-occurs with branching or gating
+
+Complexity labels
+   - Simple       : score 0--1
+   - Moderate     : score 2--3
+   - Complex      : score 4--5
+   - Very complex : score 6+
+
+Rationale
+- Step count captures overall workflow scale.
+- Parallelism, branching, and gating capture control-flow difficulty.
+- External systems and artifacts capture integration and state-management burden.
+- The topology bonus captures canonical non-linear workflow designs.
+- The interaction bonus distinguishes pipelines that combine multiple control-flow
+  mechanisms from those that exhibit only one.
+
+This rubric is intentionally rule-based rather than learned. It remains
+transparent, reproducible, and independent of downstream model performance.

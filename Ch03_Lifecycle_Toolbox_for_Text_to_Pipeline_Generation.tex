@@ -1,0 +1,300 @@
+\chapter{A Lifecycle Toolbox for Text-to-Pipeline Generation}
+\label{ch:toolbox}
+
+\section{From Literature Gap to Toolbox}
+\label{sec:toolbox-from-gap}
+
+Chapter~\ref{ch:background} showed that the research areas surrounding data pipelines are fragmented. Workflow-management research explains structure. Orchestration systems provide executable platforms. Notebook research explains the difficulty of moving exploratory work into production. Large language model research shows the promise and risk of generated code. Semantic-enrichment research motivates a domain-specific class of pipelines. Validation and sustainability research show that generated artifacts must be checked and observed beyond syntactic correctness. The thesis responds to this fragmentation by proposing a lifecycle toolbox for text-to-pipeline generation.
+
+The toolbox is the operational core of the thesis. It is not a single generator and it is not a list of disconnected software projects. It is a modular lifecycle that connects pipeline sources to inspectable intermediate artifacts, controlled generation, validation, execution, and feedback. Its central idea is simple: a data pipeline should not jump directly from intent to executable code. Instead, pipeline design should move through stages where intent, structure, assumptions, target-platform constraints, and runtime feedback can be inspected. The chapter therefore moves from fragmentation in the literature to lifecycle decomposition, then to architecture, routes, shared contracts, and bounded generation.
+
+\section{Why a Lifecycle Toolbox?}
+\label{sec:toolbox-why}
+
+A monolithic text-to-pipeline generator would be attractive because it appears simple: a user provides a natural-language request and receives executable workflow code. However, such a system would hide most of the design decisions that make a pipeline reliable. It would have to infer task boundaries, data dependencies, external-system assumptions, orchestration semantics, environment configuration, and runtime behavior in a single step. That is risky because many pipeline failures are design failures before they are execution failures.
+
+The toolbox approach is different. It recognizes that pipelines enter the design lifecycle through different source artifacts. Some begin as a natural-language description. Some begin as an existing notebook. Some begin as UI-guided semantic-enrichment work. Some may already exist as partial specifications. These entry points require different forms of interpretation, but they can share a common lifecycle once the pipeline design becomes explicit.
+
+The purpose of the toolbox is therefore to support multiple routes into a common design process. The toolbox allows user intent to become a reviewable specification, a notebook to become a staged workflow, and a SemT enrichment interaction to become a complete enrichment notebook and executable DAG. Across these routes, the toolbox uses the same design principles: make intermediate artifacts inspectable, constrain generated structure, validate before execution, and feed execution evidence back into future design.
+
+\section{Positioning Among Pipeline Authoring Paradigms}
+\label{sec:toolbox-authoring-paradigms}
+
+The toolbox sits between several existing ways of authoring data-processing systems. Naming these paradigms is useful because the thesis does not simply propose another workflow editor or another code generator. It proposes a specification-centered lifecycle that borrows useful ideas from no-code, low-code, code-first, and infrastructure-as-code traditions while addressing gaps that remain between them.
+
+\emph{No-code and visual workflow tools} allow users to construct pipelines through graphical interfaces, often by connecting nodes, tools, processors, or services. Systems such as Galaxy and KNIME demonstrate the value of visual workflow authoring for accessible and reproducible analysis, especially in scientific and data-analytics settings~\cite{afgan2018galaxy,berthold2008knime}. Apache NiFi similarly emphasizes browser-based design, data provenance, runtime modification, and monitoring for dataflow management~\cite{apache_nifi_docs_2026}. These systems lower the barrier to constructing workflows, but they are usually tied to a particular platform, editor, runtime, or component ecosystem.
+
+\emph{Low-code and specification-driven tools} reduce hand-coding while still exposing structured models, forms, domain-specific abstractions, or configuration layers. Low-code platform research highlights citizen development, productivity, business-IT alignment, and model-based development as recurring themes~\cite{bock2021lowcode,ajimati2025lcnc_adoption}. The modelling literature also connects low-code development to model-driven engineering, where models and transformations become primary development artifacts~\cite{bucaioni2022modelling_lowcode,cabot2020lowcode_mde}. The thesis toolbox is related to this tradition because it uses structured artifacts such as PipeSpec and OPOS. However, it is not only a low-code interface; it is a pipeline-design lifecycle whose intermediate artifacts are intended to be inspected, validated, transformed, and evaluated.
+
+\emph{Code-first pipelines} are common in modern orchestrators. Airflow, Prefect, and Dagster encourage users to define workflows using Python or Python-adjacent abstractions, which makes pipelines versionable, testable, and compatible with software-engineering practices~\cite{apache_airflow_docs_2026,prefect_docs_2026,dagster_docs_2026}. Empirical work on workflows-as-code shows, however, that code-first orchestration also creates challenges around platform concepts, configuration, dependency management, and external integrations~\cite{yasmin2025airflow_challenges}. In code-first systems, the executable artifact may become the primary design artifact, even when the underlying intent remains implicit.
+
+\emph{Infrastructure-as-code} provides an important analogy. IaC treats infrastructure definitions as machine-readable, versionable, testable artifacts rather than as manual configuration steps. Work on IaC emphasizes automation, reproducibility, and continuous delivery, but also shows that machine-readable definitions can still contain defects, security flaws, and testing challenges~\cite{morris2016iac,rahman2019iac_mapping}. The analogy is useful for this thesis because data pipelines can also be treated as design artifacts that deserve versioning, validation, review, and deployment discipline. The difference is that pipeline design must also preserve dataflow semantics, task meaning, external data contracts, and sustainability feedback.
+
+Table~\ref{tab:toolbox-authoring-paradigms} summarizes these paradigms and clarifies the position of the thesis toolbox.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Pipeline authoring paradigms and the position of the thesis toolbox.}
+  \label{tab:toolbox-authoring-paradigms}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}X}
+    \toprule
+    Paradigm & Main strength & Limitation addressed by the thesis toolbox \\
+    \midrule
+    No-code and visual workflow tools & Accessible construction through graphical workflow editors and reusable components. & Often platform-bound, with limited support for text-to-pipeline generation, portable representations, or cross-orchestrator projection. \\
+    Low-code and specification-driven tools & Reduce hand-coding through models, forms, schemas, and controlled abstractions. & Need stronger pipeline-specific contracts for intent, topology, data dependencies, validation, and execution feedback. \\
+    Code-first pipelines & Make workflows versionable and compatible with software-engineering practices. & Executable code can obscure intent, assumptions, and design alternatives when no explicit design representation exists. \\
+    Infrastructure-as-code analogy & Shows the value of machine-readable, reviewable, testable operational artifacts. & Pipeline design needs additional semantics for data movement, task roles, enrichment operations, and sustainability-aware feedback. \\
+    Thesis toolbox & Combines source-specific authoring routes with inspectable representations, bounded generation, validation, execution, and feedback. & Provides the lifecycle contribution developed across Chapters~\ref{ch:corpus-experiments}--\ref{ch:validation-execution-sustainability}. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+This positioning also clarifies the term \emph{text-to-pipeline generation}. In this thesis, text-to-pipeline does not mean replacing visual tools, low-code systems, or code-first orchestrators. It means creating a route from informal intent to explicit pipeline design artifacts and then to executable workflows, while preserving opportunities for inspection and validation along the way.
+
+\section{Toolbox Design Principles}
+\label{sec:toolbox-principles}
+
+The toolbox is guided by six design principles.
+
+\begin{enumerate}
+  \item \textbf{Preserve intent before generating code.} Pipeline intent should be captured before it is rendered into an orchestrator-specific artifact. This reduces the risk that generated code becomes the only record of design decisions.
+  \item \textbf{Make intermediate artifacts inspectable.} A user or evaluator should be able to inspect pipeline specifications, notebook stages, canonical representations, generated artifacts, validation reports, and execution metrics.
+  \item \textbf{Separate pipeline meaning from target platforms.} The design should distinguish what the pipeline means from how it is expressed in Airflow, Prefect, Dagster, Kestra, or another orchestration system.
+  \item \textbf{Use LLMs where they add value, not where determinism is required.} LLMs can help interpret intent, classify ambiguous notebook cells, draft code bodies, or repair invalid structured output. They should not silently control graph wiring, task identity, dependency structure, or platform semantics when deterministic mechanisms are available.
+  \item \textbf{Validate before execution.} Generated artifacts should pass schema checks, semantic checks, static analysis, import checks, and platform-compliance checks before full execution.
+  \item \textbf{Treat execution as feedback for design.} Runtime status, duration, failures, resource use, and emissions estimates should inform redesign rather than remaining isolated operational data.
+\end{enumerate}
+
+These principles are important because they make the toolbox a design methodology as well as an implementation. Each tool has a role in keeping the pipeline lifecycle inspectable and auditable.
+
+\section{Toolbox Architecture}
+\label{sec:toolbox-architecture}
+
+Figure~\ref{fig:toolbox-architecture} shows the toolbox architecture. The left side shows the three main source routes: text intent, existing notebooks, and UI-guided SemT enrichment. The middle of the figure shows the shared design lifecycle: authoring and inspection, representation, generation, validation, execution, and feedback. The right side shows the outputs and evidence that later chapters analyze: generated workflow artifacts, validation reports, execution metrics, sustainability signals, and corpus-grounded design insights.
+
+\begin{figure}[htbp]
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[
+    font=\small,
+    node distance=0.8cm and 0.9cm,
+    source/.style={draw, rounded corners, align=center, fill=orange!14, minimum width=3.0cm, minimum height=0.78cm},
+    stage/.style={draw, rounded corners, align=center, fill=blue!8, minimum width=3.0cm, minimum height=0.86cm},
+    artifact/.style={draw, rounded corners, align=center, fill=green!10, minimum width=3.0cm, minimum height=0.82cm},
+    feedback/.style={draw, rounded corners, align=center, fill=yellow!16, minimum width=3.0cm, minimum height=0.82cm},
+    group/.style={draw, rounded corners, dashed, inner sep=0.28cm, fill=gray!6},
+    arrow/.style={-{Latex[length=2.2mm]}, thick},
+    dashedarrow/.style={-{Latex[length=2.2mm]}, thick, dashed}
+  ]
+    \node[source] (text) {Text intent\\descriptions};
+    \node[source, below=0.35cm of text] (notebooks) {Existing\\notebooks};
+    \node[source, below=0.35cm of notebooks] (semtui) {SemT UI\\enrichment};
+
+    \node[stage, right=1.3cm of notebooks] (authoring) {Authoring and\\inspection\\{\scriptsize Ch.~3}};
+    \node[stage, right=of authoring] (representation) {Representation\\PipeSpec, OPOS\\{\scriptsize Ch.~6}};
+    \node[stage, right=of representation] (generation) {Generation\\DAG Builder,\\pipeline-codegen\\{\scriptsize Ch.~7}};
+    \node[stage, right=of generation] (validation) {Validation\\orcheval\\{\scriptsize Ch.~8}};
+    \node[stage, right=of validation] (execution) {Execution\\PES\\{\scriptsize Ch.~8}};
+
+    \node[artifact, above=0.85cm of representation] (specs) {Reviewable\\design artifacts};
+    \node[artifact, above=0.85cm of generation] (workflows) {Generated\\workflow artifacts};
+    \node[feedback, below=0.85cm of validation] (reports) {Validation\\reports};
+    \node[feedback, below=0.85cm of execution] (metrics) {Runtime and\\CO$_2$e feedback};
+
+    \node[group, fit=(text)(notebooks)(semtui), label={[align=center]above:{Pipeline sources}}] (sources) {};
+    \node[group, fit=(authoring)(representation)(generation)(validation)(execution)(specs)(workflows)(reports)(metrics), label={[align=center]above:{Lifecycle toolbox}}] (toolbox) {};
+
+    \draw[arrow] (text.east) -- (authoring.west);
+    \draw[arrow] (notebooks.east) -- (authoring.west);
+    \draw[arrow] (semtui.east) -- (authoring.west);
+    \draw[arrow] (authoring) -- (representation);
+    \draw[arrow] (representation) -- (generation);
+    \draw[arrow] (generation) -- (validation);
+    \draw[arrow] (validation) -- (execution);
+    \draw[arrow] (representation) -- (specs);
+    \draw[arrow] (generation) -- (workflows);
+    \draw[arrow] (validation) -- (reports);
+    \draw[arrow] (execution) -- (metrics);
+    \draw[dashedarrow] (reports.south west) .. controls +(-0.8,-0.9) and +(0,-1.0) .. node[below, align=center] {\scriptsize redesign feedback} (authoring.south);
+    \draw[dashedarrow] (metrics.south west) .. controls +(-1.0,-1.0) and +(0,-1.0) .. (representation.south);
+  \end{tikzpicture}
+  }
+  \caption{Lifecycle toolbox for text-to-pipeline generation. The toolbox supports multiple input routes but moves them through a shared lifecycle of authoring, representation, generation, validation, execution, and feedback.}
+  \label{fig:toolbox-architecture}
+\end{figure}
+
+The architecture is layered but not strictly linear. In the simplest route, a user description may lead to a PipeSpec draft, then OPOS, then generated code, then validation and execution. In a notebook route, the notebook may first be inspected and transformed into staged scripts and an Airflow DAG. In a SemT route, frontend interaction and SemT-py operations may generate a complete enrichment notebook before downstream transformation. Validation reports and execution metrics can send the user back to earlier stages when the generated pipeline is invalid, inefficient, or under-specified.
+
+\section{Route 1: Text-to-Pipeline}
+\label{sec:toolbox-text-route}
+
+The text-to-pipeline route begins with user intent. The user may describe a desired data-processing goal, provide data paths, describe external systems, or specify a target orchestration platform. In a naive system, this input would be sent directly to a model to generate workflow code. In the toolbox, the first objective is not code generation but specification.
+
+The Draft-First PipeSpec Generator supports this route. Its role is to transform user intent, optional pipeline descriptions, and local data paths into a reviewable PipeSpec draft. The draft-first approach is important because it creates a pause between intent capture and executable generation. The user can inspect whether the pipeline summary, components, flow topology, inputs, outputs, parameters, and external integrations correspond to the intended design.
+
+Prompt2DAG provides an earlier published foundation for modular text-to-DAG generation~\cite{alidu2025prompt2dag_sse}. In the thesis toolbox, this idea is developed into a more structured lifecycle: natural-language input should be converted into explicit pipeline design artifacts before being projected into executable workflow artifacts. PipeSpec captures the orchestration skeleton, while OPOS normalizes that skeleton into a canonical orchestration abstraction. From OPOS, \texttt{pipeline-codegen} can render target-specific artifacts.
+
+The text-to-pipeline route is therefore:
+
+\begin{quote}
+User intent and descriptions $\rightarrow$ Draft-First PipeSpec Generator $\rightarrow$ PipeSpec $\rightarrow$ OPOS $\rightarrow$ \texttt{pipeline-codegen} $\rightarrow$ generated workflow artifacts.
+\end{quote}
+
+This route is especially important for greenfield pipeline generation, where the pipeline does not yet exist as a notebook or workflow file. It is also important for studying how much structure must be made explicit before reliable generation can occur.
+
+\section{Route 2: Notebook-to-Pipeline}
+\label{sec:toolbox-notebook-route}
+
+The notebook-to-pipeline route begins with an existing notebook. This route addresses a common situation in data work: the useful pipeline logic already exists, but it is embedded in an exploratory notebook. The notebook may contain imports, data loading, transformations, visualizations, debugging cells, output previews, and temporary experiments. Turning that notebook into a pipeline requires careful inspection rather than a direct file conversion.
+
+Jupyter-Assistant supports the inspection side of this route. Its role is to make notebook editing safer and more granular by operating at the cell level. It can retrieve cells, search notebook content, propose cell edits, and present diffs before changes are applied. In the lifecycle toolbox, this matters because notebooks are JSON documents whose structure can be corrupted by coarse editing. Cell-level inspection makes the source artifact easier to review before transformation.
+
+DAG Builder supports the transformation side of the route. In general pipeline mode, DAG Builder parses notebooks, extracts code units, detects boundaries, groups related cells, classifies stage roles, generates stage scripts, infers requirements, and creates an Airflow DAG. Its general mode is LLM-assisted where ambiguity is high, but the pipeline structure is grounded in explicit parsing, role vocabularies, dependency analysis, and fixed stage contracts.
+
+The notebook-to-pipeline route is therefore:
+
+\begin{quote}
+Existing notebook $\rightarrow$ Jupyter-Assistant inspection or editing $\rightarrow$ DAG Builder general mode $\rightarrow$ stage scripts and Airflow DAG.
+\end{quote}
+
+This route is useful for operationalizing exploratory work. It also allows the thesis to study how notebooks differ from textual pipeline descriptions as source artifacts. Unlike a text description, a notebook contains executable fragments, but those fragments may not yet have production-ready boundaries.
+
+\section{Route 3: UI-Guided SemT Enrichment-to-Pipeline}
+\label{sec:toolbox-semt-route}
+
+The third route begins with UI-guided semantic enrichment. It is central to the JoT SemT running example because it shows a pipeline class that does not fit ordinary ETL assumptions. In SemT, the user enriches tabular data through operations such as loading, modification, reconciliation, extension, evaluation, and export. These operations have domain meaning: reconciliation connects table values to external entities, extension adds information from external sources, and evaluation checks the enriched output.
+
+SemT-py provides the Python library layer for this route. It supports semantic enrichment of tabular data and exposes operations that can be represented in notebooks. The SemT frontend can guide the user through enrichment interactions, and those interactions can produce a complete enrichment notebook. Once that notebook exists, DAG Builder SemT mode can transform it into deterministic stage scripts and an Airflow DAG. Unlike general notebook conversion, SemT mode can use domain-specific operation detection and templates because SemT-py operations have stable semantics.
+
+Figure~\ref{fig:toolbox-semt-route} shows the SemT route.
+
+\begin{figure}[htbp]
+  \centering
+  \resizebox{0.95\textwidth}{!}{%
+  \begin{tikzpicture}[
+    font=\small,
+    node distance=0.8cm and 1.0cm,
+    semt/.style={draw, rounded corners, align=center, fill=orange!14, minimum width=3.0cm, minimum height=0.82cm},
+    tool/.style={draw, rounded corners, align=center, fill=blue!8, minimum width=3.0cm, minimum height=0.82cm},
+    output/.style={draw, rounded corners, align=center, fill=green!10, minimum width=3.0cm, minimum height=0.82cm},
+    arrow/.style={-{Latex[length=2.2mm]}, thick}
+  ]
+    \node[semt] (ui) {SemT frontend\\interaction};
+    \node[tool, right=of ui] (semtpy) {SemT-py\\operations};
+    \node[output, right=of semtpy] (notebook) {Complete\\enrichment notebook};
+    \node[tool, right=of notebook] (builder) {DAG Builder\\SemT mode};
+    \node[output, right=of builder] (dag) {Stage scripts\\and Airflow DAG};
+    \node[output, below=0.75cm of dag] (feedback) {Execution and\\sustainability feedback};
+
+    \draw[arrow] (ui) -- (semtpy);
+    \draw[arrow] (semtpy) -- (notebook);
+    \draw[arrow] (notebook) -- (builder);
+    \draw[arrow] (builder) -- (dag);
+    \draw[arrow] (dag) -- (feedback);
+  \end{tikzpicture}
+  }
+  \caption{UI-guided SemT enrichment-to-pipeline route. The SemT interaction and SemT-py operations produce a complete enrichment notebook, which DAG Builder SemT mode transforms into stage scripts and an Airflow DAG.}
+  \label{fig:toolbox-semt-route}
+\end{figure}
+
+The SemT route is important for two reasons. First, it demonstrates that pipeline generation can begin from domain-specific user interaction rather than from free-form text. Second, it shows why the toolbox cannot rely only on generic ETL categories. Semantic-enrichment pipelines require representations and generation strategies that preserve operations such as reconciliation and extension as meaningful pipeline steps.
+
+\section{Shared Representation and Artifact Contracts}
+\label{sec:toolbox-artifact-contracts}
+
+Although the three routes begin differently, the toolbox depends on shared artifact contracts. These contracts make the lifecycle inspectable.
+
+PipeSpec is the first major representation contract. It describes the orchestration skeleton of a pipeline: summary, components, flow topology, structured inputs and outputs, parameters, environment-secret references, external integrations, and coarse lineage. PipeSpec is intentionally not a container for full business logic. Its purpose is to make the design of the pipeline explicit before target-specific code generation.
+
+OPOS is the second major representation contract. It normalizes pipeline meaning into an orchestrator-independent abstraction. This matters because direct mapping from every source artifact to every target orchestrator creates unnecessary complexity. A source-to-OPOS and OPOS-to-target structure reduces that complexity and gives the thesis a stable place to perform schema validation, semantic validation, and semantic comparison.
+
+DAG Builder also uses artifact contracts. In both SemT mode and general pipeline mode, generated stage scripts share a common state-passing interface:
+
+\begin{quote}
+\texttt{run(state: dict) -> dict}
+\end{quote}
+
+This state contract allows stage scripts to pass file paths and execution state between tasks. It also makes generated stages easier to test because each stage has a predictable function boundary.
+
+The important point is that the toolbox does not rely on one representation. It uses different contracts at different levels: notebook cells and stage groups for notebook transformation, PipeSpec for design skeletons, OPOS for canonical orchestration meaning, target IRs for code generation, validation reports for quality evidence, and execution metrics for runtime feedback.
+
+\section{Generation Layer}
+\label{sec:toolbox-generation-layer}
+
+The generation layer converts explicit design artifacts into executable workflow artifacts. In the toolbox, generation is bounded rather than unconstrained.
+
+For OPOS-based generation, \texttt{pipeline-codegen} follows the path:
+
+\begin{quote}
+OPOS $\rightarrow$ OrchMapper $\rightarrow$ Target IR $\rightarrow$ Renderer $\rightarrow$ Verifier.
+\end{quote}
+
+This path is deliberately staged. The mapper translates canonical OPOS semantics into a target intermediate representation. The renderer creates target-specific artifacts such as Airflow Python, Prefect flow code, Dagster definitions, or Kestra YAML. The verifier checks manifest integrity, syntax, structure, and checksums. Where LLM assistance is available, it is bounded: it may assist task-field augmentation or implementation details, but it should not control graph wiring, task typing, dependency structure, retries, or schedules.
+
+For notebook-based generation, DAG Builder performs parsing, grouping, classification, script generation, requirements inference, and DAG generation. In general mode, LLM assistance can be useful for ambiguous code regions. In SemT mode, deterministic templates are preferred because the SemT-py operation vocabulary gives the system enough domain structure to avoid LLM interpretation.
+
+This separation is one of the main contributions of the toolbox. It shows that LLMs can be useful inside a pipeline-generation system without being responsible for every design decision.
+
+\section{Validation, Execution, and Feedback Layer}
+\label{sec:toolbox-validation-feedback}
+
+Validation and execution complete the lifecycle. Without them, the toolbox would only generate artifacts; with them, it can evaluate and improve designs.
+
+\texttt{orcheval} provides the validation and evaluation layer for generated workflow code. It supports static analysis, import smoke tests, platform-compliance checks, unified JSON reports, DAG comparison, and optional energy-related evaluation. Its role in the toolbox is to answer design-time questions before full execution: does the generated artifact import, does it satisfy orchestrator expectations, does it contain structural defects, and does it preserve the intended workflow shape?
+
+The Pipeline Execution Service provides the execution and observation layer. It packages pipeline scripts, runs them through Airflow, and exposes runtime metrics such as task duration, exit codes, and estimated CO$_2$ emissions through Prometheus and Grafana. This allows execution to become evidence. A pipeline that passes static validation may still be slow, fragile, or inefficient. Runtime feedback helps identify these issues and sends the design process back toward representation or generation.
+
+Together, \texttt{orcheval} and the Pipeline Execution Service make the toolbox a lifecycle system rather than a generator. The endpoint of the lifecycle is not simply code; it is a set of artifacts and evidence that can support redesign.
+
+\section{Toolbox Components and Roles}
+\label{sec:toolbox-components}
+
+Table~\ref{tab:toolbox-components} summarizes the toolbox components and their lifecycle roles. The table also indicates whether LLMs are central, optional, bounded, or not used in a component.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Toolbox components and lifecycle roles.}
+  \label{tab:toolbox-components}
+  \small
+  \begin{tabularx}{\textwidth}{p{0.20\textwidth}p{0.18\textwidth}X}
+    \toprule
+    Component & Lifecycle stage & Main role and LLM involvement \\
+    \midrule
+    SemT-py & Domain authoring & Takes tabular data and enrichment operations and produces a complete semantic-enrichment workflow in notebook form. No LLM is required. \\
+    Draft-First PipeSpec Generator & Intent capture & Takes user intent, descriptions, and data paths and produces a reviewable PipeSpec draft. LLM use is central but bounded by review and validation. \\
+    PipeSpec & Representation & Captures the structured orchestration skeleton of a pipeline. It may be generated with LLM assistance, but validation defines the contract. \\
+    OPOS & Canonical abstraction & Compiles PipeSpec into an orchestrator-independent abstraction. No LLM is required for the canonical mapping. \\
+    Jupyter-Assistant & Notebook inspection & Supports safe cell-level review and editing of existing notebooks. It uses a tool-calling assistant for inspection and proposed edits. \\
+    DAG Builder & Notebook generation & Converts general or SemT notebooks into stage scripts and Airflow DAGs. LLM use is bounded in general mode and absent in SemT mode. \\
+    \texttt{pipeline-codegen} & Target generation & Converts OPOS into Airflow, Prefect, Dagster, or Kestra artifacts. LLM assistance is limited to bounded task-field augmentation. \\
+    \texttt{orcheval} & Design-time validation & Produces static, smoke, compliance, comparison, and optional energy reports for generated workflows. No LLM is required. \\
+    Pipeline Execution Service & Execution feedback & Executes pipeline packages and reports runtime status, duration, outputs, and CO$_2$e metrics. No LLM is required. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+The table highlights a central thesis point: the toolbox uses LLMs selectively. Some components use LLMs directly, some use them only for bounded assistance, and some avoid them entirely. The lifecycle is therefore not an argument for replacing pipeline engineering with unconstrained generation. It is an argument for placing generative capability inside an inspectable engineering process.
+
+\section{Support for the Running Examples}
+\label{sec:toolbox-running-examples}
+
+The three running examples introduced in Chapter~\ref{ch:introduction} exercise different parts of the toolbox.
+
+The Government Data Integration Pipeline stresses the toolbox route for realistic mixed-mechanism pipelines: source material must be converted into inspectable representations before validation and analysis. The Containerized Semantic Enrichment Pipeline stresses the UI-guided SemT route: frontend enrichment operations become a notebook and then a workflow artifact without losing domain-specific meaning. The Climate Data Fusion Pipeline stresses the text-to-representation route under controlled topology: explicit branches and a single merge make graph preservation easy to inspect. Chapter~\ref{ch:corpus-experiments} gives the full case descriptions; here their purpose is only to show that the toolbox routes are exercised by different design pressures.
+
+\section{Toolbox Contribution}
+\label{sec:toolbox-contribution}
+
+The toolbox contributes to the thesis in three ways.
+
+First, it provides a practical implementation of the design-centered view introduced in Chapter~\ref{ch:introduction}. Rather than claiming that pipelines should be designed, the toolbox shows how design can be supported by concrete artifacts and tools.
+
+Second, it connects previously separate concerns. It links intent capture, notebook inspection, semantic-enrichment authoring, structured representation, canonical abstraction, bounded generation, validation, execution, and sustainability-aware feedback.
+
+Third, it creates a basis for empirical analysis. Because the toolbox produces intermediate artifacts and reports, later chapters can analyze not only whether a generated pipeline exists, but how it was represented, generated, validated, executed, and improved.
+
+\section{Chapter Summary}
+\label{sec:toolbox-summary}
+
+The lifecycle toolbox turns the thesis claim into an architecture. It supports three routes: text-to-pipeline, notebook-to-pipeline, and UI-guided SemT enrichment-to-pipeline. Across these routes, it uses shared design principles: preserve intent, make intermediate artifacts inspectable, separate pipeline meaning from target platforms, use LLMs selectively, validate before execution, and feed runtime evidence back into design. The architecture now needs an evidence base: corpus items, running cases, and reference artifacts that make later evaluation auditable rather than anecdotal.

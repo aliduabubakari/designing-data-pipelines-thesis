@@ -1,0 +1,9 @@
+{
+  "ok": false,
+  "errors": [
+    "/components/0/io_spec: [] should be non-empty",
+    "/components/9/io_spec/4/name: 'global_revenue_report_{date}.csv' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'",
+    "/components/10/io_spec/0/name: 'global_revenue_report_{date}.csv' does not match '^[A-Za-z][A-Za-z0-9_\\\\-]*$'"
+  ],
+  "warnings": []
+}

@@ -1,0 +1,343 @@
+{
+  "evaluation_type": "platform_compliance",
+  "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/dagster/opos_llm_assisted/zai-org_GLM-5.1/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00251/definitions.py",
+  "orchestrator": "dagster",
+  "timestamp": "2026-05-03T04:57:39.059418",
+  "metadata": {
+    "file_size_bytes": 2626,
+    "line_count": 87,
+    "knowledge_pack": {
+      "mode_selected": "legacy",
+      "mode_effective": "legacy",
+      "status": "legacy_bypass",
+      "applied": false,
+      "orchestrator": "dagster",
+      "orchestrator_version": "1.8",
+      "resolved_version": null,
+      "pack_id": null,
+      "pack_version": null,
+      "schema_version": null,
+      "pack_path": null,
+      "source": "none",
+      "capabilities": {},
+      "rule_params": {},
+      "uncertainty": [],
+      "errors": []
+    },
+    "warnings": [],
+    "PCT": 7.5,
+    "platform_gate_passed": true,
+    "Passed": true,
+    "PCT_dimensions": {
+      "loadability": 9.5,
+      "structure_validity": 8.0,
+      "configuration_validity": 4.5,
+      "task_validity": 5.5,
+      "executability": 10.0
+    }
+  },
+  "gates_passed": true,
+  "gate_checks": [
+    {
+      "name": "syntax_valid",
+      "passed": true,
+      "message": "Code has valid Python syntax",
+      "is_critical": true,
+      "details": {}
+    },
+    {
+      "name": "minimum_structure",
+      "passed": true,
+      "message": "Has minimum pipeline structure",
+      "is_critical": true,
+      "details": {
+        "has_job": true,
+        "has_ops": true,
+        "job_tokens": [
+          "@job",
+          "@graph"
+        ],
+        "op_tokens": [
+          "@op",
+          "@asset"
+        ],
+        "provenance": {
+          "job_tokens": {
+            "check_id": "pct.dagster.minimum_structure.job_tokens",
+            "rule_source": "core",
+            "capability_refs": [
+              "supports_job_graph"
+            ],
+            "knowledge_pack_applied": false,
+            "resolution_status": "legacy_bypass",
+            "pack_id": null,
+            "pack_version": null
+          },
+          "op_tokens": {
+            "check_id": "pct.dagster.minimum_structure.op_tokens",
+            "rule_source": "core",
+            "capability_refs": [
+              "supports_asset_definitions"
+            ],
+            "knowledge_pack_applied": false,
+            "resolution_status": "legacy_bypass",
+            "pack_id": null,
+            "pack_version": null
+          }
+        }
+      }
+    },
+    {
+      "name": "critical_imports",
+      "passed": true,
+      "message": "Found 8 imports",
+      "is_critical": true,
+      "details": {}
+    }
+  ],
+  "scores": {
+    "loadability": {
+      "name": "loadability",
+      "raw_score": 9.5,
+      "weight": 1.0,
+      "penalties_applied": 0.0,
+      "error": null,
+      "details": {
+        "imports": {
+          "total_imports": 6,
+          "standard_lib": 2,
+          "third_party": 4
+        },
+        "platform_load": {
+          "dagster_available": true,
+          "dagster_version": "1.12.8",
+          "module_loadable": true,
+          "jobs_found": [
+            "pipeline_execution_dag"
+          ],
+          "ops_found": [
+            "column_extension",
+            "load_and_modify",
+            "openmeteo_extension",
+            "reconciliation",
+            "save"
+          ],
+          "assets_found": [],
+          "python_executable": "/Users/abubakarialidu/spec-matters/.venv-dagster-eval/bin/python",
+          "python_version": "3.10.13",
+          "sys_path_head": [
+            "/Users/abubakarialidu/orcheval",
+            "/Users/abubakarialidu/orcheval/src",
+            "/Users/abubakarialidu/.pyenv/versions/3.10.13/lib/python310.zip",
+            "/Users/abubakarialidu/.pyenv/versions/3.10.13/lib/python3.10",
+            "/Users/abubakarialidu/.pyenv/versions/3.10.13/lib/python3.10/lib-dynload",
+            "/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages"
+          ],
+          "temp_module_path": "/var/folders/tj/464jl5ls75l9zfnpxmsx2lrh0000gn/T/tmpiqkwab5p.py",
+          "exception": null
+        },
+        "module_structure": {
+          "has_functions": true,
+          "has_classes": false,
+          "function_count": 6,
+          "class_count": 0,
+          "has_main_guard": false
+        },
+        "_safe_dimension_eval": {
+          "ok": true
+        }
+      },
+      "issues": []
+    },
+    "structure_validity": {
+      "name": "structure_validity",
+      "raw_score": 8.0,
+      "weight": 1.0,
+      "penalties_applied": 0.0,
+      "error": null,
+      "details": {
+        "constructs": {
+          "has_job": true,
+          "has_ops": true,
+          "has_assets": false,
+          "job_count": 1,
+          "op_count": 5,
+          "asset_count": 0
+        },
+        "dependency_graph": {
+          "has_dependencies": false,
+          "dependency_count": 0
+        },
+        "orphan_check": {
+          "task_count": 6,
+          "orphan_count": 0
+        },
+        "_safe_dimension_eval": {
+          "ok": true
+        }
+      },
+      "issues": [
+        {
+          "severity": "major",
+          "category": "structure",
+          "message": "Multiple tasks (6) but no dependencies defined",
+          "line": null,
+          "tool": null,
+          "details": {}
+        }
+      ]
+    },
+    "configuration_validity": {
+      "name": "configuration_validity",
+      "raw_score": 4.5,
+      "weight": 1.0,
+      "penalties_applied": 0.0,
+      "error": null,
+      "details": {
+        "schedule": {
+          "has_schedule": false,
+          "has_sensor": false,
+          "schedule_type": null
+        },
+        "default_args": {
+          "has_config_schema": false,
+          "has_resources": false,
+          "has_io_manager": false,
+          "has_executor": false
+        },
+        "connections": {
+          "connection_count": 0,
+          "has_connections": false
+        },
+        "security": {
+          "hardcoded_secrets": false,
+          "uses_env_vars": false
+        },
+        "_safe_dimension_eval": {
+          "ok": true
+        }
+      },
+      "issues": []
+    },
+    "task_validity": {
+      "name": "task_validity",
+      "raw_score": 5.5,
+      "weight": 1.0,
+      "penalties_applied": 0.0,
+      "error": null,
+      "details": {
+        "definitions": {
+          "op_count": 5,
+          "asset_count": 0,
+          "job_count": 1,
+          "has_in_out": false,
+          "has_descriptions": false
+        },
+        "operator_usage": {
+          "has_proper_imports": true,
+          "has_context_usage": false,
+          "has_type_hints": true
+        },
+        "parameters": {
+          "has_task_ids": false,
+          "has_retries": false,
+          "has_timeouts": false
+        },
+        "_safe_dimension_eval": {
+          "ok": true
+        }
+      },
+      "issues": [
+        {
+          "severity": "minor",
+          "category": "task",
+          "message": "No explicit task identifiers found",
+          "line": null,
+          "tool": null,
+          "details": {}
+        }
+      ]
+    },
+    "executability": {
+      "name": "executability",
+      "raw_score": 10.0,
+      "weight": 1.0,
+      "penalties_applied": 0.0,
+      "error": null,
+      "details": {
+        "dryrun": {
+          "dagster_available": true,
+          "can_execute_in_process": true,
+          "test_patterns": [
+            "execute_in_process(",
+            "@job"
+          ],
+          "provenance": {
+            "check_id": "pct.dagster.dryrun.test_patterns",
+            "rule_source": "core",
+            "capability_refs": [
+              "supports_execute_in_process"
+            ],
+            "knowledge_pack_applied": false,
+            "resolution_status": "legacy_bypass",
+            "pack_id": null,
+            "pack_version": null
+          }
+        },
+        "runtime_safety": {
+          "bare_except_count": 0
+        },
+        "external_deps": {
+          "requires_docker": false,
+          "requires_network": false,
+          "requires_filesystem": false
+        },
+        "_safe_dimension_eval": {
+          "ok": true
+        }
+      },
+      "issues": []
+    }
+  },
+  "issues": [
+    {
+      "severity": "major",
+      "category": "structure",
+      "message": "Multiple tasks (6) but no dependencies defined",
+      "line": null,
+      "tool": null,
+      "details": {}
+    },
+    {
+      "severity": "minor",
+      "category": "task",
+      "message": "No explicit task identifiers found",
+      "line": null,
+      "tool": null,
+      "details": {}
+    }
+  ],
+  "_subprocess": {
+    "cmd": [
+      "/Users/abubakarialidu/spec-matters/.venv-dagster-eval/bin/python",
+      "-m",
+      "orcheval.platform_compliance.pct_cli",
+      "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/dagster/opos_llm_assisted/zai-org_GLM-5.1/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00251/definitions.py",
+      "--orchestrator",
+      "dagster",
+      "--out",
+      "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/dagster/opos_llm_assisted/zai-org_GLM-5.1/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00251/orcheval_reports/definitions.py.pct_dagster.json",
+      "--knowledge-pack-mode",
+      "legacy",
+      "--orchestrator-version",
+      "1.8"
+    ],
+    "module_name": "orcheval.platform_compliance.pct_cli",
+    "script_path": null,
+    "cwd": "/Users/abubakarialidu/orcheval",
+    "returncode": 0,
+    "timed_out": false,
+    "stdout_tail": "Wrote: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/dagster/opos_llm_assisted/zai-org_GLM-5.1/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00251/orcheval_reports/definitions.py.pct_dagster.json\n",
+    "stderr_tail": "INFO - Running PCT (penalty-free) for dagster: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/dagster/opos_llm_assisted/zai-org_GLM-5.1/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00251/definitions.py\nINFO - Found jobs: ['pipeline_execution_dag']\n"
+  }
+}

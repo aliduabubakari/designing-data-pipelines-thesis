@@ -1,0 +1,12 @@
+{
+  "ok": false,
+  "errors": [
+    "/parameters/pipeline/business_domain: 'environmental_monitoring' is not of type 'object'",
+    "/parameters/pipeline/description: 'Enrich station data with context and compute risk scores.' is not of type 'object'",
+    "/parameters/pipeline/execution_model: 'batch' is not of type 'object'",
+    "/parameters/pipeline/id: 'environmental_monitoring_pipeline' is not of type 'object'",
+    "/parameters/pipeline/name: 'environmental_monitoring_network_v1' is not of type 'object'",
+    "/parameters/pipeline/topology_pattern: 'linear' is not of type 'object'"
+  ],
+  "warnings": []
+}

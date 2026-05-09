@@ -1,0 +1,30 @@
+{
+  "run_type": "non_reasoning",
+  "timestamp": "2026-04-30T13:30:13.307983",
+  "input_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py.md",
+  "pipeline_id": "canonical_intents",
+  "class_id": "synthetic-generator-v2",
+  "class_name": "_synthetic_fan_out_fan_in_01_climate_data_fusion.py",
+  "variant_stem": "synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py",
+  "orchestrator": "prefect",
+  "model_info": {
+    "provider": "deepinfra",
+    "model_key": "selected",
+    "model_name": "deepseek-ai/DeepSeek-V4-Pro",
+    "input_price_per_mtok": null,
+    "output_price_per_mtok": null,
+    "cached_input_price_per_mtok": null
+  },
+  "token_usage": {
+    "input_tokens": 2086,
+    "output_tokens": 1882,
+    "token_count_source": "provider_usage",
+    "token_count_quality": "exact",
+    "token_count_method": "response.usage.prompt_tokens_completion_tokens"
+  },
+  "prompt_sha256": "5ba82b05fef55619dab927373768996d6dc4cd751150c9873978243298b85e07",
+  "prompt_chars": 5979,
+  "docker_based_detected": false,
+  "resolved_output_dir": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/deepseek-ai_DeepSeek-V4-Pro/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00122",
+  "resolved_output_filename": "artifact.py"
+}

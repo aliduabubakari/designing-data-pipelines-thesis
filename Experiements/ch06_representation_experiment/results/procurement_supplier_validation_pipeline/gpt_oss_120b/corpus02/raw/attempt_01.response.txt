@@ -1,0 +1,201 @@
+{
+  "pipespec_version": "1.0",
+  "metadata": {
+    "analysis_timestamp": "2024-06-01T12:00:00Z",
+    "source_file": "canonical_intent.md",
+    "llm_provider": "openai",
+    "llm_model": "gpt-4"
+  },
+  "pipeline_summary": {
+    "name": "procurement_supplier_validation_v1",
+    "description": "Standardize supplier CSV data, reconcile supplier names against Wikidata entities, and export an enriched validated supplier dataset.",
+    "flow_patterns": [
+      "sequential"
+    ],
+    "task_executors": [
+      "docker"
+    ],
+    "complexity": "medium"
+  },
+  "components": [
+    {
+      "id": "load_and_modify_suppliers",
+      "name": "Load and Modify Suppliers",
+      "category": "Extractor",
+      "executor_type": "docker",
+      "io_spec": [
+        {
+          "name": "suppliers.csv",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv",
+          "path_pattern": "suppliers.csv",
+          "connection_id": "fs_conn"
+        },
+        {
+          "name": "table_data_2.json",
+          "direction": "output",
+          "kind": "file",
+          "format": "json",
+          "path_pattern": "table_data_2.json",
+          "connection_id": "fs_conn"
+        }
+      ]
+    },
+    {
+      "id": "reconcile_supplier_entities",
+      "name": "Reconcile Supplier Entities",
+      "category": "Reconciliator",
+      "executor_type": "docker",
+      "io_spec": [
+        {
+          "name": "table_data_2.json",
+          "direction": "input",
+          "kind": "file",
+          "format": "json",
+          "path_pattern": "table_data_2.json",
+          "connection_id": "fs_conn"
+        },
+        {
+          "name": "reconciled_table_2.json",
+          "direction": "output",
+          "kind": "file",
+          "format": "json",
+          "path_pattern": "reconciled_table_2.json",
+          "connection_id": "fs_conn"
+        }
+      ]
+    },
+    {
+      "id": "save_validated_suppliers",
+      "name": "Save Validated Suppliers",
+      "category": "Loader",
+      "executor_type": "docker",
+      "io_spec": [
+        {
+          "name": "reconciled_table_2.json",
+          "direction": "input",
+          "kind": "file",
+          "format": "json",
+          "path_pattern": "reconciled_table_2.json",
+          "connection_id": "fs_conn"
+        },
+        {
+          "name": "enriched_data_2.csv",
+          "direction": "output",
+          "kind": "file",
+          "format": "csv",
+          "path_pattern": "enriched_data_2.csv",
+          "connection_id": "fs_conn"
+        }
+      ]
+    }
+  ],
+  "flow_structure": {
+    "pattern": "sequential",
+    "entry_points": [
+      "load_and_modify_suppliers"
+    ],
+    "nodes": {
+      "load_and_modify_suppliers": {
+        "kind": "Task",
+        "component_type_id": "load_and_modify_suppliers",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "reconcile_supplier_entities"
+        ]
+      },
+      "reconcile_supplier_entities": {
+        "kind": "Task",
+        "component_type_id": "reconcile_supplier_entities",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "save_validated_suppliers"
+        ]
+      },
+      "save_validated_suppliers": {
+        "kind": "Task",
+        "component_type_id": "save_validated_suppliers",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": []
+      }
+    },
+    "edges": [
+      {
+        "from": "load_and_modify_suppliers",
+        "to": "reconcile_supplier_entities",
+        "edge_type": "success"
+      },
+      {
+        "from": "reconcile_supplier_entities",
+        "to": "save_validated_suppliers",
+        "edge_type": "success"
+      }
+    ]
+  },
+  "parameters": {
+    "pipeline": {
+      "id": "procurement_supplier_validation_pipeline",
+      "name": "procurement_supplier_validation_v1"
+    },
+    "schedule": {
+      "type": "manual",
+      "catchup": false
+    },
+    "execution": {
+      "default_retries": 1
+    },
+    "components": {},
+    "environment": {}
+  },
+  "integrations": {
+    "connections": [
+      {
+        "id": "fs_conn",
+        "name": "Host Filesystem",
+        "type": "filesystem",
+        "config": {
+          "root_path": "/"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "load_and_modify_suppliers",
+          "reconcile_supplier_entities",
+          "save_validated_suppliers"
+        ],
+        "direction": "input"
+      },
+      {
+        "id": "wikidata_conn",
+        "name": "Wikidata Entity Reconciliation Service",
+        "type": "api",
+        "config": {
+          "base_url": "https://www.wikidata.org"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "reconcile_supplier_entities"
+        ],
+        "direction": "input"
+      }
+    ],
+    "data_lineage": {
+      "sources": [],
+      "sinks": [],
+      "intermediate_datasets": []
+    }
+  }
+}

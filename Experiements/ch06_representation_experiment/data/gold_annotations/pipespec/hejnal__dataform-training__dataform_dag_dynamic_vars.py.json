@@ -1,0 +1,277 @@
+{
+  "components": [
+    {
+      "category": "Custom",
+      "executor_type": "custom",
+      "id": "start",
+      "io_spec": [
+        {
+          "connection_id": null,
+          "direction": "input",
+          "format": "unknown",
+          "kind": "file",
+          "name": "unknown_input",
+          "path_pattern": null
+        }
+      ],
+      "name": "Start"
+    },
+    {
+      "category": "Extractor",
+      "executor_type": "python",
+      "id": "parse_input_params",
+      "io_spec": [
+        {
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "description_param"
+        },
+        {
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "logical_date"
+        },
+        {
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "compilation_result"
+        }
+      ],
+      "name": "Parse Input Parameters"
+    },
+    {
+      "category": "Transformer",
+      "executor_type": "python",
+      "id": "create_compilation_result",
+      "io_spec": [
+        {
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "compilation_result"
+        },
+        {
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "compilation_result_name"
+        }
+      ],
+      "name": "Create Compilation Result"
+    },
+    {
+      "category": "Loader",
+      "executor_type": "custom",
+      "id": "create_workflow_invocation",
+      "io_spec": [
+        {
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "compilation_result_name"
+        },
+        {
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "workflow_invocation_name"
+        }
+      ],
+      "name": "Create Workflow Invocation"
+    },
+    {
+      "category": "Sensor",
+      "executor_type": "custom",
+      "id": "is_workflow_invocation_done",
+      "io_spec": [
+        {
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "workflow_invocation_name"
+        }
+      ],
+      "name": "Monitor Workflow Invocation"
+    },
+    {
+      "category": "Custom",
+      "executor_type": "custom",
+      "id": "end",
+      "io_spec": [
+        {
+          "connection_id": null,
+          "direction": "input",
+          "format": "unknown",
+          "kind": "file",
+          "name": "unknown_input",
+          "path_pattern": null
+        }
+      ],
+      "name": "End"
+    }
+  ],
+  "flow_structure": {
+    "edges": [
+      {
+        "edge_type": "success",
+        "from": "start",
+        "to": "parse_input_params"
+      },
+      {
+        "edge_type": "success",
+        "from": "parse_input_params",
+        "to": "create_compilation_result"
+      },
+      {
+        "edge_type": "success",
+        "from": "create_compilation_result",
+        "to": "create_workflow_invocation"
+      },
+      {
+        "edge_type": "success",
+        "from": "create_workflow_invocation",
+        "to": "is_workflow_invocation_done"
+      },
+      {
+        "edge_type": "success",
+        "from": "is_workflow_invocation_done",
+        "to": "end"
+      }
+    ],
+    "entry_points": [
+      "start"
+    ],
+    "nodes": {
+      "create_compilation_result": {
+        "component_type_id": "create_compilation_result",
+        "kind": "Task",
+        "next_nodes": [
+          "create_workflow_invocation"
+        ],
+        "upstream_policy": {
+          "type": "all_success"
+        }
+      },
+      "create_workflow_invocation": {
+        "component_type_id": "create_workflow_invocation",
+        "kind": "Task",
+        "next_nodes": [
+          "is_workflow_invocation_done"
+        ],
+        "upstream_policy": {
+          "type": "all_success"
+        }
+      },
+      "end": {
+        "component_type_id": "end",
+        "kind": "Task",
+        "next_nodes": [],
+        "upstream_policy": {
+          "type": "all_success"
+        }
+      },
+      "is_workflow_invocation_done": {
+        "component_type_id": "is_workflow_invocation_done",
+        "kind": "Task",
+        "next_nodes": [
+          "end"
+        ],
+        "upstream_policy": {
+          "type": "all_success"
+        }
+      },
+      "parse_input_params": {
+        "component_type_id": "parse_input_params",
+        "kind": "Task",
+        "next_nodes": [
+          "create_compilation_result"
+        ],
+        "upstream_policy": {
+          "type": "all_success"
+        }
+      },
+      "start": {
+        "component_type_id": "start",
+        "kind": "Task",
+        "next_nodes": [
+          "parse_input_params"
+        ],
+        "upstream_policy": {
+          "type": "all_success"
+        }
+      }
+    },
+    "pattern": "sequential"
+  },
+  "integrations": {
+    "connections": [
+      {
+        "authentication": {
+          "type": "none"
+        },
+        "config": {
+          "project_id": "whejna-modelling-sandbox",
+          "region": "europe-west3",
+          "repository_id": "training-repo"
+        },
+        "direction": "input",
+        "id": "gcp_dataform",
+        "name": "Google Cloud Dataform",
+        "type": "api",
+        "used_by_components": [
+          "create_compilation_result",
+          "create_workflow_invocation",
+          "is_workflow_invocation_done"
+        ]
+      }
+    ],
+    "data_lineage": {
+      "intermediate_datasets": [],
+      "sinks": [],
+      "sources": []
+    }
+  },
+  "metadata": {
+    "analysis_timestamp": "2024-10-07T12:00:00Z",
+    "llm_model": "gpt-4",
+    "llm_provider": "openai",
+    "source_file": "canonical_intent.md"
+  },
+  "parameters": {
+    "components": {},
+    "environment": {},
+    "execution": {},
+    "pipeline": {},
+    "schedule": {
+      "catchup": {
+        "constraints": null,
+        "default": false,
+        "description": "Catchup",
+        "required": false,
+        "type": "boolean"
+      },
+      "type": {
+        "constraints": null,
+        "default": "event_driven",
+        "description": "Type",
+        "required": false,
+        "type": "string"
+      }
+    }
+  },
+  "pipeline_summary": {
+    "complexity": "medium",
+    "description": "Data transformation pipeline using Google Cloud Dataform for data processing with parameter parsing, compilation, workflow invocation, and state monitoring",
+    "flow_patterns": [
+      "sequential"
+    ],
+    "name": "data-transformation-pipeline",
+    "task_executors": [
+      "python"
+    ]
+  },
+  "pipespec_version": "1.0"
+}

@@ -1,0 +1,12 @@
+source_type,topology,count,group_total,pct_within_group
+Original,Branch/merge,1,15,6.7
+Original,Fan-out/fan-in,3,15,20.0
+Original,Linear,9,15,60.0
+Original,Mixed,1,15,6.7
+Original,Staged ETL,1,15,6.7
+Synthetic,Branch/merge,5,25,20.0
+Synthetic,Fan-out only,2,25,8.0
+Synthetic,Fan-out/fan-in,5,25,20.0
+Synthetic,Linear,7,25,28.0
+Synthetic,Sensor-gated,4,25,16.0
+Synthetic,Staged ETL,2,25,8.0

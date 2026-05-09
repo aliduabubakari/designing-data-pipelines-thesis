@@ -1,0 +1,8 @@
+
+Generation completed (Non-reasoning).
+Pipeline:      canonical_intents
+Variant:       stikkireddy__databricks-reusable-job-clusters__example_dag.py
+Orchestrator:  airflow
+Tokens used:   7273
+Code file:     /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/airflow/direct_plain/stepfun-ai_Step-3.5-Flash/stikkireddy__databricks-reusable-job-clusters__example_dag.py/replicate_1/core_core01_06181/artifact.py
+Metadata file: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/airflow/direct_plain/stepfun-ai_Step-3.5-Flash/stikkireddy__databricks-reusable-job-clusters__example_dag.py/replicate_1/core_core01_06181/generation_metadata.json

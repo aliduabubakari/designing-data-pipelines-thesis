@@ -1,0 +1,144 @@
+{
+  "macro_averages": {
+    "component_preservation": {
+      "macro_f1": 1.0,
+      "macro_precision": 1.0,
+      "macro_recall": 1.0
+    },
+    "edge_preservation": {
+      "macro_f1": 1.0,
+      "macro_precision": 1.0,
+      "macro_recall": 1.0
+    },
+    "integration_preservation": {
+      "macro_f1": 0.9696969696969697,
+      "macro_precision": 1.0,
+      "macro_recall": 0.9444444444444445
+    },
+    "io_preservation": {
+      "macro_f1": 0.9572649572649573,
+      "macro_precision": 1.0,
+      "macro_recall": 0.9242424242424242
+    }
+  },
+  "missing_predictions": [],
+  "model_id": "gpt_oss_120b",
+  "pipelines_scored": 3,
+  "results": [
+    {
+      "component_preservation": {
+        "f1": 1.0,
+        "gold_count": 24,
+        "match_count": 24,
+        "precision": 1.0,
+        "pred_count": 24,
+        "recall": 1.0
+      },
+      "edge_preservation": {
+        "f1": 1.0,
+        "gold_count": 30,
+        "match_count": 30,
+        "precision": 1.0,
+        "pred_count": 30,
+        "recall": 1.0
+      },
+      "gold_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/pipespec/M4TTRX__data-eng-project__global_dag.py.json",
+      "integration_preservation": {
+        "f1": 1.0,
+        "gold_count": 4,
+        "match_count": 4,
+        "precision": 1.0,
+        "pred_count": 4,
+        "recall": 1.0
+      },
+      "io_preservation": {
+        "f1": 1.0,
+        "gold_count": 42,
+        "match_count": 42,
+        "precision": 1.0,
+        "pred_count": 42,
+        "recall": 1.0
+      },
+      "pipeline_id": "M4TTRX__data-eng-project__global_dag.py",
+      "prediction_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/M4TTRX__data-eng-project__global_dag.py/gpt_oss_120b/run02/repaired/normalized_candidate.pipespec.json",
+      "run_id": "run02"
+    },
+    {
+      "component_preservation": {
+        "f1": 1.0,
+        "gold_count": 11,
+        "match_count": 11,
+        "precision": 1.0,
+        "pred_count": 11,
+        "recall": 1.0
+      },
+      "edge_preservation": {
+        "f1": 1.0,
+        "gold_count": 10,
+        "match_count": 10,
+        "precision": 1.0,
+        "pred_count": 10,
+        "recall": 1.0
+      },
+      "gold_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/pipespec/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py.json",
+      "integration_preservation": {
+        "f1": 0.9090909090909091,
+        "gold_count": 6,
+        "match_count": 5,
+        "precision": 1.0,
+        "pred_count": 5,
+        "recall": 0.8333333333333334
+      },
+      "io_preservation": {
+        "f1": 0.8717948717948718,
+        "gold_count": 22,
+        "match_count": 17,
+        "precision": 1.0,
+        "pred_count": 17,
+        "recall": 0.7727272727272727
+      },
+      "pipeline_id": "synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py",
+      "prediction_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/gpt_oss_120b/run04/repaired/normalized_candidate.pipespec.json",
+      "run_id": "run04"
+    },
+    {
+      "component_preservation": {
+        "f1": 1.0,
+        "gold_count": 5,
+        "match_count": 5,
+        "precision": 1.0,
+        "pred_count": 5,
+        "recall": 1.0
+      },
+      "edge_preservation": {
+        "f1": 1.0,
+        "gold_count": 4,
+        "match_count": 4,
+        "precision": 1.0,
+        "pred_count": 4,
+        "recall": 1.0
+      },
+      "gold_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/pipespec/synthetic_docker_pipeline_01_intertwino.json",
+      "integration_preservation": {
+        "f1": 1.0,
+        "gold_count": 6,
+        "match_count": 6,
+        "precision": 1.0,
+        "pred_count": 6,
+        "recall": 1.0
+      },
+      "io_preservation": {
+        "f1": 1.0,
+        "gold_count": 10,
+        "match_count": 10,
+        "precision": 1.0,
+        "pred_count": 10,
+        "recall": 1.0
+      },
+      "pipeline_id": "synthetic_docker_pipeline_01_intertwino",
+      "prediction_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic_docker_pipeline_01_intertwino/gpt_oss_120b/run01/repaired/autofixed.pipespec.json",
+      "run_id": "run01"
+    }
+  ],
+  "scope": "pilot"
+}

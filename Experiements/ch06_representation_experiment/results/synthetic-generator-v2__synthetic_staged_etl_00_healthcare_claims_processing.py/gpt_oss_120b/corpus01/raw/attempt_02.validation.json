@@ -1,0 +1,14 @@
+{
+  "ok": false,
+  "errors": [
+    "/metadata: Additional properties are not allowed ('notes' was unexpected)",
+    "/parameters/environment/notes: 'Specific warehouse and BI product details unknown. Timezone, secret references, environment variables, and resource settings unknown.' is not of type 'object'",
+    "/parameters/execution/model: 'batch' is not of type 'object'",
+    "/parameters/pipeline/id: 'synthetic-generator-v2__synthetic_staged_etl_00_healthcare_claims_processing.py' is not of type 'object'",
+    "/parameters/pipeline/name: 'healthcare_claims_processing_etl' is not of type 'object'",
+    "/parameters/schedule/catchup: False is not of type 'object'",
+    "/parameters/schedule/expression: '@daily' is not of type 'object'",
+    "/parameters/schedule/type: 'cron' is not of type 'object'"
+  ],
+  "warnings": []
+}

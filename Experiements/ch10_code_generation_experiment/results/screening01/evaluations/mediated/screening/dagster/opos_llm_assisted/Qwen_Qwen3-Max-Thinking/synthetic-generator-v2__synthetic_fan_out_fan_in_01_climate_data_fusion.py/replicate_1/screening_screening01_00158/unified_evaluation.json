@@ -1,0 +1,956 @@
+{
+  "schema_version": "2.0.0",
+  "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/dagster/opos_llm_assisted/Qwen_Qwen3-Max-Thinking/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00158/definitions.py",
+  "orchestrator": "dagster",
+  "evaluation_timestamp": "2026-05-03T04:56:31.755682",
+  "alpha": 0.5,
+  "yaml_valid": true,
+  "static_analysis": {
+    "evaluation_type": "enhanced_static_analysis",
+    "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/dagster/opos_llm_assisted/Qwen_Qwen3-Max-Thinking/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00158/definitions.py",
+    "orchestrator": "dagster",
+    "timestamp": "2026-05-03T04:56:30.702513",
+    "metadata": {
+      "file_size_bytes": 9182,
+      "line_count": 241,
+      "tools": {
+        "pylint_available": true,
+        "radon_available": true,
+        "bandit_available": true
+      },
+      "SAT": 7.216666666666667,
+      "SAT_dimensions": {
+        "correctness": 10.0,
+        "code_quality": 3.875,
+        "best_practices": 7.5,
+        "maintainability": 8.333333333333334,
+        "robustness": 6.375
+      }
+    },
+    "gates_passed": true,
+    "gate_checks": [],
+    "scores": {
+      "correctness": {
+        "name": "correctness",
+        "raw_score": 10.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "syntax_subscore": 10.0,
+          "import_subscore": 10.0,
+          "structure_subscore": 10.0,
+          "semantic_subscore": null
+        },
+        "issues": []
+      },
+      "code_quality": {
+        "name": "code_quality",
+        "raw_score": 3.875,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "style": {
+            "tool": "flake8",
+            "available": true,
+            "violations": 75,
+            "violations_per_100_lines": 31.12033195020747,
+            "sample": [
+              "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/dagster/opos_llm_assisted/Qwen_Qwen3-Max-Thinking/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00158/definitions.py:3:80: E501 line too long (102 > 79 characters)",
+              "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/dagster/opos_llm_assisted/Qwen_Qwen3-Max-Thinking/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00158/definitions.py:5:1: E302 expected 2 blank lines, found 1",
+              "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/dagster/opos_llm_assisted/Qwen_Qwen3-Max-Thinking/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00158/definitions.py:8:5: F401 'os' imported but unused",
+              "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/dagster/opos_llm_assisted/Qwen_Qwen3-Max-Thinking/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00158/definitions.py:9:1: W293 blank line contains whitespace",
+              "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/dagster/opos_llm_assisted/Qwen_Qwen3-Max-Thinking/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00158/definitions.py:13:1: W293 blank line contains whitespace"
+            ]
+          },
+          "lint": {
+            "tool": "pylint",
+            "available": true,
+            "message_counts": {
+              "convention": 69,
+              "error": 12,
+              "warning": 18
+            }
+          },
+          "docs": {
+            "coverage_ratio": 0.0,
+            "undocumented_functions": [
+              "download_bom",
+              "download_ecmwf",
+              "download_jma",
+              "download_metoffice",
+              "download_noaa",
+              "normalize_bom",
+              "normalize_ecmwf",
+              "normalize_jma",
+              "normalize_metoffice",
+              "normalize_noaa"
+            ]
+          },
+          "naming": {
+            "total_named_entities": 12,
+            "naming_violations": 0
+          }
+        },
+        "issues": [
+          {
+            "severity": "minor",
+            "category": "style",
+            "message": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/dagster/opos_llm_assisted/Qwen_Qwen3-Max-Thinking/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00158/definitions.py:3:80: E501 line too long (102 > 79 characters)",
+            "line": null,
+            "tool": "flake8",
+            "details": {}
+          },
+          {
+            "severity": "minor",
+            "category": "style",
+            "message": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/dagster/opos_llm_assisted/Qwen_Qwen3-Max-Thinking/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00158/definitions.py:5:1: E302 expected 2 blank lines, found 1",
+            "line": null,
+            "tool": "flake8",
+            "details": {}
+          },
+          {
+            "severity": "minor",
+            "category": "style",
+            "message": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/dagster/opos_llm_assisted/Qwen_Qwen3-Max-Thinking/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00158/definitions.py:8:5: F401 'os' imported but unused",
+            "line": null,
+            "tool": "flake8",
+            "details": {}
+          },
+          {
+            "severity": "minor",
+            "category": "lint",
+            "message": "[line-too-long] Line too long (102/100)",
+            "line": 3,
+            "tool": "pylint",
+            "details": {}
+          },
+          {
+            "severity": "minor",
+            "category": "lint",
+            "message": "[trailing-whitespace] Trailing whitespace",
+            "line": 9,
+            "tool": "pylint",
+            "details": {}
+          },
+          {
+            "severity": "minor",
+            "category": "lint",
+            "message": "[trailing-whitespace] Trailing whitespace",
+            "line": 13,
+            "tool": "pylint",
+            "details": {}
+          },
+          {
+            "severity": "minor",
+            "category": "documentation",
+            "message": "No docstrings found",
+            "line": null,
+            "tool": null,
+            "details": {}
+          }
+        ]
+      },
+      "best_practices": {
+        "name": "best_practices",
+        "raw_score": 7.5,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "orchestrator": "dagster",
+          "criteria": {
+            "has_job_or_graph": true,
+            "has_op_or_asset": true,
+            "uses_config_schema": false,
+            "uses_retry_policy": true
+          }
+        },
+        "issues": [
+          {
+            "severity": "info",
+            "category": "best_practices",
+            "message": "Missing best-practice signal: uses_config_schema",
+            "line": null,
+            "tool": null,
+            "details": {}
+          }
+        ]
+      },
+      "maintainability": {
+        "name": "maintainability",
+        "raw_score": 8.333333333333334,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "complexity": {
+            "tool": "radon",
+            "available": true,
+            "avg_complexity": 1.9166666666666667,
+            "max_complexity": 4,
+            "count": 12
+          },
+          "config_externalization": {
+            "criteria": {
+              "externalizes_config": false,
+              "no_obvious_literal_secrets": true
+            },
+            "uses_env_vars": false,
+            "has_literal_secret_pattern": false
+          },
+          "organization": {
+            "criteria": {
+              "reasonable_line_length": true,
+              "has_some_comments": true
+            },
+            "long_lines_over_120": 1,
+            "comment_ratio": 0.08298755186721991
+          }
+        },
+        "issues": []
+      },
+      "robustness": {
+        "name": "robustness",
+        "raw_score": 6.375,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "error_handling": {
+            "try_blocks": 0,
+            "function_defs": 12
+          },
+          "retries": {
+            "found_patterns": [
+              "retry_policy",
+              "max_retries"
+            ]
+          },
+          "timeouts": {
+            "found_patterns": []
+          },
+          "security": {
+            "tool": "bandit",
+            "available": true,
+            "counts": {
+              "high": 0,
+              "medium": 5,
+              "low": 2
+            }
+          }
+        },
+        "issues": [
+          {
+            "severity": "info",
+            "category": "error_handling",
+            "message": "No try/except found in function bodies",
+            "line": null,
+            "tool": null,
+            "details": {}
+          },
+          {
+            "severity": "info",
+            "category": "robustness",
+            "message": "No timeout configuration signals detected",
+            "line": null,
+            "tool": null,
+            "details": {}
+          },
+          {
+            "severity": "major",
+            "category": "security",
+            "message": "[B310] Audit url open for permitted schemes. Allowing use of file:/ or custom schemes is often unexpected.",
+            "line": 15,
+            "tool": "bandit",
+            "details": {}
+          },
+          {
+            "severity": "major",
+            "category": "security",
+            "message": "[B310] Audit url open for permitted schemes. Allowing use of file:/ or custom schemes is often unexpected.",
+            "line": 32,
+            "tool": "bandit",
+            "details": {}
+          },
+          {
+            "severity": "major",
+            "category": "security",
+            "message": "[B101] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+            "line": 35,
+            "tool": "bandit",
+            "details": {}
+          }
+        ]
+      },
+      "SAT": {
+        "name": "SAT",
+        "raw_score": 7.216666666666667,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "aggregation": "unweighted_mean",
+          "dimensions": [
+            "correctness",
+            "code_quality",
+            "best_practices",
+            "maintainability",
+            "robustness"
+          ]
+        },
+        "issues": []
+      }
+    },
+    "issues": [
+      {
+        "severity": "minor",
+        "category": "style",
+        "message": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/dagster/opos_llm_assisted/Qwen_Qwen3-Max-Thinking/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00158/definitions.py:3:80: E501 line too long (102 > 79 characters)",
+        "line": null,
+        "tool": "flake8",
+        "details": {}
+      },
+      {
+        "severity": "minor",
+        "category": "style",
+        "message": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/dagster/opos_llm_assisted/Qwen_Qwen3-Max-Thinking/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00158/definitions.py:5:1: E302 expected 2 blank lines, found 1",
+        "line": null,
+        "tool": "flake8",
+        "details": {}
+      },
+      {
+        "severity": "minor",
+        "category": "style",
+        "message": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/dagster/opos_llm_assisted/Qwen_Qwen3-Max-Thinking/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00158/definitions.py:8:5: F401 'os' imported but unused",
+        "line": null,
+        "tool": "flake8",
+        "details": {}
+      },
+      {
+        "severity": "minor",
+        "category": "lint",
+        "message": "[line-too-long] Line too long (102/100)",
+        "line": 3,
+        "tool": "pylint",
+        "details": {}
+      },
+      {
+        "severity": "minor",
+        "category": "lint",
+        "message": "[trailing-whitespace] Trailing whitespace",
+        "line": 9,
+        "tool": "pylint",
+        "details": {}
+      },
+      {
+        "severity": "minor",
+        "category": "lint",
+        "message": "[trailing-whitespace] Trailing whitespace",
+        "line": 13,
+        "tool": "pylint",
+        "details": {}
+      },
+      {
+        "severity": "minor",
+        "category": "documentation",
+        "message": "No docstrings found",
+        "line": null,
+        "tool": null,
+        "details": {}
+      },
+      {
+        "severity": "info",
+        "category": "best_practices",
+        "message": "Missing best-practice signal: uses_config_schema",
+        "line": null,
+        "tool": null,
+        "details": {}
+      },
+      {
+        "severity": "info",
+        "category": "error_handling",
+        "message": "No try/except found in function bodies",
+        "line": null,
+        "tool": null,
+        "details": {}
+      },
+      {
+        "severity": "info",
+        "category": "robustness",
+        "message": "No timeout configuration signals detected",
+        "line": null,
+        "tool": null,
+        "details": {}
+      },
+      {
+        "severity": "major",
+        "category": "security",
+        "message": "[B310] Audit url open for permitted schemes. Allowing use of file:/ or custom schemes is often unexpected.",
+        "line": 15,
+        "tool": "bandit",
+        "details": {}
+      },
+      {
+        "severity": "major",
+        "category": "security",
+        "message": "[B310] Audit url open for permitted schemes. Allowing use of file:/ or custom schemes is often unexpected.",
+        "line": 32,
+        "tool": "bandit",
+        "details": {}
+      },
+      {
+        "severity": "major",
+        "category": "security",
+        "message": "[B101] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+        "line": 35,
+        "tool": "bandit",
+        "details": {}
+      }
+    ],
+    "issue_summary": {
+      "total": 13,
+      "critical": 0,
+      "major": 3,
+      "minor": 7,
+      "info": 3
+    },
+    "overall_score": 7.216666666666667
+  },
+  "import_smoke": {
+    "evaluation_type": "import_smoke_test",
+    "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/dagster/opos_llm_assisted/Qwen_Qwen3-Max-Thinking/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00158/definitions.py",
+    "orchestrator": "dagster",
+    "timestamp": "2026-05-03T04:56:31.063508",
+    "ok": false,
+    "stages": {
+      "compile_ok": true,
+      "import_exec_ok": false
+    },
+    "metadata": {
+      "python": "/Users/abubakarialidu/spec-matters/.venv-dagster-eval/bin/python",
+      "python_version": "3.10.13",
+      "smoke_env_flag": "PIPELINE_SMOKE_TEST=1",
+      "carbon_tracking_requested": false,
+      "carbon_scale_factor": 1.0
+    },
+    "error": {
+      "stage": "import_exec",
+      "error_type": "ParameterCheckError",
+      "message": "Param \"retry_policy\" is not a RetryPolicy. Got {'max_retries': 2, 'delay': 300} which is type <class 'dict'>.",
+      "traceback": "Traceback (most recent call last):\n  File \"/Users/abubakarialidu/orcheval/src/orcheval/import_smoke_test_cli.py\", line 169, in main\n    spec.loader.exec_module(module)\n  File \"<frozen importlib._bootstrap_external>\", line 883, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/dagster/opos_llm_assisted/Qwen_Qwen3-Max-Thinking/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00158/definitions.py\", line 6, in <module>\n    def download_bom():\n  File \"/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster/_core/definitions/decorators/op_decorator.py\", line 123, in __call__\n    op_def = OpDefinition.dagster_internal_init(\n  File \"/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster/_core/definitions/op_definition.py\", line 213, in dagster_internal_init\n    return OpDefinition(\n  File \"/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster/_core/decorator_utils.py\", line 198, in wrapped_with_pre_call_fn\n    return fn(*args, **kwargs)\n  File \"/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster/_core/definitions/op_definition.py\", line 179, in __init__\n    self._retry_policy = check.opt_inst_param(retry_policy, \"retry_policy\", RetryPolicy)\n  File \"/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster_shared/check/functions.py\", line 694, in opt_inst_param\n    raise _param_type_mismatch_exception(obj, ttype, param_name, additional_message)\ndagster_shared.check.functions.ParameterCheckError: Param \"retry_policy\" is not a RetryPolicy. Got {'max_retries': 2, 'delay': 300} which is type <class 'dict'>.\n"
+    },
+    "_subprocess": {
+      "cmd": [
+        "/Users/abubakarialidu/spec-matters/.venv-dagster-eval/bin/python",
+        "-m",
+        "orcheval.import_smoke_test_cli",
+        "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/dagster/opos_llm_assisted/Qwen_Qwen3-Max-Thinking/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00158/definitions.py",
+        "--orchestrator",
+        "dagster",
+        "--out",
+        "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/dagster/opos_llm_assisted/Qwen_Qwen3-Max-Thinking/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00158/orcheval_reports/definitions.py.smoke_dagster.json",
+        "--carbon-measure-power-secs",
+        "1",
+        "--carbon-scale-factor",
+        "1.0"
+      ],
+      "module_name": "orcheval.import_smoke_test_cli",
+      "script_path": null,
+      "cwd": "/Users/abubakarialidu/orcheval",
+      "returncode": 0,
+      "timed_out": false,
+      "stdout_tail": "",
+      "stderr_tail": ""
+    }
+  },
+  "platform_compliance": {
+    "evaluation_type": "platform_compliance",
+    "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/dagster/opos_llm_assisted/Qwen_Qwen3-Max-Thinking/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00158/definitions.py",
+    "orchestrator": "dagster",
+    "timestamp": "2026-05-03T04:56:31.690093",
+    "metadata": {
+      "file_size_bytes": 9182,
+      "line_count": 241,
+      "knowledge_pack": {
+        "mode_selected": "legacy",
+        "mode_effective": "legacy",
+        "status": "legacy_bypass",
+        "applied": false,
+        "orchestrator": "dagster",
+        "orchestrator_version": "1.8",
+        "resolved_version": null,
+        "pack_id": null,
+        "pack_version": null,
+        "schema_version": null,
+        "pack_path": null,
+        "source": "none",
+        "capabilities": {},
+        "rule_params": {},
+        "uncertainty": [],
+        "errors": []
+      },
+      "warnings": [],
+      "PCT": 7.1,
+      "platform_gate_passed": true,
+      "Passed": true,
+      "PCT_dimensions": {
+        "loadability": 6.5,
+        "structure_validity": 8.0,
+        "configuration_validity": 4.5,
+        "task_validity": 6.5,
+        "executability": 10.0
+      }
+    },
+    "gates_passed": true,
+    "gate_checks": [
+      {
+        "name": "syntax_valid",
+        "passed": true,
+        "message": "Code has valid Python syntax",
+        "is_critical": true,
+        "details": {}
+      },
+      {
+        "name": "minimum_structure",
+        "passed": true,
+        "message": "Has minimum pipeline structure",
+        "is_critical": true,
+        "details": {
+          "has_job": true,
+          "has_ops": true,
+          "job_tokens": [
+            "@job",
+            "@graph"
+          ],
+          "op_tokens": [
+            "@op",
+            "@asset"
+          ],
+          "provenance": {
+            "job_tokens": {
+              "check_id": "pct.dagster.minimum_structure.job_tokens",
+              "rule_source": "core",
+              "capability_refs": [
+                "supports_job_graph"
+              ],
+              "knowledge_pack_applied": false,
+              "resolution_status": "legacy_bypass",
+              "pack_id": null,
+              "pack_version": null
+            },
+            "op_tokens": {
+              "check_id": "pct.dagster.minimum_structure.op_tokens",
+              "rule_source": "core",
+              "capability_refs": [
+                "supports_asset_definitions"
+              ],
+              "knowledge_pack_applied": false,
+              "resolution_status": "legacy_bypass",
+              "pack_id": null,
+              "pack_version": null
+            }
+          }
+        }
+      },
+      {
+        "name": "critical_imports",
+        "passed": true,
+        "message": "Found 21 imports",
+        "is_critical": true,
+        "details": {}
+      }
+    ],
+    "scores": {
+      "loadability": {
+        "name": "loadability",
+        "raw_score": 6.5,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "imports": {
+            "total_imports": 5,
+            "standard_lib": 1,
+            "third_party": 4
+          },
+          "platform_load": {
+            "dagster_available": true,
+            "dagster_version": "1.12.8",
+            "module_loadable": false,
+            "jobs_found": [],
+            "ops_found": [],
+            "assets_found": [],
+            "python_executable": "/Users/abubakarialidu/spec-matters/.venv-dagster-eval/bin/python",
+            "python_version": "3.10.13",
+            "sys_path_head": [
+              "/Users/abubakarialidu/orcheval",
+              "/Users/abubakarialidu/orcheval/src",
+              "/Users/abubakarialidu/.pyenv/versions/3.10.13/lib/python310.zip",
+              "/Users/abubakarialidu/.pyenv/versions/3.10.13/lib/python3.10",
+              "/Users/abubakarialidu/.pyenv/versions/3.10.13/lib/python3.10/lib-dynload",
+              "/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages"
+            ],
+            "temp_module_path": "/var/folders/tj/464jl5ls75l9zfnpxmsx2lrh0000gn/T/tmpszvj9_j5.py",
+            "exception": {
+              "stage": "exec_module",
+              "error_type": "ParameterCheckError",
+              "message": "Param \"retry_policy\" is not a RetryPolicy. Got {'max_retries': 2, 'delay': 300} which is type <class 'dict'>.",
+              "traceback": "Traceback (most recent call last):\n  File \"/Users/abubakarialidu/orcheval/src/orcheval/platform_compliance/dagster_compliance.py\", line 147, in _check_platform_load\n    spec.loader.exec_module(module)\n  File \"<frozen importlib._bootstrap_external>\", line 883, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"/var/folders/tj/464jl5ls75l9zfnpxmsx2lrh0000gn/T/tmpszvj9_j5.py\", line 6, in <module>\n    def download_bom():\n  File \"/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster/_core/definitions/decorators/op_decorator.py\", line 123, in __call__\n    op_def = OpDefinition.dagster_internal_init(\n  File \"/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster/_core/definitions/op_definition.py\", line 213, in dagster_internal_init\n    return OpDefinition(\n  File \"/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster/_core/decorator_utils.py\", line 198, in wrapped_with_pre_call_fn\n    return fn(*args, **kwargs)\n  File \"/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster/_core/definitions/op_definition.py\", line 179, in __init__\n    self._retry_policy = check.opt_inst_param(retry_policy, \"retry_policy\", RetryPolicy)\n  File \"/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster_shared/check/functions.py\", line 694, in opt_inst_param\n    raise _param_type_mismatch_exception(obj, ttype, param_name, additional_message)\ndagster_shared.check.functions.ParameterCheckError: Param \"retry_policy\" is not a RetryPolicy. Got {'max_retries': 2, 'delay': 300} which is type <class 'dict'>.\n",
+              "traceback_tail": "Traceback (most recent call last):\n  File \"/Users/abubakarialidu/orcheval/src/orcheval/platform_compliance/dagster_compliance.py\", line 147, in _check_platform_load\n    spec.loader.exec_module(module)\n  File \"<frozen importlib._bootstrap_external>\", line 883, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"/var/folders/tj/464jl5ls75l9zfnpxmsx2lrh0000gn/T/tmpszvj9_j5.py\", line 6, in <module>\n    def download_bom():\n  File \"/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster/_core/definitions/decorators/op_decorator.py\", line 123, in __call__\n    op_def = OpDefinition.dagster_internal_init(\n  File \"/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster/_core/definitions/op_definition.py\", line 213, in dagster_internal_init\n    return OpDefinition(\n  File \"/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster/_core/decorator_utils.py\", line 198, in wrapped_with_pre_call_fn\n    return fn(*args, **kwargs)\n  File \"/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster/_core/definitions/op_definition.py\", line 179, in __init__\n    self._retry_policy = check.opt_inst_param(retry_policy, \"retry_policy\", RetryPolicy)\n  File \"/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster_shared/check/functions.py\", line 694, in opt_inst_param\n    raise _param_type_mismatch_exception(obj, ttype, param_name, additional_message)\ndagster_shared.check.functions.ParameterCheckError: Param \"retry_policy\" is not a RetryPolicy. Got {'max_retries': 2, 'delay': 300} which is type <class 'dict'>.\n"
+            }
+          },
+          "module_structure": {
+            "has_functions": true,
+            "has_classes": false,
+            "function_count": 12,
+            "class_count": 0,
+            "has_main_guard": false
+          },
+          "_safe_dimension_eval": {
+            "ok": true
+          }
+        },
+        "issues": [
+          {
+            "severity": "major",
+            "category": "platform",
+            "message": "Load error: ParameterCheckError: Param \"retry_policy\" is not a RetryPolicy. Got {'max_retries': 2, 'delay': 300} which is type <class 'dict'>.",
+            "line": null,
+            "tool": null,
+            "details": {
+              "stage": "exec_module",
+              "error_type": "ParameterCheckError",
+              "message": "Param \"retry_policy\" is not a RetryPolicy. Got {'max_retries': 2, 'delay': 300} which is type <class 'dict'>.",
+              "traceback": "Traceback (most recent call last):\n  File \"/Users/abubakarialidu/orcheval/src/orcheval/platform_compliance/dagster_compliance.py\", line 147, in _check_platform_load\n    spec.loader.exec_module(module)\n  File \"<frozen importlib._bootstrap_external>\", line 883, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"/var/folders/tj/464jl5ls75l9zfnpxmsx2lrh0000gn/T/tmpszvj9_j5.py\", line 6, in <module>\n    def download_bom():\n  File \"/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster/_core/definitions/decorators/op_decorator.py\", line 123, in __call__\n    op_def = OpDefinition.dagster_internal_init(\n  File \"/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster/_core/definitions/op_definition.py\", line 213, in dagster_internal_init\n    return OpDefinition(\n  File \"/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster/_core/decorator_utils.py\", line 198, in wrapped_with_pre_call_fn\n    return fn(*args, **kwargs)\n  File \"/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster/_core/definitions/op_definition.py\", line 179, in __init__\n    self._retry_policy = check.opt_inst_param(retry_policy, \"retry_policy\", RetryPolicy)\n  File \"/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster_shared/check/functions.py\", line 694, in opt_inst_param\n    raise _param_type_mismatch_exception(obj, ttype, param_name, additional_message)\ndagster_shared.check.functions.ParameterCheckError: Param \"retry_policy\" is not a RetryPolicy. Got {'max_retries': 2, 'delay': 300} which is type <class 'dict'>.\n",
+              "traceback_tail": "Traceback (most recent call last):\n  File \"/Users/abubakarialidu/orcheval/src/orcheval/platform_compliance/dagster_compliance.py\", line 147, in _check_platform_load\n    spec.loader.exec_module(module)\n  File \"<frozen importlib._bootstrap_external>\", line 883, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"/var/folders/tj/464jl5ls75l9zfnpxmsx2lrh0000gn/T/tmpszvj9_j5.py\", line 6, in <module>\n    def download_bom():\n  File \"/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster/_core/definitions/decorators/op_decorator.py\", line 123, in __call__\n    op_def = OpDefinition.dagster_internal_init(\n  File \"/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster/_core/definitions/op_definition.py\", line 213, in dagster_internal_init\n    return OpDefinition(\n  File \"/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster/_core/decorator_utils.py\", line 198, in wrapped_with_pre_call_fn\n    return fn(*args, **kwargs)\n  File \"/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster/_core/definitions/op_definition.py\", line 179, in __init__\n    self._retry_policy = check.opt_inst_param(retry_policy, \"retry_policy\", RetryPolicy)\n  File \"/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster_shared/check/functions.py\", line 694, in opt_inst_param\n    raise _param_type_mismatch_exception(obj, ttype, param_name, additional_message)\ndagster_shared.check.functions.ParameterCheckError: Param \"retry_policy\" is not a RetryPolicy. Got {'max_retries': 2, 'delay': 300} which is type <class 'dict'>.\n"
+            }
+          }
+        ]
+      },
+      "structure_validity": {
+        "name": "structure_validity",
+        "raw_score": 8.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "constructs": {
+            "has_job": true,
+            "has_ops": true,
+            "has_assets": false,
+            "job_count": 1,
+            "op_count": 11,
+            "asset_count": 0
+          },
+          "dependency_graph": {
+            "has_dependencies": false,
+            "dependency_count": 0
+          },
+          "orphan_check": {
+            "task_count": 12,
+            "orphan_count": 0
+          },
+          "_safe_dimension_eval": {
+            "ok": true
+          }
+        },
+        "issues": [
+          {
+            "severity": "major",
+            "category": "structure",
+            "message": "Multiple tasks (12) but no dependencies defined",
+            "line": null,
+            "tool": null,
+            "details": {}
+          }
+        ]
+      },
+      "configuration_validity": {
+        "name": "configuration_validity",
+        "raw_score": 4.5,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "schedule": {
+            "has_schedule": false,
+            "has_sensor": false,
+            "schedule_type": null
+          },
+          "default_args": {
+            "has_config_schema": false,
+            "has_resources": false,
+            "has_io_manager": false,
+            "has_executor": false
+          },
+          "connections": {
+            "connection_count": 0,
+            "has_connections": false
+          },
+          "security": {
+            "hardcoded_secrets": false,
+            "uses_env_vars": false
+          },
+          "_safe_dimension_eval": {
+            "ok": true
+          }
+        },
+        "issues": []
+      },
+      "task_validity": {
+        "name": "task_validity",
+        "raw_score": 6.5,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "definitions": {
+            "op_count": 11,
+            "asset_count": 0,
+            "job_count": 1,
+            "has_in_out": false,
+            "has_descriptions": false
+          },
+          "operator_usage": {
+            "has_proper_imports": true,
+            "has_context_usage": false,
+            "has_type_hints": true
+          },
+          "parameters": {
+            "has_task_ids": false,
+            "has_retries": true,
+            "has_timeouts": false
+          },
+          "_safe_dimension_eval": {
+            "ok": true
+          }
+        },
+        "issues": [
+          {
+            "severity": "minor",
+            "category": "task",
+            "message": "No explicit task identifiers found",
+            "line": null,
+            "tool": null,
+            "details": {}
+          }
+        ]
+      },
+      "executability": {
+        "name": "executability",
+        "raw_score": 10.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "dryrun": {
+            "dagster_available": true,
+            "can_execute_in_process": true,
+            "test_patterns": [
+              "execute_in_process(",
+              "@job"
+            ],
+            "provenance": {
+              "check_id": "pct.dagster.dryrun.test_patterns",
+              "rule_source": "core",
+              "capability_refs": [
+                "supports_execute_in_process"
+              ],
+              "knowledge_pack_applied": false,
+              "resolution_status": "legacy_bypass",
+              "pack_id": null,
+              "pack_version": null
+            }
+          },
+          "runtime_safety": {
+            "bare_except_count": 0
+          },
+          "external_deps": {
+            "requires_docker": false,
+            "requires_network": true,
+            "requires_filesystem": false
+          },
+          "_safe_dimension_eval": {
+            "ok": true
+          }
+        },
+        "issues": []
+      }
+    },
+    "issues": [
+      {
+        "severity": "major",
+        "category": "platform",
+        "message": "Load error: ParameterCheckError: Param \"retry_policy\" is not a RetryPolicy. Got {'max_retries': 2, 'delay': 300} which is type <class 'dict'>.",
+        "line": null,
+        "tool": null,
+        "details": {
+          "stage": "exec_module",
+          "error_type": "ParameterCheckError",
+          "message": "Param \"retry_policy\" is not a RetryPolicy. Got {'max_retries': 2, 'delay': 300} which is type <class 'dict'>.",
+          "traceback": "Traceback (most recent call last):\n  File \"/Users/abubakarialidu/orcheval/src/orcheval/platform_compliance/dagster_compliance.py\", line 147, in _check_platform_load\n    spec.loader.exec_module(module)\n  File \"<frozen importlib._bootstrap_external>\", line 883, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"/var/folders/tj/464jl5ls75l9zfnpxmsx2lrh0000gn/T/tmpszvj9_j5.py\", line 6, in <module>\n    def download_bom():\n  File \"/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster/_core/definitions/decorators/op_decorator.py\", line 123, in __call__\n    op_def = OpDefinition.dagster_internal_init(\n  File \"/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster/_core/definitions/op_definition.py\", line 213, in dagster_internal_init\n    return OpDefinition(\n  File \"/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster/_core/decorator_utils.py\", line 198, in wrapped_with_pre_call_fn\n    return fn(*args, **kwargs)\n  File \"/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster/_core/definitions/op_definition.py\", line 179, in __init__\n    self._retry_policy = check.opt_inst_param(retry_policy, \"retry_policy\", RetryPolicy)\n  File \"/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster_shared/check/functions.py\", line 694, in opt_inst_param\n    raise _param_type_mismatch_exception(obj, ttype, param_name, additional_message)\ndagster_shared.check.functions.ParameterCheckError: Param \"retry_policy\" is not a RetryPolicy. Got {'max_retries': 2, 'delay': 300} which is type <class 'dict'>.\n",
+          "traceback_tail": "Traceback (most recent call last):\n  File \"/Users/abubakarialidu/orcheval/src/orcheval/platform_compliance/dagster_compliance.py\", line 147, in _check_platform_load\n    spec.loader.exec_module(module)\n  File \"<frozen importlib._bootstrap_external>\", line 883, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"/var/folders/tj/464jl5ls75l9zfnpxmsx2lrh0000gn/T/tmpszvj9_j5.py\", line 6, in <module>\n    def download_bom():\n  File \"/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster/_core/definitions/decorators/op_decorator.py\", line 123, in __call__\n    op_def = OpDefinition.dagster_internal_init(\n  File \"/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster/_core/definitions/op_definition.py\", line 213, in dagster_internal_init\n    return OpDefinition(\n  File \"/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster/_core/decorator_utils.py\", line 198, in wrapped_with_pre_call_fn\n    return fn(*args, **kwargs)\n  File \"/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster/_core/definitions/op_definition.py\", line 179, in __init__\n    self._retry_policy = check.opt_inst_param(retry_policy, \"retry_policy\", RetryPolicy)\n  File \"/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster_shared/check/functions.py\", line 694, in opt_inst_param\n    raise _param_type_mismatch_exception(obj, ttype, param_name, additional_message)\ndagster_shared.check.functions.ParameterCheckError: Param \"retry_policy\" is not a RetryPolicy. Got {'max_retries': 2, 'delay': 300} which is type <class 'dict'>.\n"
+        }
+      },
+      {
+        "severity": "major",
+        "category": "structure",
+        "message": "Multiple tasks (12) but no dependencies defined",
+        "line": null,
+        "tool": null,
+        "details": {}
+      },
+      {
+        "severity": "minor",
+        "category": "task",
+        "message": "No explicit task identifiers found",
+        "line": null,
+        "tool": null,
+        "details": {}
+      }
+    ],
+    "_subprocess": {
+      "cmd": [
+        "/Users/abubakarialidu/spec-matters/.venv-dagster-eval/bin/python",
+        "-m",
+        "orcheval.platform_compliance.pct_cli",
+        "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/dagster/opos_llm_assisted/Qwen_Qwen3-Max-Thinking/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00158/definitions.py",
+        "--orchestrator",
+        "dagster",
+        "--out",
+        "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/dagster/opos_llm_assisted/Qwen_Qwen3-Max-Thinking/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00158/orcheval_reports/definitions.py.pct_dagster.json",
+        "--knowledge-pack-mode",
+        "legacy",
+        "--orchestrator-version",
+        "1.8"
+      ],
+      "module_name": "orcheval.platform_compliance.pct_cli",
+      "script_path": null,
+      "cwd": "/Users/abubakarialidu/orcheval",
+      "returncode": 0,
+      "timed_out": false,
+      "stdout_tail": "Wrote: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/dagster/opos_llm_assisted/Qwen_Qwen3-Max-Thinking/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00158/orcheval_reports/definitions.py.pct_dagster.json\n",
+      "stderr_tail": "INFO - Running PCT (penalty-free) for dagster: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/dagster/opos_llm_assisted/Qwen_Qwen3-Max-Thinking/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00158/definitions.py\n"
+    },
+    "issue_summary": {
+      "total": 3,
+      "critical": 0,
+      "major": 2,
+      "minor": 1,
+      "info": 0
+    },
+    "overall_score": 7.1
+  },
+  "energy_evaluation": null,
+  "semantic_analysis": null,
+  "error_events": [
+    {
+      "source": "import_smoke",
+      "stage": "import_exec",
+      "error_type": "ParameterCheckError",
+      "missing_module": null,
+      "message": "Param \"retry_policy\" is not a RetryPolicy. Got {'max_retries': 2, 'delay': 300} which is type <class 'dict'>."
+    },
+    {
+      "source": "pct_platform_load_exception",
+      "stage": "exec_module",
+      "error_type": "ParameterCheckError",
+      "missing_module": null,
+      "message": "Param \"retry_policy\" is not a RetryPolicy. Got {'max_retries': 2, 'delay': 300} which is type <class 'dict'>."
+    }
+  ],
+  "warnings": [],
+  "summary": {
+    "static_score": 7.2167,
+    "compliance_score": 7.1,
+    "combined_score": 0.0,
+    "platform_gate_passed": true,
+    "import_smoke_ok": false,
+    "execution_gate_passed": false,
+    "passed": false,
+    "passed_executable": false,
+    "issues": {
+      "total": 16,
+      "critical": 0,
+      "major": 5,
+      "minor": 8,
+      "info": 3
+    },
+    "import_smoke_error_type": "ParameterCheckError",
+    "import_smoke_missing_module": null,
+    "semantic_fidelity_oracle": null,
+    "semantic_fidelity_variant": null,
+    "semantic_issues": {
+      "total": 0,
+      "critical": 0,
+      "major": 0,
+      "minor": 0,
+      "info": 0
+    },
+    "energy_mode_used": null,
+    "energy_data_source": null,
+    "warnings_count": 0
+  },
+  "metadata": {
+    "evaluation_context": {
+      "target_orchestrator": "dagster",
+      "detected_orchestrator": "dagster",
+      "orchestrator_source": "explicit_argument",
+      "orchestrator_version": "1.8",
+      "controller_python": "/Users/abubakarialidu/.pyenv/versions/3.12.3/bin/python3",
+      "controller_python_version": "3.12.3",
+      "repo_root": "/Users/abubakarialidu/orcheval",
+      "artifacts_dir": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/dagster/opos_llm_assisted/Qwen_Qwen3-Max-Thinking/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00158/orcheval_reports",
+      "pct_mode": "subprocess",
+      "dry_run_ephemeral_venv": false,
+      "dry_run_env": {
+        "enabled": false
+      },
+      "energy_requested": false,
+      "knowledge_pack_mode": "legacy",
+      "knowledge_pack": null,
+      "knowledge_pack_version": null,
+      "energy_mode_selected": "auto",
+      "energy_runtime_max_rows": 500,
+      "energy_runtime_max_tasks": 25,
+      "energy_runtime_timeout_s": 120,
+      "energy_seed": 1729,
+      "energy_execution_adapter": "representative",
+      "llm_provider": null,
+      "llm_model": null
+    }
+  },
+  "run_context": {
+    "pipeline_id": "synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py",
+    "variant_stem": "replicate_1",
+    "class_name": "1",
+    "orchestrator": "dagster",
+    "provider": "deepinfra",
+    "model_key": "Qwen/Qwen3-Max-Thinking",
+    "model_name": "Qwen/Qwen3-Max-Thinking",
+    "generation_mode": "opos_llm_assisted",
+    "strategy": "opos_llm_assisted"
+  },
+  "generation": {
+    "token_usage_summary": {},
+    "generation_metadata": {
+      "run_type": "opos_llm_assisted",
+      "timestamp": "2026-04-30T05:49:38.690015+00:00",
+      "input_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/opos/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py.json",
+      "pipeline_id": "synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py",
+      "orchestrator": "dagster",
+      "target_version": "1.8",
+      "model_info": {
+        "provider": "deepinfra",
+        "model_name": "Qwen/Qwen3-Max-Thinking",
+        "model_key": "Qwen/Qwen3-Max-Thinking"
+      },
+      "resolved_output_dir": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/dagster/opos_llm_assisted/Qwen_Qwen3-Max-Thinking/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py/replicate_1/screening_screening01_00158",
+      "resolved_output_filename": "",
+      "code_file": ".",
+      "strategy": "opos_llm_assisted"
+    }
+  }
+}

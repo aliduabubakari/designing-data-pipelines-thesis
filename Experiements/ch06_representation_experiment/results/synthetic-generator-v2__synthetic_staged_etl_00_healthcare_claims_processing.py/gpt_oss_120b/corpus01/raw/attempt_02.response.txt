@@ -1,0 +1,330 @@
+{
+  "pipespec_version": "1.0",
+  "metadata": {
+    "analysis_timestamp": "2024-11-04T12:00:00Z",
+    "source_file": "canonical_intent.md",
+    "llm_provider": "deepinfra",
+    "llm_model": "openai/gpt-oss-120b",
+    "notes": "Start date observed as 2024-01-01. Specific warehouse and BI product details unknown. Timezone, secret references, environment variables, and resource settings unknown."
+  },
+  "pipeline_summary": {
+    "name": "healthcare_claims_processing_etl",
+    "description": "Extract claims and provider data, join and transform them, then load analytics tables and refresh downstream BI reporting.",
+    "flow_patterns": [
+      "dag"
+    ],
+    "task_executors": [
+      "python"
+    ],
+    "complexity": "medium"
+  },
+  "components": [
+    {
+      "id": "extract_claims",
+      "name": "Extract Claims",
+      "category": "Extractor",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "claims_csv",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv",
+          "path_pattern": "/data/claims.csv",
+          "connection_id": "fs_csv"
+        },
+        {
+          "name": "claims_data_extracted",
+          "direction": "output",
+          "kind": "object",
+          "format": "json",
+          "connection_id": null
+        }
+      ]
+    },
+    {
+      "id": "extract_providers",
+      "name": "Extract Providers",
+      "category": "Extractor",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "providers_csv",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv",
+          "path_pattern": "/data/providers.csv",
+          "connection_id": "fs_csv"
+        },
+        {
+          "name": "providers_data_extracted",
+          "direction": "output",
+          "kind": "object",
+          "format": "json",
+          "connection_id": null
+        }
+      ]
+    },
+    {
+      "id": "transform_join",
+      "name": "Transform and Join",
+      "category": "Transformer",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "claims_data_extracted",
+          "direction": "input",
+          "kind": "object",
+          "format": "json",
+          "connection_id": null
+        },
+        {
+          "name": "providers_data_extracted",
+          "direction": "input",
+          "kind": "object",
+          "format": "json",
+          "connection_id": null
+        },
+        {
+          "name": "transformed_data",
+          "direction": "output",
+          "kind": "object",
+          "format": "json",
+          "connection_id": null
+        }
+      ]
+    },
+    {
+      "id": "load_warehouse",
+      "name": "Load Warehouse",
+      "category": "Loader",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "transformed_data",
+          "direction": "input",
+          "kind": "object",
+          "format": "json",
+          "connection_id": null
+        },
+        {
+          "name": "healthcare_analytics_claims_fact",
+          "direction": "output",
+          "kind": "table",
+          "format": "parquet",
+          "connection_id": "db_warehouse"
+        },
+        {
+          "name": "healthcare_analytics_providers_dim",
+          "direction": "output",
+          "kind": "table",
+          "format": "parquet",
+          "connection_id": "db_warehouse"
+        }
+      ]
+    },
+    {
+      "id": "refresh_bi",
+      "name": "Refresh BI",
+      "category": "Notifier",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "transformed_data",
+          "direction": "input",
+          "kind": "object",
+          "format": "json",
+          "connection_id": null
+        },
+        {
+          "name": "bi_refresh_initiated",
+          "direction": "output",
+          "kind": "object",
+          "format": "json",
+          "connection_id": "bi_tool"
+        }
+      ]
+    }
+  ],
+  "flow_structure": {
+    "pattern": "dag",
+    "entry_points": [
+      "extract_claims",
+      "extract_providers"
+    ],
+    "nodes": {
+      "extract_claims": {
+        "kind": "Task",
+        "component_type_id": "extract_claims",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "transform_join"
+        ]
+      },
+      "extract_providers": {
+        "kind": "Task",
+        "component_type_id": "extract_providers",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "transform_join"
+        ]
+      },
+      "transform_join": {
+        "kind": "Task",
+        "component_type_id": "transform_join",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "load_warehouse",
+          "refresh_bi"
+        ]
+      },
+      "load_warehouse": {
+        "kind": "Task",
+        "component_type_id": "load_warehouse",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": []
+      },
+      "refresh_bi": {
+        "kind": "Task",
+        "component_type_id": "refresh_bi",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": []
+      }
+    },
+    "edges": [
+      {
+        "from": "extract_claims",
+        "to": "transform_join",
+        "edge_type": "success",
+        "condition": null,
+        "metadata": {}
+      },
+      {
+        "from": "extract_providers",
+        "to": "transform_join",
+        "edge_type": "success",
+        "condition": null,
+        "metadata": {}
+      },
+      {
+        "from": "transform_join",
+        "to": "load_warehouse",
+        "edge_type": "success",
+        "condition": null,
+        "metadata": {}
+      },
+      {
+        "from": "transform_join",
+        "to": "refresh_bi",
+        "edge_type": "success",
+        "condition": null,
+        "metadata": {}
+      }
+    ]
+  },
+  "parameters": {
+    "pipeline": {
+      "id": "synthetic-generator-v2__synthetic_staged_etl_00_healthcare_claims_processing.py",
+      "name": "healthcare_claims_processing_etl"
+    },
+    "schedule": {
+      "type": "cron",
+      "expression": "@daily",
+      "catchup": false
+    },
+    "execution": {
+      "model": "batch"
+    },
+    "components": {},
+    "environment": {
+      "notes": "Specific warehouse and BI product details unknown. Timezone, secret references, environment variables, and resource settings unknown."
+    }
+  },
+  "integrations": {
+    "connections": [
+      {
+        "id": "fs_csv",
+        "name": "Filesystem CSV Storage",
+        "type": "filesystem",
+        "config": {
+          "base_path": "/data"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "extract_claims",
+          "extract_providers"
+        ],
+        "direction": "input",
+        "rate_limit": null,
+        "datasets": null
+      },
+      {
+        "id": "db_warehouse",
+        "name": "Analytics Warehouse",
+        "type": "database",
+        "config": {
+          "connection_string": "postgresql://user:password@host:5432/healthcare_analytics"
+        },
+        "authentication": {
+          "type": "password"
+        },
+        "used_by_components": [
+          "load_warehouse"
+        ],
+        "direction": "output",
+        "rate_limit": null,
+        "datasets": null
+      },
+      {
+        "id": "bi_tool",
+        "name": "BI Tool Integration",
+        "type": "other",
+        "config": {
+          "endpoint": "https://bi.example.com/trigger"
+        },
+        "authentication": {
+          "type": "api_key"
+        },
+        "used_by_components": [
+          "refresh_bi"
+        ],
+        "direction": "output",
+        "rate_limit": null,
+        "datasets": null
+      }
+    ],
+    "data_lineage": {
+      "sources": [
+        "claims_csv",
+        "providers_csv"
+      ],
+      "sinks": [
+        "healthcare_analytics_claims_fact",
+        "healthcare_analytics_providers_dim",
+        "bi_refresh_initiated"
+      ],
+      "intermediate_datasets": [
+        "claims_data_extracted",
+        "providers_data_extracted",
+        "transformed_data"
+      ]
+    }
+  }
+}

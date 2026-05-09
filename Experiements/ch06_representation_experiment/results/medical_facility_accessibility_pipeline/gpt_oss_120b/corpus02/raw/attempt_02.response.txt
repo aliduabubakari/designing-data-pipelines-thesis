@@ -1,0 +1,388 @@
+{
+  "pipespec_version": "1.0",
+  "metadata": {
+    "analysis_timestamp": "2024-06-01T12:00:00Z",
+    "source_file": "canonical_intent.md",
+    "llm_provider": "deepinfra",
+    "llm_model": "openai/gpt-oss-120b"
+  },
+  "pipeline_summary": {
+    "name": "medical_facility_accessibility_v1",
+    "description": "Format medical facility data, geocode addresses, compute distances to public transport and residential zones, and save an enriched accessibility dataset.",
+    "flow_patterns": [
+      "sequential"
+    ],
+    "task_executors": [
+      "docker"
+    ],
+    "complexity": "medium"
+  },
+  "components": [
+    {
+      "id": "load_and_modify_facilities",
+      "name": "Load and Modify Facilities",
+      "category": "Extractor",
+      "executor_type": "docker",
+      "io_spec": [
+        {
+          "name": "facilities_csv",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv",
+          "path_pattern": "/tmp/medical/data/facilities.csv",
+          "connection_id": "fs_local"
+        },
+        {
+          "name": "table_data_json",
+          "direction": "output",
+          "kind": "file",
+          "format": "json",
+          "path_pattern": "/tmp/medical/data/table_data_2.json",
+          "connection_id": "fs_local"
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "description": "Entry task, runs without upstream dependencies."
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 0,
+        "exponential_backoff": false,
+        "retry_on": []
+      }
+    },
+    {
+      "id": "geocode_facilities",
+      "name": "Geocode Facilities",
+      "category": "Transformer",
+      "executor_type": "docker",
+      "io_spec": [
+        {
+          "name": "table_data_json",
+          "direction": "input",
+          "kind": "file",
+          "format": "json",
+          "path_pattern": "/tmp/medical/data/table_data_2.json",
+          "connection_id": "fs_local"
+        },
+        {
+          "name": "reconciled_table_json",
+          "direction": "output",
+          "kind": "file",
+          "format": "json",
+          "path_pattern": "/tmp/medical/data/reconciled_table_2.json",
+          "connection_id": "fs_local"
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "description": "Runs after load_and_modify_facilities succeeds."
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 0,
+        "exponential_backoff": false,
+        "retry_on": []
+      }
+    },
+    {
+      "id": "calc_distance_public_transport",
+      "name": "Calculate Distance to Public Transport",
+      "category": "Transformer",
+      "executor_type": "docker",
+      "io_spec": [
+        {
+          "name": "reconciled_table_json",
+          "direction": "input",
+          "kind": "file",
+          "format": "json",
+          "path_pattern": "/tmp/medical/data/reconciled_table_2.json",
+          "connection_id": "fs_local"
+        },
+        {
+          "name": "transport_stops_geojson",
+          "direction": "input",
+          "kind": "file",
+          "format": "geojson",
+          "path_pattern": "/tmp/medical/data/transport_stops.geojson",
+          "connection_id": "fs_local"
+        },
+        {
+          "name": "distance_pt_json",
+          "direction": "output",
+          "kind": "file",
+          "format": "json",
+          "path_pattern": "/tmp/medical/data/distance_pt_2.json",
+          "connection_id": "fs_local"
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "description": "Runs after geocode_facilities succeeds."
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 0,
+        "exponential_backoff": false,
+        "retry_on": []
+      }
+    },
+    {
+      "id": "calc_distance_residential",
+      "name": "Calculate Distance to Residential Zones",
+      "category": "Transformer",
+      "executor_type": "docker",
+      "io_spec": [
+        {
+          "name": "distance_pt_json",
+          "direction": "input",
+          "kind": "file",
+          "format": "json",
+          "path_pattern": "/tmp/medical/data/distance_pt_2.json",
+          "connection_id": "fs_local"
+        },
+        {
+          "name": "residential_areas_geojson",
+          "direction": "input",
+          "kind": "file",
+          "format": "geojson",
+          "path_pattern": "/tmp/medical/data/residential_areas.geojson",
+          "connection_id": "fs_local"
+        },
+        {
+          "name": "column_extended_json",
+          "direction": "output",
+          "kind": "file",
+          "format": "json",
+          "path_pattern": "/tmp/medical/data/column_extended_2.json",
+          "connection_id": "fs_local"
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "description": "Runs after calc_distance_public_transport succeeds."
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 0,
+        "exponential_backoff": false,
+        "retry_on": []
+      }
+    },
+    {
+      "id": "save_accessibility_data",
+      "name": "Save Accessibility Data",
+      "category": "Loader",
+      "executor_type": "docker",
+      "io_spec": [
+        {
+          "name": "column_extended_json",
+          "direction": "input",
+          "kind": "file",
+          "format": "json",
+          "path_pattern": "/tmp/medical/data/column_extended_2.json",
+          "connection_id": "fs_local"
+        },
+        {
+          "name": "enriched_data_csv",
+          "direction": "output",
+          "kind": "file",
+          "format": "csv",
+          "path_pattern": "/tmp/medical/data/enriched_data_2.csv",
+          "connection_id": "fs_local"
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "description": "Runs after calc_distance_residential succeeds."
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 0,
+        "exponential_backoff": false,
+        "retry_on": []
+      }
+    }
+  ],
+  "flow_structure": {
+    "pattern": "sequential",
+    "entry_points": [
+      "load_and_modify_facilities"
+    ],
+    "nodes": {
+      "load_and_modify_facilities": {
+        "kind": "Task",
+        "component_type_id": "load_and_modify_facilities",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "geocode_facilities"
+        ]
+      },
+      "geocode_facilities": {
+        "kind": "Task",
+        "component_type_id": "geocode_facilities",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "calc_distance_public_transport"
+        ]
+      },
+      "calc_distance_public_transport": {
+        "kind": "Task",
+        "component_type_id": "calc_distance_public_transport",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "calc_distance_residential"
+        ]
+      },
+      "calc_distance_residential": {
+        "kind": "Task",
+        "component_type_id": "calc_distance_residential",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "save_accessibility_data"
+        ]
+      },
+      "save_accessibility_data": {
+        "kind": "Task",
+        "component_type_id": "save_accessibility_data",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": []
+      }
+    },
+    "edges": [
+      {
+        "from": "load_and_modify_facilities",
+        "to": "geocode_facilities",
+        "edge_type": "success"
+      },
+      {
+        "from": "geocode_facilities",
+        "to": "calc_distance_public_transport",
+        "edge_type": "success"
+      },
+      {
+        "from": "calc_distance_public_transport",
+        "to": "calc_distance_residential",
+        "edge_type": "success"
+      },
+      {
+        "from": "calc_distance_residential",
+        "to": "save_accessibility_data",
+        "edge_type": "success"
+      }
+    ]
+  },
+  "parameters": {
+    "pipeline": {
+      "id": "medical_facility_accessibility_pipeline",
+      "name": "medical_facility_accessibility_v1",
+      "purpose": "Geospatial enrichment of medical facility data for accessibility analysis.",
+      "execution_model": "batch",
+      "domain": "urban_planning"
+    },
+    "schedule": {
+      "type": "unknown",
+      "expression": "unknown",
+      "catchup": "unknown",
+      "backfill": "unknown"
+    },
+    "execution": {
+      "default_retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 0
+      }
+    },
+    "components": {},
+    "environment": {}
+  },
+  "integrations": {
+    "connections": [
+      {
+        "id": "fs_local",
+        "name": "Local Filesystem",
+        "type": "filesystem",
+        "config": {
+          "base_path": "/tmp/medical/data"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "load_and_modify_facilities",
+          "geocode_facilities",
+          "calc_distance_public_transport",
+          "calc_distance_residential",
+          "save_accessibility_data"
+        ],
+        "direction": "input_output"
+      },
+      {
+        "id": "here_api",
+        "name": "HERE Maps API",
+        "type": "api",
+        "config": {
+          "base_url": "https://geocode.search.hereapi.com/v1/geocode"
+        },
+        "authentication": {
+          "type": "unknown"
+        },
+        "used_by_components": [
+          "geocode_facilities"
+        ],
+        "direction": "input"
+      }
+    ],
+    "data_lineage": {
+      "sources": [
+        {
+          "connection_id": "fs_local",
+          "artifact_name": "facilities_csv"
+        }
+      ],
+      "sinks": [
+        {
+          "connection_id": "fs_local",
+          "artifact_name": "enriched_data_csv"
+        }
+      ],
+      "intermediate_datasets": [
+        {
+          "connection_id": "fs_local",
+          "artifact_name": "table_data_json"
+        },
+        {
+          "connection_id": "fs_local",
+          "artifact_name": "reconciled_table_json"
+        },
+        {
+          "connection_id": "fs_local",
+          "artifact_name": "distance_pt_json"
+        },
+        {
+          "connection_id": "fs_local",
+          "artifact_name": "column_extended_json"
+        }
+      ]
+    }
+  },
+  "notes": [
+    "Schedule type and HERE Maps API authentication details are not provided in the source intent.",
+    "Spatial calculation backend for distance calculations is unspecified; assumed to be performed within container tasks."
+  ]
+}

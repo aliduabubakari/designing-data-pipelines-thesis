@@ -1,0 +1,4 @@
+framework,package,total_releases,major_releases,minor_releases,patch_releases,pre_releases,yanked_releases,first_release,last_release,median_days_between,mean_days_between,median_days_major,median_days_minor,median_days_patch,patch_to_minor_ratio,pre_release_ratio
+airflow,apache-airflow,59,1,11,47,0,2,2022-02-22,2026-04-22,3,2.5,1586,129,34,4.27,0.0
+dagster,dagster,259,1,15,243,0,5,2022-01-06,2026-04-23,6,4.6,,111,6,16.2,0.0
+prefect,prefect,285,3,31,251,0,3,2022-01-12,2026-04-24,1,2.8,460.5,32,6,8.1,0.0

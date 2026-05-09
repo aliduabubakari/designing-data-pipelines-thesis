@@ -1,0 +1,386 @@
+{
+  "pipespec_version": "1.0",
+  "metadata": {
+    "analysis_timestamp": "2024-11-01T12:00:00Z",
+    "source_file": "canonical_intent.md",
+    "llm_provider": "deepinfra",
+    "llm_model": "openai/gpt-4o"
+  },
+  "pipeline_summary": {
+    "name": "pipeline_execution_dag",
+    "description": "Linear containerized enrichment workflow that loads CSV files, reconciles values, enriches with OpenMeteo weather properties, extends columns, and saves a final CSV output.",
+    "flow_patterns": [
+      "sequential"
+    ],
+    "task_executors": [
+      "docker"
+    ],
+    "complexity": "medium"
+  },
+  "components": [
+    {
+      "id": "load_and_modify",
+      "name": "Load and Modify",
+      "category": "Extractor",
+      "description": "Load CSV files and reshape them into the intermediate table-data representation.",
+      "executor_type": "docker",
+      "io_spec": [
+        {
+          "name": "input_csv",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv",
+          "path_pattern": "*.csv",
+          "connection_id": "filesystem_data"
+        },
+        {
+          "name": "output_table_json",
+          "direction": "output",
+          "kind": "file",
+          "format": "json",
+          "path_pattern": "table_data_*.json",
+          "connection_id": "filesystem_data"
+        }
+      ]
+    },
+    {
+      "id": "reconciliation",
+      "name": "Reconciliation",
+      "category": "Transformer",
+      "description": "Reconcile values through the reconciliation service.",
+      "executor_type": "docker",
+      "io_spec": [
+        {
+          "name": "input_table_json",
+          "direction": "input",
+          "kind": "file",
+          "format": "json",
+          "path_pattern": "table_data_*.json",
+          "connection_id": "filesystem_data"
+        },
+        {
+          "name": "output_reconciled_json",
+          "direction": "output",
+          "kind": "file",
+          "format": "json",
+          "path_pattern": "reconciliated_data_*.json",
+          "connection_id": "filesystem_data"
+        }
+      ]
+    },
+    {
+      "id": "openmeteo_extension",
+      "name": "OpenMeteo Extension",
+      "category": "Transformer",
+      "description": "Enrich reconciled data with weather properties.",
+      "executor_type": "docker",
+      "io_spec": [
+        {
+          "name": "input_reconciled_json",
+          "direction": "input",
+          "kind": "file",
+          "format": "json",
+          "path_pattern": "reconciliated_data_*.json",
+          "connection_id": "filesystem_data"
+        },
+        {
+          "name": "output_weather_json",
+          "direction": "output",
+          "kind": "file",
+          "format": "json",
+          "path_pattern": "openmeteo_extended_data_*.json",
+          "connection_id": "filesystem_data"
+        }
+      ]
+    },
+    {
+      "id": "column_extension",
+      "name": "Column Extension",
+      "category": "Transformer",
+      "description": "Extend the weather-enriched records with additional columns.",
+      "executor_type": "docker",
+      "io_spec": [
+        {
+          "name": "input_weather_json",
+          "direction": "input",
+          "kind": "file",
+          "format": "json",
+          "path_pattern": "openmeteo_extended_data_*.json",
+          "connection_id": "filesystem_data"
+        },
+        {
+          "name": "output_column_extended_json",
+          "direction": "output",
+          "kind": "file",
+          "format": "json",
+          "path_pattern": "column_extended_data_*.json",
+          "connection_id": "filesystem_data"
+        }
+      ]
+    },
+    {
+      "id": "save",
+      "name": "Save Final CSV",
+      "category": "Loader",
+      "description": "Persist the processed result as a final CSV output.",
+      "executor_type": "docker",
+      "io_spec": [
+        {
+          "name": "input_column_extended_json",
+          "direction": "input",
+          "kind": "file",
+          "format": "json",
+          "path_pattern": "column_extended_data_*.json",
+          "connection_id": "filesystem_data"
+        },
+        {
+          "name": "final_output_csv",
+          "direction": "output",
+          "kind": "file",
+          "format": "csv",
+          "path_pattern": "final_output.csv",
+          "connection_id": "filesystem_data"
+        }
+      ]
+    }
+  ],
+  "flow_structure": {
+    "pattern": "sequential",
+    "entry_points": [
+      "load_and_modify"
+    ],
+    "nodes": {
+      "load_and_modify": {
+        "kind": "Task",
+        "component_type_id": "load_and_modify",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "reconciliation"
+        ]
+      },
+      "reconciliation": {
+        "kind": "Task",
+        "component_type_id": "reconciliation",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "openmeteo_extension"
+        ]
+      },
+      "openmeteo_extension": {
+        "kind": "Task",
+        "component_type_id": "openmeteo_extension",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "column_extension"
+        ]
+      },
+      "column_extension": {
+        "kind": "Task",
+        "component_type_id": "column_extension",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "save"
+        ]
+      },
+      "save": {
+        "kind": "Task",
+        "component_type_id": "save",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": []
+      }
+    },
+    "edges": [
+      {
+        "from": "load_and_modify",
+        "to": "reconciliation",
+        "edge_type": "success"
+      },
+      {
+        "from": "reconciliation",
+        "to": "openmeteo_extension",
+        "edge_type": "success"
+      },
+      {
+        "from": "openmeteo_extension",
+        "to": "column_extension",
+        "edge_type": "success"
+      },
+      {
+        "from": "column_extension",
+        "to": "save",
+        "edge_type": "success"
+      }
+    ]
+  },
+  "parameters": {
+    "pipeline": {
+      "id": {
+        "type": "string",
+        "default": "synthetic_docker_pipeline_01_intertwino",
+        "description": "Unique identifier for the pipeline.",
+        "required": true
+      },
+      "name": {
+        "type": "string",
+        "default": "pipeline_execution_dag",
+        "description": "Human‑readable name of the pipeline.",
+        "required": true
+      }
+    },
+    "schedule": {
+      "catchup": {
+        "type": "boolean",
+        "default": false,
+        "description": "Whether backfill/catchup is enabled.",
+        "required": true
+      },
+      "expression": {
+        "type": "string",
+        "default": "manual",
+        "description": "Schedule expression; manual indicates on‑demand execution.",
+        "required": true
+      }
+    },
+    "execution": {
+      "model": {
+        "type": "string",
+        "default": "batch",
+        "description": "Execution model for the pipeline.",
+        "required": true
+      }
+    },
+    "components": {},
+    "environment": {}
+  },
+  "integrations": {
+    "connections": [
+      {
+        "id": "load_modify_api",
+        "name": "Load and Modify API",
+        "type": "api",
+        "config": {
+          "base_url": "http://load-and-modify:3003/api/"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "load_and_modify"
+        ],
+        "direction": "input"
+      },
+      {
+        "id": "reconciliation_api",
+        "name": "Reconciliation API",
+        "type": "api",
+        "config": {
+          "base_url": "http://reconciliation:3000/api/reconciliation"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "reconciliation"
+        ],
+        "direction": "input"
+      },
+      {
+        "id": "openmeteo_api",
+        "name": "OpenMeteo Extension API",
+        "type": "api",
+        "config": {
+          "base_url": "http://openmeteo:3000/api/extension"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "openmeteo_extension"
+        ],
+        "direction": "input"
+      },
+      {
+        "id": "column_ext_api",
+        "name": "Column Extension API",
+        "type": "api",
+        "config": {
+          "base_url": "http://column-extension:3000/api/extension"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "column_extension"
+        ],
+        "direction": "input"
+      },
+      {
+        "id": "filesystem_data",
+        "name": "Shared Data Directory",
+        "type": "filesystem",
+        "config": {
+          "root_path": "/app/data"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "load_and_modify",
+          "reconciliation",
+          "openmeteo_extension",
+          "column_extension",
+          "save"
+        ],
+        "direction": "input"
+      },
+      {
+        "id": "docker_runtime",
+        "name": "Docker Runtime",
+        "type": "other",
+        "config": {
+          "socket": "unix://var/run/docker.sock"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "load_and_modify",
+          "reconciliation",
+          "openmeteo_extension",
+          "column_extension",
+          "save"
+        ],
+        "direction": "input"
+      }
+    ],
+    "data_lineage": {
+      "sources": [
+        "filesystem_data: *.csv (Input CSV files)"
+      ],
+      "intermediate_datasets": [
+        "filesystem_data: table_data_*.json (Load and Modify output)",
+        "filesystem_data: reconciliated_data_*.json (Reconciliation output)",
+        "filesystem_data: openmeteo_extended_data_*.json (OpenMeteo enrichment output)",
+        "filesystem_data: column_extended_data_*.json (Column extension output)"
+      ],
+      "sinks": [
+        "filesystem_data: final_output.csv (Final exported CSV)"
+      ]
+    }
+  }
+}

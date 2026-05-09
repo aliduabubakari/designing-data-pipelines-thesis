@@ -1,0 +1,31 @@
+mutation_families:
+  - id: missing_entry_point
+    representation_layer: pipespec
+    description: Remove or invalidate the graph entry point declaration.
+  - id: broken_edge_reference
+    representation_layer: pipespec
+    description: Point an edge at a non-existent task or component identifier.
+  - id: cycle_injection
+    representation_layer: pipespec
+    description: Introduce a cycle into an otherwise valid DAG.
+  - id: duplicate_component_id
+    representation_layer: pipespec
+    description: Duplicate a task or component identifier.
+  - id: undeclared_integration_reference
+    representation_layer: pipespec
+    description: Reference an integration that is not declared globally.
+  - id: invalid_schedule
+    representation_layer: pipespec
+    description: Create an inconsistent or malformed schedule configuration.
+  - id: incompatible_executor_pair
+    representation_layer: opos
+    description: Use an executor-category combination that should be rejected.
+  - id: unreachable_component
+    representation_layer: opos
+    description: Leave a component disconnected from the executable graph.
+  - id: disconnected_subgraph
+    representation_layer: opos
+    description: Split the graph into disconnected components unexpectedly.
+  - id: retry_policy_incoherence
+    representation_layer: pipespec
+    description: Create a retry policy that violates the schema or semantic rules.

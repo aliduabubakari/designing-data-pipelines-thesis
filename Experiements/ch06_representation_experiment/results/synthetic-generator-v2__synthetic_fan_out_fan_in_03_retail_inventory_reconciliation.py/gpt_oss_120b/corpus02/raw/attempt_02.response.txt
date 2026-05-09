@@ -1,0 +1,449 @@
+{
+  "pipespec_version": "1.0",
+  "metadata": {
+    "analysis_timestamp": "2024-06-01T12:00:00Z",
+    "source_file": "canonical_intent.md",
+    "llm_provider": "openai",
+    "llm_model": "gpt-4"
+  },
+  "pipeline_summary": {
+    "name": "retail_inventory_reconciliation",
+    "description": "Fetch inventory extracts from four warehouses, normalize SKU formats, reconcile discrepancies across all inventories, and generate both discrepancy and final summary reports.",
+    "flow_patterns": [
+      "dag"
+    ],
+    "task_executors": [
+      "python"
+    ],
+    "complexity": "medium"
+  },
+  "components": [
+    {
+      "id": "fetch_north_warehouse_csv",
+      "name": "Fetch North Warehouse CSV",
+      "category": "Extractor",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "warehouse_north_inventory.csv",
+          "direction": "output",
+          "kind": "file",
+          "format": "csv",
+          "connection_id": "warehouse_wms"
+        }
+      ]
+    },
+    {
+      "id": "fetch_south_warehouse_csv",
+      "name": "Fetch South Warehouse CSV",
+      "category": "Extractor",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "warehouse_south_inventory.csv",
+          "direction": "output",
+          "kind": "file",
+          "format": "csv",
+          "connection_id": "warehouse_wms"
+        }
+      ]
+    },
+    {
+      "id": "fetch_east_warehouse_csv",
+      "name": "Fetch East Warehouse CSV",
+      "category": "Extractor",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "warehouse_east_inventory.csv",
+          "direction": "output",
+          "kind": "file",
+          "format": "csv",
+          "connection_id": "warehouse_wms"
+        }
+      ]
+    },
+    {
+      "id": "fetch_west_warehouse_csv",
+      "name": "Fetch West Warehouse CSV",
+      "category": "Extractor",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "warehouse_west_inventory.csv",
+          "direction": "output",
+          "kind": "file",
+          "format": "csv",
+          "connection_id": "warehouse_wms"
+        }
+      ]
+    },
+    {
+      "id": "normalize_north_skus",
+      "name": "Normalize North SKUs",
+      "category": "Transformer",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "warehouse_north_inventory.csv",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv",
+          "connection_id": "local_fs"
+        },
+        {
+          "name": "normalized_north_inventory.csv",
+          "direction": "output",
+          "kind": "file",
+          "format": "csv",
+          "connection_id": "local_fs"
+        }
+      ]
+    },
+    {
+      "id": "normalize_south_skus",
+      "name": "Normalize South SKUs",
+      "category": "Transformer",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "warehouse_south_inventory.csv",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv",
+          "connection_id": "local_fs"
+        },
+        {
+          "name": "normalized_south_inventory.csv",
+          "direction": "output",
+          "kind": "file",
+          "format": "csv",
+          "connection_id": "local_fs"
+        }
+      ]
+    },
+    {
+      "id": "normalize_east_skus",
+      "name": "Normalize East SKUs",
+      "category": "Transformer",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "warehouse_east_inventory.csv",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv",
+          "connection_id": "local_fs"
+        },
+        {
+          "name": "normalized_east_inventory.csv",
+          "direction": "output",
+          "kind": "file",
+          "format": "csv",
+          "connection_id": "local_fs"
+        }
+      ]
+    },
+    {
+      "id": "normalize_west_skus",
+      "name": "Normalize West SKUs",
+      "category": "Transformer",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "warehouse_west_inventory.csv",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv",
+          "connection_id": "local_fs"
+        },
+        {
+          "name": "normalized_west_inventory.csv",
+          "direction": "output",
+          "kind": "file",
+          "format": "csv",
+          "connection_id": "local_fs"
+        }
+      ]
+    },
+    {
+      "id": "reconcile_all_inventories",
+      "name": "Reconcile All Inventories",
+      "category": "Reconciliator",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "normalized_north_inventory.csv",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv",
+          "connection_id": "local_fs"
+        },
+        {
+          "name": "normalized_south_inventory.csv",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv",
+          "connection_id": "local_fs"
+        },
+        {
+          "name": "normalized_east_inventory.csv",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv",
+          "connection_id": "local_fs"
+        },
+        {
+          "name": "normalized_west_inventory.csv",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv",
+          "connection_id": "local_fs"
+        },
+        {
+          "name": "inventory_discrepancies_report.csv",
+          "direction": "output",
+          "kind": "file",
+          "format": "csv",
+          "connection_id": "local_fs"
+        }
+      ]
+    },
+    {
+      "id": "generate_final_report",
+      "name": "Generate Final Report",
+      "category": "Loader",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "inventory_discrepancies_report.csv",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv",
+          "connection_id": "local_fs"
+        },
+        {
+          "name": "retail_inventory_reconciliation_final.pdf",
+          "direction": "output",
+          "kind": "file",
+          "format": "pdf",
+          "connection_id": "local_fs"
+        }
+      ]
+    }
+  ],
+  "flow_structure": {
+    "pattern": "dag",
+    "entry_points": [
+      "fetch_north_warehouse_csv",
+      "fetch_south_warehouse_csv",
+      "fetch_east_warehouse_csv",
+      "fetch_west_warehouse_csv"
+    ],
+    "nodes": {
+      "fetch_north_warehouse_csv": {
+        "kind": "Task",
+        "component_type_id": "fetch_north_warehouse_csv",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": [
+          "normalize_north_skus"
+        ]
+      },
+      "fetch_south_warehouse_csv": {
+        "kind": "Task",
+        "component_type_id": "fetch_south_warehouse_csv",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": [
+          "normalize_south_skus"
+        ]
+      },
+      "fetch_east_warehouse_csv": {
+        "kind": "Task",
+        "component_type_id": "fetch_east_warehouse_csv",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": [
+          "normalize_east_skus"
+        ]
+      },
+      "fetch_west_warehouse_csv": {
+        "kind": "Task",
+        "component_type_id": "fetch_west_warehouse_csv",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": [
+          "normalize_west_skus"
+        ]
+      },
+      "normalize_north_skus": {
+        "kind": "Task",
+        "component_type_id": "normalize_north_skus",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": [
+          "reconcile_all_inventories"
+        ]
+      },
+      "normalize_south_skus": {
+        "kind": "Task",
+        "component_type_id": "normalize_south_skus",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": [
+          "reconcile_all_inventories"
+        ]
+      },
+      "normalize_east_skus": {
+        "kind": "Task",
+        "component_type_id": "normalize_east_skus",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": [
+          "reconcile_all_inventories"
+        ]
+      },
+      "normalize_west_skus": {
+        "kind": "Task",
+        "component_type_id": "normalize_west_skus",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": [
+          "reconcile_all_inventories"
+        ]
+      },
+      "reconcile_all_inventories": {
+        "kind": "Task",
+        "component_type_id": "reconcile_all_inventories",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": [
+          "generate_final_report"
+        ]
+      },
+      "generate_final_report": {
+        "kind": "Task",
+        "component_type_id": "generate_final_report",
+        "upstream_policy": {
+          "type": "all_success"
+        },
+        "next_nodes": []
+      }
+    },
+    "edges": [
+      {
+        "from": "fetch_north_warehouse_csv",
+        "to": "normalize_north_skus",
+        "edge_type": "success"
+      },
+      {
+        "from": "fetch_south_warehouse_csv",
+        "to": "normalize_south_skus",
+        "edge_type": "success"
+      },
+      {
+        "from": "fetch_east_warehouse_csv",
+        "to": "normalize_east_skus",
+        "edge_type": "success"
+      },
+      {
+        "from": "fetch_west_warehouse_csv",
+        "to": "normalize_west_skus",
+        "edge_type": "success"
+      },
+      {
+        "from": "normalize_north_skus",
+        "to": "reconcile_all_inventories",
+        "edge_type": "success"
+      },
+      {
+        "from": "normalize_south_skus",
+        "to": "reconcile_all_inventories",
+        "edge_type": "success"
+      },
+      {
+        "from": "normalize_east_skus",
+        "to": "reconcile_all_inventories",
+        "edge_type": "success"
+      },
+      {
+        "from": "normalize_west_skus",
+        "to": "reconcile_all_inventories",
+        "edge_type": "success"
+      },
+      {
+        "from": "reconcile_all_inventories",
+        "to": "generate_final_report",
+        "edge_type": "success"
+      }
+    ]
+  },
+  "parameters": {
+    "pipeline": {},
+    "schedule": {},
+    "execution": {
+      "mode": "batch"
+    },
+    "components": {},
+    "environment": {}
+  },
+  "integrations": {
+    "connections": [
+      {
+        "id": "warehouse_wms",
+        "name": "Warehouse Management System",
+        "type": "other",
+        "config": {},
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "fetch_north_warehouse_csv",
+          "fetch_south_warehouse_csv",
+          "fetch_east_warehouse_csv",
+          "fetch_west_warehouse_csv"
+        ],
+        "direction": "input"
+      },
+      {
+        "id": "local_fs",
+        "name": "Local Filesystem",
+        "type": "filesystem",
+        "config": {
+          "root_path": "/data"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "fetch_north_warehouse_csv",
+          "fetch_south_warehouse_csv",
+          "fetch_east_warehouse_csv",
+          "fetch_west_warehouse_csv",
+          "normalize_north_skus",
+          "normalize_south_skus",
+          "normalize_east_skus",
+          "normalize_west_skus",
+          "reconcile_all_inventories",
+          "generate_final_report"
+        ],
+        "direction": "both"
+      }
+    ],
+    "data_lineage": {
+      "sources": [],
+      "sinks": [],
+      "intermediate_datasets": []
+    }
+  }
+}

@@ -1,0 +1,486 @@
+\chapter{LLM-Assisted Pipeline Understanding and Generation Methodology}
+\label{ch:llm-methodology}
+
+\section{Purpose of the Chapter}
+\label{sec:llm-purpose}
+
+Large language models enter this thesis as bounded assistants, not as authorities over pipeline meaning. They affect how source artifacts are interpreted, how draft representations are produced, how repairs are attempted, and how generated workflow artifacts are evaluated. For that reason, the methodology must define where models are useful, where they are risky, and how they are constrained inside an inspectable pipeline-design lifecycle.
+
+LLMs are useful for interpretation, drafting, summarization, and bounded repair, but they should not be trusted as the authority for pipeline semantics. In this thesis, the authority comes from explicit representations, schemas, semantic validators, reference artifacts, and reproducible evaluation reports. The LLM is therefore treated as one component in a larger experimental method, not as the experiment itself.
+
+\section{Methodological Boundary}
+\label{sec:llm-methodological-boundary}
+
+The thesis uses LLMs in several places: text-to-pipeline generation, draft-first PipeSpec production, notebook understanding, stage-boundary detection, structured-output repair, and comparison with direct generation approaches such as Prompt2DAG. These uses have a single interpretation: LLMs are used when the input is ambiguous, underspecified, or language-heavy; deterministic tools are preferred when the task has a stable formal contract.
+
+This distinction is central to the thesis argument. If a model is allowed to invent graph structure, task identity, dependencies, schedules, or external-system semantics without validation, the generated pipeline may be plausible but wrong. If the model is forced to produce inspectable intermediate artifacts that can be validated, repaired, compared, and compiled, then generation becomes an engineering process. The rest of this chapter therefore keeps only the LLM concepts needed to understand the thesis protocol.
+
+\section{LLM Concepts Needed for the Protocol}
+\label{sec:llm-conceptual-background}
+
+Only a small LLM vocabulary is needed to interpret the thesis protocol. The relevant concepts are those that affect reproducible pipeline generation: prompts, context windows, decoding settings, structured output, retrieval, tool use, repair loops, and hallucination. These concepts explain why the model is useful for interpretation but insufficient as an authority for pipeline semantics.
+
+\subsection{Core Concepts}
+\label{sec:llm-core-concepts}
+
+Modern LLMs are useful here because they can follow instructions, summarize source material, draft code-like structures, extract fields, and work with tool feedback~\cite{brown2020gpt3,ouyang2022instructgpt,wei2021flan,minaee2024llm_survey}. The methodological risks follow from the same flexibility. A model can hallucinate nonexistent tools, omit dependencies, fabricate parameters, or express unjustified confidence. For that reason, the thesis records prompts, model identifiers, decoding settings, input versions, repair policy, validation stack, and acceptance criteria. Temperature is treated as a variability control rather than a quality setting, and retrieved documentation or schema context is treated as evidence that must still be validated.
+
+\subsection{Workflow-Generation Themes}
+\label{sec:llm-themes}
+
+Workflow-oriented LLM systems provide the immediate research context for this chapter. WorkflowLLM, AFlow, cross-domain agentic workflow generation, and robustness studies show that generated workflows improve when intermediate representations are explicit, tool knowledge is grounded, validation feedback is available, and robustness is measured rather than assumed~\cite{fan2024workflowllm,zhang2024aflow,wang2026compose_workflows,xu2025robustflow}. These themes lead to the central methodological distinction used here: producing a plausible workflow is not the same as preserving the intended workflow semantics. A syntactically valid DAG that misses a critical artifact, misplaces a join, or invents an integration is not a good representation of the intended pipeline.
+
+\section{Data-Pipeline-Specific Implications}
+\label{sec:llm-pipeline-implications}
+
+Data pipelines make workflow generation more demanding than generic action sequencing. The thesis corpus includes staged ETL pipelines, fan-out/fan-in patterns, sensor-gated flows, enrichment pipelines, notebooks, APIs, filesystems, databases, and target-orchestrator concerns. The evaluation therefore cannot rely only on plausible text output or syntactically valid code. It must ask whether generated artifacts preserve data movement, graph structure, integration contracts, and operational assumptions.
+
+\subsection{From General Workflow Generation to Data-Pipeline Generation}
+\label{sec:llm-workflow-to-pipeline}
+
+General workflow-generation research is useful, but data pipelines introduce domain-specific constraints that make the problem more demanding. A data pipeline is not just an ordered set of abstract actions. It operates on concrete data sources, files, schemas, APIs, databases, containers, notebooks, storage layers, and often on time-based schedules. It may create or update external state, incur infrastructure costs, and trigger downstream analytics or reports. This means that an apparently small design error can have outsized consequences: loading stale data, dropping a branch, writing to the wrong table, or running an expensive job at the wrong frequency.
+
+Data-pipeline generation therefore depends on at least five kinds of information that many generic workflow papers treat only lightly.
+
+\begin{enumerate}
+  \item \textbf{Data artifacts and interfaces.} Pipeline steps consume and produce files, tables, object-store keys, notebook outputs, or API responses.
+  \item \textbf{Execution semantics.} Pipelines depend on schedules, retries, sensors, trigger rules, container images, runtime environments, and resource assumptions.
+  \item \textbf{External-system integration.} Data engineering interacts with databases, HTTP services, FTP servers, cloud platforms, and domain-specific enrichment services.
+  \item \textbf{Validation and side effects.} Many failures are semantic rather than syntactic, such as invalid dependencies, missing inputs, or inconsistent references.
+  \item \textbf{Portability.} Pipelines are often expected to move between orchestrators or at least to be reasoned about independently of any single platform.
+\end{enumerate}
+
+These requirements explain why the thesis does not evaluate workflow generation only at the natural-language level. Instead, it studies whether the generated design can be made explicit, validated, and projected across targets. This is also where data-pipeline-specific work becomes especially relevant. Prompt2DAG provides prior evidence that staged intermediate reasoning helps text-to-workflow generation compared with direct generation~\cite{alidu2025prompt2dag_sse}. The SemT line of work shows that enrichment workflows carry domain-specific semantics that should not be flattened into generic ETL language~\cite{alidu2025semt_esocc,alidu2025llm_dag_semt}. The recent kRAIG system is especially important because it addresses automated DataOps pipeline generation directly and argues for intent clarification, retrieval-augmented tool synthesis, and validation before execution~\cite{siva2026kraig}. Together, these works reinforce the thesis position that data-pipeline generation must be treated as an engineering pipeline in its own right.
+
+Figure~\ref{fig:llm-boundary-controls} summarizes the control boundary that the thesis adopts between model assistance and deterministic enforcement.
+
+\begin{figure}[htbp]
+  \centering
+  \small
+  \begin{tikzpicture}[
+    font=\small,
+    >=Latex,
+    zone/.style={draw, rounded corners, align=left, text width=0.38\textwidth, inner sep=6pt, minimum height=4.8cm},
+    centerbox/.style={draw, rounded corners, align=center, text width=0.18\textwidth, inner sep=5pt, fill=gray!8},
+    arrow/.style={->, thick}
+  ]
+    \node[zone, fill=blue!8] (llmzone) at (-3.4,0) {\textbf{LLM assistance is allowed for}\\
+      intent interpretation;\\
+      source summarization;\\
+      draft PipeSpec generation;\\
+      stage-boundary suggestions;\\
+      bounded repair;\\
+      explanation and comparison.};
+
+    \node[centerbox] (boundary) at (0,0) {\textbf{Control boundary}\\
+      Model output is only a candidate artifact.};
+
+    \node[zone, fill=red!8] (detzone) at (3.4,0) {\textbf{Deterministic enforcement is required for}\\
+      schema contracts;\\
+      semantic validation;\\
+      graph wiring;\\
+      target projection;\\
+      execution checks;\\
+      acceptance decisions.};
+
+    \draw[arrow] (llmzone.east) -- (boundary.west);
+    \draw[arrow] (boundary.east) -- (detzone.west);
+  \end{tikzpicture}
+  \caption{Control boundary between LLM assistance and deterministic enforcement in data-pipeline generation.}
+  \label{fig:llm-boundary-controls}
+\end{figure}
+
+\section{Thesis-Specific Methodology}
+\label{sec:llm-thesis-methodology}
+
+The thesis-specific method starts from a simple rule: model output is a candidate artifact until the representation and validation layers accept it. The protocol connects PipeSpec drafting, OPOS-oriented normalization, notebook understanding, SemT enrichment preservation, repair loops, and the reproducibility controls needed for the later results chapters.
+
+\subsection{LLM Roles in the Toolbox}
+\label{sec:llm-roles}
+
+Table~\ref{tab:llm-roles} summarizes the roles LLMs can play in the thesis toolbox.
+
+\begin{table}[htbp]
+  \centering
+  \caption{LLM roles in the pipeline-design lifecycle.}
+  \label{tab:llm-roles}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}X}
+    \toprule
+    Role & Where it appears & Boundary condition \\
+    \midrule
+    Intent interpretation & Text-to-pipeline route and draft-first PipeSpec generation. & The model may propose structure, but validators and reference review decide whether it is accepted. \\
+    Source summarization & Corpus descriptions, notebook inspection, and pipeline documentation. & Summaries must be traceable to source artifacts and should not introduce unobserved behavior. \\
+    Structured extraction & Converting source descriptions into task, edge, I/O, parameter, and integration fields. & Output must conform to PipeSpec or another explicit schema. \\
+    Stage-boundary suggestion & Notebook-to-pipeline generation and ambiguous code grouping. & Suggested boundaries should be checked against dependency analysis and executable artifacts. \\
+    Bounded code drafting & Task bodies, helper functions, comments, or target-specific fragments. & The model should not silently control graph wiring, schedule semantics, or platform-critical structure. \\
+    Repair assistance & Fixing malformed JSON, invalid enum values, missing fields, or validation errors. & Repaired artifacts must be revalidated; the LLM does not define correctness. \\
+    Explanation and comparison & Failure analysis, result interpretation, and human-readable reports. & Explanations must be grounded in observed validation, generation, or execution evidence. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{LLM Use Across the Three Running Cases}
+\label{sec:llm-running-cases}
+
+The three running cases require different levels of LLM involvement.
+
+For the Government Data Integration Pipeline, LLM assistance is useful for summarizing mixed source material and extracting a coherent design description from tasks, files, APIs, SQL operations, Redis state, and PostgreSQL outputs. The main risk is that the model may simplify nested stages or omit practical dependencies.
+
+For the Containerized Semantic Enrichment Pipeline, LLM assistance is useful for describing enrichment operations in readable language, but less useful for inventing structure because the operation sequence is explicit. The main risk is semantic flattening: the model may describe reconciliation, weather enrichment, and column extension as generic transformations, losing the domain-specific meaning that matters for SemT.
+
+For the Climate Data Fusion Pipeline, LLM assistance is minimal because the topology is controlled and explicit. This case is valuable precisely because it allows deterministic checks of whether branches, joins, retries, schedules, and external sources are preserved.
+
+\subsection{Prompting and Structured Output Protocol}
+\label{sec:llm-prompting-protocol}
+
+The LLM protocol is designed around structured outputs. For representation experiments, the model is not asked merely to ``write a pipeline.'' It is asked to produce a constrained representation, such as a PipeSpec draft, from source evidence. The prompt identifies the expected sections, requires explicit unknowns when information is missing, and prohibits fabricated integrations or dependencies.
+
+The recommended protocol is:
+
+\begin{enumerate}
+  \item provide the source artifact or source-derived structured description;
+  \item ask the model to extract tasks, edges, inputs, outputs, parameters, integrations, schedule, retries, and assumptions;
+  \item require output in the target structured format or in a staging table that can be converted to the target format;
+  \item run schema validation;
+  \item run semantic validation;
+  \item compare against reference artifacts;
+  \item if repair is allowed, provide validation errors back to the model and rerun validation after repair;
+  \item record the initial output, repaired output, validation report, and semantic diff report.
+\end{enumerate}
+
+The protocol becomes easier to understand when it is illustrated with concrete prompt shapes rather than only described procedurally. The examples below are intentionally short. They show the bounded prompting style used in the thesis: source-grounded, schema-aware, and explicit about uncertainty.
+
+\begin{promptbox}{Example Structured-Extraction Prompt}
+\small
+\textbf{Task:} Read the supplied pipeline description and produce a PipeSpec draft.
+
+\textbf{Requirements:}
+\begin{itemize}
+  \item Extract pipeline summary, task ids, task roles, executor types, dependencies, inputs, outputs, parameters, integrations, schedule, and retry assumptions.
+  \item If information is missing, write \texttt{unknown} instead of inventing a value.
+  \item Do not create integrations, files, dependencies, or schedules that are not supported by the source artifact.
+  \item Return only valid JSON that conforms to the expected PipeSpec structure.
+\end{itemize}
+
+\textbf{Source evidence:} pipeline README, notebook summary, or structured corpus description.
+\end{promptbox}
+
+\begin{promptbox}{Example Validation-Repair Prompt}
+\small
+\textbf{Task:} Repair the PipeSpec draft using the validator feedback.
+
+\textbf{Requirements:}
+\begin{itemize}
+  \item Fix only the reported schema or semantic validation errors.
+  \item Preserve all source-grounded information that is already valid.
+  \item Do not guess missing values unless the validator message and source artifact justify a deterministic correction.
+  \item Return only the corrected JSON document.
+\end{itemize}
+
+\textbf{Inputs:} invalid PipeSpec draft, schema validation output, semantic validation output, original source artifact.
+\end{promptbox}
+
+Figure~\ref{fig:llm-structured-output-protocol} summarizes this bounded protocol and makes clear that the model is embedded inside a validation loop rather than treated as the source of truth.
+
+\begin{figure}[htbp]
+  \centering
+  \small
+  \begin{tikzpicture}[
+    font=\small,
+    >=Latex,
+    stepbox/.style={draw, rounded corners, align=center, text width=0.55\textwidth, minimum height=0.95cm, inner sep=5pt},
+    side/.style={draw, rounded corners, align=left, text width=0.25\textwidth, inner sep=5pt, fill=gray!8},
+    arrow/.style={->, thick}
+  ]
+    \node[stepbox, fill=blue!8] (source) at (0,0) {Source artifact or source-derived structured description};
+    \node[stepbox, fill=green!8, below=0.45cm of source] (prompt) {Bounded prompt with schema-aware instructions and explicit unknowns};
+    \node[stepbox, fill=yellow!10, below=0.45cm of prompt] (draft) {LLM produces structured draft representation};
+    \node[stepbox, fill=orange!10, below=0.45cm of draft] (schema) {Schema validation};
+    \node[stepbox, fill=orange!10, below=0.45cm of schema] (semantic) {Semantic validation};
+    \node[stepbox, fill=purple!8, below=0.45cm of semantic] (compare) {Reference comparison and acceptance decision};
+    \node[stepbox, fill=red!8, below=0.45cm of compare] (accept) {Accepted artifact or rejected artifact with evidence};
+    \node[side, right=0.65cm of schema.east, anchor=west] (repair) {\textbf{Repair loop}\\
+      Feed validation errors back to the model only if bounded repair is allowed. Revalidate after every repair attempt.};
+
+    \draw[arrow] (source) -- (prompt);
+    \draw[arrow] (prompt) -- (draft);
+    \draw[arrow] (draft) -- (schema);
+    \draw[arrow] (schema) -- (semantic);
+    \draw[arrow] (semantic) -- (compare);
+    \draw[arrow] (compare) -- (accept);
+    \draw[arrow] (schema.east) -- (repair.west);
+    \draw[arrow] (repair.south) |- (draft.east);
+  \end{tikzpicture}
+  \caption{LLM-assisted structured-output protocol.}
+  \label{fig:llm-structured-output-protocol}
+\end{figure}
+
+\subsection{Experimental Controls}
+\label{sec:llm-experimental-controls}
+
+LLM experiments are controlled so that their results can be interpreted. Each experiment records model identity, prompt version, input artifact version, decoding settings, number of runs, repair policy, validation tools, and acceptance criteria. If proprietary or changing model endpoints are used, the thesis records the date and configuration as precisely as possible.
+
+\begin{table}[htbp]
+  \centering
+  \caption{LLM experiment settings to record.}
+  \label{tab:llm-settings}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.27\textwidth}X}
+    \toprule
+    Setting & Why it matters \\
+    \midrule
+    Model identifier & Results depend on the model family and version. \\
+    Prompt version & Small prompt changes can alter extraction and generation behavior. \\
+    Input artifact version & Corpus artifacts may change as annotations improve. \\
+    Temperature and decoding settings & Controls variability and reproducibility. \\
+    Number of runs & Supports stability analysis and semantic-diff comparisons. \\
+    Structured-output mode & Reduces syntax errors and makes validation easier. \\
+    Repair policy & Defines whether invalid outputs can be corrected and how many attempts are allowed. \\
+    Validation stack & Identifies schema validators, semantic validators, static checks, and target-platform checks. \\
+    Acceptance criteria & Defines what counts as a successful representation or generated artifact. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Evaluation Questions}
+\label{sec:llm-evaluation-questions}
+
+The LLM methodology answers questions that support, but do not replace, the later results chapters.
+
+\begin{itemize}
+  \item Can an LLM extract a usable pipeline design from a source artifact?
+  \item Does structured-output prompting reduce invalid representations compared with direct generation?
+  \item Which pipeline properties are commonly omitted or hallucinated?
+  \item Does validation feedback improve the generated representation?
+  \item Are repeated outputs stable enough for experimental use?
+  \item Does using PipeSpec or OPOS as an intermediate layer improve downstream generation reliability?
+\end{itemize}
+
+These questions connect directly to Chapter~\ref{ch:representation}, where PipeSpec and OPOS are evaluated, and Chapter~\ref{ch:generation}, where generation routes are compared.
+
+\subsection{Relationship to Prompt2DAG}
+\label{sec:llm-prompt2dag-relationship}
+
+Prompt2DAG provides supporting evidence for the value of staged generation. Its results show that direct generation is weaker than approaches that introduce intermediate structured reasoning and workflow specification~\cite{alidu2025prompt2dag_sse}. In this thesis, Prompt2DAG is used as prior evidence and as a methodological bridge, not as a substitute for the new PipeSpec and OPOS experiments.
+
+The key lesson is that the LLM should be asked to participate in a pipeline-design process rather than to directly emit the final artifact in one step. PipeSpec and OPOS make that lesson concrete by giving the model and the validators an explicit representation contract.
+
+\subsection{Threats to Validity}
+\label{sec:llm-threats}
+
+LLM-assisted experiments have several threats to validity. Model behavior can change across versions. Outputs can vary across repeated runs. Prompts may overfit to the three running cases. Reference annotations may contain human judgment. Validation tools may detect structural errors but not all semantic errors. Some generated artifacts may look correct without being executable in a full production environment.
+
+The thesis addresses these threats by recording experiment settings, using fixed prompt versions, separating deep three-case analysis from 40-pipeline coverage, reporting both successes and failures, and treating validation as evidence rather than as a guarantee of full correctness.
+
+\section{Structuring Pipeline Intent Before Representation Extraction}
+\label{sec:llm-intent-structuring}
+
+Before a pipeline can be validated as PipeSpec or normalized as OPOS, it must first be expressed in a form that an LLM can interpret reliably. This is an upstream method problem. If the initial description is vague, overly narrative, or inconsistent in how it names tasks and dependencies, the extraction stage can lose important meaning before the formal representation layer even begins. For this reason, the thesis treats prompt design not as a separate convenience topic but as the first boundary in the LLM-assisted extraction protocol.
+
+To study this boundary, the thesis uses a local prompt-representation experiment in which the same underlying pipeline intent is rendered into five different prompt families. The important design choice is that the experiment holds the substantive content constant. Each pipeline is first converted into a canonical intent record, and each prompt family is then rendered deterministically from that record. This makes the independent variable the \emph{representation of intent}, not the amount of information available. The corpus contains 40 pipelines, targets three orchestrators, and was run with multiple models and repetitions. Because the experiment was not completed uniformly for every family, the chapter treats the results as exploratory and reports the most defensible comparison on the 240 matched unit-runs that were completed for all five families.
+
+Table~\ref{tab:intent-prompt-families} summarizes the five prompt families used in that experiment. Together they provide a useful design space for thinking about how an LLM should receive pipeline intent.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Prompt families used to study how pipeline intent should be presented to an LLM.}
+  \label{tab:intent-prompt-families}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.20\textwidth}X}
+    \toprule
+    Family & Layout idea & Intended advantage \\
+    \midrule
+    C0: Graph Structured & Task catalogue plus explicit graph structure, dependencies, and flow metadata. & Preserves branching, fan-out/fan-in structure, entry points, and parallelism clearly. \\
+    C1: Stepwise Checklist & Ordered step list written as a procedural checklist. & Improves task coverage and reduces omission of obvious steps. \\
+    C2: Dataflow Narrative & Short natural-language description focused on how data moves through the pipeline. & Maintains readability while preserving overall coherence. \\
+    C3: Execution Contract & Contract-style description with obligations, assumptions, and execution constraints. & Makes runtime expectations, invariants, and implementation constraints explicit. \\
+    C4: Compact Schema & Dense schema-like layout with concise fields and little extra prose. & Reduces prompt noise and focuses the model on implementation-relevant facts. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+An abstract table of family names is useful, but the representational difference becomes clearer when the same pipeline intent is rendered in multiple ways. The example below uses a simplified version of the Climate Data Fusion Pipeline because it includes parallel ingestion, normalization, convergence, and final publication. Those features make it a good illustrative case for comparing prompt styles.
+
+\begin{promptbox}{Illustrative Pipeline Intent}
+\small
+\textbf{Pipeline name:} Climate Data Fusion Pipeline
+
+\textbf{Goal:} Build a daily unified climate dataset for downstream analytics by combining weather observations from five external providers.
+
+\textbf{Core tasks:} fetch NOAA data, fetch ECMWF data, fetch Copernicus data, fetch local station CSV files, fetch FTP archive data, normalize each source, merge normalized outputs, run quality checks, publish final dataset.
+
+\textbf{Topology:} five ingestion branches run in parallel; each branch feeds its own normalization step; all normalized datasets converge into one merge task; quality checks run after merge; publication runs last.
+
+\textbf{Execution assumptions:} API calls may retry; normalization uses Python data-processing tasks; merge writes one canonical parquet dataset; publication stores the output in object storage and updates a metadata record.
+
+\textbf{Important integrations and artifacts:} HTTP APIs, FTP server, local file store, object storage bucket, canonical climate parquet file, data-quality report.
+\end{promptbox}
+
+The prompt boxes below show how the same intent can be summarized for an LLM under each prompt family. The point is not that these are the only valid renderings. The point is that each rendering foregrounds a different representation bias.
+
+\begin{promptbox}{C0: Graph Structured Summary}
+\small
+\textbf{Pipeline:} Climate Data Fusion Pipeline
+
+\textbf{Entry nodes:} \texttt{fetch\_noaa}, \texttt{fetch\_ecmwf}, \texttt{fetch\_copernicus}, \texttt{fetch\_stations}, \texttt{fetch\_ftp}
+
+\textbf{Node catalogue:}
+\texttt{fetch\_*} = HTTP/FTP/file ingestion tasks;
+\texttt{normalize\_*} = Python normalization tasks;
+\texttt{merge\_climate\_data} = merge task;
+\texttt{quality\_check} = validation task;
+\texttt{publish\_dataset} = publication task.
+
+\textbf{Edges:}
+\texttt{fetch\_noaa -> normalize\_noaa -> merge\_climate\_data} \\
+\texttt{fetch\_ecmwf -> normalize\_ecmwf -> merge\_climate\_data} \\
+\texttt{fetch\_copernicus -> normalize\_copernicus -> merge\_climate\_data} \\
+\texttt{fetch\_stations -> normalize\_stations -> merge\_climate\_data} \\
+\texttt{fetch\_ftp -> normalize\_ftp -> merge\_climate\_data} \\
+\texttt{merge\_climate\_data -> quality\_check -> publish\_dataset}
+
+\textbf{Why it helps:} the graph is explicit, so the model does not need to infer parallel branches or convergence from prose.
+\end{promptbox}
+
+\begin{promptbox}{C1: Stepwise Checklist Summary}
+\small
+\textbf{1.} Fetch NOAA data. \\
+\textbf{2.} Fetch ECMWF data. \\
+\textbf{3.} Fetch Copernicus data. \\
+\textbf{4.} Fetch local station CSV files. \\
+\textbf{5.} Fetch archived climate files from FTP. \\
+\textbf{6.} Normalize each fetched dataset into a common schema. \\
+\textbf{7.} Merge all normalized datasets into one canonical climate dataset. \\
+\textbf{8.} Run quality checks on the merged result. \\
+\textbf{9.} Publish the final dataset to object storage and record metadata.
+
+\textbf{Why it helps:} task coverage is easy to scan, but branch structure and pairwise dependencies are less explicit.
+\end{promptbox}
+
+\begin{promptbox}{C2: Dataflow Narrative Summary}
+\small
+Each day, the pipeline collects climate observations from five sources: NOAA, ECMWF, Copernicus, local station files, and an FTP archive. Each source is normalized into the same schema so that temperature, timestamp, station identifier, and location fields are comparable. The normalized outputs are then merged into one unified climate dataset. After the merge, the pipeline runs quality checks and publishes the resulting parquet file to object storage together with a quality report and metadata update.
+
+\textbf{Why it helps:} the data journey is readable and coherent, but the model must reconstruct exact branch boundaries and task identities.
+\end{promptbox}
+
+\begin{promptbox}{C3: Execution Contract Summary}
+\small
+\textbf{Objective:} Produce one daily climate parquet dataset from five upstream providers.
+
+\textbf{Required operations:} separate ingestion per source, separate normalization per source, one merge, one quality-check stage, one publication stage.
+
+\textbf{Constraints:} source-specific fetch tasks may retry; merge may begin only after all normalization tasks succeed; publication may begin only after quality checks complete; final artifact must be written to object storage; the workflow must preserve branch independence before the merge.
+
+\textbf{Expected outputs:} canonical parquet dataset, data-quality report, metadata record.
+
+\textbf{Why it helps:} runtime obligations and gating conditions are explicit, but the exact graph is still less direct than an edge list.
+\end{promptbox}
+
+\begin{promptbox}{C4: Compact Schema Summary}
+\small
+\texttt{name: Climate Data Fusion Pipeline} \\
+\texttt{schedule: daily} \\
+\texttt{sources: NOAA, ECMWF, Copernicus, station\_csv, ftp\_archive} \\
+\texttt{tasks: fetch[*], normalize[*], merge, quality\_check, publish} \\
+\texttt{parallelism: fetch+normalize branches independent until merge} \\
+\texttt{merge\_inputs: normalize\_noaa, normalize\_ecmwf, normalize\_copernicus, normalize\_stations, normalize\_ftp} \\
+\texttt{artifacts: climate.parquet, quality\_report.json} \\
+\texttt{integrations: http\_api, ftp, local\_files, object\_storage} \\
+\texttt{constraints: retries on ingestion; publish after quality\_check}
+
+\textbf{Why it helps:} important facts are densely packed and implementation-facing, but some explanatory nuance may be lost.
+\end{promptbox}
+
+The summaries suggest a practical reading of the five families. The graph-structured version is strongest when the pipeline's shape is the main risk. The execution-contract version is strongest when gating rules and obligations are likely to be lost. The compact-schema version is strongest when the main goal is to present implementation-relevant facts with low prompt overhead. For thesis purposes, this comparison is useful because it shows why the recommended input is not just ``better prose'' but a carefully structured intent artifact.
+
+The experiment used \texttt{passed\_executable} as its primary outcome, meaning that both dry-run validation gates passed. Secondary metrics included platform-gate success, issue burden, token usage, and wall-clock time. Table~\ref{tab:intent-prompt-exploratory-results} reports the exploratory summary on the matched subset that is available for all five prompt families.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Exploratory matched-unit results for prompt-family representations of the same pipeline intent.}
+  \label{tab:intent-prompt-exploratory-results}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}p{0.14\textwidth}>{\raggedright\arraybackslash}p{0.14\textwidth}>{\raggedright\arraybackslash}p{0.16\textwidth}>{\raggedright\arraybackslash}p{0.13\textwidth}X}
+    \toprule
+    Prompt family & Executable rate & Platform-gate rate & Mean issues & Mean tokens & Thesis reading \\
+    \midrule
+    Graph Structured (C0) & 49.2\% & 94.0\% & 11.14 & 4010 & Strong all-round baseline; especially helpful where dependency structure is central. \\
+    Stepwise Checklist (C1) & 44.1\% & 94.9\% & 10.95 & 3731 & Readable and relatively lean, but weaker when graph structure must be inferred. \\
+    Dataflow Narrative (C2) & 47.9\% & 94.6\% & 10.99 & 3784 & Competitive middle ground, but still relies on the model to reconstruct topology from prose. \\
+    Execution Contract (C3) & 47.6\% & 94.2\% & 11.08 & 3926 & Useful for constraints and obligations, but not clearly superior on its own. \\
+    Compact Schema (C4) & 53.6\% & 95.6\% & 12.05 & 3339 & Best executable rate and lowest token usage on the matched subset, but with the highest issue burden. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+The result is informative precisely because it is not a simple one-family victory. The compact-schema layout achieved the best executable rate on the matched subset and did so with the lowest token usage. This suggests that LLMs benefit when pipeline intent is presented as a concise, regular, implementation-oriented artifact rather than as a long free-form description. At the same time, the graph-structured layout remained highly competitive overall and performed best on two of the three running cases used throughout this thesis: the Climate Data Fusion Pipeline achieved an executable rate of 83.3\% under the graph-structured family, and the Containerized Semantic Enrichment Pipeline achieved 44.4\% under the same family. These are exactly the kinds of pipelines where parallel branches, convergence points, or specialized domain operations are easy to lose in prose. By contrast, the Stepwise Checklist family was the weakest overall, even though it performed slightly better than the other families on the Government Data Integration Pipeline. That pattern suggests that simple procedural ordering helps on some staged ETL cases, but it is not a sufficient default strategy for the broader corpus.
+
+The exploratory evidence therefore supports a hybrid design principle for LLM-facing pipeline intent:
+
+\begin{quote}
+  The most useful prompt representation is not pure prose. It is a compact structured description that makes tasks, dependencies, execution mechanisms, integrations, and operational constraints explicit, with narrative text used only as supporting context.
+\end{quote}
+
+Figure~\ref{fig:intent-structure} marks the recommended structure for such an input artifact. The key idea is that the LLM receives pipeline intent as a layered document rather than as a single paragraph.
+
+\begin{figure}[htbp]
+  \centering
+  \small
+  \begin{tikzpicture}[
+    font=\small,
+    >=Latex,
+    layer/.style={draw, rounded corners, align=left, text width=0.74\textwidth, inner sep=6pt},
+    side/.style={draw, rounded corners, align=left, text width=0.58\textwidth, inner sep=5pt, fill=gray!8},
+    arrow/.style={->, thick}
+  ]
+    \node[layer, fill=blue!8] (summary) at (0,0) {\textbf{1. Pipeline summary and goal}\\
+      pipeline name, business purpose, schedule semantics, overall success condition};
+    \node[layer, fill=green!8, below=0.35cm of summary] (tasks) {\textbf{2. Task catalogue}\\
+      stable task ids, short role labels, executor/mechanism type, branch membership};
+    \node[layer, fill=orange!10, below=0.35cm of tasks] (graph) {\textbf{3. Explicit topology}\\
+      entry points, edge list, fan-out and fan-in structure, ordering and gating rules};
+    \node[layer, fill=yellow!10, below=0.35cm of graph] (data) {\textbf{4. Data and integration layer}\\
+      inputs, outputs, intermediate artifacts, external systems, parameters, secret references};
+    \node[layer, fill=red!8, below=0.35cm of data] (constraints) {\textbf{5. Execution constraints and domain semantics}\\
+      retry expectations, quality gates, publication conditions, domain verbs such as reconcile, extend, merge, validate};
+    \node[layer, fill=purple!8, below=0.35cm of constraints] (notes) {\textbf{6. Optional narrative notes}\\
+      rationale, exceptions, assumptions, and context that do not fit naturally into structured fields};
+
+    \node[side, below=0.45cm of notes] (avoid) {\textbf{Avoid}\\
+      pure prose, unstable task names, hidden dependencies, and global context with no task-level attachment.};
+    \node[side, below=0.25cm of avoid] (llm) {\textbf{LLM extraction goal}\\
+      Convert the intent document into PipeSpec without losing graph structure, execution meaning, or operational context.};
+
+    \draw[arrow] (summary) -- (tasks);
+    \draw[arrow] (tasks) -- (graph);
+    \draw[arrow] (graph) -- (data);
+    \draw[arrow] (data) -- (constraints);
+    \draw[arrow] (constraints) -- (notes);
+    \draw[arrow] (notes) -- (avoid);
+    \draw[arrow] (avoid) -- (llm);
+  \end{tikzpicture}
+  \caption{Recommended layered structure for an LLM-facing pipeline intent document before PipeSpec extraction. The most important design choice is to make tasks, topology, and execution assumptions explicit before adding supporting narrative context.}
+  \label{fig:intent-structure}
+\end{figure}
+
+From a thesis-method perspective, this matters because PipeSpec extraction is only as reliable as the intent artifact that feeds it. The prompt-representation experiment therefore complements the formal representation work rather than competing with it. Prompt families ask how intent should be \emph{written}. PipeSpec and OPOS ask how that intent should be \emph{formalized}. The most stable overall workflow is to begin with a compact structured intent record, then validate it into PipeSpec, then normalize it into OPOS.
+
+The chapter therefore adopts the following practical guidance for the rest of the thesis:
+
+\begin{enumerate}
+  \item Start with a compact summary that states pipeline purpose, business context, and schedule semantics.
+  \item Give every task a stable identifier, a short role label, and an explicit executor or mechanism type.
+  \item Represent topology explicitly through edge lists, entry points, branch joins, or another graph-facing structure rather than leaving order implicit in prose.
+  \item Attach inputs, outputs, artifacts, parameters, integrations, and secret references to the relevant tasks instead of describing them only globally.
+  \item Represent domain-specific operations with normalized verbs such as \texttt{reconcile}, \texttt{extend}, \texttt{merge}, or \texttt{validate} so that they survive downstream abstraction.
+  \item Use free-form narrative only to clarify intent, exceptions, or rationale that do not fit naturally into the structured fields.
+\end{enumerate}
+
+These rules are intentionally close to the eventual PipeSpec contract. That is not accidental. A good LLM-facing intent document should already anticipate the fields that the representation layer needs to preserve.
+
+\section{Chapter Summary}
+\label{sec:llm-summary}
+
+The chapter's central result is a control boundary. LLMs help interpret, draft, summarize, repair, and structure upstream intent, but they do not define pipeline correctness. The prompt-family evidence shows that the model-facing description should already make tasks, topology, execution mechanisms, integrations, and constraints explicit. That boundary becomes practical only when the next layer has formal artifacts to validate, compare, and compile: PipeSpec and OPOS.

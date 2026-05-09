@@ -1,0 +1,99 @@
+{
+  "components": [
+    {
+      "category": "Transformer",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "runctas_mau_summary",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "sql",
+          "integration_id": "snowflake_conn",
+          "kind": "table",
+          "name": "raw_data_session_timestamp"
+        },
+        {
+          "direction": "input",
+          "format": "sql",
+          "integration_id": "snowflake_conn",
+          "kind": "table",
+          "name": "raw_data_user_session_channel"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Run CTAS MAU Summary",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "sql",
+          "integration_id": "snowflake_conn",
+          "kind": "table",
+          "name": "analytics_mau_summary"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    }
+  ],
+  "description": "Builds ELT tables using SQL CTAS with Snowflake, validates data, and sends Slack alerts on failures",
+  "flow": {
+    "edges": [],
+    "entry_points": [
+      "runctas_mau_summary"
+    ],
+    "pattern": "sequential"
+  },
+  "integrations": [
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "direction": "input",
+      "id": "snowflake_conn",
+      "name": "Snowflake",
+      "type": "database",
+      "used_by_components": [
+        "runctas_mau_summary"
+      ]
+    }
+  ],
+  "metadata": {
+    "complexity": "low",
+    "created": "2025-09-01",
+    "domain": "general",
+    "generator": "llm",
+    "llm_model": "openai/gpt-oss-120b",
+    "name": "RunELT_Alert",
+    "owner": "unknown"
+  },
+  "opos_version": "1.0",
+  "parameters": {
+    "model": {
+      "default": "batch",
+      "description": "Model",
+      "required": false,
+      "type": "STRING"
+    }
+  },
+  "pipeline_id": "runelt_alert",
+  "provenance": {
+    "generated_at": "2025-09-01T00:00:00Z",
+    "generator_id": "deepinfra",
+    "generator_version": "openai/gpt-oss-120b",
+    "original_name": "RunELT_Alert",
+    "source_file": "canonical_intent.md",
+    "source_type": "step1_json"
+  },
+  "schedule": {
+    "catchup": false,
+    "cron": "@daily",
+    "enabled": true,
+    "start_date": "2025-01-10T00:00:00Z"
+  }
+}

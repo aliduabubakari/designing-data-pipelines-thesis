@@ -1,0 +1,86 @@
+\chapter{Research Scope, Materials, and Corpus}
+
+\section*{Chapter Goal}
+Describe the empirical and technical foundation of the thesis and explain how the corpus, papers, toolbox components, and examples support the overall argument.
+
+\section*{Narrative Role}
+This chapter gives the reader confidence in the evidence base. It should explain what materials exist, how they were produced, and how they are used differently across the thesis.
+
+\section*{Core Artifacts to Introduce}
+\begin{itemize}
+  \item the 40-pipeline corpus
+  \item original versus synthetic workflows
+  \item paper artifacts and prototype systems
+  \item the lifecycle toolbox for text-to-pipeline generation
+  \item the three running examples
+\end{itemize}
+
+\section*{Detailed Section Plan}
+\subsection*{1. Overview of Thesis Artifacts}
+List the main research outputs that feed into the thesis: papers, specification artifacts, prototype tools, evaluation tools, execution tooling, and corpus analytics. This section should explicitly present the toolbox as an organized research artifact rather than as scattered software.
+
+\subsection*{2. Toolbox as a Research Contribution}
+Introduce the toolbox as a lifecycle system for text-to-pipeline generation. The key point is that the tools are connected by a design process:
+\begin{enumerate}
+  \item capture or inspect intent
+  \item author domain-specific enrichment workflows through a UI-guided route
+  \item produce or refine a structured specification
+  \item normalize the pipeline into a canonical abstraction
+  \item generate executable workflow artifacts
+  \item validate and evaluate generated artifacts
+  \item observe execution and sustainability feedback
+\end{enumerate}
+
+\subsection*{3. Toolbox Components}
+Map each component to its role in the lifecycle:
+\begin{itemize}
+  \item Draft-First PipeSpec Generator: transforms user intent and optional descriptions into reviewable PipeSpec drafts.
+  \item SemT-py and the SemT frontend: provide a domain-specific authoring layer for semantic enrichment pipelines, where frontend interaction can generate a complete enrichment notebook.
+  \item Jupyter Assistant: supports safe cell-level notebook inspection and editing.
+  \item DAG Builder: converts notebooks into staged scripts and Airflow DAGs through SemT and general pipeline modes.
+  \item DAG Builder SemT mode: transforms SemT-py enrichment notebooks into production-oriented stage scripts and Airflow DAGs.
+  \item PipeSpec: represents the orchestration skeleton in a structured and LLM-friendly format.
+  \item OPOS: normalizes pipeline meaning into a portable orchestration abstraction.
+  \item \texttt{pipeline-codegen}: projects OPOS into orchestrator-specific workflow artifacts.
+  \item \texttt{orcheval}: evaluates generated workflow code using static checks, smoke tests, compliance checks, comparison, and optional energy analysis.
+  \item Pipeline Execution Service: executes pipeline packages and exposes task duration, exit status, and carbon-emission metrics.
+\end{itemize}
+
+\subsection*{4. The 40-Pipeline Corpus}
+Describe the corpus size, provenance, and role. Use summary numbers from the profile to discuss topology diversity, domain diversity, external-system diversity, and complexity coverage.
+
+\subsection*{5. Original and Synthetic Pipelines}
+Explain why the corpus contains both original and synthetic pipelines. Original workflows provide ecological realism. Synthetic workflows help fill structural gaps and support controlled comparisons.
+
+\subsection*{6. The Three Running Examples}
+Make a deliberate selection and describe why each one matters:
+\begin{itemize}
+  \item an original pipeline for realism
+  \item a synthetic pipeline for clear structure
+  \item the JoT SemT enrichment pipeline for domain-specific semantics and the UI-guided SemT-py route
+\end{itemize}
+If the final pipeline names are not fixed yet, this section should explicitly state the selection criteria.
+
+\subsection*{7. Methodological Role of Tools and Papers}
+Explain that the thesis does not simply reproduce papers or list tools. Instead, papers contribute evidence, results, methods, examples, and figures, while the toolbox contributes an integrated design method that will be reorganized around the book narrative.
+
+\subsection*{8. Scope Limits and Threats to Validity}
+Discuss issues such as orchestrator version dependence, corpus construction limits, synthetic workflow interpretation, and generalizability.
+
+\section*{Possible Tables and Figures}
+\begin{itemize}
+  \item a table listing the thesis artifacts and where they contribute
+  \item a toolbox lifecycle table mapping each tool to its input, output, and thesis chapter
+  \item a summary table of the 40-pipeline corpus
+  \item a small table describing the three running examples
+\end{itemize}
+
+\section*{Material to Reuse}
+\begin{itemize}
+  \item dataset profile summary
+  \item topology and complexity tables from the corpus profile
+  \item project README summaries
+\end{itemize}
+
+\section*{Expected Output of the Chapter}
+The reader should know exactly what the thesis is built from and why these materials are sufficient to support the later arguments.

@@ -1,0 +1,460 @@
+{
+  "bundle": {
+    "checksums": {
+      "flow.py": "7e1ccb7371f37a84e63e51c25a827ce130e26d9a5ece3b768bf35569d4b4f25c"
+    },
+    "effective_target_version": "3.x",
+    "entrypoint": "flow.py",
+    "files": [
+      "flow.py"
+    ],
+    "kb_backfill_job_id": null,
+    "kb_context_source": "disabled_by_flag",
+    "kb_context_target_version": "3.x",
+    "kb_pack_id": null,
+    "mode": "llm-assisted",
+    "pipeline_id": "pipeline_execution_dag",
+    "requested_target_version": "3.x",
+    "target": "prefect",
+    "target_version": "3.x"
+  },
+  "kb": {
+    "kb_backfill_job_id": null,
+    "kb_context_source": "disabled_by_flag",
+    "kb_context_target_version": "3.x",
+    "kb_pack_id": null
+  },
+  "mapping_report": {
+    "decisions": [
+      "profile=prefect@3.x",
+      "packaging=single_workflow",
+      "task_count=5"
+    ],
+    "warnings": []
+  },
+  "target_ir": {
+    "description": "Linear containerized enrichment workflow that loads CSV files, reconciles values, enriches with OpenMeteo weather properties, extends columns, and saves a final CSV output.",
+    "diagnostics": {
+      "decisions": [
+        "profile=prefect@3.x",
+        "packaging=single_workflow",
+        "task_count=5"
+      ],
+      "warnings": []
+    },
+    "edges": [
+      {
+        "edge_type": "success",
+        "from": "column_extension",
+        "to": "save"
+      },
+      {
+        "edge_type": "success",
+        "from": "load_and_modify",
+        "to": "reconciliation"
+      },
+      {
+        "edge_type": "success",
+        "from": "openmeteo_extension",
+        "to": "column_extension"
+      },
+      {
+        "edge_type": "success",
+        "from": "reconciliation",
+        "to": "openmeteo_extension"
+      }
+    ],
+    "entry_points": [
+      "load_and_modify"
+    ],
+    "ir_version": "1.0",
+    "metadata": {
+      "complexity": "medium",
+      "domain": "general",
+      "generator": "llm",
+      "name": "pipeline_execution_dag",
+      "owner": "unknown"
+    },
+    "packaging": {
+      "strategy": "single_workflow"
+    },
+    "pipeline_id": "pipeline_execution_dag",
+    "runtime_style": "imperative",
+    "schedule": {
+      "catchup": false,
+      "cron": null,
+      "enabled": false,
+      "max_active_runs": null,
+      "timezone": null
+    },
+    "target": "prefect",
+    "target_version": "3.x",
+    "tasks": [
+      {
+        "category": "Extractor",
+        "component_config": {
+          "description": "Load CSV files and reshape them into the intermediate table-data representation.",
+          "parameters": {},
+          "script": null,
+          "script_language": "python",
+          "timeout": null
+        },
+        "description": "Load CSV files and reshape them into the intermediate table-data representation.",
+        "execution_type": "container",
+        "executor_config": {
+          "custom_class": null,
+          "http_method": null,
+          "image": null,
+          "python_callable": null,
+          "sql_connection_id": null
+        },
+        "id": "load_and_modify",
+        "integration_details": [
+          {
+            "auth_method": "none",
+            "base_path": null,
+            "base_url": null,
+            "database": null,
+            "host": null,
+            "id": "filesystem_data",
+            "port": null,
+            "protocol": null,
+            "secret_ref": null,
+            "type": "filesystem"
+          }
+        ],
+        "integrations_used": [
+          "filesystem_data"
+        ],
+        "io_contract": {
+          "inputs": [
+            {
+              "direction": "input",
+              "format": "csv",
+              "integration_id": "filesystem_data",
+              "kind": "file",
+              "name": "input_csv",
+              "optional": null,
+              "path_pattern": "*.csv",
+              "schema_ref": null
+            }
+          ],
+          "outputs": [
+            {
+              "direction": "output",
+              "format": "json",
+              "integration_id": "filesystem_data",
+              "kind": "file",
+              "name": "output_table_json",
+              "optional": null,
+              "path_pattern": "table_data_*.json",
+              "schema_ref": null
+            }
+          ]
+        },
+        "name": "Load and Modify",
+        "operator": "prefect_task",
+        "retry": {
+          "delay_seconds": 30,
+          "max_attempts": 1,
+          "strategy": "constant"
+        },
+        "script_language": "python"
+      },
+      {
+        "category": "Transformer",
+        "component_config": {
+          "description": "Reconcile values through the reconciliation service.",
+          "parameters": {},
+          "script": null,
+          "script_language": "python",
+          "timeout": null
+        },
+        "description": "Reconcile values through the reconciliation service.",
+        "execution_type": "container",
+        "executor_config": {
+          "custom_class": null,
+          "http_method": null,
+          "image": null,
+          "python_callable": null,
+          "sql_connection_id": null
+        },
+        "id": "reconciliation",
+        "integration_details": [
+          {
+            "auth_method": "none",
+            "base_path": null,
+            "base_url": null,
+            "database": null,
+            "host": null,
+            "id": "filesystem_data",
+            "port": null,
+            "protocol": null,
+            "secret_ref": null,
+            "type": "filesystem"
+          }
+        ],
+        "integrations_used": [
+          "filesystem_data"
+        ],
+        "io_contract": {
+          "inputs": [
+            {
+              "direction": "input",
+              "format": "json",
+              "integration_id": "filesystem_data",
+              "kind": "file",
+              "name": "input_table_json",
+              "optional": null,
+              "path_pattern": "table_data_*.json",
+              "schema_ref": null
+            }
+          ],
+          "outputs": [
+            {
+              "direction": "output",
+              "format": "json",
+              "integration_id": "filesystem_data",
+              "kind": "file",
+              "name": "output_reconciled_json",
+              "optional": null,
+              "path_pattern": "reconciliated_data_*.json",
+              "schema_ref": null
+            }
+          ]
+        },
+        "name": "Reconciliation",
+        "operator": "prefect_task",
+        "retry": {
+          "delay_seconds": 30,
+          "max_attempts": 1,
+          "strategy": "constant"
+        },
+        "script_language": "python"
+      },
+      {
+        "category": "Transformer",
+        "component_config": {
+          "description": "Enrich reconciled data with weather properties.",
+          "parameters": {},
+          "script": null,
+          "script_language": "python",
+          "timeout": null
+        },
+        "description": "Enrich reconciled data with weather properties.",
+        "execution_type": "container",
+        "executor_config": {
+          "custom_class": null,
+          "http_method": null,
+          "image": null,
+          "python_callable": null,
+          "sql_connection_id": null
+        },
+        "id": "openmeteo_extension",
+        "integration_details": [
+          {
+            "auth_method": "none",
+            "base_path": null,
+            "base_url": null,
+            "database": null,
+            "host": null,
+            "id": "filesystem_data",
+            "port": null,
+            "protocol": null,
+            "secret_ref": null,
+            "type": "filesystem"
+          }
+        ],
+        "integrations_used": [
+          "filesystem_data"
+        ],
+        "io_contract": {
+          "inputs": [
+            {
+              "direction": "input",
+              "format": "json",
+              "integration_id": "filesystem_data",
+              "kind": "file",
+              "name": "input_reconciled_json",
+              "optional": null,
+              "path_pattern": "reconciliated_data_*.json",
+              "schema_ref": null
+            }
+          ],
+          "outputs": [
+            {
+              "direction": "output",
+              "format": "json",
+              "integration_id": "filesystem_data",
+              "kind": "file",
+              "name": "output_weather_json",
+              "optional": null,
+              "path_pattern": "openmeteo_extended_data_*.json",
+              "schema_ref": null
+            }
+          ]
+        },
+        "name": "OpenMeteo Extension",
+        "operator": "prefect_task",
+        "retry": {
+          "delay_seconds": 30,
+          "max_attempts": 1,
+          "strategy": "constant"
+        },
+        "script_language": "python"
+      },
+      {
+        "category": "Transformer",
+        "component_config": {
+          "description": "Extend the weather-enriched records with additional columns.",
+          "parameters": {},
+          "script": null,
+          "script_language": "python",
+          "timeout": null
+        },
+        "description": "Extend the weather-enriched records with additional columns.",
+        "execution_type": "container",
+        "executor_config": {
+          "custom_class": null,
+          "http_method": null,
+          "image": null,
+          "python_callable": null,
+          "sql_connection_id": null
+        },
+        "id": "column_extension",
+        "integration_details": [
+          {
+            "auth_method": "none",
+            "base_path": null,
+            "base_url": null,
+            "database": null,
+            "host": null,
+            "id": "filesystem_data",
+            "port": null,
+            "protocol": null,
+            "secret_ref": null,
+            "type": "filesystem"
+          }
+        ],
+        "integrations_used": [
+          "filesystem_data"
+        ],
+        "io_contract": {
+          "inputs": [
+            {
+              "direction": "input",
+              "format": "json",
+              "integration_id": "filesystem_data",
+              "kind": "file",
+              "name": "input_weather_json",
+              "optional": null,
+              "path_pattern": "openmeteo_extended_data_*.json",
+              "schema_ref": null
+            }
+          ],
+          "outputs": [
+            {
+              "direction": "output",
+              "format": "json",
+              "integration_id": "filesystem_data",
+              "kind": "file",
+              "name": "output_column_extended_json",
+              "optional": null,
+              "path_pattern": "column_extended_data_*.json",
+              "schema_ref": null
+            }
+          ]
+        },
+        "name": "Column Extension",
+        "operator": "prefect_task",
+        "retry": {
+          "delay_seconds": 30,
+          "max_attempts": 1,
+          "strategy": "constant"
+        },
+        "script_language": "python"
+      },
+      {
+        "category": "Loader",
+        "component_config": {
+          "description": "Persist the processed result as a final CSV output.",
+          "parameters": {},
+          "script": null,
+          "script_language": "python",
+          "timeout": null
+        },
+        "description": "Persist the processed result as a final CSV output.",
+        "execution_type": "container",
+        "executor_config": {
+          "custom_class": null,
+          "http_method": null,
+          "image": null,
+          "python_callable": null,
+          "sql_connection_id": null
+        },
+        "id": "save",
+        "integration_details": [
+          {
+            "auth_method": "none",
+            "base_path": null,
+            "base_url": null,
+            "database": null,
+            "host": null,
+            "id": "filesystem_data",
+            "port": null,
+            "protocol": null,
+            "secret_ref": null,
+            "type": "filesystem"
+          }
+        ],
+        "integrations_used": [
+          "filesystem_data"
+        ],
+        "io_contract": {
+          "inputs": [
+            {
+              "direction": "input",
+              "format": "json",
+              "integration_id": "filesystem_data",
+              "kind": "file",
+              "name": "input_column_extended_json",
+              "optional": null,
+              "path_pattern": "column_extended_data_*.json",
+              "schema_ref": null
+            }
+          ],
+          "outputs": [
+            {
+              "direction": "output",
+              "format": "csv",
+              "integration_id": "filesystem_data",
+              "kind": "file",
+              "name": "final_output_csv",
+              "optional": null,
+              "path_pattern": "final_output.csv",
+              "schema_ref": null
+            }
+          ]
+        },
+        "name": "Save Final CSV",
+        "operator": "prefect_task",
+        "retry": {
+          "delay_seconds": 30,
+          "max_attempts": 1,
+          "strategy": "constant"
+        },
+        "script_language": "python"
+      }
+    ]
+  },
+  "verification": {
+    "checks": [
+      "manifest_exists",
+      "manifest_keys",
+      "checksum_integrity",
+      "python_syntax"
+    ],
+    "errors": [],
+    "valid": true
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "artifact_type": "stub_ir",
+  "content": {
+    "component_count": 2,
+    "pipeline_id": "airflow-log-cleanup",
+    "runtime_style": "imperative",
+    "target": "prefect"
+  },
+  "status": "ok",
+  "target": "prefect"
+}

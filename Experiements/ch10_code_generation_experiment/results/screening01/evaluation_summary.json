@@ -1,0 +1,10 @@
+{
+  "run_id": "screening01",
+  "rows_considered": 126,
+  "evaluated": 115,
+  "passed_executable": 81,
+  "skipped_generation_failed": 11,
+  "skipped_unsupported_target": 0,
+  "evaluation_failed": 0,
+  "records_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/evaluation_records.csv"
+}

@@ -1,0 +1,246 @@
+{
+  "components": [
+    {
+      "category": "Custom",
+      "executor": {
+        "type": "custom"
+      },
+      "id": "start",
+      "inputs": [
+        {
+          "direction": "input",
+          "kind": "file",
+          "name": "unknown_input"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Start",
+      "outputs": [],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Extractor",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "parse_input_params",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "description_param"
+        },
+        {
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "logical_date"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Parse Input Parameters",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "compilation_result"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Transformer",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "create_compilation_result",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "compilation_result"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Create Compilation Result",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "compilation_result_name"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Loader",
+      "executor": {
+        "type": "custom"
+      },
+      "id": "create_workflow_invocation",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "compilation_result_name"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Create Workflow Invocation",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "workflow_invocation_name"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Sensor",
+      "executor": {
+        "type": "custom"
+      },
+      "id": "is_workflow_invocation_done",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "workflow_invocation_name"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Monitor Workflow Invocation",
+      "outputs": [],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Custom",
+      "executor": {
+        "type": "custom"
+      },
+      "id": "end",
+      "inputs": [
+        {
+          "direction": "input",
+          "kind": "file",
+          "name": "unknown_input"
+        }
+      ],
+      "integrations_used": [],
+      "name": "End",
+      "outputs": [],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    }
+  ],
+  "description": "Data transformation pipeline using Google Cloud Dataform for data processing with parameter parsing, compilation, workflow invocation, and state monitoring",
+  "flow": {
+    "edges": [
+      {
+        "edge_type": "success",
+        "from": "create_compilation_result",
+        "to": "create_workflow_invocation"
+      },
+      {
+        "edge_type": "success",
+        "from": "create_workflow_invocation",
+        "to": "is_workflow_invocation_done"
+      },
+      {
+        "edge_type": "success",
+        "from": "is_workflow_invocation_done",
+        "to": "end"
+      },
+      {
+        "edge_type": "success",
+        "from": "parse_input_params",
+        "to": "create_compilation_result"
+      },
+      {
+        "edge_type": "success",
+        "from": "start",
+        "to": "parse_input_params"
+      }
+    ],
+    "entry_points": [
+      "start"
+    ],
+    "pattern": "sequential"
+  },
+  "integrations": [
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "direction": "input",
+      "id": "gcp_dataform",
+      "name": "Google Cloud Dataform",
+      "type": "api",
+      "used_by_components": [
+        "create_compilation_result",
+        "create_workflow_invocation",
+        "is_workflow_invocation_done"
+      ]
+    }
+  ],
+  "metadata": {
+    "complexity": "medium",
+    "created": "2024-10-07",
+    "domain": "general",
+    "generator": "llm",
+    "llm_model": "gpt-4",
+    "name": "data-transformation-pipeline",
+    "owner": "unknown"
+  },
+  "opos_version": "1.0",
+  "pipeline_id": "data-transformation-pipeline",
+  "provenance": {
+    "generated_at": "2024-10-07T12:00:00Z",
+    "generator_id": "openai",
+    "generator_version": "gpt-4",
+    "original_name": "data-transformation-pipeline",
+    "source_file": "canonical_intent.md",
+    "source_type": "step1_json"
+  },
+  "schedule": {
+    "catchup": false,
+    "enabled": false
+  }
+}

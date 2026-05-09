@@ -1,0 +1,191 @@
+{
+  "pipespec_version": "1.0",
+  "metadata": {
+    "analysis_timestamp": "2024-11-01T12:00:00Z",
+    "source_file": "canonical_intent.md",
+    "llm_provider": "openai",
+    "llm_model": "gpt-4o"
+  },
+  "pipeline_summary": {
+    "name": "executive_sales_dashboard",
+    "description": "Wait for an upstream daily sales aggregation workflow, then load its output and generate an executive dashboard.",
+    "flow_patterns": [
+      "dag"
+    ],
+    "task_executors": [
+      "python"
+    ],
+    "complexity": "medium"
+  },
+  "components": [
+    {
+      "id": "wait_for_sales_aggregation",
+      "name": "Wait for Sales Aggregation",
+      "category": "Sensor",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "external_workflow_completion",
+          "direction": "output",
+          "kind": "object",
+          "format": "json",
+          "path_pattern": null,
+          "connection_id": "ext_workflow_conn"
+        }
+      ]
+    },
+    {
+      "id": "load_sales_csv",
+      "name": "Load Sales CSV",
+      "category": "Extractor",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "aggregated_sales_csv",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv",
+          "path_pattern": null,
+          "connection_id": "fs_conn"
+        },
+        {
+          "name": "validated_sales_data",
+          "direction": "output",
+          "kind": "table",
+          "format": "parquet",
+          "path_pattern": null,
+          "connection_id": "fs_conn"
+        }
+      ]
+    },
+    {
+      "id": "generate_dashboard",
+      "name": "Generate Executive Dashboard",
+      "category": "Transformer",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "validated_sales_data",
+          "direction": "input",
+          "kind": "table",
+          "format": "parquet",
+          "path_pattern": null,
+          "connection_id": "fs_conn"
+        },
+        {
+          "name": "executive_dashboard",
+          "direction": "output",
+          "kind": "file",
+          "format": "pdf",
+          "path_pattern": null,
+          "connection_id": "fs_conn"
+        }
+      ]
+    }
+  ],
+  "flow_structure": {
+    "pattern": "dag",
+    "entry_points": [
+      "wait_for_sales_aggregation"
+    ],
+    "nodes": {
+      "wait_for_sales_aggregation": {
+        "kind": "Sensor",
+        "component_type_id": "wait_for_sales_aggregation",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "load_sales_csv"
+        ]
+      },
+      "load_sales_csv": {
+        "kind": "Task",
+        "component_type_id": "load_sales_csv",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "generate_dashboard"
+        ]
+      },
+      "generate_dashboard": {
+        "kind": "Task",
+        "component_type_id": "generate_dashboard",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": []
+      }
+    },
+    "edges": [
+      {
+        "from": "wait_for_sales_aggregation",
+        "to": "load_sales_csv",
+        "edge_type": "success"
+      },
+      {
+        "from": "load_sales_csv",
+        "to": "generate_dashboard",
+        "edge_type": "success"
+      }
+    ]
+  },
+  "parameters": {
+    "pipeline": {},
+    "schedule": {
+      "type": "cron",
+      "expression": "@daily",
+      "start_date": "2024-01-01",
+      "catchup": false
+    },
+    "execution": {
+      "model": "batch"
+    },
+    "components": {},
+    "environment": {}
+  },
+  "integrations": {
+    "connections": [
+      {
+        "id": "ext_workflow_conn",
+        "name": "External Workflow Connection",
+        "type": "other",
+        "config": {
+          "description": "Connection to external daily_sales_aggregation workflow (protocol unspecified)"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "wait_for_sales_aggregation"
+        ],
+        "direction": "input"
+      },
+      {
+        "id": "fs_conn",
+        "name": "Filesystem Connection",
+        "type": "filesystem",
+        "config": {
+          "base_path": "/data/sales"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "load_sales_csv",
+          "generate_dashboard"
+        ],
+        "direction": "input"
+      }
+    ],
+    "data_lineage": {
+      "sources": [],
+      "sinks": [],
+      "intermediate_datasets": []
+    }
+  }
+}

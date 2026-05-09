@@ -1,0 +1,249 @@
+\chapter{Knowledge-Grounded and Agentic Workflow Generation for Executable Workflows}
+\label{ch:knowledge-grounded-agentic-generation}
+
+\section{Purpose of the Chapter}
+
+This chapter introduces the most modern generation theme in the thesis: workflow code generation as a knowledge-grounding problem rather than as a pure prompting problem. Earlier chapters established why generation should be bounded by representations, target awareness, and executability checks. The purpose of the present chapter is to explain how those ideas can be extended into agentic and retrieval-grounded generation systems that decide when to reuse the same model, when to repair locally, and when to escalate to stronger model capability.
+
+The chapter therefore sits at the intersection of architecture and evidence. It defines a design space for knowledge provision during workflow synthesis, presents a multi-agent architecture organized around explicit intermediate artifacts, reports matched comparison results from the current agentic study, and lays out the next calibrated escalation experiment planned for this thesis.
+
+\section{Chapter Claim}
+
+The main claim of the chapter is that executable workflow generation improves not simply because a stronger model is used, but because knowledge is supplied in a more structured, auditable, and target-aware way during synthesis. In this view, prompt text is only one source of knowledge. Taxonomy guidance, validation feedback, retrieved documentation, curated mechanism notes, and neutral workflow representations are all knowledge-bearing artifacts that can change generation quality.
+
+This claim matters because workflow code generation is unusually sensitive to omitted operational detail. A generated script may look plausible while still failing to construct a valid DAG, missing a required integration idiom, or violating the expectations of a target orchestrator. If workflow synthesis is treated as a knowledge-provisioning problem, then improvements can be studied through architecture, policy, and evidence rather than through prompt wording alone.
+
+\section{Planned Chapter Structure}
+
+The chapter is organized around four connected questions.
+
+\begin{enumerate}
+  \item What forms of in-context knowledge can be supplied to a workflow generator?
+  \item How should an agentic workflow synthesis system be structured around intermediate artifacts and explicit control points?
+  \item What do the current matched multi-agent comparison results already show about taxonomy guidance, adaptive repair, and targeted retrieval?
+  \item How should a calibrated repeat-versus-escalate experiment be designed so that model escalation becomes a reproducible policy variable rather than an ad hoc behavior?
+\end{enumerate}
+
+\section{Workflow Generation as a Knowledge-Provisioning Problem}
+\label{sec:ch09-knowledge-problem}
+
+The generation routes introduced earlier in the thesis already imply that workflow code quality depends on what the generator knows. Text-only generation depends on whether the prompt makes structure explicit. Representation-mediated generation depends on whether the intermediate artifact preserves semantics cleanly. Notebook reconstruction depends on whether latent workflow structure can be recovered reliably from procedural traces.
+
+This chapter generalizes that insight. It treats workflow synthesis quality as a function of the \emph{form}, \emph{timing}, and \emph{authority} of the knowledge supplied to the generation system. The relevant knowledge forms in the current study are:
+
+\begin{itemize}
+  \item prompt-only workflow descriptions,
+  \item taxonomy-guided prompting,
+  \item gate and validation feedback,
+  \item targeted retrieval over orchestrator knowledge,
+  \item curated mechanism-specific knowledge artifacts,
+  \item neutral workflow intermediate representations.
+\end{itemize}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Knowledge modes considered in Chapter~\ref{ch:knowledge-grounded-agentic-generation}.}
+  \label{tab:ch09-knowledge-modes}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.19\textwidth}XX}
+    \toprule
+    Mode & Knowledge source & Typical advantage & Main risk \\
+    \midrule
+    Direct prompting & workflow description only & cheapest and simplest baseline & missing orchestrator-specific detail \\
+    Taxonomy-guided prompting & description plus structured failure prior & modest improvement with low added cost & still single-shot and weakly adaptive \\
+    Validation-guided repair & evaluator output and residual evidence & targeted local correction & repeated local edits may drift or stagnate \\
+    Retrieval-guided repair & official or targeted external documentation & mechanism recovery for hard failures & cost, noise, and retrieval irrelevance \\
+    Curated structured knowledge & compact mechanism-specific notes or cards & more controlled grounding than raw retrieval & preparation overhead and scope limits \\
+    IR-mediated generation & explicit neutral workflow abstraction & separates planning from backend realization & requires stable intermediate representation design \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{From Single-Shot Prompting to Agentic Workflow Synthesis}
+\label{sec:ch09-design-space}
+
+The current experimental design studies a progression from single-shot prompting to adaptive, multi-step generation. The first baseline is direct prose-to-code generation, where one model receives a workflow description and emits target-specific code in one pass. The second condition adds taxonomy guidance as a lightweight knowledge intervention without introducing full agent coordination.
+
+The adaptive conditions move beyond these baselines by allowing the system to inspect intermediate failures and act on them. In the current multi-agent comparison this adaptive behavior is realized through conditional residual guidance, optional targeted retrieval, and model-ladder escalation. The important shift is not that the system talks to itself more. The important shift is that it can produce and inspect intermediate evidence, classify failure, and choose between local repair and capability escalation.
+
+This design space makes workflow generation experimentally interesting because it allows knowledge strategy to vary independently from target set, prompt class, and denominator geometry. The chapter therefore studies agentic generation not as an isolated novelty, but as a disciplined extension of the thesis argument that inspectable intermediate control improves reliability.
+
+\section{A Multi-Agent Architecture for Workflow Code Generation}
+\label{sec:ch09-architecture}
+
+The thesis does not frame agentic generation as ``one clever agent'' that writes a workflow end to end. Instead, it treats generation as a coordinated synthesis problem with explicit roles and explicit artifacts. The architectural emphasis is therefore on decomposition, bounded authority, and inspectability.
+
+\subsection{Design Requirements}
+
+An agentic workflow synthesis system in this thesis should satisfy at least five requirements.
+
+\begin{itemize}
+  \item \textbf{Intent preservation:} business and pipeline meaning should remain stable across planning, generation, and repair.
+  \item \textbf{Target awareness:} backend generation should respect orchestrator-specific artifact contracts.
+  \item \textbf{Bounded repair:} the system should prefer local, evidence-grounded correction over broad rewrites.
+  \item \textbf{Cost awareness:} repeated attempts and model escalation should be treated as budgeted decisions.
+  \item \textbf{Auditability:} prompts, messages, decisions, and artifacts should be stored in an inspectable run trace.
+\end{itemize}
+
+\subsection{Core Roles}
+
+The current architecture is centered on a small set of roles that can be described independently of any one implementation:
+
+\begin{itemize}
+  \item \textbf{Supervisor or router:} owns stop conditions, budget, and escalation policy.
+  \item \textbf{Requirement analyst:} extracts entities, control flow, constraints, and uncertainties from the source description.
+  \item \textbf{Planner:} converts extracted meaning into a neutral workflow plan.
+  \item \textbf{Backend generator:} emits orchestrator-specific code or specifications from the neutral plan.
+  \item \textbf{Evaluator:} applies deterministic checks, gate logic, and platform-aware validation.
+  \item \textbf{Error resolver:} interprets failures and proposes minimal fixes or escalation.
+  \item \textbf{Audit component:} records prompts, messages, artifacts, costs, and decisions.
+\end{itemize}
+
+\subsection{Neutral Workflow Intermediate Representation}
+
+The strongest architectural idea for the planned extension of this chapter is the use of a neutral workflow intermediate representation. Instead of mapping directly from prose to Airflow, Prefect, or Dagster code, the system should first express workflow meaning in an explicit backend-neutral form. That representation can include tasks, dependencies, triggers, retries, resources, integration placeholders, interfaces, and expected side effects.
+
+This design matters for two reasons. First, it separates workflow understanding from backend realization. Second, it gives later evaluators and repair policies a more stable semantic anchor than free-form code alone. The planned calibrated escalation experiment will therefore treat the neutral intermediate representation as a first-class artifact rather than as an implementation detail.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Agent roles and authority boundaries for the Chapter~9 architecture.}
+  \label{tab:ch09-agent-roles}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.2\textwidth}XX}
+    \toprule
+    Role & Primary artifact & Main responsibility & Authority boundary \\
+    \midrule
+    Supervisor & run state and policy trace & choose accept, repair, repeat, or escalate actions & should follow a frozen policy in formal experiments \\
+    Requirement analyst & structured requirement summary & extract entities, schedule, dependencies, and ambiguities & should not invent backend-specific syntax \\
+    Planner & neutral workflow plan or IR & stabilize workflow structure before backend realization & should not silently alter business intent during repair \\
+    Backend generator & target-specific workflow artifact & compile workflow meaning into orchestrator idioms & should not redesign the workflow semantics \\
+    Evaluator & gate reports and compliance evidence & localize failure and certify admissibility & should remain deterministic where possible \\
+    Error resolver & repair plan and residual analysis & propose bounded corrections or escalation rationale & should avoid broad rewrites unless explicitly justified \\
+    Audit layer & event log and artifact trace & preserve reproducibility and cost visibility & should not influence model content directly \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Repeat, Repair, or Escalate}
+\label{sec:ch09-policy}
+
+The methodological core of the planned experiment is that the system should not improvise escalation. It should apply a pre-declared policy over observed generation state. In the present chapter, that policy is framed through five possible actions:
+
+\begin{enumerate}
+  \item accept the artifact;
+  \item repeat with the same model;
+  \item repair with the same model;
+  \item escalate to the next model tier;
+  \item defer to human or oracle review.
+\end{enumerate}
+
+Same-model repetition is most defensible when the artifact appears structurally close to valid and the residual failure looks stochastic or localized. Same-model repair is most defensible when the evaluator exposes a precise defect and the workflow meaning appears otherwise stable. Escalation is most defensible when the same failure class persists, key workflow structure is omitted, or the observed failure pattern suggests a capability limit rather than a local code defect.
+
+The policy perspective matters because it turns model escalation into a scientific variable. The reader should not interpret escalation here as an informal convenience. It is instead a cost-aware action whose value depends on the expected probability of success, the extra token and latency budget, and the semantic risk of additional generation.
+
+\section{Current Empirical Evidence from the Matched Multi-Agent Comparison}
+\label{sec:ch09-current-results}
+
+The current empirical base for this chapter comes from the matched C9 comparison study in the multi-agent workflow generation project. The key advantage of that study is denominator discipline: all compared approaches share the same cohort geometry, orchestrator targets, prompt class, and repetition design. This makes the results interpretable as strategy differences rather than as artifact-sampling differences.
+
+At present, the strongest completed comparison shows the following overall pass rates:
+
+\begin{itemize}
+  \item \textbf{Direct prompting:} 76.0\%
+  \item \textbf{Taxonomy-guided single-shot:} 78.9\%
+  \item \textbf{Conditional residual guidance (CRG):} 93.8\%
+  \item \textbf{Conditional residual guidance plus targeted retrieval (CRG+TR):} 94.1\%
+\end{itemize}
+
+These results already support several chapter-level interpretations. First, lightweight taxonomy guidance helps, but the gain is modest relative to direct prompting. Second, the largest performance improvement comes from adaptive control rather than from retrieval alone. Third, targeted retrieval appears to add a small but real increment on top of a strong adaptive controller, rather than fundamentally changing the quality frontier by itself.
+
+The per-orchestrator pattern is especially informative. In the current matched comparison, the hardest target appears to be Dagster. The observed pass rate rises from 55.0\% under direct prompting to 87.0\% under the CRG+TR condition, which suggests that harder backend-specific generation regimes benefit most from stronger knowledge control and residual analysis.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Current matched comparison results to be expanded in Chapter~9.}
+  \label{tab:ch09-current-results}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.27\textwidth}cccX}
+    \toprule
+    Strategy & Overall pass & Attempt-0 pass & Avg.\ turns & Immediate interpretation \\
+    \midrule
+    Direct prompting & 76.0\% & 76.0\% & 1.00 & strong low-cost baseline, but weak on hard targets \\
+    Taxonomy-guided single-shot & 78.9\% & 78.9\% & 1.00 & useful low-cost knowledge intervention \\
+    CRG & 93.8\% & 26.7\% & 2.38 & strongest current gain comes from adaptive control \\
+    CRG+TR & 94.1\% & 27.8\% & 2.50 & retrieval adds marginal gain on top of adaptive control \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Cost-Aware Escalation and the Case for a New Experiment}
+\label{sec:ch09-escalation-motivation}
+
+Although the current comparison already demonstrates that adaptive generation strategies outperform direct single-shot baselines, it does not yet isolate calibrated escalation as a policy variable. That is where the earlier model-scaling evidence becomes useful. The existing scaling study suggests that the cost-quality frontier is not trivial and that not all failures should be treated identically.
+
+The current interpretation is that workflow-generation outcomes fall into at least three empirical regions. Some pipeline-orchestrator cells are consistently easy and succeed repeatedly at the same model tier. Some are consistently hard and show deterministic failure signatures across repeats. Others lie in a mixed region, where one repetition succeeds and another fails, making same-tier repetition scientifically plausible rather than merely hopeful.
+
+This observation motivates the next experiment for the chapter. If mixed cells and persistent-failure cells can be separated empirically, then repetition and escalation can be treated as different actions with different expected value. A calibrated multi-agent policy can then be evaluated against simpler baselines such as always-large generation or fixed small-to-large cascades.
+
+\section{Planned Experiment: Calibrated Multi-Agent Escalation}
+\label{sec:ch09-planned-experiment}
+
+The planned Chapter~9 experiment asks whether a calibrated multi-agent escalation policy can approach the executable quality of strong large-model baselines at lower cost per executable workflow. The experiment should use a frozen policy derived from retrospective calibration rather than threshold tuning performed after observing the test cohort.
+
+\subsection{Research Questions and Hypotheses}
+
+The experiment is designed to answer the following questions.
+
+\begin{itemize}
+  \item Does an agentic, intermediate-representation-aware workflow generator improve executability relative to direct prose-to-code generation?
+  \item Can calibrated repeat-versus-escalate policies reduce cost per executable workflow while preserving near-frontier quality?
+  \item Which failure classes benefit from same-model repetition, and which are better treated as escalation-sensitive failures?
+  \item Are escalation needs primarily pipeline-specific, orchestrator-specific, or model-family-specific?
+\end{itemize}
+
+\subsection{Planned Baselines}
+
+The baseline family should include at least:
+
+\begin{itemize}
+  \item direct one-shot small model,
+  \item direct one-shot large model,
+  \item repeat-only small model,
+  \item fixed cascade,
+  \item calibrated cascade,
+  \item multi-agent without escalation,
+  \item multi-agent with calibrated escalation.
+\end{itemize}
+
+\subsection{Metrics}
+
+The primary metrics should include executable rate, pass rate, semantic fidelity, cost per executable workflow, latency per executable workflow, attempts per success, escalation rate, and repair success rate. Secondary metrics can include topology fidelity, issue burden, code complexity, and reproducibility across repeated runs.
+
+\subsection{Experimental Discipline}
+
+The most important methodological requirement is that the supervisor policy should be frozen before the main evaluation stage. Model ladder, attempt budget, repair budget, thresholds, gates, and evaluation criteria should all be recorded explicitly. This reduces the risk that the final result is interpreted as a manually tuned agent demonstration rather than as a reproducible experimental protocol.
+
+\section{Discussion and Implications}
+\label{sec:ch09-discussion}
+
+The current evidence already supports one strong conclusion: knowledge strategy matters at least as much as prompt phrasing or raw model capability. Taxonomy guidance helps modestly, while adaptive residual-guided generation helps much more. Retrieval is useful, but its current effect appears incremental rather than transformative when strong control logic is already present.
+
+For the thesis as a whole, the deeper implication is that workflow code generation should be engineered as a bounded synthesis process. Structured meaning should be stabilized early, target-aware checks should be inserted before trust, and escalation should be governed by evidence rather than by intuition. This perspective aligns with the broader thesis argument that reliable pipelines emerge from inspectable design layers rather than from one-shot generation alone.
+
+\section{Chapter Deliverables}
+\label{sec:ch09-deliverables}
+
+By the time this chapter is fully completed, it should contribute:
+
+\begin{itemize}
+  \item a conceptual framing of workflow generation as a knowledge-grounding problem;
+  \item a documented multi-agent architecture for workflow synthesis;
+  \item a clear interpretation of the current matched comparison evidence;
+  \item a fully specified escalation experiment that can be executed and reported later in the thesis.
+\end{itemize}
+
+\section{Chapter Summary}
+\label{sec:ch09-summary}
+
+This chapter treats agentic workflow generation as an extension of the thesis lifecycle argument rather than as a separate topic. Its role is to show that executable workflow generation can be improved when knowledge is introduced in controlled forms such as taxonomy guidance, residual evidence, targeted retrieval, and calibrated escalation policies. The current matched comparison already shows that adaptive control substantially outperforms direct prompting. The next experiment will determine how much of that advantage can be preserved through a more explicit, cost-aware escalation policy.

@@ -1,0 +1,8 @@
+
+Generation completed (Non-reasoning).
+Pipeline:      canonical_intents
+Variant:       environmental_monitoring_pipeline
+Orchestrator:  airflow
+Tokens used:   2664
+Code file:     /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/airflow/direct_plain/Qwen_Qwen3-Max-Thinking/environmental_monitoring_pipeline/replicate_2/core_core01_03245/artifact.py
+Metadata file: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/airflow/direct_plain/Qwen_Qwen3-Max-Thinking/environmental_monitoring_pipeline/replicate_2/core_core01_03245/generation_metadata.json

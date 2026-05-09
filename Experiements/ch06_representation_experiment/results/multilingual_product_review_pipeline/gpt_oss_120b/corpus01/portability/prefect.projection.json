@@ -1,0 +1,11 @@
+{
+  "artifact_type": "stub_ir",
+  "content": {
+    "component_count": 5,
+    "pipeline_id": "multilingual_product_review_analysis_v1",
+    "runtime_style": "imperative",
+    "target": "prefect"
+  },
+  "status": "ok",
+  "target": "prefect"
+}

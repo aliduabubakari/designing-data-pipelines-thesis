@@ -1,0 +1,885 @@
+{
+  "schema_version": "2.0.0",
+  "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/google_gemma-4-31B-it/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00202/artifact.py",
+  "orchestrator": "prefect",
+  "evaluation_timestamp": "2026-04-30T22:09:30.160257",
+  "alpha": 0.5,
+  "yaml_valid": true,
+  "static_analysis": {
+    "evaluation_type": "enhanced_static_analysis",
+    "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/google_gemma-4-31B-it/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00202/artifact.py",
+    "orchestrator": "prefect",
+    "timestamp": "2026-04-30T22:09:27.449273",
+    "metadata": {
+      "file_size_bytes": 3443,
+      "line_count": 100,
+      "tools": {
+        "pylint_available": true,
+        "radon_available": true,
+        "bandit_available": true
+      },
+      "SAT": 6.866666666666667,
+      "SAT_dimensions": {
+        "correctness": 10.0,
+        "code_quality": 4.625,
+        "best_practices": 6.0,
+        "maintainability": 8.333333333333334,
+        "robustness": 5.375
+      }
+    },
+    "gates_passed": true,
+    "gate_checks": [],
+    "scores": {
+      "correctness": {
+        "name": "correctness",
+        "raw_score": 10.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "syntax_subscore": 10.0,
+          "import_subscore": 10.0,
+          "structure_subscore": 10.0,
+          "semantic_subscore": null
+        },
+        "issues": []
+      },
+      "code_quality": {
+        "name": "code_quality",
+        "raw_score": 4.625,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "style": {
+            "tool": "flake8",
+            "available": true,
+            "violations": 22,
+            "violations_per_100_lines": 22.0,
+            "sample": [
+              "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/google_gemma-4-31B-it/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00202/artifact.py:4:1: E302 expected 2 blank lines, found 1",
+              "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/google_gemma-4-31B-it/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00202/artifact.py:8:80: E501 line too long (84 > 79 characters)",
+              "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/google_gemma-4-31B-it/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00202/artifact.py:12:1: W293 blank line contains whitespace",
+              "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/google_gemma-4-31B-it/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00202/artifact.py:13:80: E501 line too long (88 > 79 characters)",
+              "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/google_gemma-4-31B-it/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00202/artifact.py:20:1: W293 blank line contains whitespace"
+            ]
+          },
+          "lint": {
+            "tool": "pylint",
+            "available": true,
+            "message_counts": {
+              "convention": 12,
+              "error": 1,
+              "warning": 5
+            }
+          },
+          "docs": {
+            "coverage_ratio": 0.25,
+            "undocumented_functions": [
+              "load_and_modify",
+              "reconciliation",
+              "openmeteo_extension",
+              "column_extension",
+              "save"
+            ]
+          },
+          "naming": {
+            "total_named_entities": 7,
+            "naming_violations": 0
+          }
+        },
+        "issues": [
+          {
+            "severity": "minor",
+            "category": "style",
+            "message": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/google_gemma-4-31B-it/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00202/artifact.py:4:1: E302 expected 2 blank lines, found 1",
+            "line": null,
+            "tool": "flake8",
+            "details": {}
+          },
+          {
+            "severity": "minor",
+            "category": "style",
+            "message": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/google_gemma-4-31B-it/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00202/artifact.py:8:80: E501 line too long (84 > 79 characters)",
+            "line": null,
+            "tool": "flake8",
+            "details": {}
+          },
+          {
+            "severity": "minor",
+            "category": "style",
+            "message": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/google_gemma-4-31B-it/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00202/artifact.py:12:1: W293 blank line contains whitespace",
+            "line": null,
+            "tool": "flake8",
+            "details": {}
+          },
+          {
+            "severity": "minor",
+            "category": "lint",
+            "message": "[trailing-whitespace] Trailing whitespace",
+            "line": 12,
+            "tool": "pylint",
+            "details": {}
+          },
+          {
+            "severity": "minor",
+            "category": "lint",
+            "message": "[trailing-whitespace] Trailing whitespace",
+            "line": 20,
+            "tool": "pylint",
+            "details": {}
+          },
+          {
+            "severity": "minor",
+            "category": "lint",
+            "message": "[trailing-whitespace] Trailing whitespace",
+            "line": 23,
+            "tool": "pylint",
+            "details": {}
+          }
+        ]
+      },
+      "best_practices": {
+        "name": "best_practices",
+        "raw_score": 6.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "orchestrator": "prefect",
+          "criteria": {
+            "has_flow": true,
+            "has_task": true,
+            "externalizes_config": false,
+            "uses_retries": true,
+            "uses_timeout": false
+          }
+        },
+        "issues": [
+          {
+            "severity": "info",
+            "category": "best_practices",
+            "message": "Missing best-practice signal: externalizes_config",
+            "line": null,
+            "tool": null,
+            "details": {}
+          },
+          {
+            "severity": "info",
+            "category": "best_practices",
+            "message": "Missing best-practice signal: uses_timeout",
+            "line": null,
+            "tool": null,
+            "details": {}
+          }
+        ]
+      },
+      "maintainability": {
+        "name": "maintainability",
+        "raw_score": 8.333333333333334,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "complexity": {
+            "tool": "radon",
+            "available": true,
+            "avg_complexity": 1.2857142857142858,
+            "max_complexity": 3,
+            "count": 7
+          },
+          "config_externalization": {
+            "criteria": {
+              "externalizes_config": false,
+              "no_obvious_literal_secrets": true
+            },
+            "uses_env_vars": false,
+            "has_literal_secret_pattern": false
+          },
+          "organization": {
+            "criteria": {
+              "reasonable_line_length": true,
+              "has_some_comments": true
+            },
+            "long_lines_over_120": 0,
+            "comment_ratio": 0.04
+          }
+        },
+        "issues": []
+      },
+      "robustness": {
+        "name": "robustness",
+        "raw_score": 5.375,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "error_handling": {
+            "try_blocks": 0,
+            "function_defs": 7
+          },
+          "retries": {
+            "found_patterns": [
+              "retries="
+            ]
+          },
+          "timeouts": {
+            "found_patterns": []
+          },
+          "security": {
+            "tool": "bandit",
+            "available": true,
+            "counts": {
+              "high": 1,
+              "medium": 0,
+              "low": 1
+            }
+          }
+        },
+        "issues": [
+          {
+            "severity": "info",
+            "category": "error_handling",
+            "message": "No try/except found in function bodies",
+            "line": null,
+            "tool": null,
+            "details": {}
+          },
+          {
+            "severity": "info",
+            "category": "robustness",
+            "message": "No timeout configuration signals detected",
+            "line": null,
+            "tool": null,
+            "details": {}
+          },
+          {
+            "severity": "major",
+            "category": "security",
+            "message": "[B404] Consider possible security implications associated with the subprocess module.",
+            "line": 1,
+            "tool": "bandit",
+            "details": {}
+          },
+          {
+            "severity": "critical",
+            "category": "security",
+            "message": "[B602] subprocess call with shell=True identified, security issue.",
+            "line": 22,
+            "tool": "bandit",
+            "details": {}
+          }
+        ]
+      },
+      "SAT": {
+        "name": "SAT",
+        "raw_score": 6.866666666666667,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "aggregation": "unweighted_mean",
+          "dimensions": [
+            "correctness",
+            "code_quality",
+            "best_practices",
+            "maintainability",
+            "robustness"
+          ]
+        },
+        "issues": []
+      }
+    },
+    "issues": [
+      {
+        "severity": "minor",
+        "category": "style",
+        "message": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/google_gemma-4-31B-it/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00202/artifact.py:4:1: E302 expected 2 blank lines, found 1",
+        "line": null,
+        "tool": "flake8",
+        "details": {}
+      },
+      {
+        "severity": "minor",
+        "category": "style",
+        "message": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/google_gemma-4-31B-it/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00202/artifact.py:8:80: E501 line too long (84 > 79 characters)",
+        "line": null,
+        "tool": "flake8",
+        "details": {}
+      },
+      {
+        "severity": "minor",
+        "category": "style",
+        "message": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/google_gemma-4-31B-it/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00202/artifact.py:12:1: W293 blank line contains whitespace",
+        "line": null,
+        "tool": "flake8",
+        "details": {}
+      },
+      {
+        "severity": "minor",
+        "category": "lint",
+        "message": "[trailing-whitespace] Trailing whitespace",
+        "line": 12,
+        "tool": "pylint",
+        "details": {}
+      },
+      {
+        "severity": "minor",
+        "category": "lint",
+        "message": "[trailing-whitespace] Trailing whitespace",
+        "line": 20,
+        "tool": "pylint",
+        "details": {}
+      },
+      {
+        "severity": "minor",
+        "category": "lint",
+        "message": "[trailing-whitespace] Trailing whitespace",
+        "line": 23,
+        "tool": "pylint",
+        "details": {}
+      },
+      {
+        "severity": "info",
+        "category": "best_practices",
+        "message": "Missing best-practice signal: externalizes_config",
+        "line": null,
+        "tool": null,
+        "details": {}
+      },
+      {
+        "severity": "info",
+        "category": "best_practices",
+        "message": "Missing best-practice signal: uses_timeout",
+        "line": null,
+        "tool": null,
+        "details": {}
+      },
+      {
+        "severity": "info",
+        "category": "error_handling",
+        "message": "No try/except found in function bodies",
+        "line": null,
+        "tool": null,
+        "details": {}
+      },
+      {
+        "severity": "info",
+        "category": "robustness",
+        "message": "No timeout configuration signals detected",
+        "line": null,
+        "tool": null,
+        "details": {}
+      },
+      {
+        "severity": "major",
+        "category": "security",
+        "message": "[B404] Consider possible security implications associated with the subprocess module.",
+        "line": 1,
+        "tool": "bandit",
+        "details": {}
+      },
+      {
+        "severity": "critical",
+        "category": "security",
+        "message": "[B602] subprocess call with shell=True identified, security issue.",
+        "line": 22,
+        "tool": "bandit",
+        "details": {}
+      }
+    ],
+    "issue_summary": {
+      "total": 12,
+      "critical": 1,
+      "major": 1,
+      "minor": 6,
+      "info": 4
+    },
+    "overall_score": 6.866666666666667
+  },
+  "import_smoke": {
+    "evaluation_type": "import_smoke_test",
+    "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/google_gemma-4-31B-it/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00202/artifact.py",
+    "orchestrator": "prefect",
+    "timestamp": "2026-04-30T22:09:27.828577",
+    "ok": true,
+    "stages": {
+      "compile_ok": true,
+      "import_exec_ok": true
+    },
+    "metadata": {
+      "python": "/Users/abubakarialidu/spec-matters/.venv-prefect-eval/bin/python",
+      "python_version": "3.10.13",
+      "smoke_env_flag": "PIPELINE_SMOKE_TEST=1",
+      "carbon_tracking_requested": false,
+      "carbon_scale_factor": 1.0
+    },
+    "error": null,
+    "_subprocess": {
+      "cmd": [
+        "/Users/abubakarialidu/spec-matters/.venv-prefect-eval/bin/python",
+        "-m",
+        "orcheval.import_smoke_test_cli",
+        "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/google_gemma-4-31B-it/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00202/artifact.py",
+        "--orchestrator",
+        "prefect",
+        "--out",
+        "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/google_gemma-4-31B-it/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00202/orcheval_reports/artifact.py.smoke_prefect.json",
+        "--carbon-measure-power-secs",
+        "1",
+        "--carbon-scale-factor",
+        "1.0"
+      ],
+      "module_name": "orcheval.import_smoke_test_cli",
+      "script_path": null,
+      "cwd": "/Users/abubakarialidu/orcheval",
+      "returncode": 0,
+      "timed_out": false,
+      "stdout_tail": "",
+      "stderr_tail": ""
+    }
+  },
+  "platform_compliance": {
+    "evaluation_type": "platform_compliance",
+    "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/google_gemma-4-31B-it/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00202/artifact.py",
+    "orchestrator": "prefect",
+    "timestamp": "2026-04-30T22:09:29.619768",
+    "metadata": {
+      "file_size_bytes": 3443,
+      "line_count": 100,
+      "knowledge_pack": {
+        "mode_selected": "legacy",
+        "mode_effective": "legacy",
+        "status": "legacy_bypass",
+        "applied": false,
+        "orchestrator": "prefect",
+        "orchestrator_version": "3.x",
+        "resolved_version": null,
+        "pack_id": null,
+        "pack_version": null,
+        "schema_version": null,
+        "pack_path": null,
+        "source": "none",
+        "capabilities": {},
+        "rule_params": {},
+        "uncertainty": [],
+        "errors": []
+      },
+      "warnings": [],
+      "PCT": 8.5,
+      "platform_gate_passed": true,
+      "Passed": true,
+      "PCT_dimensions": {
+        "loadability": 10.0,
+        "structure_validity": 8.0,
+        "configuration_validity": 5.0,
+        "task_validity": 9.5,
+        "executability": 10.0
+      }
+    },
+    "gates_passed": true,
+    "gate_checks": [
+      {
+        "name": "syntax_valid",
+        "passed": true,
+        "message": "Code has valid Python syntax",
+        "is_critical": true,
+        "details": {}
+      },
+      {
+        "name": "minimum_structure",
+        "passed": true,
+        "message": "Has minimum pipeline structure",
+        "is_critical": true,
+        "details": {
+          "has_flow": true,
+          "has_tasks": true,
+          "flow_tokens": [
+            "@flow"
+          ],
+          "task_tokens": [
+            "@task",
+            "def "
+          ],
+          "provenance": {
+            "flow_tokens": {
+              "check_id": "pct.prefect.minimum_structure.flow_tokens",
+              "rule_source": "core",
+              "capability_refs": [
+                "supports_flow_task_decorators"
+              ],
+              "knowledge_pack_applied": false,
+              "resolution_status": "legacy_bypass",
+              "pack_id": null,
+              "pack_version": null
+            },
+            "task_tokens": {
+              "check_id": "pct.prefect.minimum_structure.task_tokens",
+              "rule_source": "core",
+              "capability_refs": [
+                "supports_flow_task_decorators"
+              ],
+              "knowledge_pack_applied": false,
+              "resolution_status": "legacy_bypass",
+              "pack_id": null,
+              "pack_version": null
+            }
+          }
+        }
+      },
+      {
+        "name": "critical_imports",
+        "passed": true,
+        "message": "Found 2 imports",
+        "is_critical": true,
+        "details": {}
+      }
+    ],
+    "scores": {
+      "loadability": {
+        "name": "loadability",
+        "raw_score": 10.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "imports": {
+            "total_imports": 2,
+            "standard_lib": 1,
+            "third_party": 1
+          },
+          "platform_load": {
+            "prefect_available": true,
+            "prefect_version": "3.6.18",
+            "module_loadable": true,
+            "flows_found": [
+              "column_extension",
+              "flow",
+              "load_and_modify",
+              "openmeteo_extension",
+              "reconciliation",
+              "run_container_step",
+              "save",
+              "synthetic_docker_pipeline_01_intertwino"
+            ],
+            "tasks_found": [],
+            "python_executable": "/Users/abubakarialidu/spec-matters/.venv-prefect-eval/bin/python",
+            "python_version": "3.10.13",
+            "sys_path_head": [
+              "/Users/abubakarialidu/orcheval",
+              "/Users/abubakarialidu/orcheval/src",
+              "/Users/abubakarialidu/.pyenv/versions/3.10.13/lib/python310.zip",
+              "/Users/abubakarialidu/.pyenv/versions/3.10.13/lib/python3.10",
+              "/Users/abubakarialidu/.pyenv/versions/3.10.13/lib/python3.10/lib-dynload",
+              "/Users/abubakarialidu/spec-matters/.venv-prefect-eval/lib/python3.10/site-packages"
+            ],
+            "temp_module_path": "/var/folders/tj/464jl5ls75l9zfnpxmsx2lrh0000gn/T/tmpcfzvb9du.py",
+            "exception": null
+          },
+          "module_structure": {
+            "has_functions": true,
+            "has_classes": false,
+            "function_count": 7,
+            "class_count": 0,
+            "has_main_guard": true
+          },
+          "_safe_dimension_eval": {
+            "ok": true
+          }
+        },
+        "issues": []
+      },
+      "structure_validity": {
+        "name": "structure_validity",
+        "raw_score": 8.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "constructs": {
+            "has_flow": true,
+            "has_tasks": true,
+            "flow_count": 1,
+            "task_count": 6
+          },
+          "dependency_graph": {
+            "has_dependencies": false,
+            "dependency_count": 0
+          },
+          "orphan_check": {
+            "task_count": 7,
+            "orphan_count": 0
+          },
+          "_safe_dimension_eval": {
+            "ok": true
+          }
+        },
+        "issues": [
+          {
+            "severity": "major",
+            "category": "structure",
+            "message": "Multiple tasks (7) but no dependencies defined",
+            "line": null,
+            "tool": null,
+            "details": {}
+          }
+        ]
+      },
+      "configuration_validity": {
+        "name": "configuration_validity",
+        "raw_score": 5.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "schedule": {
+            "has_schedule": false,
+            "has_deployment": true,
+            "schedule_type": null
+          },
+          "default_args": {
+            "has_task_runner": false,
+            "has_log_prints": false,
+            "has_result_storage": false
+          },
+          "connections": {
+            "connection_count": 0,
+            "has_connections": false
+          },
+          "security": {
+            "hardcoded_secrets": false,
+            "uses_env_vars": false
+          },
+          "_safe_dimension_eval": {
+            "ok": true
+          }
+        },
+        "issues": []
+      },
+      "task_validity": {
+        "name": "task_validity",
+        "raw_score": 9.5,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "definitions": {
+            "task_count": 6,
+            "flow_count": 1,
+            "has_docstrings": true,
+            "has_names": true
+          },
+          "operator_usage": {
+            "uses_flow_decorator": true,
+            "uses_task_decorator": true,
+            "has_proper_imports": true
+          },
+          "parameters": {
+            "has_task_ids": true,
+            "has_retries": true,
+            "has_timeouts": false
+          },
+          "_safe_dimension_eval": {
+            "ok": true
+          }
+        },
+        "issues": []
+      },
+      "executability": {
+        "name": "executability",
+        "raw_score": 10.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "dryrun": {
+            "prefect_available": true,
+            "can_validate": true,
+            "test_patterns": [
+              "@flow",
+              "def "
+            ],
+            "provenance": {
+              "check_id": "pct.prefect.dryrun.test_patterns",
+              "rule_source": "core",
+              "capability_refs": [
+                "supports_flow_runtime_invocation"
+              ],
+              "knowledge_pack_applied": false,
+              "resolution_status": "legacy_bypass",
+              "pack_id": null,
+              "pack_version": null
+            }
+          },
+          "runtime_safety": {
+            "bare_except_count": 0
+          },
+          "external_deps": {
+            "requires_docker": true,
+            "requires_network": true,
+            "requires_filesystem": true
+          },
+          "_safe_dimension_eval": {
+            "ok": true
+          }
+        },
+        "issues": []
+      }
+    },
+    "issues": [
+      {
+        "severity": "major",
+        "category": "structure",
+        "message": "Multiple tasks (7) but no dependencies defined",
+        "line": null,
+        "tool": null,
+        "details": {}
+      }
+    ],
+    "_subprocess": {
+      "cmd": [
+        "/Users/abubakarialidu/spec-matters/.venv-prefect-eval/bin/python",
+        "-m",
+        "orcheval.platform_compliance.pct_cli",
+        "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/google_gemma-4-31B-it/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00202/artifact.py",
+        "--orchestrator",
+        "prefect",
+        "--out",
+        "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/google_gemma-4-31B-it/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00202/orcheval_reports/artifact.py.pct_prefect.json",
+        "--knowledge-pack-mode",
+        "legacy",
+        "--orchestrator-version",
+        "3.x"
+      ],
+      "module_name": "orcheval.platform_compliance.pct_cli",
+      "script_path": null,
+      "cwd": "/Users/abubakarialidu/orcheval",
+      "returncode": 0,
+      "timed_out": false,
+      "stdout_tail": "Wrote: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/google_gemma-4-31B-it/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00202/orcheval_reports/artifact.py.pct_prefect.json\n",
+      "stderr_tail": "INFO - Running PCT (penalty-free) for prefect: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/google_gemma-4-31B-it/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00202/artifact.py\n"
+    },
+    "issue_summary": {
+      "total": 1,
+      "critical": 0,
+      "major": 1,
+      "minor": 0,
+      "info": 0
+    },
+    "overall_score": 8.5
+  },
+  "energy_evaluation": null,
+  "semantic_analysis": null,
+  "error_events": [],
+  "warnings": [],
+  "summary": {
+    "static_score": 6.8667,
+    "compliance_score": 8.5,
+    "combined_score": 7.6833,
+    "platform_gate_passed": true,
+    "import_smoke_ok": true,
+    "execution_gate_passed": true,
+    "passed": true,
+    "passed_executable": true,
+    "issues": {
+      "total": 13,
+      "critical": 1,
+      "major": 2,
+      "minor": 6,
+      "info": 4
+    },
+    "import_smoke_error_type": null,
+    "import_smoke_missing_module": null,
+    "semantic_fidelity_oracle": null,
+    "semantic_fidelity_variant": null,
+    "semantic_issues": {
+      "total": 0,
+      "critical": 0,
+      "major": 0,
+      "minor": 0,
+      "info": 0
+    },
+    "energy_mode_used": null,
+    "energy_data_source": null,
+    "warnings_count": 0
+  },
+  "metadata": {
+    "evaluation_context": {
+      "target_orchestrator": "prefect",
+      "detected_orchestrator": "prefect",
+      "orchestrator_source": "explicit_argument",
+      "orchestrator_version": "3.x",
+      "controller_python": "/Users/abubakarialidu/.pyenv/versions/3.12.3/bin/python3",
+      "controller_python_version": "3.12.3",
+      "repo_root": "/Users/abubakarialidu/orcheval",
+      "artifacts_dir": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/google_gemma-4-31B-it/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00202/orcheval_reports",
+      "pct_mode": "subprocess",
+      "dry_run_ephemeral_venv": false,
+      "dry_run_env": {
+        "enabled": false
+      },
+      "energy_requested": false,
+      "knowledge_pack_mode": "legacy",
+      "knowledge_pack": null,
+      "knowledge_pack_version": null,
+      "energy_mode_selected": "auto",
+      "energy_runtime_max_rows": 500,
+      "energy_runtime_max_tasks": 25,
+      "energy_runtime_timeout_s": 120,
+      "energy_seed": 1729,
+      "energy_execution_adapter": "representative",
+      "llm_provider": null,
+      "llm_model": null
+    }
+  },
+  "run_context": {
+    "pipeline_id": "canonical_intents",
+    "variant_stem": "synthetic_docker_pipeline_01_intertwino",
+    "class_id": "synthetic",
+    "class_name": "docker_pipeline_01_intertwino",
+    "orchestrator": "prefect",
+    "provider": "deepinfra",
+    "model_key": "selected",
+    "model_name": "google/gemma-4-31B-it",
+    "generation_mode": "non_reasoning",
+    "prompt_sha256": "05d3db2d660d94e6fea12b8c5d1c677cc7cf02c09ca428e38661ddd91a0fabed",
+    "strategy": "non_reasoning"
+  },
+  "generation": {
+    "token_usage_summary": {
+      "gen_input_tokens": 1776,
+      "gen_output_tokens": 1060,
+      "gen_total_tokens": 2836
+    },
+    "generation_metadata": {
+      "run_type": "non_reasoning",
+      "timestamp": "2026-04-30T18:12:53.983250",
+      "input_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/synthetic_docker_pipeline_01_intertwino.md",
+      "pipeline_id": "canonical_intents",
+      "class_id": "synthetic",
+      "class_name": "docker_pipeline_01_intertwino",
+      "variant_stem": "synthetic_docker_pipeline_01_intertwino",
+      "orchestrator": "prefect",
+      "model_info": {
+        "provider": "deepinfra",
+        "model_key": "selected",
+        "model_name": "google/gemma-4-31B-it",
+        "input_price_per_mtok": null,
+        "output_price_per_mtok": null,
+        "cached_input_price_per_mtok": null
+      },
+      "token_usage": {
+        "input_tokens": 1776,
+        "output_tokens": 1060,
+        "token_count_source": "provider_usage",
+        "token_count_quality": "exact",
+        "token_count_method": "response.usage.prompt_tokens_completion_tokens"
+      },
+      "prompt_sha256": "05d3db2d660d94e6fea12b8c5d1c677cc7cf02c09ca428e38661ddd91a0fabed",
+      "prompt_chars": 4742,
+      "docker_based_detected": true,
+      "resolved_output_dir": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/prefect/direct_plain/google_gemma-4-31B-it/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00202",
+      "resolved_output_filename": "artifact.py"
+    }
+  }
+}

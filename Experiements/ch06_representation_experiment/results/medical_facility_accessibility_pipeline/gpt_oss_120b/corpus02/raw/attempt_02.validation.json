@@ -1,0 +1,15 @@
+{
+  "ok": false,
+  "normalized_for_validation": true,
+  "errors": [
+    "/: Additional properties are not allowed ('notes' was unexpected)",
+    "/integrations/connections/0/direction: 'input_output' is not one of ['input', 'output', 'both']",
+    "/integrations/data_lineage/intermediate_datasets/0: {'connection_id': 'fs_local', 'artifact_name': 'table_data_json'} is not of type 'string'",
+    "/integrations/data_lineage/intermediate_datasets/1: {'connection_id': 'fs_local', 'artifact_name': 'reconciled_table_json'} is not of type 'string'",
+    "/integrations/data_lineage/intermediate_datasets/2: {'connection_id': 'fs_local', 'artifact_name': 'distance_pt_json'} is not of type 'string'",
+    "/integrations/data_lineage/intermediate_datasets/3: {'connection_id': 'fs_local', 'artifact_name': 'column_extended_json'} is not of type 'string'",
+    "/integrations/data_lineage/sinks/0: {'connection_id': 'fs_local', 'artifact_name': 'enriched_data_csv'} is not of type 'string'",
+    "/integrations/data_lineage/sources/0: {'connection_id': 'fs_local', 'artifact_name': 'facilities_csv'} is not of type 'string'"
+  ],
+  "warnings": []
+}

@@ -1,0 +1,759 @@
+{
+  "schema_version": "2.0.0",
+  "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/deepseek-ai_DeepSeek-V3.1/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00021/pipeline.py",
+  "orchestrator": "airflow",
+  "evaluation_timestamp": "2026-05-03T04:54:56.530350",
+  "alpha": 0.5,
+  "yaml_valid": true,
+  "static_analysis": {
+    "evaluation_type": "enhanced_static_analysis",
+    "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/deepseek-ai_DeepSeek-V3.1/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00021/pipeline.py",
+    "orchestrator": "airflow",
+    "timestamp": "2026-05-03T04:54:55.353069",
+    "metadata": {
+      "file_size_bytes": 18075,
+      "line_count": 369,
+      "tools": {
+        "pylint_available": true,
+        "radon_available": true,
+        "bandit_available": true
+      },
+      "SAT": 6.233333333333333,
+      "SAT_dimensions": {
+        "correctness": 10.0,
+        "code_quality": 3.875,
+        "best_practices": 5.0,
+        "maintainability": 6.666666666666667,
+        "robustness": 5.625
+      }
+    },
+    "gates_passed": true,
+    "gate_checks": [],
+    "scores": {
+      "correctness": {
+        "name": "correctness",
+        "raw_score": 10.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "syntax_subscore": 10.0,
+          "import_subscore": 10.0,
+          "structure_subscore": 10.0,
+          "semantic_subscore": null
+        },
+        "issues": []
+      },
+      "code_quality": {
+        "name": "code_quality",
+        "raw_score": 3.875,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "style": {
+            "tool": "flake8",
+            "available": true,
+            "violations": 146,
+            "violations_per_100_lines": 39.56639566395664,
+            "sample": [
+              "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/deepseek-ai_DeepSeek-V3.1/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00021/pipeline.py:5:55: E231 missing whitespace after ','",
+              "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/deepseek-ai_DeepSeek-V3.1/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00021/pipeline.py:5:57: E231 missing whitespace after ','",
+              "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/deepseek-ai_DeepSeek-V3.1/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00021/pipeline.py:5:80: E501 line too long (98 > 79 characters)",
+              "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/deepseek-ai_DeepSeek-V3.1/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00021/pipeline.py:7:9: F841 local variable 'start_token' is assigned to but never used",
+              "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/deepseek-ai_DeepSeek-V3.1/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00021/pipeline.py:8:80: E501 line too long (91 > 79 characters)"
+            ]
+          },
+          "lint": {
+            "tool": "pylint",
+            "available": true,
+            "message_counts": {
+              "convention": 126,
+              "error": 17,
+              "warning": 61
+            }
+          },
+          "docs": {
+            "coverage_ratio": 0.0,
+            "undocumented_functions": [
+              "_fn_start_global",
+              "_fn_ingestion_pipeline",
+              "_fn_ingestion_pipeline_get_city_code_geo",
+              "_fn_ingestion_pipeline_get_death_resource_list",
+              "_fn_ingestion_pipeline_get_nuclear_json",
+              "_fn_ingestion_pipeline_get_thermal_json",
+              "_fn_staging_pipeline",
+              "_fn_ingestion_pipeline_get_death_resources",
+              "_fn_ingestion_pipeline_get_nuclear_data",
+              "_fn_ingestion_pipeline_get_thermal_data"
+            ]
+          },
+          "naming": {
+            "total_named_entities": 25,
+            "naming_violations": 0
+          }
+        },
+        "issues": [
+          {
+            "severity": "minor",
+            "category": "style",
+            "message": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/deepseek-ai_DeepSeek-V3.1/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00021/pipeline.py:5:55: E231 missing whitespace after ','",
+            "line": null,
+            "tool": "flake8",
+            "details": {}
+          },
+          {
+            "severity": "minor",
+            "category": "style",
+            "message": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/deepseek-ai_DeepSeek-V3.1/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00021/pipeline.py:5:57: E231 missing whitespace after ','",
+            "line": null,
+            "tool": "flake8",
+            "details": {}
+          },
+          {
+            "severity": "minor",
+            "category": "style",
+            "message": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/deepseek-ai_DeepSeek-V3.1/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00021/pipeline.py:5:80: E501 line too long (98 > 79 characters)",
+            "line": null,
+            "tool": "flake8",
+            "details": {}
+          },
+          {
+            "severity": "minor",
+            "category": "lint",
+            "message": "[line-too-long] Line too long (109/100)",
+            "line": 11,
+            "tool": "pylint",
+            "details": {}
+          },
+          {
+            "severity": "minor",
+            "category": "lint",
+            "message": "[trailing-whitespace] Trailing whitespace",
+            "line": 15,
+            "tool": "pylint",
+            "details": {}
+          },
+          {
+            "severity": "minor",
+            "category": "lint",
+            "message": "[line-too-long] Line too long (163/100)",
+            "line": 21,
+            "tool": "pylint",
+            "details": {}
+          },
+          {
+            "severity": "minor",
+            "category": "documentation",
+            "message": "No docstrings found",
+            "line": null,
+            "tool": null,
+            "details": {}
+          }
+        ]
+      },
+      "best_practices": {
+        "name": "best_practices",
+        "raw_score": 5.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "orchestrator": "airflow",
+          "criteria": {
+            "uses_default_args": false,
+            "declares_dependencies": true,
+            "externalizes_config": true,
+            "sets_task_id": true,
+            "sets_retries": false,
+            "sets_timeouts": false
+          }
+        },
+        "issues": [
+          {
+            "severity": "info",
+            "category": "best_practices",
+            "message": "Missing best-practice signal: uses_default_args",
+            "line": null,
+            "tool": null,
+            "details": {}
+          },
+          {
+            "severity": "info",
+            "category": "best_practices",
+            "message": "Missing best-practice signal: sets_retries",
+            "line": null,
+            "tool": null,
+            "details": {}
+          },
+          {
+            "severity": "info",
+            "category": "best_practices",
+            "message": "Missing best-practice signal: sets_timeouts",
+            "line": null,
+            "tool": null,
+            "details": {}
+          }
+        ]
+      },
+      "maintainability": {
+        "name": "maintainability",
+        "raw_score": 6.666666666666667,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "complexity": {
+            "tool": "radon",
+            "available": true,
+            "avg_complexity": 1.75,
+            "max_complexity": 6,
+            "count": 24
+          },
+          "config_externalization": {
+            "criteria": {
+              "externalizes_config": true,
+              "no_obvious_literal_secrets": true
+            },
+            "uses_env_vars": true,
+            "has_literal_secret_pattern": false
+          },
+          "organization": {
+            "criteria": {
+              "reasonable_line_length": false,
+              "has_some_comments": false
+            },
+            "long_lines_over_120": 22,
+            "comment_ratio": 0.0
+          }
+        },
+        "issues": [
+          {
+            "severity": "info",
+            "category": "organization",
+            "message": "Organization signal missing: reasonable_line_length",
+            "line": null,
+            "tool": null,
+            "details": {}
+          },
+          {
+            "severity": "info",
+            "category": "organization",
+            "message": "Organization signal missing: has_some_comments",
+            "line": null,
+            "tool": null,
+            "details": {}
+          }
+        ]
+      },
+      "robustness": {
+        "name": "robustness",
+        "raw_score": 5.625,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "error_handling": {
+            "try_blocks": 0,
+            "function_defs": 25
+          },
+          "retries": {
+            "found_patterns": []
+          },
+          "timeouts": {
+            "found_patterns": []
+          },
+          "security": {
+            "tool": "bandit",
+            "available": true,
+            "counts": {
+              "high": 0,
+              "medium": 3,
+              "low": 0
+            }
+          }
+        },
+        "issues": [
+          {
+            "severity": "info",
+            "category": "error_handling",
+            "message": "No try/except found in function bodies",
+            "line": null,
+            "tool": null,
+            "details": {}
+          },
+          {
+            "severity": "info",
+            "category": "robustness",
+            "message": "No retry configuration signals detected",
+            "line": null,
+            "tool": null,
+            "details": {}
+          },
+          {
+            "severity": "info",
+            "category": "robustness",
+            "message": "No timeout configuration signals detected",
+            "line": null,
+            "tool": null,
+            "details": {}
+          },
+          {
+            "severity": "major",
+            "category": "security",
+            "message": "[B108] Probable insecure usage of temp file/directory.",
+            "line": 159,
+            "tool": "bandit",
+            "details": {}
+          },
+          {
+            "severity": "major",
+            "category": "security",
+            "message": "[B608] Possible SQL injection vector through string-based query construction.",
+            "line": 211,
+            "tool": "bandit",
+            "details": {}
+          },
+          {
+            "severity": "major",
+            "category": "security",
+            "message": "[B608] Possible SQL injection vector through string-based query construction.",
+            "line": 270,
+            "tool": "bandit",
+            "details": {}
+          }
+        ]
+      },
+      "SAT": {
+        "name": "SAT",
+        "raw_score": 6.233333333333333,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "aggregation": "unweighted_mean",
+          "dimensions": [
+            "correctness",
+            "code_quality",
+            "best_practices",
+            "maintainability",
+            "robustness"
+          ]
+        },
+        "issues": []
+      }
+    },
+    "issues": [
+      {
+        "severity": "minor",
+        "category": "style",
+        "message": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/deepseek-ai_DeepSeek-V3.1/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00021/pipeline.py:5:55: E231 missing whitespace after ','",
+        "line": null,
+        "tool": "flake8",
+        "details": {}
+      },
+      {
+        "severity": "minor",
+        "category": "style",
+        "message": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/deepseek-ai_DeepSeek-V3.1/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00021/pipeline.py:5:57: E231 missing whitespace after ','",
+        "line": null,
+        "tool": "flake8",
+        "details": {}
+      },
+      {
+        "severity": "minor",
+        "category": "style",
+        "message": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/deepseek-ai_DeepSeek-V3.1/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00021/pipeline.py:5:80: E501 line too long (98 > 79 characters)",
+        "line": null,
+        "tool": "flake8",
+        "details": {}
+      },
+      {
+        "severity": "minor",
+        "category": "lint",
+        "message": "[line-too-long] Line too long (109/100)",
+        "line": 11,
+        "tool": "pylint",
+        "details": {}
+      },
+      {
+        "severity": "minor",
+        "category": "lint",
+        "message": "[trailing-whitespace] Trailing whitespace",
+        "line": 15,
+        "tool": "pylint",
+        "details": {}
+      },
+      {
+        "severity": "minor",
+        "category": "lint",
+        "message": "[line-too-long] Line too long (163/100)",
+        "line": 21,
+        "tool": "pylint",
+        "details": {}
+      },
+      {
+        "severity": "minor",
+        "category": "documentation",
+        "message": "No docstrings found",
+        "line": null,
+        "tool": null,
+        "details": {}
+      },
+      {
+        "severity": "info",
+        "category": "best_practices",
+        "message": "Missing best-practice signal: uses_default_args",
+        "line": null,
+        "tool": null,
+        "details": {}
+      },
+      {
+        "severity": "info",
+        "category": "best_practices",
+        "message": "Missing best-practice signal: sets_retries",
+        "line": null,
+        "tool": null,
+        "details": {}
+      },
+      {
+        "severity": "info",
+        "category": "best_practices",
+        "message": "Missing best-practice signal: sets_timeouts",
+        "line": null,
+        "tool": null,
+        "details": {}
+      },
+      {
+        "severity": "info",
+        "category": "organization",
+        "message": "Organization signal missing: reasonable_line_length",
+        "line": null,
+        "tool": null,
+        "details": {}
+      },
+      {
+        "severity": "info",
+        "category": "organization",
+        "message": "Organization signal missing: has_some_comments",
+        "line": null,
+        "tool": null,
+        "details": {}
+      },
+      {
+        "severity": "info",
+        "category": "error_handling",
+        "message": "No try/except found in function bodies",
+        "line": null,
+        "tool": null,
+        "details": {}
+      },
+      {
+        "severity": "info",
+        "category": "robustness",
+        "message": "No retry configuration signals detected",
+        "line": null,
+        "tool": null,
+        "details": {}
+      },
+      {
+        "severity": "info",
+        "category": "robustness",
+        "message": "No timeout configuration signals detected",
+        "line": null,
+        "tool": null,
+        "details": {}
+      },
+      {
+        "severity": "major",
+        "category": "security",
+        "message": "[B108] Probable insecure usage of temp file/directory.",
+        "line": 159,
+        "tool": "bandit",
+        "details": {}
+      },
+      {
+        "severity": "major",
+        "category": "security",
+        "message": "[B608] Possible SQL injection vector through string-based query construction.",
+        "line": 211,
+        "tool": "bandit",
+        "details": {}
+      },
+      {
+        "severity": "major",
+        "category": "security",
+        "message": "[B608] Possible SQL injection vector through string-based query construction.",
+        "line": 270,
+        "tool": "bandit",
+        "details": {}
+      }
+    ],
+    "issue_summary": {
+      "total": 18,
+      "critical": 0,
+      "major": 3,
+      "minor": 7,
+      "info": 8
+    },
+    "overall_score": 6.233333333333333
+  },
+  "import_smoke": {
+    "evaluation_type": "import_smoke_test",
+    "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/deepseek-ai_DeepSeek-V3.1/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00021/pipeline.py",
+    "orchestrator": "airflow",
+    "timestamp": "2026-05-03T04:54:56.144662",
+    "ok": false,
+    "stages": {
+      "compile_ok": false,
+      "import_exec_ok": false
+    },
+    "metadata": {
+      "python": "/Users/abubakarialidu/spec-matters/.venv-airflow-eval/bin/python",
+      "python_version": "3.10.13",
+      "smoke_env_flag": "PIPELINE_SMOKE_TEST=1",
+      "carbon_tracking_requested": false,
+      "carbon_scale_factor": 1.0
+    },
+    "error": {
+      "stage": "compile",
+      "error_type": "PyCompileError",
+      "message": "  File \"/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/deepseek-ai_DeepSeek-V3.1/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00021/pipeline.py\", line 269\n    values = ', '.join([f\"'{str(value).replace(\"'\", \"''\")}'\" if isinstance(value, str) else str(value) for value in row])\n                                                           ^\nSyntaxError: unterminated string literal (detected at line 269)\n",
+      "traceback": "Traceback (most recent call last):\n  File \"/Users/abubakarialidu/.pyenv/versions/3.10.13/lib/python3.10/py_compile.py\", line 144, in compile\n    code = loader.source_to_code(source_bytes, dfile or file,\n  File \"<frozen importlib._bootstrap_external>\", line 947, in source_to_code\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/deepseek-ai_DeepSeek-V3.1/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00021/pipeline.py\", line 269\n    values = ', '.join([f\"'{str(value).replace(\"'\", \"''\")}'\" if isinstance(value, str) else str(value) for value in row])\n                                                           ^\nSyntaxError: unterminated string literal (detected at line 269)\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/Users/abubakarialidu/orcheval/src/orcheval/import_smoke_test_cli.py\", line 137, in main\n    py_compile.compile(str(file_path), doraise=True)\n  File \"/Users/abubakarialidu/.pyenv/versions/3.10.13/lib/python3.10/py_compile.py\", line 150, in compile\n    raise py_exc\npy_compile.PyCompileError:   File \"/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/deepseek-ai_DeepSeek-V3.1/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00021/pipeline.py\", line 269\n    values = ', '.join([f\"'{str(value).replace(\"'\", \"''\")}'\" if isinstance(value, str) else str(value) for value in row])\n                                                           ^\nSyntaxError: unterminated string literal (detected at line 269)\n\n"
+    },
+    "_subprocess": {
+      "cmd": [
+        "/Users/abubakarialidu/spec-matters/.venv-airflow-eval/bin/python",
+        "-m",
+        "orcheval.import_smoke_test_cli",
+        "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/deepseek-ai_DeepSeek-V3.1/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00021/pipeline.py",
+        "--orchestrator",
+        "airflow",
+        "--out",
+        "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/deepseek-ai_DeepSeek-V3.1/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00021/orcheval_reports/pipeline.py.smoke_airflow.json",
+        "--carbon-measure-power-secs",
+        "1",
+        "--carbon-scale-factor",
+        "1.0"
+      ],
+      "module_name": "orcheval.import_smoke_test_cli",
+      "script_path": null,
+      "cwd": "/Users/abubakarialidu/orcheval",
+      "returncode": 0,
+      "timed_out": false,
+      "stdout_tail": "",
+      "stderr_tail": ""
+    }
+  },
+  "platform_compliance": {
+    "evaluation_type": "platform_compliance",
+    "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/deepseek-ai_DeepSeek-V3.1/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00021/pipeline.py",
+    "orchestrator": "airflow",
+    "timestamp": "2026-05-03T04:54:56.488428",
+    "metadata": {
+      "error": "Syntax error at line 269: unterminated string literal (detected at line 269)",
+      "warnings": [],
+      "PCT": 0.0,
+      "platform_gate_passed": false,
+      "Passed": false
+    },
+    "gates_passed": false,
+    "gate_checks": [
+      {
+        "name": "syntax_valid",
+        "passed": false,
+        "message": "Syntax error at line 269: unterminated string literal (detected at line 269)",
+        "is_critical": true,
+        "details": {}
+      }
+    ],
+    "scores": {
+      "loadability": {
+        "name": "loadability",
+        "raw_score": 0.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {},
+        "issues": []
+      },
+      "structure_validity": {
+        "name": "structure_validity",
+        "raw_score": 0.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {},
+        "issues": []
+      },
+      "configuration_validity": {
+        "name": "configuration_validity",
+        "raw_score": 0.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {},
+        "issues": []
+      },
+      "task_validity": {
+        "name": "task_validity",
+        "raw_score": 0.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {},
+        "issues": []
+      },
+      "executability": {
+        "name": "executability",
+        "raw_score": 0.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {},
+        "issues": []
+      }
+    },
+    "issues": [],
+    "_subprocess": {
+      "cmd": [
+        "/Users/abubakarialidu/spec-matters/.venv-airflow-eval/bin/python",
+        "-m",
+        "orcheval.platform_compliance.pct_cli",
+        "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/deepseek-ai_DeepSeek-V3.1/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00021/pipeline.py",
+        "--orchestrator",
+        "airflow",
+        "--out",
+        "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/deepseek-ai_DeepSeek-V3.1/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00021/orcheval_reports/pipeline.py.pct_airflow.json",
+        "--knowledge-pack-mode",
+        "legacy",
+        "--orchestrator-version",
+        "2.8"
+      ],
+      "module_name": "orcheval.platform_compliance.pct_cli",
+      "script_path": null,
+      "cwd": "/Users/abubakarialidu/orcheval",
+      "returncode": 0,
+      "timed_out": false,
+      "stdout_tail": "[\u001b[34m2026-05-03T04:54:56.486+0200\u001b[0m] {\u001b[34mpct_base.py:\u001b[0m167} INFO\u001b[0m - Running PCT (penalty-free) for airflow: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/deepseek-ai_DeepSeek-V3.1/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00021/pipeline.py\u001b[0m\nWrote: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/deepseek-ai_DeepSeek-V3.1/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00021/orcheval_reports/pipeline.py.pct_airflow.json\n",
+      "stderr_tail": ""
+    },
+    "issue_summary": {
+      "total": 0,
+      "critical": 0,
+      "major": 0,
+      "minor": 0,
+      "info": 0
+    },
+    "overall_score": 0.0
+  },
+  "energy_evaluation": null,
+  "semantic_analysis": null,
+  "error_events": [
+    {
+      "source": "import_smoke",
+      "stage": "compile",
+      "error_type": "PyCompileError",
+      "missing_module": null,
+      "message": "  File \"/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/deepseek-ai_DeepSeek-V3.1/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00021/pipeline.py\", line 269\n    values = ', '.join([f\"'{str(value).replace(\"'\", \"''\")}'\" if isinstance(value, str) else str(value) for value in row])\n                                                           ^\nSyntaxError: u"
+    },
+    {
+      "source": "pct_gate",
+      "stage": "syntax_valid",
+      "error_type": "GateFailed",
+      "message": "Syntax error at line 269: unterminated string literal (detected at line 269)"
+    }
+  ],
+  "warnings": [],
+  "summary": {
+    "static_score": 6.2333,
+    "compliance_score": 0.0,
+    "combined_score": 0.0,
+    "platform_gate_passed": false,
+    "import_smoke_ok": false,
+    "execution_gate_passed": false,
+    "passed": false,
+    "passed_executable": false,
+    "issues": {
+      "total": 18,
+      "critical": 0,
+      "major": 3,
+      "minor": 7,
+      "info": 8
+    },
+    "import_smoke_error_type": "PyCompileError",
+    "import_smoke_missing_module": null,
+    "semantic_fidelity_oracle": null,
+    "semantic_fidelity_variant": null,
+    "semantic_issues": {
+      "total": 0,
+      "critical": 0,
+      "major": 0,
+      "minor": 0,
+      "info": 0
+    },
+    "energy_mode_used": null,
+    "energy_data_source": null,
+    "warnings_count": 0
+  },
+  "metadata": {
+    "evaluation_context": {
+      "target_orchestrator": "airflow",
+      "detected_orchestrator": "airflow",
+      "orchestrator_source": "explicit_argument",
+      "orchestrator_version": "2.8",
+      "controller_python": "/Users/abubakarialidu/.pyenv/versions/3.12.3/bin/python3",
+      "controller_python_version": "3.12.3",
+      "repo_root": "/Users/abubakarialidu/orcheval",
+      "artifacts_dir": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/deepseek-ai_DeepSeek-V3.1/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00021/orcheval_reports",
+      "pct_mode": "subprocess",
+      "dry_run_ephemeral_venv": false,
+      "dry_run_env": {
+        "enabled": false
+      },
+      "energy_requested": false,
+      "knowledge_pack_mode": "legacy",
+      "knowledge_pack": null,
+      "knowledge_pack_version": null,
+      "energy_mode_selected": "auto",
+      "energy_runtime_max_rows": 500,
+      "energy_runtime_max_tasks": 25,
+      "energy_runtime_timeout_s": 120,
+      "energy_seed": 1729,
+      "energy_execution_adapter": "representative",
+      "llm_provider": null,
+      "llm_model": null
+    }
+  },
+  "run_context": {
+    "pipeline_id": "M4TTRX__data-eng-project__global_dag.py",
+    "variant_stem": "replicate_1",
+    "class_name": "1",
+    "orchestrator": "airflow",
+    "provider": "deepinfra",
+    "model_key": "deepseek-ai/DeepSeek-V3.1",
+    "model_name": "deepseek-ai/DeepSeek-V3.1",
+    "generation_mode": "opos_llm_assisted",
+    "strategy": "opos_llm_assisted"
+  },
+  "generation": {
+    "token_usage_summary": {},
+    "generation_metadata": {
+      "run_type": "opos_llm_assisted",
+      "timestamp": "2026-04-30T05:49:09.182827+00:00",
+      "input_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/opos/M4TTRX__data-eng-project__global_dag.py.json",
+      "pipeline_id": "M4TTRX__data-eng-project__global_dag.py",
+      "orchestrator": "airflow",
+      "target_version": "2.8",
+      "model_info": {
+        "provider": "deepinfra",
+        "model_name": "deepseek-ai/DeepSeek-V3.1",
+        "model_key": "deepseek-ai/DeepSeek-V3.1"
+      },
+      "resolved_output_dir": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/deepseek-ai_DeepSeek-V3.1/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00021",
+      "resolved_output_filename": "",
+      "code_file": ".",
+      "strategy": "opos_llm_assisted"
+    }
+  }
+}

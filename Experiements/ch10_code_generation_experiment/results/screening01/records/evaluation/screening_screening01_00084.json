@@ -1,0 +1,17 @@
+{
+  "experiment_id": "screening_screening01_00084",
+  "run_id": "screening01",
+  "target": "dagster",
+  "method_id": "opos_llm_assisted",
+  "route_family": "mediated",
+  "model_id": "stepfun-ai/Step-3.5-Flash",
+  "pipeline_id": "M4TTRX__data-eng-project__global_dag.py",
+  "replicate": "1",
+  "status": "skipped_generation_failed",
+  "started_at": "2026-04-30T05:50:16.815395+00:00",
+  "finished_at": "2026-04-30T05:50:16.815633+00:00",
+  "duration_s": 0.0,
+  "artifact_file": ".",
+  "evaluation_file": "",
+  "passed_executable": false
+}

@@ -1,0 +1,19 @@
+{
+  "ok": false,
+  "errors": [
+    "/integrations/data_lineage/intermediate_datasets/0: {'id': 'customer_segments', 'type': 'table', 'format': 'json', 'connection_id': None} is not of type 'string'",
+    "/integrations/data_lineage/sinks/0: {'id': 'email_campaign_results', 'type': 'object', 'format': 'json', 'connection_id': 'email_conn'} is not of type 'string'",
+    "/integrations/data_lineage/sinks/1: {'id': 'sms_campaign_results', 'type': 'object', 'format': 'json', 'connection_id': 'sms_conn'} is not of type 'string'",
+    "/integrations/data_lineage/sinks/2: {'id': 'push_notification_campaign_results', 'type': 'object', 'format': 'json', 'connection_id': 'push_conn'} is not of type 'string'",
+    "/integrations/data_lineage/sources/0: {'id': 'customer_segment_csv', 'type': 'file', 'format': 'csv', 'connection_id': 'fs_conn'} is not of type 'string'",
+    "/parameters/execution/model: 'batch' is not of type 'object'",
+    "/parameters/pipeline/id: 'synthetic-generator-v2__synthetic_fan_out_only_00_multi_channel_marketing_campaign.py' is not of type 'object'",
+    "/parameters/pipeline/name: 'multi_channel_marketing_campaign' is not of type 'object'",
+    "/parameters/pipeline/purpose: 'Load customer-segment data and trigger parallel email, SMS, and push-notification campaigns.' is not of type 'object'",
+    "/parameters/schedule/catchup: False is not of type 'object'",
+    "/parameters/schedule/expression: '@daily' is not of type 'object'",
+    "/parameters/schedule/start_date: '2024-01-01' is not of type 'object'",
+    "/parameters/schedule/type: 'cron' is not of type 'object'"
+  ],
+  "warnings": []
+}

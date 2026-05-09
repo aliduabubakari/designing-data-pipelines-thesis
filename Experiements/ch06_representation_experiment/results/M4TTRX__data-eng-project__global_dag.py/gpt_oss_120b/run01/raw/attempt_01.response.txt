@@ -1,0 +1,141 @@
+{
+  "pipespec_version": "1.0",
+  "metadata": {
+    "analysis_timestamp": "2024-11-03T12:00:00Z",
+    "source_file": "canonical_intent.md",
+    "llm_provider": "deepinfra",
+    "llm_model": "openai/gpt-4o"
+  },
+  "pipeline_summary": {
+    "name": "global_dag",
+    "description": "Process French government death-record and power-plant data through ingestion, cleansing, SQL generation, and PostgreSQL loading.",
+    "flow_patterns": [
+      "dag"
+    ],
+    "task_executors": [
+      "bash",
+      "python",
+      "sql",
+      "custom"
+    ],
+    "complexity": "medium"
+  },
+  "components": [
+    {
+      "id": "start_global",
+      "name": "Start Global",
+      "category": "Custom",
+      "executor_type": "custom",
+      "io_spec": [
+        {
+          "name": "control_token",
+          "direction": "output",
+          "kind": "object",
+          "format": "json",
+          "connection_id": null
+        }
+      ]
+    },
+    {
+      "id": "ingestion_pipeline_start",
+      "name": "Ingestion Pipeline Start",
+      "category": "Custom",
+      "executor_type": "custom",
+      "io_spec": [
+        {
+          "name": "control_token",
+          "direction": "input",
+          "kind": "object",
+          "format": "json",
+          "connection_id": null
+        },
+        {
+          "name": "ingestion_token",
+          "direction": "output",
+          "kind": "object",
+          "format": "json",
+          "connection_id": null
+        }
+      ]
+    },
+    {
+      "id": "get_city_code_geo",
+      "name": "Get City Code Geo",
+      "category": "Extractor",
+      "executor_type": "bash",
+      "io_spec": [
+        {
+          "name": "city_geo_url",
+          "direction": "input",
+          "kind": "api",
+          "format": "csv",
+          "connection_id": "http_api"
+        },
+        {
+          "name": "city_geo_loc.csv",
+          "direction": "output",
+          "kind": "file",
+          "format": "csv",
+          "connection_id": "filesystem"
+        }
+      ]
+    },
+    {
+      "id": "get_nuclear_json",
+      "name": "Get Nuclear JSON",
+      "category": "Extractor",
+      "executor_type": "bash",
+      "io_spec": [
+        {
+          "name": "nuclear_json_url",
+          "direction": "input",
+          "kind": "api",
+          "format": "json",
+          "connection_id": "http_api"
+        },
+        {
+          "name": "nuclear_plants.json",
+          "direction": "output",
+          "kind": "file",
+          "format": "json",
+          "connection_id": "filesystem"
+        }
+      ]
+    },
+    {
+      "id": "get_nuclear_data",
+      "name": "Get Nuclear Data",
+      "category": "Transformer",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "nuclear_plants.json",
+          "direction": "input",
+          "kind": "file",
+          "format": "json",
+          "connection_id": "filesystem"
+        },
+        {
+          "name": "nuclear.csv",
+          "direction": "output",
+          "kind": "file",
+          "format": "csv",
+          "connection_id": "filesystem"
+        }
+      ]
+    },
+    {
+      "id": "get_death_resource_list",
+      "name": "Get Death Resource List",
+      "category": "Extractor",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "death_resource_list_url",
+          "direction": "input",
+          "kind": "api",
+          "format": "json",
+          "connection_id": "http_api"
+        },
+        {
+          "name": "death_resources

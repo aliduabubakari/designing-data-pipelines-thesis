@@ -1,0 +1,8 @@
+
+Generation completed (Non-reasoning).
+Pipeline:      canonical_intents
+Variant:       environmental_monitoring_pipeline
+Orchestrator:  airflow
+Tokens used:   2982
+Code file:     /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/airflow/direct_plain/google_gemma-4-26B-A4B-it/environmental_monitoring_pipeline/replicate_3/core_core01_03249/artifact.py
+Metadata file: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/airflow/direct_plain/google_gemma-4-26B-A4B-it/environmental_monitoring_pipeline/replicate_3/core_core01_03249/generation_metadata.json

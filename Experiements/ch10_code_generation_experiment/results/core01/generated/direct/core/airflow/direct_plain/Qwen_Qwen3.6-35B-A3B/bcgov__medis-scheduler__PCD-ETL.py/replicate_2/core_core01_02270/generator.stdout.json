@@ -1,0 +1,8 @@
+
+Generation completed (Non-reasoning).
+Pipeline:      canonical_intents
+Variant:       bcgov__medis-scheduler__PCD-ETL.py
+Orchestrator:  airflow
+Tokens used:   10718
+Code file:     /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/airflow/direct_plain/Qwen_Qwen3.6-35B-A3B/bcgov__medis-scheduler__PCD-ETL.py/replicate_2/core_core01_02270/artifact.py
+Metadata file: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/airflow/direct_plain/Qwen_Qwen3.6-35B-A3B/bcgov__medis-scheduler__PCD-ETL.py/replicate_2/core_core01_02270/generation_metadata.json

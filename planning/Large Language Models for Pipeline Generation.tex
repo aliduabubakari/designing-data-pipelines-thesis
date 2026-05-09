@@ -1,0 +1,47 @@
+\chapter{Large Language Models for Pipeline Generation}
+
+\section*{Chapter Goal}
+Provide a focused and balanced account of the role of large language models in pipeline generation.
+
+\section*{Narrative Role}
+This chapter shows where LLMs fit in the toolbox lifecycle and prevents the thesis from sounding either anti-LLM or naively pro-LLM. It should establish LLMs as useful but bounded tools within a broader design pipeline.
+
+\section*{Core Claim}
+LLMs are good at interpreting intent, proposing scaffolded designs, and assisting generation, but they become more trustworthy when constrained by explicit structures, validation, and deterministic transformation stages.
+
+\section*{Detailed Section Plan}
+\subsection*{1. Why LLMs Matter in This Space}
+Explain the attraction of LLMs for pipeline design: they can translate descriptions, summarize notebooks, infer likely steps, and produce draft artifacts quickly.
+
+\subsection*{2. LLMs for Text-to-Workflow Generation}
+Discuss pipeline generation from user descriptions and prompt-driven workflows. This is the natural home for Prompt2DAG-style discussion and for explaining text-to-pipeline generation as one route through the toolbox.
+
+\subsection*{3. LLMs for Notebook-to-Pipeline Translation}
+Discuss the notebook setting and the challenge of recovering stages, dependencies, and roles from mixed notebook content. Connect this to DAG Builder's general pipeline mode, where LLMs assist with stage generation inside a constrained architecture.
+
+\subsection*{4. Common Failure Modes}
+Describe structural hallucinations, missing dependencies, weak grounding, incorrect control flow, and poor reproducibility. Use failure-analysis insights where appropriate.
+
+\subsection*{5. Why Structure Matters}
+Argue that LLMs perform better inside bounded workflows that define what they may and may not decide. Connect this to the toolbox design: the LLM is not the whole system, but one component within a staged architecture.
+
+\subsection*{6. SemT as a Contrast Case}
+Use the JoT enrichment pipeline, SemT-py, and SemT mode to contrast fully LLM-driven generation with a domain-aware UI-guided path. This helps show that the right amount of automation depends on the structure of the source artifact. SemT-py should be presented as a case where frontend interaction and domain operations can generate a complete enrichment notebook before the DAG generation stage.
+
+\subsection*{7. Transition to Formal Representation}
+End by arguing that LLMs need explicit target structures, which leads naturally into the chapter on formal representations.
+
+\section*{Running Examples in This Chapter}
+All three examples should appear, but the JoT pipeline should be especially prominent as a contrast case.
+
+\section*{Material to Reuse}
+\begin{itemize}
+  \item Prompt2DAG
+  \item DAG Builder
+  \item SemT-py as a non-generic, UI-guided route for enrichment pipeline generation
+  \item model sufficiency material
+  \item failure-analysis observations
+\end{itemize}
+
+\section*{Expected Output of the Chapter}
+The reader should come away with a mature view of LLMs as important contributors to pipeline design, but not as unconstrained replacements for representation and validation.

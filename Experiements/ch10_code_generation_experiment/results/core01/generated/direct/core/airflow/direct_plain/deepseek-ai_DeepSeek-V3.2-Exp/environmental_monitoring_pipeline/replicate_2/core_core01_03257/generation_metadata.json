@@ -1,0 +1,30 @@
+{
+  "run_type": "non_reasoning",
+  "timestamp": "2026-05-06T14:00:41.836330",
+  "input_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/environmental_monitoring_pipeline.md",
+  "pipeline_id": "canonical_intents",
+  "class_id": "environmental",
+  "class_name": "monitoring_pipeline",
+  "variant_stem": "environmental_monitoring_pipeline",
+  "orchestrator": "airflow",
+  "model_info": {
+    "provider": "deepinfra",
+    "model_key": "selected",
+    "model_name": "deepseek-ai/DeepSeek-V3.2-Exp",
+    "input_price_per_mtok": null,
+    "output_price_per_mtok": null,
+    "cached_input_price_per_mtok": null
+  },
+  "token_usage": {
+    "input_tokens": 1573,
+    "output_tokens": 1371,
+    "token_count_source": "provider_usage",
+    "token_count_quality": "exact",
+    "token_count_method": "response.usage.prompt_tokens_completion_tokens"
+  },
+  "prompt_sha256": "a72b8b23fb42c31af20bd7abb29238ecd5cbec386dae85873599e41ec5fa94f6",
+  "prompt_chars": 4446,
+  "docker_based_detected": true,
+  "resolved_output_dir": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/airflow/direct_plain/deepseek-ai_DeepSeek-V3.2-Exp/environmental_monitoring_pipeline/replicate_2/core_core01_03257",
+  "resolved_output_filename": "artifact.py"
+}

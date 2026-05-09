@@ -1,0 +1,12 @@
+{
+  "total_runs": 2160,
+  "pipelines": 40,
+  "targets": [
+    "kestra"
+  ],
+  "methods": [
+    "opos_llm_assisted",
+    "opos_template"
+  ],
+  "models": 9
+}

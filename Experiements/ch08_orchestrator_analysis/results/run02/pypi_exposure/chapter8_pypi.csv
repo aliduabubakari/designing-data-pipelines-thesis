@@ -1,0 +1,15 @@
+framework,package,is_core,total_downloads,n_months,period_start,period_end,fetched_at
+airflow,apache-airflow,True,101318607,181,2025-10-30,2026-04-28,2026-04-29T13:28:51.514896+00:00
+airflow,apache-airflow-providers-google,False,88820651,181,2025-10-30,2026-04-28,2026-04-29T13:28:51.514922+00:00
+airflow,apache-airflow-providers-amazon,False,,,,,2026-04-29T13:28:51.514930+00:00
+airflow,apache-airflow-providers-postgres,False,,,,,2026-04-29T13:28:51.514935+00:00
+dagster,dagster,True,28126256,181,2025-10-30,2026-04-28,2026-04-29T13:28:51.514940+00:00
+dagster,dagster-webserver,True,26682026,181,2025-10-30,2026-04-28,2026-04-29T13:28:51.514944+00:00
+dagster,dagit,True,1910061,181,2025-10-30,2026-04-28,2026-04-29T13:28:51.514949+00:00
+dagster,dagster-aws,False,16381977,181,2025-10-30,2026-04-28,2026-04-29T13:28:51.514953+00:00
+dagster,dagster-dbt,False,9146749,181,2025-10-30,2026-04-28,2026-04-29T13:28:51.514957+00:00
+dagster,dagster-postgres,False,27425608,181,2025-10-30,2026-04-28,2026-04-29T13:28:51.514961+00:00
+prefect,prefect,True,53119293,181,2025-10-30,2026-04-28,2026-04-29T13:28:51.514973+00:00
+prefect,prefect-aws,False,,,,,2026-04-29T13:28:51.514978+00:00
+prefect,prefect-dbt,False,5995881,181,2025-10-30,2026-04-28,2026-04-29T13:28:51.514982+00:00
+prefect,prefect-sqlalchemy,False,,,,,2026-04-29T13:28:51.514993+00:00

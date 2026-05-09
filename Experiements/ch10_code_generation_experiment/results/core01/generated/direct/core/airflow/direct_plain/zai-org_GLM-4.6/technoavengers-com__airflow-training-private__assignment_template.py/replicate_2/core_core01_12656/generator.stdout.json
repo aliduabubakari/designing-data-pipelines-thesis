@@ -1,0 +1,8 @@
+
+Generation completed (Non-reasoning).
+Pipeline:      canonical_intents
+Variant:       technoavengers-com__airflow-training-private__assignment_template.py
+Orchestrator:  airflow
+Tokens used:   1747
+Code file:     /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/airflow/direct_plain/zai-org_GLM-4.6/technoavengers-com__airflow-training-private__assignment_template.py/replicate_2/core_core01_12656/artifact.py
+Metadata file: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/airflow/direct_plain/zai-org_GLM-4.6/technoavengers-com__airflow-training-private__assignment_template.py/replicate_2/core_core01_12656/generation_metadata.json

@@ -1,0 +1,177 @@
+{
+  "components": [
+    {
+      "category": "Loader",
+      "executor": {
+        "type": "http_request"
+      },
+      "id": "create_customer",
+      "inputs": [],
+      "integrations_used": [],
+      "name": "Create Customer",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "integration_id": "magento_default",
+          "kind": "api",
+          "name": "customer_email"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 300,
+        "max_attempts": 2,
+        "retry_on": [],
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Extractor",
+      "executor": {
+        "type": "http_request"
+      },
+      "id": "generate_customer_token",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "integration_id": "magento_default",
+          "kind": "api",
+          "name": "customer_email"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Generate Customer Token",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "integration_id": "magento_default",
+          "kind": "api",
+          "name": "customer_token"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 300,
+        "max_attempts": 2,
+        "retry_on": [],
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Extractor",
+      "executor": {
+        "type": "http_request"
+      },
+      "id": "get_customer_info",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "integration_id": "magento_default",
+          "kind": "api",
+          "name": "customer_token"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Get Customer Info",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "integration_id": "magento_default",
+          "kind": "api",
+          "name": "customer_info"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 300,
+        "max_attempts": 2,
+        "retry_on": [],
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    }
+  ],
+  "description": "Creates a Magento customer, generates authentication token, and retrieves customer information using GraphQL operations",
+  "flow": {
+    "edges": [
+      {
+        "edge_type": "success",
+        "from": "create_customer",
+        "to": "generate_customer_token"
+      },
+      {
+        "edge_type": "success",
+        "from": "generate_customer_token",
+        "to": "get_customer_info"
+      }
+    ],
+    "entry_points": [
+      "create_customer"
+    ],
+    "pattern": "sequential"
+  },
+  "integrations": [
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "direction": "input",
+      "id": "magento_default",
+      "name": "Magento GraphQL API",
+      "type": "api",
+      "used_by_components": [
+        "create_customer",
+        "generate_customer_token",
+        "get_customer_info"
+      ]
+    }
+  ],
+  "metadata": {
+    "complexity": "medium",
+    "created": "2024-10-30",
+    "domain": "general",
+    "generator": "llm",
+    "llm_model": "unknown",
+    "name": "magento_graphql_customer",
+    "owner": "unknown"
+  },
+  "opos_version": "1.0",
+  "parameters": {
+    "business_domain": {
+      "default": "e-commerce",
+      "description": "Business domain",
+      "required": false,
+      "type": "STRING"
+    },
+    "id": {
+      "default": "sivajik34__magento-airflow__magento_customer_graphql.py",
+      "description": "Id",
+      "required": false,
+      "type": "STRING"
+    },
+    "model": {
+      "default": "batch",
+      "description": "Model",
+      "required": false,
+      "type": "STRING"
+    }
+  },
+  "pipeline_id": "magento_graphql_customer",
+  "provenance": {
+    "generated_at": "2024-10-30T12:00:00Z",
+    "generator_id": "unknown",
+    "generator_version": "unknown",
+    "original_name": "magento_graphql_customer",
+    "source_file": "canonical_intent.md",
+    "source_type": "step1_json"
+  },
+  "schedule": {
+    "catchup": false,
+    "enabled": false,
+    "start_date": "2024-08-22T00:00:00Z"
+  }
+}

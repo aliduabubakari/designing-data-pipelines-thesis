@@ -1,0 +1,12 @@
+{
+  "ok": false,
+  "normalized_for_validation": true,
+  "errors": [
+    "/integrations/data_lineage/sinks/0: {'type': 'notification', 'method': 'email', 'description': 'email_alert'} is not of type 'string'",
+    "/integrations/data_lineage/sources/0: {'type': 'file', 'path': '/opt/airflow/data/tmp_mahidol.json'} is not of type 'string'",
+    "/integrations/data_lineage/sources/1: {'type': 'file', 'path': '/opt/airflow/config/pm25_alert_emails.txt'} is not of type 'string'",
+    "/integrations/data_lineage/sources/2: {'type': 'file', 'path': '/opt/airflow/config/config.conf'} is not of type 'string'",
+    "/pipeline_summary/complexity: 'unknown' is not one of ['low', 'medium', 'high']"
+  ],
+  "warnings": []
+}

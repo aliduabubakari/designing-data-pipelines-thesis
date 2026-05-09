@@ -1,0 +1,360 @@
+{
+  "pipespec_version": "1.0",
+  "metadata": {
+    "analysis_timestamp": "2024-11-03T12:00:00Z",
+    "source_file": "canonical_intent.md",
+    "llm_provider": "deepinfra",
+    "llm_model": "openai/gpt-oss-120b"
+  },
+  "pipeline_summary": {
+    "name": "supply_chain_shipment_etl",
+    "description": "Ingest shipment extracts from three vendors, cleanse and normalize them, load the consolidated results into an inventory database, and send a summary notification.",
+    "flow_patterns": [
+      "dag"
+    ],
+    "task_executors": [
+      "python",
+      "email"
+    ],
+    "complexity": "medium"
+  },
+  "components": [
+    {
+      "id": "ingest_vendor_a",
+      "name": "Ingest Vendor A",
+      "category": "Extractor",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "vendor_a_file",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv",
+          "connection_id": "fs_conn"
+        },
+        {
+          "name": "vendor_a_data",
+          "direction": "output",
+          "kind": "object",
+          "format": "json",
+          "connection_id": null
+        }
+      ]
+    },
+    {
+      "id": "ingest_vendor_b",
+      "name": "Ingest Vendor B",
+      "category": "Extractor",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "vendor_b_file",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv",
+          "connection_id": "fs_conn"
+        },
+        {
+          "name": "vendor_b_data",
+          "direction": "output",
+          "kind": "object",
+          "format": "json",
+          "connection_id": null
+        }
+      ]
+    },
+    {
+      "id": "ingest_vendor_c",
+      "name": "Ingest Vendor C",
+      "category": "Extractor",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "vendor_c_file",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv",
+          "connection_id": "fs_conn"
+        },
+        {
+          "name": "vendor_c_data",
+          "direction": "output",
+          "kind": "object",
+          "format": "json",
+          "connection_id": null
+        }
+      ]
+    },
+    {
+      "id": "cleanse_data",
+      "name": "Cleanse Data",
+      "category": "Transformer",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "vendor_a_data",
+          "direction": "input",
+          "kind": "object",
+          "format": "json",
+          "connection_id": null
+        },
+        {
+          "name": "vendor_b_data",
+          "direction": "input",
+          "kind": "object",
+          "format": "json",
+          "connection_id": null
+        },
+        {
+          "name": "vendor_c_data",
+          "direction": "input",
+          "kind": "object",
+          "format": "json",
+          "connection_id": null
+        },
+        {
+          "name": "cleansed_shipment_data",
+          "direction": "output",
+          "kind": "object",
+          "format": "json",
+          "connection_id": null
+        }
+      ]
+    },
+    {
+      "id": "load_to_db",
+      "name": "Load to DB",
+      "category": "Loader",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "cleansed_shipment_data",
+          "direction": "input",
+          "kind": "object",
+          "format": "json",
+          "connection_id": null
+        },
+        {
+          "name": "db_load_complete",
+          "direction": "output",
+          "kind": "object",
+          "format": "json",
+          "connection_id": "db_conn"
+        }
+      ]
+    },
+    {
+      "id": "send_summary_email",
+      "name": "Send Summary Email",
+      "category": "Notifier",
+      "executor_type": "email",
+      "io_spec": [
+        {
+          "name": "db_load_complete",
+          "direction": "input",
+          "kind": "object",
+          "format": "json",
+          "connection_id": null
+        },
+        {
+          "name": "summary_email_sent",
+          "direction": "output",
+          "kind": "object",
+          "format": "json",
+          "connection_id": "email_conn"
+        }
+      ]
+    }
+  ],
+  "flow_structure": {
+    "pattern": "dag",
+    "entry_points": [
+      "ingest_vendor_a",
+      "ingest_vendor_b",
+      "ingest_vendor_c"
+    ],
+    "nodes": {
+      "ingest_vendor_a": {
+        "kind": "Task",
+        "component_type_id": "ingest_vendor_a",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "cleanse_data"
+        ]
+      },
+      "ingest_vendor_b": {
+        "kind": "Task",
+        "component_type_id": "ingest_vendor_b",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "cleanse_data"
+        ]
+      },
+      "ingest_vendor_c": {
+        "kind": "Task",
+        "component_type_id": "ingest_vendor_c",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "cleanse_data"
+        ]
+      },
+      "cleanse_data": {
+        "kind": "Task",
+        "component_type_id": "cleanse_data",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "load_to_db"
+        ]
+      },
+      "load_to_db": {
+        "kind": "Task",
+        "component_type_id": "load_to_db",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "send_summary_email"
+        ]
+      },
+      "send_summary_email": {
+        "kind": "Task",
+        "component_type_id": "send_summary_email",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": []
+      }
+    },
+    "edges": [
+      {
+        "from": "ingest_vendor_a",
+        "to": "cleanse_data",
+        "edge_type": "success"
+      },
+      {
+        "from": "ingest_vendor_b",
+        "to": "cleanse_data",
+        "edge_type": "success"
+      },
+      {
+        "from": "ingest_vendor_c",
+        "to": "cleanse_data",
+        "edge_type": "success"
+      },
+      {
+        "from": "cleanse_data",
+        "to": "load_to_db",
+        "edge_type": "success"
+      },
+      {
+        "from": "load_to_db",
+        "to": "send_summary_email",
+        "edge_type": "success"
+      }
+    ]
+  },
+  "parameters": {
+    "pipeline": {
+      "id": { "value": "synthetic-generator-v2__synthetic_staged_etl_01_supply_chain_etl.py" },
+      "name": { "value": "supply_chain_shipment_etl" },
+      "execution_model": { "value": "batch" },
+      "topology_pattern": { "value": "staged_etl" },
+      "business_domain": { "value": "supply_chain" }
+    },
+    "schedule": {
+      "type": { "value": "cron" },
+      "expression": { "value": "@daily" },
+      "start_date": { "value": "2024-01-01" },
+      "catchup": { "value": false }
+    },
+    "execution": {
+      "default_retry_policy": {
+        "default": true,
+        "description": "Default retry policy applied to all tasks",
+        "required": true,
+        "type": "retry"
+      }
+    },
+    "components": {},
+    "environment": {}
+  },
+  "integrations": {
+    "connections": [
+      {
+        "id": "fs_conn",
+        "name": "Filesystem Connection",
+        "type": "filesystem",
+        "config": {
+          "base_path": "/data/shipments"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "ingest_vendor_a",
+          "ingest_vendor_b",
+          "ingest_vendor_c"
+        ],
+        "direction": "input"
+      },
+      {
+        "id": "db_conn",
+        "name": "PostgreSQL Inventory DB",
+        "type": "database",
+        "config": {
+          "host": "inventory-db.example.com",
+          "port": 5432,
+          "database": "inventory",
+          "schema": "public"
+        },
+        "authentication": {
+          "type": "password",
+          "username": "etl_user",
+          "password_secret": "POSTGRES_PASSWORD"
+        },
+        "used_by_components": [
+          "load_to_db"
+        ],
+        "direction": "output"
+      },
+      {
+        "id": "email_conn",
+        "name": "Email Notification Service",
+        "type": "smtp",
+        "config": {
+          "smtp_server": "smtp.example.com",
+          "port": 587,
+          "use_tls": true
+        },
+        "authentication": {
+          "type": "password",
+          "username": "notification_user",
+          "password_secret": "SMTP_PASSWORD"
+        },
+        "used_by_components": [
+          "send_summary_email"
+        ],
+        "direction": "output"
+      }
+    ],
+    "data_lineage": {
+      "sources": [],
+      "sinks": [],
+      "intermediate_datasets": []
+    }
+  }
+}

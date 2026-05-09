@@ -1,0 +1,8 @@
+{
+  "run_id": "screening01",
+  "phase": "screening",
+  "rows_considered": 126,
+  "generated": 113,
+  "failed": 13,
+  "records_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/direct_generation_records.csv"
+}

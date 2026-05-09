@@ -1,0 +1,8 @@
+
+Generation completed (Non-reasoning).
+Pipeline:      canonical_intents
+Variant:       6587093polakornming__RiskAlertPM25__airvisual_pipeline_by_lat_long_review.py
+Orchestrator:  airflow
+Tokens used:   2928
+Code file:     /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/airflow/direct_plain/google_gemma-4-31B-it/6587093polakornming__RiskAlertPM25__airvisual_pipeline_by_lat_long_review.py/replicate_1/core_core01_00010/artifact.py
+Metadata file: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/airflow/direct_plain/google_gemma-4-31B-it/6587093polakornming__RiskAlertPM25__airvisual_pipeline_by_lat_long_review.py/replicate_1/core_core01_00010/generation_metadata.json

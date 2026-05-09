@@ -1,0 +1,8 @@
+
+Generation completed (Non-reasoning).
+Pipeline:      canonical_intents
+Variant:       hejnal__dataform-training__dataform_dag_dynamic_vars.py
+Orchestrator:  airflow
+Tokens used:   2874
+Code file:     /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/airflow/direct_plain/deepseek-ai_DeepSeek-V3.2-Exp/hejnal__dataform-training__dataform_dag_dynamic_vars.py/replicate_3/core_core01_03582/artifact.py
+Metadata file: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/airflow/direct_plain/deepseek-ai_DeepSeek-V3.2-Exp/hejnal__dataform-training__dataform_dag_dynamic_vars.py/replicate_3/core_core01_03582/generation_metadata.json

@@ -1,0 +1,9 @@
+external_system_type,pipelines_using_type,pct_of_corpus
+Cloud service,8,20.0
+Database,19,47.5
+Email/SMTP,6,15.0
+FTP,3,7.5
+Filesystem,14,35.0
+HTTP API,16,40.0
+Object storage,3,7.5
+Other,4,10.0

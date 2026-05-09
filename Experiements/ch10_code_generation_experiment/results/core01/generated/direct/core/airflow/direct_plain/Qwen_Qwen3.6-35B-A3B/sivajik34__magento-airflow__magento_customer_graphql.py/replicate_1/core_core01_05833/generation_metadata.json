@@ -1,0 +1,30 @@
+{
+  "run_type": "non_reasoning",
+  "timestamp": "2026-05-06T22:22:51.948595",
+  "input_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/sivajik34__magento-airflow__magento_customer_graphql.py.md",
+  "pipeline_id": "canonical_intents",
+  "class_id": "sivajik34",
+  "class_name": "_magento-airflow__magento_customer_graphql.py",
+  "variant_stem": "sivajik34__magento-airflow__magento_customer_graphql.py",
+  "orchestrator": "airflow",
+  "model_info": {
+    "provider": "deepinfra",
+    "model_key": "selected",
+    "model_name": "Qwen/Qwen3.6-35B-A3B",
+    "input_price_per_mtok": null,
+    "output_price_per_mtok": null,
+    "cached_input_price_per_mtok": null
+  },
+  "token_usage": {
+    "input_tokens": 834,
+    "output_tokens": 5811,
+    "token_count_source": "provider_usage",
+    "token_count_quality": "exact",
+    "token_count_method": "response.usage.prompt_tokens_completion_tokens"
+  },
+  "prompt_sha256": "0b6ef782ff9ef21890e0ee98a62fb7ff3d456962937d271b791b7c704929b122",
+  "prompt_chars": 1683,
+  "docker_based_detected": false,
+  "resolved_output_dir": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/generated/direct/core/airflow/direct_plain/Qwen_Qwen3.6-35B-A3B/sivajik34__magento-airflow__magento_customer_graphql.py/replicate_1/core_core01_05833",
+  "resolved_output_filename": "artifact.py"
+}

@@ -1,0 +1,8 @@
+
+Generation completed (Non-reasoning).
+Pipeline:      canonical_intents
+Variant:       M4TTRX__data-eng-project__global_dag.py
+Orchestrator:  dagster
+Tokens used:   7386
+Code file:     /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/zai-org_GLM-4.6/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00067/artifact.py
+Metadata file: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/zai-org_GLM-4.6/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00067/generation_metadata.json

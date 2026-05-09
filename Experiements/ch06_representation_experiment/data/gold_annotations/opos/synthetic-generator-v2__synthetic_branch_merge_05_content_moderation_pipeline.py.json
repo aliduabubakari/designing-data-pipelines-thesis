@@ -1,0 +1,261 @@
+{
+  "components": [
+    {
+      "category": "Extractor",
+      "description": "Scan the CSV file of user-generated content.",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "scan_csv",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "csv",
+          "integration_id": "fs_conn",
+          "kind": "file",
+          "name": "user_content_csv",
+          "path_pattern": "/data/user_content.csv"
+        }
+      ],
+      "integrations_used": [
+        "fs_conn"
+      ],
+      "name": "Scan CSV",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "scan_results"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 300,
+        "max_attempts": 2,
+        "retry_on": [],
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Transformer",
+      "description": "Evaluate toxicity and choose the downstream moderation path.",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "toxicity_check",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "scan_results"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Toxicity Check",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "routing_decision"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 300,
+        "max_attempts": 2,
+        "retry_on": [],
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Loader",
+      "description": "Publish safe content to the platform.",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "publish_content",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "scan_results"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Publish Content",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "publication_results"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 300,
+        "max_attempts": 2,
+        "retry_on": [],
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Loader",
+      "description": "Remove toxic content and flag the associated account for review.",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "remove_and_flag_content",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "scan_results"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Remove and Flag Content",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "removal_action_results"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 300,
+        "max_attempts": 2,
+        "retry_on": [],
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Notifier",
+      "description": "Write an audit-log entry for the moderation action.",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "audit_log",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "removal_action_results"
+        },
+        {
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "publication_results"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Audit Log",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "audit_log_entry"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 300,
+        "max_attempts": 2,
+        "retry_on": [],
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    }
+  ],
+  "description": "Scan user-generated content, apply a toxicity-based routing decision, either remove and flag or publish content, and record an audit log.",
+  "flow": {
+    "edges": [
+      {
+        "edge_type": "success",
+        "from": "publish_content",
+        "to": "audit_log"
+      },
+      {
+        "edge_type": "success",
+        "from": "remove_and_flag_content",
+        "to": "audit_log"
+      },
+      {
+        "edge_type": "success",
+        "from": "scan_csv",
+        "to": "toxicity_check"
+      },
+      {
+        "edge_type": "success",
+        "from": "toxicity_check",
+        "to": "publish_content"
+      },
+      {
+        "edge_type": "success",
+        "from": "toxicity_check",
+        "to": "remove_and_flag_content"
+      }
+    ],
+    "entry_points": [
+      "scan_csv"
+    ],
+    "pattern": "dag"
+  },
+  "integrations": [
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "base_path": "/data",
+      "direction": "input",
+      "id": "fs_conn",
+      "name": "Filesystem",
+      "type": "filesystem",
+      "used_by_components": [
+        "scan_csv"
+      ]
+    }
+  ],
+  "metadata": {
+    "complexity": "medium",
+    "created": "2024-11-01",
+    "domain": "general",
+    "generator": "llm",
+    "llm_model": "gpt-4",
+    "name": "content_moderation_pipeline",
+    "owner": "unknown"
+  },
+  "opos_version": "1.0",
+  "parameters": {
+    "model": {
+      "default": "batch",
+      "description": "Model",
+      "required": false,
+      "type": "STRING"
+    }
+  },
+  "pipeline_id": "content_moderation_pipeline",
+  "provenance": {
+    "generated_at": "2024-11-01T12:00:00Z",
+    "generator_id": "openai",
+    "generator_version": "gpt-4",
+    "original_name": "content_moderation_pipeline",
+    "source_file": "canonical_intent.md",
+    "source_type": "step1_json"
+  },
+  "schedule": {
+    "catchup": false,
+    "cron": "@daily",
+    "enabled": true,
+    "start_date": "2024-01-01T00:00:00Z"
+  }
+}

@@ -1,0 +1,689 @@
+{
+  "components": [
+    {
+      "category": "Extractor",
+      "description": "Download BOM weather-station data from the BOM API.",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "download_bom",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "csv",
+          "integration_id": "bom_api",
+          "kind": "api",
+          "name": "bom_source_api",
+          "path_pattern": "https://bom.gov.au/observations/stations.csv"
+        }
+      ],
+      "integrations_used": [
+        "bom_api",
+        "local_filesystem"
+      ],
+      "name": "Download BOM Data",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "csv",
+          "integration_id": "local_filesystem",
+          "kind": "file",
+          "name": "bom_raw_file",
+          "path_pattern": "bom_data.csv"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 300,
+        "max_attempts": 3,
+        "retry_on": [
+          "network_error",
+          "timeout"
+        ],
+        "strategy": "constant"
+      },
+      "upstream_policy": "none_failed"
+    },
+    {
+      "category": "Extractor",
+      "description": "Download ECMWF weather-station data from the ECMWF API.",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "download_ecmwf",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "csv",
+          "integration_id": "ecmwf_api",
+          "kind": "api",
+          "name": "ecmwf_source_api",
+          "path_pattern": "https://ecmwf.int/data/stations.csv"
+        }
+      ],
+      "integrations_used": [
+        "ecmwf_api",
+        "local_filesystem"
+      ],
+      "name": "Download ECMWF Data",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "csv",
+          "integration_id": "local_filesystem",
+          "kind": "file",
+          "name": "ecmwf_raw_file",
+          "path_pattern": "ecmwf_data.csv"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 300,
+        "max_attempts": 3,
+        "retry_on": [
+          "network_error",
+          "timeout"
+        ],
+        "strategy": "constant"
+      },
+      "upstream_policy": "none_failed"
+    },
+    {
+      "category": "Extractor",
+      "description": "Download JMA weather-station data from the JMA API.",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "download_jma",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "csv",
+          "integration_id": "jma_api",
+          "kind": "api",
+          "name": "jma_source_api",
+          "path_pattern": "https://jma.go.jp/weather/stations.csv"
+        }
+      ],
+      "integrations_used": [
+        "jma_api",
+        "local_filesystem"
+      ],
+      "name": "Download JMA Data",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "csv",
+          "integration_id": "local_filesystem",
+          "kind": "file",
+          "name": "jma_raw_file",
+          "path_pattern": "jma_data.csv"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 300,
+        "max_attempts": 3,
+        "retry_on": [
+          "network_error",
+          "timeout"
+        ],
+        "strategy": "constant"
+      },
+      "upstream_policy": "none_failed"
+    },
+    {
+      "category": "Extractor",
+      "description": "Download MetOffice weather-station data from the MetOffice API.",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "download_metoffice",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "csv",
+          "integration_id": "metoffice_api",
+          "kind": "api",
+          "name": "metoffice_source_api",
+          "path_pattern": "https://metoffice.gov.uk/data/stations.csv"
+        }
+      ],
+      "integrations_used": [
+        "local_filesystem",
+        "metoffice_api"
+      ],
+      "name": "Download MetOffice Data",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "csv",
+          "integration_id": "local_filesystem",
+          "kind": "file",
+          "name": "metoffice_raw_file",
+          "path_pattern": "metoffice_data.csv"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 300,
+        "max_attempts": 3,
+        "retry_on": [
+          "network_error",
+          "timeout"
+        ],
+        "strategy": "constant"
+      },
+      "upstream_policy": "none_failed"
+    },
+    {
+      "category": "Extractor",
+      "description": "Download NOAA weather-station data from the NOAA FTP source.",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "download_noaa",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "csv",
+          "integration_id": "noaa_ftp",
+          "kind": "api",
+          "name": "noaa_source_feed",
+          "path_pattern": "ftp://noaa.gov/weather/stations.csv"
+        }
+      ],
+      "integrations_used": [
+        "local_filesystem",
+        "noaa_ftp"
+      ],
+      "name": "Download NOAA Data",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "csv",
+          "integration_id": "local_filesystem",
+          "kind": "file",
+          "name": "noaa_raw_file",
+          "path_pattern": "noaa_data.csv"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 300,
+        "max_attempts": 3,
+        "retry_on": [
+          "network_error",
+          "timeout"
+        ],
+        "strategy": "constant"
+      },
+      "upstream_policy": "none_failed"
+    },
+    {
+      "category": "Transformer",
+      "description": "Normalize BOM source data into the shared climate schema.",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "normalize_bom",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "csv",
+          "integration_id": "local_filesystem",
+          "kind": "file",
+          "name": "bom_raw_file",
+          "path_pattern": "bom_data.csv"
+        }
+      ],
+      "integrations_used": [
+        "local_filesystem"
+      ],
+      "name": "Normalize BOM Data",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "csv",
+          "integration_id": "local_filesystem",
+          "kind": "file",
+          "name": "normalized_bom_file",
+          "path_pattern": "normalized_bom_data.csv"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 300,
+        "max_attempts": 3,
+        "retry_on": [
+          "parse_error",
+          "timeout"
+        ],
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Transformer",
+      "description": "Normalize ECMWF source data into the shared climate schema.",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "normalize_ecmwf",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "csv",
+          "integration_id": "local_filesystem",
+          "kind": "file",
+          "name": "ecmwf_raw_file",
+          "path_pattern": "ecmwf_data.csv"
+        }
+      ],
+      "integrations_used": [
+        "local_filesystem"
+      ],
+      "name": "Normalize ECMWF Data",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "csv",
+          "integration_id": "local_filesystem",
+          "kind": "file",
+          "name": "normalized_ecmwf_file",
+          "path_pattern": "normalized_ecmwf_data.csv"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 300,
+        "max_attempts": 3,
+        "retry_on": [
+          "parse_error",
+          "timeout"
+        ],
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Transformer",
+      "description": "Normalize JMA source data into the shared climate schema.",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "normalize_jma",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "csv",
+          "integration_id": "local_filesystem",
+          "kind": "file",
+          "name": "jma_raw_file",
+          "path_pattern": "jma_data.csv"
+        }
+      ],
+      "integrations_used": [
+        "local_filesystem"
+      ],
+      "name": "Normalize JMA Data",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "csv",
+          "integration_id": "local_filesystem",
+          "kind": "file",
+          "name": "normalized_jma_file",
+          "path_pattern": "normalized_jma_data.csv"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 300,
+        "max_attempts": 3,
+        "retry_on": [
+          "parse_error",
+          "timeout"
+        ],
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Transformer",
+      "description": "Normalize MetOffice source data into the shared climate schema.",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "normalize_metoffice",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "csv",
+          "integration_id": "local_filesystem",
+          "kind": "file",
+          "name": "metoffice_raw_file",
+          "path_pattern": "metoffice_data.csv"
+        }
+      ],
+      "integrations_used": [
+        "local_filesystem"
+      ],
+      "name": "Normalize MetOffice Data",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "csv",
+          "integration_id": "local_filesystem",
+          "kind": "file",
+          "name": "normalized_metoffice_file",
+          "path_pattern": "normalized_metoffice_data.csv"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 300,
+        "max_attempts": 3,
+        "retry_on": [
+          "parse_error",
+          "timeout"
+        ],
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Transformer",
+      "description": "Normalize NOAA source data into the shared climate schema.",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "normalize_noaa",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "csv",
+          "integration_id": "local_filesystem",
+          "kind": "file",
+          "name": "noaa_raw_file",
+          "path_pattern": "noaa_data.csv"
+        }
+      ],
+      "integrations_used": [
+        "local_filesystem"
+      ],
+      "name": "Normalize NOAA Data",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "csv",
+          "integration_id": "local_filesystem",
+          "kind": "file",
+          "name": "normalized_noaa_file",
+          "path_pattern": "normalized_noaa_data.csv"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 300,
+        "max_attempts": 3,
+        "retry_on": [
+          "parse_error",
+          "timeout"
+        ],
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Loader",
+      "description": "Merge all normalized climate datasets into one unified output dataset.",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "merge_climate_data",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "csv",
+          "integration_id": "local_filesystem",
+          "kind": "file",
+          "name": "normalized_noaa_file",
+          "path_pattern": "normalized_noaa_data.csv"
+        },
+        {
+          "direction": "input",
+          "format": "csv",
+          "integration_id": "local_filesystem",
+          "kind": "file",
+          "name": "normalized_ecmwf_file",
+          "path_pattern": "normalized_ecmwf_data.csv"
+        },
+        {
+          "direction": "input",
+          "format": "csv",
+          "integration_id": "local_filesystem",
+          "kind": "file",
+          "name": "normalized_jma_file",
+          "path_pattern": "normalized_jma_data.csv"
+        },
+        {
+          "direction": "input",
+          "format": "csv",
+          "integration_id": "local_filesystem",
+          "kind": "file",
+          "name": "normalized_metoffice_file",
+          "path_pattern": "normalized_metoffice_data.csv"
+        },
+        {
+          "direction": "input",
+          "format": "csv",
+          "integration_id": "local_filesystem",
+          "kind": "file",
+          "name": "normalized_bom_file",
+          "path_pattern": "normalized_bom_data.csv"
+        }
+      ],
+      "integrations_used": [
+        "local_filesystem"
+      ],
+      "name": "Merge Climate Data",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "parquet",
+          "integration_id": "local_filesystem",
+          "kind": "file",
+          "name": "unified_climate_dataset",
+          "path_pattern": "unified_climate_dataset.parquet"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 300,
+        "max_attempts": 3,
+        "retry_on": [
+          "merge_error",
+          "timeout"
+        ],
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    }
+  ],
+  "description": "Download weather-station data from five meteorological agencies, normalize each source independently, and merge the normalized outputs into a unified climate dataset.",
+  "flow": {
+    "edges": [
+      {
+        "edge_type": "success",
+        "from": "download_bom",
+        "to": "normalize_bom"
+      },
+      {
+        "edge_type": "success",
+        "from": "download_ecmwf",
+        "to": "normalize_ecmwf"
+      },
+      {
+        "edge_type": "success",
+        "from": "download_jma",
+        "to": "normalize_jma"
+      },
+      {
+        "edge_type": "success",
+        "from": "download_metoffice",
+        "to": "normalize_metoffice"
+      },
+      {
+        "edge_type": "success",
+        "from": "download_noaa",
+        "to": "normalize_noaa"
+      },
+      {
+        "edge_type": "success",
+        "from": "normalize_bom",
+        "to": "merge_climate_data"
+      },
+      {
+        "edge_type": "success",
+        "from": "normalize_ecmwf",
+        "to": "merge_climate_data"
+      },
+      {
+        "edge_type": "success",
+        "from": "normalize_jma",
+        "to": "merge_climate_data"
+      },
+      {
+        "edge_type": "success",
+        "from": "normalize_metoffice",
+        "to": "merge_climate_data"
+      },
+      {
+        "edge_type": "success",
+        "from": "normalize_noaa",
+        "to": "merge_climate_data"
+      }
+    ],
+    "entry_points": [
+      "download_bom",
+      "download_ecmwf",
+      "download_jma",
+      "download_metoffice",
+      "download_noaa"
+    ],
+    "pattern": "dag"
+  },
+  "integrations": [
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "base_url": "https://bom.gov.au/observations/stations.csv",
+      "direction": "input",
+      "id": "bom_api",
+      "name": "BOM API",
+      "protocol": "https",
+      "type": "api",
+      "used_by_components": [
+        "download_bom"
+      ]
+    },
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "base_url": "https://ecmwf.int/data/stations.csv",
+      "direction": "input",
+      "id": "ecmwf_api",
+      "name": "ECMWF API",
+      "protocol": "https",
+      "type": "api",
+      "used_by_components": [
+        "download_ecmwf"
+      ]
+    },
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "base_url": "https://jma.go.jp/weather/stations.csv",
+      "direction": "input",
+      "id": "jma_api",
+      "name": "JMA API",
+      "protocol": "https",
+      "type": "api",
+      "used_by_components": [
+        "download_jma"
+      ]
+    },
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "base_path": ".",
+      "direction": "both",
+      "id": "local_filesystem",
+      "name": "Local Filesystem",
+      "protocol": "file",
+      "type": "filesystem",
+      "used_by_components": [
+        "download_bom",
+        "download_ecmwf",
+        "download_jma",
+        "download_metoffice",
+        "download_noaa",
+        "merge_climate_data",
+        "normalize_bom",
+        "normalize_ecmwf",
+        "normalize_jma",
+        "normalize_metoffice",
+        "normalize_noaa"
+      ]
+    },
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "base_url": "https://metoffice.gov.uk/data/stations.csv",
+      "direction": "input",
+      "id": "metoffice_api",
+      "name": "MetOffice API",
+      "protocol": "https",
+      "type": "api",
+      "used_by_components": [
+        "download_metoffice"
+      ]
+    },
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "base_url": "ftp://noaa.gov/weather/stations.csv",
+      "direction": "input",
+      "id": "noaa_ftp",
+      "name": "NOAA FTP",
+      "protocol": "ftp",
+      "type": "other",
+      "used_by_components": [
+        "download_noaa"
+      ]
+    }
+  ],
+  "metadata": {
+    "complexity": "high",
+    "created": "2026-04-25",
+    "domain": "general",
+    "generator": "template",
+    "name": "climate_data_fusion_pipeline",
+    "owner": "unknown"
+  },
+  "opos_version": "1.0",
+  "parameters": {
+    "source_count": {
+      "constraints": "Expected to remain 5 for this controlled benchmark case.",
+      "default": 5,
+      "description": "Number of meteorological sources participating in the fusion workflow.",
+      "required": true,
+      "type": "INT"
+    }
+  },
+  "pipeline_id": "climate_data_fusion_pipeline",
+  "provenance": {
+    "generated_at": "2026-04-25T20:55:00Z",
+    "source_file": "data/dataset_input/canonical_intents/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py.md",
+    "source_type": "step1_json"
+  },
+  "schedule": {
+    "enabled": true
+  }
+}

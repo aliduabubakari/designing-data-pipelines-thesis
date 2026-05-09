@@ -1,0 +1,471 @@
+{
+  "macro_averages": {
+    "component_preservation": {
+      "macro_f1": 1.0,
+      "macro_precision": 1.0,
+      "macro_recall": 1.0
+    },
+    "edge_preservation": {
+      "macro_f1": 0.9,
+      "macro_precision": 0.9,
+      "macro_recall": 0.9
+    },
+    "integration_preservation": {
+      "macro_f1": 1.0,
+      "macro_precision": 1.0,
+      "macro_recall": 1.0
+    },
+    "io_preservation": {
+      "macro_f1": 1.0,
+      "macro_precision": 1.0,
+      "macro_recall": 1.0
+    }
+  },
+  "missing_predictions": [
+    {
+      "pipeline_id": "customer_data_quality_scoring_dag",
+      "reason": "No valid run found"
+    },
+    {
+      "pipeline_id": "environmental_monitoring_pipeline",
+      "reason": "No valid run found"
+    },
+    {
+      "pipeline_id": "multilingual_product_review_pipeline",
+      "reason": "No valid run found"
+    },
+    {
+      "pipeline_id": "synthetic-generator-v2__synthetic_branch_merge_00_data_quality_gate.py",
+      "reason": "No valid run found"
+    },
+    {
+      "pipeline_id": "synthetic-generator-v2__synthetic_branch_merge_01_fraud_detection_triage.py",
+      "reason": "No valid run found"
+    },
+    {
+      "pipeline_id": "synthetic-generator-v2__synthetic_branch_merge_03_regulatory_report_router.py",
+      "reason": "No valid run found"
+    },
+    {
+      "pipeline_id": "synthetic-generator-v2__synthetic_fan_out_fan_in_00_multi_region_e_commerce_analytics.py",
+      "reason": "No valid run found"
+    },
+    {
+      "pipeline_id": "synthetic-generator-v2__synthetic_fan_out_only_00_multi_channel_marketing_campaign.py",
+      "reason": "No valid run found"
+    },
+    {
+      "pipeline_id": "synthetic-generator-v2__synthetic_fan_out_only_01_data_replication_to_environments.py",
+      "reason": "No valid run found"
+    },
+    {
+      "pipeline_id": "synthetic-generator-v2__synthetic_linear_01_report_generation.py",
+      "reason": "No valid run found"
+    },
+    {
+      "pipeline_id": "synthetic-generator-v2__synthetic_sensor_gated_00_upstream_etl_dependency.py",
+      "reason": "No valid run found"
+    },
+    {
+      "pipeline_id": "synthetic-generator-v2__synthetic_sensor_gated_01_file_arrival_watcher.py",
+      "reason": "No valid run found"
+    },
+    {
+      "pipeline_id": "synthetic-generator-v2__synthetic_sensor_gated_02_database_partition_check.py",
+      "reason": "No valid run found"
+    },
+    {
+      "pipeline_id": "synthetic-generator-v2__synthetic_staged_etl_00_healthcare_claims_processing.py",
+      "reason": "No valid run found"
+    },
+    {
+      "pipeline_id": "synthetic-generator-v2__synthetic_staged_etl_01_supply_chain_etl.py",
+      "reason": "No valid run found"
+    }
+  ],
+  "model_id": "gpt_oss_120b",
+  "pipelines_scored": 10,
+  "results": [
+    {
+      "component_preservation": {
+        "f1": 1.0,
+        "gold_count": 3,
+        "match_count": 3,
+        "precision": 1.0,
+        "pred_count": 3,
+        "recall": 1.0
+      },
+      "edge_preservation": {
+        "f1": 1.0,
+        "gold_count": 2,
+        "match_count": 2,
+        "precision": 1.0,
+        "pred_count": 2,
+        "recall": 1.0
+      },
+      "gold_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/pipespec/6587093polakornming__RiskAlertPM25__airvisual_pipeline_by_lat_long_review.py.json",
+      "integration_preservation": {
+        "f1": 1.0,
+        "gold_count": 3,
+        "match_count": 3,
+        "precision": 1.0,
+        "pred_count": 3,
+        "recall": 1.0
+      },
+      "io_preservation": {
+        "f1": 1.0,
+        "gold_count": 7,
+        "match_count": 7,
+        "precision": 1.0,
+        "pred_count": 7,
+        "recall": 1.0
+      },
+      "pipeline_id": "6587093polakornming__RiskAlertPM25__airvisual_pipeline_by_lat_long_review.py",
+      "prediction_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/6587093polakornming__RiskAlertPM25__airvisual_pipeline_by_lat_long_review.py/gpt_oss_120b/corpus02/repaired/autofixed.pipespec.json",
+      "run_id": "corpus02"
+    },
+    {
+      "component_preservation": {
+        "f1": 1.0,
+        "gold_count": 1,
+        "match_count": 1,
+        "precision": 1.0,
+        "pred_count": 1,
+        "recall": 1.0
+      },
+      "edge_preservation": {
+        "f1": 0.0,
+        "gold_count": 0,
+        "match_count": 0,
+        "precision": 0.0,
+        "pred_count": 0,
+        "recall": 0.0
+      },
+      "gold_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/pipespec/6587093polakornming__RiskAlertPM25__mahidol_aqi_report_pipeline_alert.py.json",
+      "integration_preservation": {
+        "f1": 1.0,
+        "gold_count": 2,
+        "match_count": 2,
+        "precision": 1.0,
+        "pred_count": 2,
+        "recall": 1.0
+      },
+      "io_preservation": {
+        "f1": 1.0,
+        "gold_count": 4,
+        "match_count": 4,
+        "precision": 1.0,
+        "pred_count": 4,
+        "recall": 1.0
+      },
+      "pipeline_id": "6587093polakornming__RiskAlertPM25__mahidol_aqi_report_pipeline_alert.py",
+      "prediction_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/6587093polakornming__RiskAlertPM25__mahidol_aqi_report_pipeline_alert.py/gpt_oss_120b/corpus02/repaired/autofixed.pipespec.json",
+      "run_id": "corpus02"
+    },
+    {
+      "component_preservation": {
+        "f1": 1.0,
+        "gold_count": 6,
+        "match_count": 6,
+        "precision": 1.0,
+        "pred_count": 6,
+        "recall": 1.0
+      },
+      "edge_preservation": {
+        "f1": 1.0,
+        "gold_count": 6,
+        "match_count": 6,
+        "precision": 1.0,
+        "pred_count": 6,
+        "recall": 1.0
+      },
+      "gold_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/pipespec/de_001_text_processing_keyword_extraction_from_documents.json",
+      "integration_preservation": {
+        "f1": 1.0,
+        "gold_count": 1,
+        "match_count": 1,
+        "precision": 1.0,
+        "pred_count": 1,
+        "recall": 1.0
+      },
+      "io_preservation": {
+        "f1": 1.0,
+        "gold_count": 11,
+        "match_count": 11,
+        "precision": 1.0,
+        "pred_count": 11,
+        "recall": 1.0
+      },
+      "pipeline_id": "de_001_text_processing_keyword_extraction_from_documents",
+      "prediction_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/de_001_text_processing_keyword_extraction_from_documents/gpt_oss_120b/corpus02/repaired/autofixed.pipespec.json",
+      "run_id": "corpus02"
+    },
+    {
+      "component_preservation": {
+        "f1": 1.0,
+        "gold_count": 5,
+        "match_count": 5,
+        "precision": 1.0,
+        "pred_count": 5,
+        "recall": 1.0
+      },
+      "edge_preservation": {
+        "f1": 1.0,
+        "gold_count": 4,
+        "match_count": 4,
+        "precision": 1.0,
+        "pred_count": 4,
+        "recall": 1.0
+      },
+      "gold_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/pipespec/medical_facility_accessibility_pipeline.json",
+      "integration_preservation": {
+        "f1": 1.0,
+        "gold_count": 2,
+        "match_count": 2,
+        "precision": 1.0,
+        "pred_count": 2,
+        "recall": 1.0
+      },
+      "io_preservation": {
+        "f1": 1.0,
+        "gold_count": 12,
+        "match_count": 12,
+        "precision": 1.0,
+        "pred_count": 12,
+        "recall": 1.0
+      },
+      "pipeline_id": "medical_facility_accessibility_pipeline",
+      "prediction_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/medical_facility_accessibility_pipeline/gpt_oss_120b/corpus02/repaired/autofixed.pipespec.json",
+      "run_id": "corpus02"
+    },
+    {
+      "component_preservation": {
+        "f1": 1.0,
+        "gold_count": 3,
+        "match_count": 3,
+        "precision": 1.0,
+        "pred_count": 3,
+        "recall": 1.0
+      },
+      "edge_preservation": {
+        "f1": 1.0,
+        "gold_count": 2,
+        "match_count": 2,
+        "precision": 1.0,
+        "pred_count": 2,
+        "recall": 1.0
+      },
+      "gold_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/pipespec/procurement_supplier_validation_pipeline.json",
+      "integration_preservation": {
+        "f1": 1.0,
+        "gold_count": 2,
+        "match_count": 2,
+        "precision": 1.0,
+        "pred_count": 2,
+        "recall": 1.0
+      },
+      "io_preservation": {
+        "f1": 1.0,
+        "gold_count": 6,
+        "match_count": 6,
+        "precision": 1.0,
+        "pred_count": 6,
+        "recall": 1.0
+      },
+      "pipeline_id": "procurement_supplier_validation_pipeline",
+      "prediction_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/procurement_supplier_validation_pipeline/gpt_oss_120b/corpus02/repaired/autofixed.pipespec.json",
+      "run_id": "corpus02"
+    },
+    {
+      "component_preservation": {
+        "f1": 1.0,
+        "gold_count": 6,
+        "match_count": 6,
+        "precision": 1.0,
+        "pred_count": 6,
+        "recall": 1.0
+      },
+      "edge_preservation": {
+        "f1": 1.0,
+        "gold_count": 6,
+        "match_count": 6,
+        "precision": 1.0,
+        "pred_count": 6,
+        "recall": 1.0
+      },
+      "gold_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/pipespec/synthetic-generator-v2__synthetic_branch_merge_02_backup_strategy_selector.py.json",
+      "integration_preservation": {
+        "f1": 1.0,
+        "gold_count": 1,
+        "match_count": 1,
+        "precision": 1.0,
+        "pred_count": 1,
+        "recall": 1.0
+      },
+      "io_preservation": {
+        "f1": 1.0,
+        "gold_count": 11,
+        "match_count": 11,
+        "precision": 1.0,
+        "pred_count": 11,
+        "recall": 1.0
+      },
+      "pipeline_id": "synthetic-generator-v2__synthetic_branch_merge_02_backup_strategy_selector.py",
+      "prediction_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_branch_merge_02_backup_strategy_selector.py/gpt_oss_120b/corpus02/repaired/autofixed.pipespec.json",
+      "run_id": "corpus02"
+    },
+    {
+      "component_preservation": {
+        "f1": 1.0,
+        "gold_count": 5,
+        "match_count": 5,
+        "precision": 1.0,
+        "pred_count": 5,
+        "recall": 1.0
+      },
+      "edge_preservation": {
+        "f1": 1.0,
+        "gold_count": 5,
+        "match_count": 5,
+        "precision": 1.0,
+        "pred_count": 5,
+        "recall": 1.0
+      },
+      "gold_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/pipespec/synthetic-generator-v2__synthetic_branch_merge_05_content_moderation_pipeline.py.json",
+      "integration_preservation": {
+        "f1": 1.0,
+        "gold_count": 1,
+        "match_count": 1,
+        "precision": 1.0,
+        "pred_count": 1,
+        "recall": 1.0
+      },
+      "io_preservation": {
+        "f1": 1.0,
+        "gold_count": 10,
+        "match_count": 10,
+        "precision": 1.0,
+        "pred_count": 10,
+        "recall": 1.0
+      },
+      "pipeline_id": "synthetic-generator-v2__synthetic_branch_merge_05_content_moderation_pipeline.py",
+      "prediction_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_branch_merge_05_content_moderation_pipeline.py/gpt_oss_120b/corpus02/repaired/autofixed.pipespec.json",
+      "run_id": "corpus02"
+    },
+    {
+      "component_preservation": {
+        "f1": 1.0,
+        "gold_count": 10,
+        "match_count": 10,
+        "precision": 1.0,
+        "pred_count": 10,
+        "recall": 1.0
+      },
+      "edge_preservation": {
+        "f1": 1.0,
+        "gold_count": 9,
+        "match_count": 9,
+        "precision": 1.0,
+        "pred_count": 9,
+        "recall": 1.0
+      },
+      "gold_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/pipespec/synthetic-generator-v2__synthetic_fan_out_fan_in_03_retail_inventory_reconciliation.py.json",
+      "integration_preservation": {
+        "f1": 1.0,
+        "gold_count": 2,
+        "match_count": 2,
+        "precision": 1.0,
+        "pred_count": 2,
+        "recall": 1.0
+      },
+      "io_preservation": {
+        "f1": 1.0,
+        "gold_count": 16,
+        "match_count": 16,
+        "precision": 1.0,
+        "pred_count": 16,
+        "recall": 1.0
+      },
+      "pipeline_id": "synthetic-generator-v2__synthetic_fan_out_fan_in_03_retail_inventory_reconciliation.py",
+      "prediction_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_fan_in_03_retail_inventory_reconciliation.py/gpt_oss_120b/corpus02/repaired/autofixed.pipespec.json",
+      "run_id": "corpus02"
+    },
+    {
+      "component_preservation": {
+        "f1": 1.0,
+        "gold_count": 12,
+        "match_count": 12,
+        "precision": 1.0,
+        "pred_count": 12,
+        "recall": 1.0
+      },
+      "edge_preservation": {
+        "f1": 1.0,
+        "gold_count": 11,
+        "match_count": 11,
+        "precision": 1.0,
+        "pred_count": 11,
+        "recall": 1.0
+      },
+      "gold_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/pipespec/synthetic-generator-v2__synthetic_fan_out_fan_in_06_financial_portfolio_rebalancing.py.json",
+      "integration_preservation": {
+        "f1": 1.0,
+        "gold_count": 2,
+        "match_count": 2,
+        "precision": 1.0,
+        "pred_count": 2,
+        "recall": 1.0
+      },
+      "io_preservation": {
+        "f1": 1.0,
+        "gold_count": 24,
+        "match_count": 24,
+        "precision": 1.0,
+        "pred_count": 24,
+        "recall": 1.0
+      },
+      "pipeline_id": "synthetic-generator-v2__synthetic_fan_out_fan_in_06_financial_portfolio_rebalancing.py",
+      "prediction_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_fan_out_fan_in_06_financial_portfolio_rebalancing.py/gpt_oss_120b/corpus02/repaired/autofixed.pipespec.json",
+      "run_id": "corpus02"
+    },
+    {
+      "component_preservation": {
+        "f1": 1.0,
+        "gold_count": 4,
+        "match_count": 4,
+        "precision": 1.0,
+        "pred_count": 4,
+        "recall": 1.0
+      },
+      "edge_preservation": {
+        "f1": 1.0,
+        "gold_count": 3,
+        "match_count": 3,
+        "precision": 1.0,
+        "pred_count": 3,
+        "recall": 1.0
+      },
+      "gold_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/pipespec/synthetic-generator-v2__synthetic_sensor_gated_03_ftp_drop_zone_monitor.py.json",
+      "integration_preservation": {
+        "f1": 1.0,
+        "gold_count": 3,
+        "match_count": 3,
+        "precision": 1.0,
+        "pred_count": 3,
+        "recall": 1.0
+      },
+      "io_preservation": {
+        "f1": 1.0,
+        "gold_count": 9,
+        "match_count": 9,
+        "precision": 1.0,
+        "pred_count": 9,
+        "recall": 1.0
+      },
+      "pipeline_id": "synthetic-generator-v2__synthetic_sensor_gated_03_ftp_drop_zone_monitor.py",
+      "prediction_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/results/synthetic-generator-v2__synthetic_sensor_gated_03_ftp_drop_zone_monitor.py/gpt_oss_120b/corpus02/repaired/autofixed.pipespec.json",
+      "run_id": "corpus02"
+    }
+  ],
+  "scope": "accepted"
+}

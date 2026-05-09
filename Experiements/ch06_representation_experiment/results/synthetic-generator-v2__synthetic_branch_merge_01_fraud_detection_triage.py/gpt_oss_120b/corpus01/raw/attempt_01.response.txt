@@ -1,0 +1,401 @@
+{
+  "pipespec_version": "1.0",
+  "metadata": {
+    "analysis_timestamp": "2024-10-01T00:00:00Z",
+    "source_file": "canonical_intent.md",
+    "llm_provider": "unknown",
+    "llm_model": "unknown"
+  },
+  "pipeline_summary": {
+    "name": "fraud_detection_triage",
+    "description": "Process a daily transaction batch, compute risk scores, route transactions by risk decision, and converge both routes into a final notification step.",
+    "flow_patterns": [
+      "dag"
+    ],
+    "task_executors": [
+      "python"
+    ],
+    "complexity": "medium"
+  },
+  "components": [
+    {
+      "id": "analyze_transactions",
+      "name": "Analyze Transactions",
+      "category": "Extractor",
+      "description": "Analyze the transaction batch and calculate a risk score.",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "transaction_batch.csv",
+          "direction": "input",
+          "kind": "file",
+          "format": "csv",
+          "path_pattern": "/data/transactions/transaction_batch.csv",
+          "connection_id": "fs_transactions"
+        },
+        {
+          "name": "risk_score",
+          "direction": "output",
+          "kind": "object",
+          "format": "json",
+          "path_pattern": null,
+          "connection_id": null
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "description": "Entry point task, runs without upstream dependencies.",
+        "timeout_seconds": null
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      },
+      "connections": [
+        {
+          "id": "fs_transactions",
+          "type": "filesystem",
+          "purpose": "read transaction batch file"
+        }
+      ],
+      "datasets": {
+        "consumes": [
+          "transaction_batch.csv"
+        ],
+        "produces": [
+          "risk_score"
+        ]
+      }
+    },
+    {
+      "id": "route_transaction",
+      "name": "Route Transaction",
+      "category": "Transformer",
+      "description": "Apply routing logic based on the computed risk score.",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "risk_score",
+          "direction": "input",
+          "kind": "object",
+          "format": "json",
+          "path_pattern": null,
+          "connection_id": null
+        },
+        {
+          "name": "routing_decision",
+          "direction": "output",
+          "kind": "object",
+          "format": "json",
+          "path_pattern": null,
+          "connection_id": null
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "description": "Runs after risk_score is produced.",
+        "timeout_seconds": null
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      },
+      "datasets": {
+        "consumes": [
+          "risk_score"
+        ],
+        "produces": [
+          "routing_decision"
+        ]
+      }
+    },
+    {
+      "id": "route_to_manual_review",
+      "name": "Route to Manual Review",
+      "category": "Transformer",
+      "description": "Send high-risk transactions through the manual-review path.",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "routing_decision",
+          "direction": "input",
+          "kind": "object",
+          "format": "json",
+          "path_pattern": null,
+          "connection_id": null
+        },
+        {
+          "name": "manual_review_status",
+          "direction": "output",
+          "kind": "object",
+          "format": "json",
+          "path_pattern": null,
+          "connection_id": null
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "description": "Runs after routing decision is available.",
+        "timeout_seconds": null
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      },
+      "datasets": {
+        "consumes": [
+          "routing_decision"
+        ],
+        "produces": [
+          "manual_review_status"
+        ]
+      }
+    },
+    {
+      "id": "route_to_auto_approve",
+      "name": "Route to Auto Approve",
+      "category": "Transformer",
+      "description": "Auto-approve low-risk transactions.",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "routing_decision",
+          "direction": "input",
+          "kind": "object",
+          "format": "json",
+          "path_pattern": null,
+          "connection_id": null
+        },
+        {
+          "name": "auto_approval_status",
+          "direction": "output",
+          "kind": "object",
+          "format": "json",
+          "path_pattern": null,
+          "connection_id": null
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "description": "Runs after routing decision is available.",
+        "timeout_seconds": null
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      },
+      "datasets": {
+        "consumes": [
+          "routing_decision"
+        ],
+        "produces": [
+          "auto_approval_status"
+        ]
+      }
+    },
+    {
+      "id": "send_notification",
+      "name": "Send Notification",
+      "category": "Notifier",
+      "description": "Send a final processing notification after branch completion.",
+      "executor_type": "python",
+      "io_spec": [
+        {
+          "name": "manual_review_status",
+          "direction": "input",
+          "kind": "object",
+          "format": "json",
+          "path_pattern": null,
+          "connection_id": null
+        },
+        {
+          "name": "auto_approval_status",
+          "direction": "input",
+          "kind": "object",
+          "format": "json",
+          "path_pattern": null,
+          "connection_id": null
+        },
+        {
+          "name": "processing_complete_notification",
+          "direction": "output",
+          "kind": "object",
+          "format": "json",
+          "path_pattern": null,
+          "connection_id": null
+        }
+      ],
+      "upstream_policy": {
+        "type": "all_success",
+        "description": "Runs after both manual and auto paths complete.",
+        "timeout_seconds": null
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 300,
+        "exponential_backoff": false,
+        "retry_on": []
+      },
+      "datasets": {
+        "consumes": [
+          "manual_review_status",
+          "auto_approval_status"
+        ],
+        "produces": [
+          "processing_complete_notification"
+        ]
+      }
+    }
+  ],
+  "flow_structure": {
+    "pattern": "dag",
+    "entry_points": [
+      "analyze_transactions"
+    ],
+    "nodes": {
+      "analyze_transactions": {
+        "kind": "Task",
+        "component_type_id": "analyze_transactions",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "route_transaction"
+        ]
+      },
+      "route_transaction": {
+        "kind": "Task",
+        "component_type_id": "route_transaction",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "route_to_manual_review",
+          "route_to_auto_approve"
+        ]
+      },
+      "route_to_manual_review": {
+        "kind": "Task",
+        "component_type_id": "route_to_manual_review",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "send_notification"
+        ]
+      },
+      "route_to_auto_approve": {
+        "kind": "Task",
+        "component_type_id": "route_to_auto_approve",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": [
+          "send_notification"
+        ]
+      },
+      "send_notification": {
+        "kind": "Task",
+        "component_type_id": "send_notification",
+        "upstream_policy": {
+          "type": "all_success",
+          "timeout_seconds": null
+        },
+        "next_nodes": []
+      }
+    },
+    "edges": [
+      {
+        "from": "analyze_transactions",
+        "to": "route_transaction",
+        "edge_type": "success",
+        "condition": null,
+        "metadata": {}
+      },
+      {
+        "from": "route_transaction",
+        "to": "route_to_manual_review",
+        "edge_type": "success",
+        "condition": null,
+        "metadata": {}
+      },
+      {
+        "from": "route_transaction",
+        "to": "route_to_auto_approve",
+        "edge_type": "success",
+        "condition": null,
+        "metadata": {}
+      },
+      {
+        "from": "route_to_manual_review",
+        "to": "send_notification",
+        "edge_type": "success",
+        "condition": null,
+        "metadata": {}
+      },
+      {
+        "from": "route_to_auto_approve",
+        "to": "send_notification",
+        "edge_type": "success",
+        "condition": null,
+        "metadata": {}
+      }
+    ]
+  },
+  "parameters": {
+    "pipeline": {},
+    "schedule": {
+      "type": "cron",
+      "expression": "@daily",
+      "catchup": false,
+      "start_date": "2024-01-01"
+    },
+    "execution": {
+      "default_retry_policy": {
+        "max_attempts": 2,
+        "delay_seconds": 300,
+        "exponential_backoff": false
+      }
+    },
+    "components": {},
+    "environment": {}
+  },
+  "integrations": {
+    "connections": [
+      {
+        "id": "fs_transactions",
+        "name": "Transaction Batch Filesystem",
+        "type": "filesystem",
+        "config": {
+          "base_path": "/data/transactions"
+        },
+        "authentication": {
+          "type": "none"
+        },
+        "used_by_components": [
+          "analyze_transactions"
+        ],
+        "direction": "input",
+        "rate_limit": null,
+        "datasets": null
+      }
+    ],
+    "data_lineage": {
+      "sources": [],
+      "sinks": [],
+      "intermediate_datasets": []
+    }
+  }
+}

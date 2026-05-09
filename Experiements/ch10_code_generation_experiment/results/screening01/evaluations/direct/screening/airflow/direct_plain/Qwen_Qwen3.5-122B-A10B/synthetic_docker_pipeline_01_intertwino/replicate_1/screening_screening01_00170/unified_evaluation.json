@@ -1,0 +1,918 @@
+{
+  "schema_version": "2.0.0",
+  "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/airflow/direct_plain/Qwen_Qwen3.5-122B-A10B/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00170/artifact.py",
+  "orchestrator": "airflow",
+  "evaluation_timestamp": "2026-04-30T22:08:58.386709",
+  "alpha": 0.5,
+  "yaml_valid": true,
+  "static_analysis": {
+    "evaluation_type": "enhanced_static_analysis",
+    "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/airflow/direct_plain/Qwen_Qwen3.5-122B-A10B/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00170/artifact.py",
+    "orchestrator": "airflow",
+    "timestamp": "2026-04-30T22:08:56.603821",
+    "metadata": {
+      "file_size_bytes": 3362,
+      "line_count": 95,
+      "tools": {
+        "pylint_available": true,
+        "radon_available": true,
+        "bandit_available": true
+      },
+      "SAT": 7.008333333333333,
+      "SAT_dimensions": {
+        "correctness": 10.0,
+        "code_quality": 6.625,
+        "best_practices": 5.0,
+        "maintainability": 6.666666666666667,
+        "robustness": 6.75
+      }
+    },
+    "gates_passed": true,
+    "gate_checks": [],
+    "scores": {
+      "correctness": {
+        "name": "correctness",
+        "raw_score": 10.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "syntax_subscore": 10.0,
+          "import_subscore": 10.0,
+          "structure_subscore": 10.0,
+          "semantic_subscore": null
+        },
+        "issues": []
+      },
+      "code_quality": {
+        "name": "code_quality",
+        "raw_score": 6.625,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "style": {
+            "tool": "flake8",
+            "available": true,
+            "violations": 2,
+            "violations_per_100_lines": 2.1052631578947367,
+            "sample": [
+              "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/airflow/direct_plain/Qwen_Qwen3.5-122B-A10B/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00170/artifact.py:95:80: E501 line too long (88 > 79 characters)",
+              "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/airflow/direct_plain/Qwen_Qwen3.5-122B-A10B/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00170/artifact.py:95:89: W292 no newline at end of file"
+            ]
+          },
+          "lint": {
+            "tool": "pylint",
+            "available": true,
+            "message_counts": {
+              "convention": 3,
+              "warning": 1
+            }
+          },
+          "docs": {
+            "coverage_ratio": 0.0,
+            "undocumented_functions": []
+          },
+          "naming": {
+            "total_named_entities": 0,
+            "naming_violations": 0
+          }
+        },
+        "issues": [
+          {
+            "severity": "minor",
+            "category": "style",
+            "message": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/airflow/direct_plain/Qwen_Qwen3.5-122B-A10B/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00170/artifact.py:95:80: E501 line too long (88 > 79 characters)",
+            "line": null,
+            "tool": "flake8",
+            "details": {}
+          },
+          {
+            "severity": "minor",
+            "category": "style",
+            "message": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/airflow/direct_plain/Qwen_Qwen3.5-122B-A10B/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00170/artifact.py:95:89: W292 no newline at end of file",
+            "line": null,
+            "tool": "flake8",
+            "details": {}
+          },
+          {
+            "severity": "minor",
+            "category": "lint",
+            "message": "[missing-final-newline] Final newline missing",
+            "line": 95,
+            "tool": "pylint",
+            "details": {}
+          },
+          {
+            "severity": "minor",
+            "category": "lint",
+            "message": "[missing-module-docstring] Missing module docstring",
+            "line": 1,
+            "tool": "pylint",
+            "details": {}
+          },
+          {
+            "severity": "major",
+            "category": "lint",
+            "message": "[pointless-statement] Statement seems to have no effect",
+            "line": 95,
+            "tool": "pylint",
+            "details": {}
+          },
+          {
+            "severity": "minor",
+            "category": "documentation",
+            "message": "No docstrings found",
+            "line": null,
+            "tool": null,
+            "details": {}
+          }
+        ]
+      },
+      "best_practices": {
+        "name": "best_practices",
+        "raw_score": 5.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "orchestrator": "airflow",
+          "criteria": {
+            "uses_default_args": true,
+            "declares_dependencies": true,
+            "externalizes_config": false,
+            "sets_task_id": true,
+            "sets_retries": false,
+            "sets_timeouts": false
+          }
+        },
+        "issues": [
+          {
+            "severity": "info",
+            "category": "best_practices",
+            "message": "Missing best-practice signal: externalizes_config",
+            "line": null,
+            "tool": null,
+            "details": {}
+          },
+          {
+            "severity": "info",
+            "category": "best_practices",
+            "message": "Missing best-practice signal: sets_retries",
+            "line": null,
+            "tool": null,
+            "details": {}
+          },
+          {
+            "severity": "info",
+            "category": "best_practices",
+            "message": "Missing best-practice signal: sets_timeouts",
+            "line": null,
+            "tool": null,
+            "details": {}
+          }
+        ]
+      },
+      "maintainability": {
+        "name": "maintainability",
+        "raw_score": 6.666666666666667,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "complexity": {
+            "tool": "radon",
+            "available": true,
+            "avg_complexity": 0.0
+          },
+          "config_externalization": {
+            "criteria": {
+              "externalizes_config": false,
+              "no_obvious_literal_secrets": true
+            },
+            "uses_env_vars": false,
+            "has_literal_secret_pattern": false
+          },
+          "organization": {
+            "criteria": {
+              "reasonable_line_length": true,
+              "has_some_comments": false
+            },
+            "long_lines_over_120": 0,
+            "comment_ratio": 0.0
+          }
+        },
+        "issues": [
+          {
+            "severity": "info",
+            "category": "organization",
+            "message": "Organization signal missing: has_some_comments",
+            "line": null,
+            "tool": null,
+            "details": {}
+          }
+        ]
+      },
+      "robustness": {
+        "name": "robustness",
+        "raw_score": 6.75,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "error_handling": {
+            "try_blocks": 0,
+            "function_defs": 0
+          },
+          "retries": {
+            "found_patterns": []
+          },
+          "timeouts": {
+            "found_patterns": []
+          },
+          "security": {
+            "tool": "bandit",
+            "available": true,
+            "counts": {
+              "high": 0,
+              "medium": 0,
+              "low": 0
+            }
+          }
+        },
+        "issues": [
+          {
+            "severity": "info",
+            "category": "robustness",
+            "message": "No retry configuration signals detected",
+            "line": null,
+            "tool": null,
+            "details": {}
+          },
+          {
+            "severity": "info",
+            "category": "robustness",
+            "message": "No timeout configuration signals detected",
+            "line": null,
+            "tool": null,
+            "details": {}
+          }
+        ]
+      },
+      "SAT": {
+        "name": "SAT",
+        "raw_score": 7.008333333333333,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "aggregation": "unweighted_mean",
+          "dimensions": [
+            "correctness",
+            "code_quality",
+            "best_practices",
+            "maintainability",
+            "robustness"
+          ]
+        },
+        "issues": []
+      }
+    },
+    "issues": [
+      {
+        "severity": "minor",
+        "category": "style",
+        "message": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/airflow/direct_plain/Qwen_Qwen3.5-122B-A10B/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00170/artifact.py:95:80: E501 line too long (88 > 79 characters)",
+        "line": null,
+        "tool": "flake8",
+        "details": {}
+      },
+      {
+        "severity": "minor",
+        "category": "style",
+        "message": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/airflow/direct_plain/Qwen_Qwen3.5-122B-A10B/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00170/artifact.py:95:89: W292 no newline at end of file",
+        "line": null,
+        "tool": "flake8",
+        "details": {}
+      },
+      {
+        "severity": "minor",
+        "category": "lint",
+        "message": "[missing-final-newline] Final newline missing",
+        "line": 95,
+        "tool": "pylint",
+        "details": {}
+      },
+      {
+        "severity": "minor",
+        "category": "lint",
+        "message": "[missing-module-docstring] Missing module docstring",
+        "line": 1,
+        "tool": "pylint",
+        "details": {}
+      },
+      {
+        "severity": "major",
+        "category": "lint",
+        "message": "[pointless-statement] Statement seems to have no effect",
+        "line": 95,
+        "tool": "pylint",
+        "details": {}
+      },
+      {
+        "severity": "minor",
+        "category": "documentation",
+        "message": "No docstrings found",
+        "line": null,
+        "tool": null,
+        "details": {}
+      },
+      {
+        "severity": "info",
+        "category": "best_practices",
+        "message": "Missing best-practice signal: externalizes_config",
+        "line": null,
+        "tool": null,
+        "details": {}
+      },
+      {
+        "severity": "info",
+        "category": "best_practices",
+        "message": "Missing best-practice signal: sets_retries",
+        "line": null,
+        "tool": null,
+        "details": {}
+      },
+      {
+        "severity": "info",
+        "category": "best_practices",
+        "message": "Missing best-practice signal: sets_timeouts",
+        "line": null,
+        "tool": null,
+        "details": {}
+      },
+      {
+        "severity": "info",
+        "category": "organization",
+        "message": "Organization signal missing: has_some_comments",
+        "line": null,
+        "tool": null,
+        "details": {}
+      },
+      {
+        "severity": "info",
+        "category": "robustness",
+        "message": "No retry configuration signals detected",
+        "line": null,
+        "tool": null,
+        "details": {}
+      },
+      {
+        "severity": "info",
+        "category": "robustness",
+        "message": "No timeout configuration signals detected",
+        "line": null,
+        "tool": null,
+        "details": {}
+      }
+    ],
+    "issue_summary": {
+      "total": 12,
+      "critical": 0,
+      "major": 1,
+      "minor": 5,
+      "info": 6
+    },
+    "overall_score": 7.008333333333333
+  },
+  "import_smoke": {
+    "evaluation_type": "import_smoke_test",
+    "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/airflow/direct_plain/Qwen_Qwen3.5-122B-A10B/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00170/artifact.py",
+    "orchestrator": "airflow",
+    "timestamp": "2026-04-30T22:08:56.908567",
+    "ok": false,
+    "stages": {
+      "compile_ok": true,
+      "import_exec_ok": false
+    },
+    "metadata": {
+      "python": "/Users/abubakarialidu/spec-matters/.venv-airflow-eval/bin/python",
+      "python_version": "3.10.13",
+      "smoke_env_flag": "PIPELINE_SMOKE_TEST=1",
+      "carbon_tracking_requested": false,
+      "carbon_scale_factor": 1.0
+    },
+    "error": {
+      "stage": "import_exec",
+      "error_type": "AirflowException",
+      "message": "Invalid arguments were passed to DockerOperator (task_id: load_and_modify). Invalid arguments were:\n**kwargs: {'volumes': {'/app/data': {'bind': '/app/data', 'mode': 'rw'}}}",
+      "traceback": "Traceback (most recent call last):\n  File \"/Users/abubakarialidu/orcheval/src/orcheval/import_smoke_test_cli.py\", line 169, in main\n    spec.loader.exec_module(module)\n  File \"<frozen importlib._bootstrap_external>\", line 883, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/airflow/direct_plain/Qwen_Qwen3.5-122B-A10B/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00170/artifact.py\", line 21, in <module>\n    load_and_modify = DockerOperator(\n  File \"/Users/abubakarialidu/spec-matters/.venv-airflow-eval/lib/python3.10/site-packages/airflow/models/baseoperator.py\", line 437, in apply_defaults\n    result = func(self, **kwargs, default_args=default_args)\n  File \"/Users/abubakarialidu/spec-matters/.venv-airflow-eval/lib/python3.10/site-packages/airflow/providers/docker/operators/docker.py\", line 265, in __init__\n    super().__init__(**kwargs)\n  File \"/Users/abubakarialidu/spec-matters/.venv-airflow-eval/lib/python3.10/site-packages/airflow/models/baseoperator.py\", line 437, in apply_defaults\n    result = func(self, **kwargs, default_args=default_args)\n  File \"/Users/abubakarialidu/spec-matters/.venv-airflow-eval/lib/python3.10/site-packages/airflow/models/baseoperator.py\", line 793, in __init__\n    raise AirflowException(\nairflow.exceptions.AirflowException: Invalid arguments were passed to DockerOperator (task_id: load_and_modify). Invalid arguments were:\n**kwargs: {'volumes': {'/app/data': {'bind': '/app/data', 'mode': 'rw'}}}\n"
+    },
+    "_subprocess": {
+      "cmd": [
+        "/Users/abubakarialidu/spec-matters/.venv-airflow-eval/bin/python",
+        "-m",
+        "orcheval.import_smoke_test_cli",
+        "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/airflow/direct_plain/Qwen_Qwen3.5-122B-A10B/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00170/artifact.py",
+        "--orchestrator",
+        "airflow",
+        "--out",
+        "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/airflow/direct_plain/Qwen_Qwen3.5-122B-A10B/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00170/orcheval_reports/artifact.py.smoke_airflow.json",
+        "--carbon-measure-power-secs",
+        "1",
+        "--carbon-scale-factor",
+        "1.0"
+      ],
+      "module_name": "orcheval.import_smoke_test_cli",
+      "script_path": null,
+      "cwd": "/Users/abubakarialidu/orcheval",
+      "returncode": 0,
+      "timed_out": false,
+      "stdout_tail": "",
+      "stderr_tail": ""
+    }
+  },
+  "platform_compliance": {
+    "evaluation_type": "platform_compliance",
+    "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/airflow/direct_plain/Qwen_Qwen3.5-122B-A10B/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00170/artifact.py",
+    "orchestrator": "airflow",
+    "timestamp": "2026-04-30T22:08:58.004383",
+    "metadata": {
+      "file_size_bytes": 3362,
+      "line_count": 95,
+      "knowledge_pack": {
+        "mode_selected": "legacy",
+        "mode_effective": "legacy",
+        "status": "legacy_bypass",
+        "applied": false,
+        "orchestrator": "airflow",
+        "orchestrator_version": "2.8",
+        "resolved_version": null,
+        "pack_id": null,
+        "pack_version": null,
+        "schema_version": null,
+        "pack_path": null,
+        "source": "none",
+        "capabilities": {},
+        "rule_params": {},
+        "uncertainty": [],
+        "errors": []
+      },
+      "warnings": [],
+      "PCT": 8.55,
+      "platform_gate_passed": true,
+      "Passed": true,
+      "PCT_dimensions": {
+        "loadability": 6.0,
+        "structure_validity": 10.0,
+        "configuration_validity": 9.25,
+        "task_validity": 8.0,
+        "executability": 9.5
+      }
+    },
+    "gates_passed": true,
+    "gate_checks": [
+      {
+        "name": "syntax_valid",
+        "passed": true,
+        "message": "Code has valid Python syntax",
+        "is_critical": true,
+        "details": {}
+      },
+      {
+        "name": "minimum_structure",
+        "passed": true,
+        "message": "Has minimum pipeline structure",
+        "is_critical": true,
+        "details": {
+          "has_dag": true,
+          "has_tasks": true,
+          "dag_tokens": [
+            "dag(",
+            "with dag",
+            "@dag"
+          ],
+          "task_tokens": [
+            "operator(",
+            "@task"
+          ],
+          "provenance": {
+            "dag_tokens": {
+              "check_id": "pct.airflow.minimum_structure.dag_tokens",
+              "rule_source": "core",
+              "capability_refs": [
+                "supports_classic_operators",
+                "supports_taskflow"
+              ],
+              "knowledge_pack_applied": false,
+              "resolution_status": "legacy_bypass",
+              "pack_id": null,
+              "pack_version": null
+            },
+            "task_tokens": {
+              "check_id": "pct.airflow.minimum_structure.task_tokens",
+              "rule_source": "core",
+              "capability_refs": [
+                "supports_classic_operators",
+                "supports_taskflow"
+              ],
+              "knowledge_pack_applied": false,
+              "resolution_status": "legacy_bypass",
+              "pack_id": null,
+              "pack_version": null
+            }
+          }
+        }
+      },
+      {
+        "name": "critical_imports",
+        "passed": true,
+        "message": "Found 3 imports",
+        "is_critical": true,
+        "details": {}
+      }
+    ],
+    "scores": {
+      "loadability": {
+        "name": "loadability",
+        "raw_score": 6.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "imports": {
+            "total_imports": 2,
+            "standard_lib": 1,
+            "third_party": 1
+          },
+          "platform_load": {
+            "airflow_available": true,
+            "airflow_version": "2.8.4",
+            "module_loadable": false,
+            "dags_found": [],
+            "tasks_found": [],
+            "python_executable": "/Users/abubakarialidu/spec-matters/.venv-airflow-eval/bin/python",
+            "python_version": "3.10.13",
+            "sys_path_head": [
+              "/Users/abubakarialidu/orcheval",
+              "/Users/abubakarialidu/orcheval/src",
+              "/Users/abubakarialidu/.pyenv/versions/3.10.13/lib/python310.zip",
+              "/Users/abubakarialidu/.pyenv/versions/3.10.13/lib/python3.10",
+              "/Users/abubakarialidu/.pyenv/versions/3.10.13/lib/python3.10/lib-dynload",
+              "/Users/abubakarialidu/spec-matters/.venv-airflow-eval/lib/python3.10/site-packages",
+              "/Users/abubakarialidu/orcheval/.airflow_home_eval/dags",
+              "/Users/abubakarialidu/orcheval/.airflow_home_eval/config",
+              "/Users/abubakarialidu/orcheval/.airflow_home_eval/plugins"
+            ],
+            "temp_module_path": "/var/folders/tj/464jl5ls75l9zfnpxmsx2lrh0000gn/T/tmp9lrpfsl6.py",
+            "exception": {
+              "stage": "exec_module",
+              "error_type": "AirflowException",
+              "message": "Invalid arguments were passed to DockerOperator (task_id: load_and_modify). Invalid arguments were:\n**kwargs: {'volumes': {'/app/data': {'bind': '/app/data', 'mode': 'rw'}}}",
+              "traceback": "Traceback (most recent call last):\n  File \"/Users/abubakarialidu/orcheval/src/orcheval/platform_compliance/airflow_compliance.py\", line 174, in _check_platform_load\n    spec.loader.exec_module(module)\n  File \"<frozen importlib._bootstrap_external>\", line 883, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"/var/folders/tj/464jl5ls75l9zfnpxmsx2lrh0000gn/T/tmp9lrpfsl6.py\", line 21, in <module>\n    load_and_modify = DockerOperator(\n  File \"/Users/abubakarialidu/spec-matters/.venv-airflow-eval/lib/python3.10/site-packages/airflow/models/baseoperator.py\", line 437, in apply_defaults\n    result = func(self, **kwargs, default_args=default_args)\n  File \"/Users/abubakarialidu/spec-matters/.venv-airflow-eval/lib/python3.10/site-packages/airflow/providers/docker/operators/docker.py\", line 265, in __init__\n    super().__init__(**kwargs)\n  File \"/Users/abubakarialidu/spec-matters/.venv-airflow-eval/lib/python3.10/site-packages/airflow/models/baseoperator.py\", line 437, in apply_defaults\n    result = func(self, **kwargs, default_args=default_args)\n  File \"/Users/abubakarialidu/spec-matters/.venv-airflow-eval/lib/python3.10/site-packages/airflow/models/baseoperator.py\", line 793, in __init__\n    raise AirflowException(\nairflow.exceptions.AirflowException: Invalid arguments were passed to DockerOperator (task_id: load_and_modify). Invalid arguments were:\n**kwargs: {'volumes': {'/app/data': {'bind': '/app/data', 'mode': 'rw'}}}\n",
+              "traceback_tail": "Traceback (most recent call last):\n  File \"/Users/abubakarialidu/orcheval/src/orcheval/platform_compliance/airflow_compliance.py\", line 174, in _check_platform_load\n    spec.loader.exec_module(module)\n  File \"<frozen importlib._bootstrap_external>\", line 883, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"/var/folders/tj/464jl5ls75l9zfnpxmsx2lrh0000gn/T/tmp9lrpfsl6.py\", line 21, in <module>\n    load_and_modify = DockerOperator(\n  File \"/Users/abubakarialidu/spec-matters/.venv-airflow-eval/lib/python3.10/site-packages/airflow/models/baseoperator.py\", line 437, in apply_defaults\n    result = func(self, **kwargs, default_args=default_args)\n  File \"/Users/abubakarialidu/spec-matters/.venv-airflow-eval/lib/python3.10/site-packages/airflow/providers/docker/operators/docker.py\", line 265, in __init__\n    super().__init__(**kwargs)\n  File \"/Users/abubakarialidu/spec-matters/.venv-airflow-eval/lib/python3.10/site-packages/airflow/models/baseoperator.py\", line 437, in apply_defaults\n    result = func(self, **kwargs, default_args=default_args)\n  File \"/Users/abubakarialidu/spec-matters/.venv-airflow-eval/lib/python3.10/site-packages/airflow/models/baseoperator.py\", line 793, in __init__\n    raise AirflowException(\nairflow.exceptions.AirflowException: Invalid arguments were passed to DockerOperator (task_id: load_and_modify). Invalid arguments were:\n**kwargs: {'volumes': {'/app/data': {'bind': '/app/data', 'mode': 'rw'}}}\n"
+            }
+          },
+          "module_structure": {
+            "has_functions": false,
+            "has_classes": false,
+            "function_count": 0,
+            "class_count": 0,
+            "has_main_guard": false
+          },
+          "_safe_dimension_eval": {
+            "ok": true
+          }
+        },
+        "issues": [
+          {
+            "severity": "major",
+            "category": "platform",
+            "message": "Load error: AirflowException: Invalid arguments were passed to DockerOperator (task_id: load_and_modify). Invalid arguments were:\n**kwargs: {'volumes': {'/app/data': {'bind': '/app/data', 'mode': 'rw'}}}",
+            "line": null,
+            "tool": null,
+            "details": {
+              "stage": "exec_module",
+              "error_type": "AirflowException",
+              "message": "Invalid arguments were passed to DockerOperator (task_id: load_and_modify). Invalid arguments were:\n**kwargs: {'volumes': {'/app/data': {'bind': '/app/data', 'mode': 'rw'}}}",
+              "traceback": "Traceback (most recent call last):\n  File \"/Users/abubakarialidu/orcheval/src/orcheval/platform_compliance/airflow_compliance.py\", line 174, in _check_platform_load\n    spec.loader.exec_module(module)\n  File \"<frozen importlib._bootstrap_external>\", line 883, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"/var/folders/tj/464jl5ls75l9zfnpxmsx2lrh0000gn/T/tmp9lrpfsl6.py\", line 21, in <module>\n    load_and_modify = DockerOperator(\n  File \"/Users/abubakarialidu/spec-matters/.venv-airflow-eval/lib/python3.10/site-packages/airflow/models/baseoperator.py\", line 437, in apply_defaults\n    result = func(self, **kwargs, default_args=default_args)\n  File \"/Users/abubakarialidu/spec-matters/.venv-airflow-eval/lib/python3.10/site-packages/airflow/providers/docker/operators/docker.py\", line 265, in __init__\n    super().__init__(**kwargs)\n  File \"/Users/abubakarialidu/spec-matters/.venv-airflow-eval/lib/python3.10/site-packages/airflow/models/baseoperator.py\", line 437, in apply_defaults\n    result = func(self, **kwargs, default_args=default_args)\n  File \"/Users/abubakarialidu/spec-matters/.venv-airflow-eval/lib/python3.10/site-packages/airflow/models/baseoperator.py\", line 793, in __init__\n    raise AirflowException(\nairflow.exceptions.AirflowException: Invalid arguments were passed to DockerOperator (task_id: load_and_modify). Invalid arguments were:\n**kwargs: {'volumes': {'/app/data': {'bind': '/app/data', 'mode': 'rw'}}}\n",
+              "traceback_tail": "Traceback (most recent call last):\n  File \"/Users/abubakarialidu/orcheval/src/orcheval/platform_compliance/airflow_compliance.py\", line 174, in _check_platform_load\n    spec.loader.exec_module(module)\n  File \"<frozen importlib._bootstrap_external>\", line 883, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"/var/folders/tj/464jl5ls75l9zfnpxmsx2lrh0000gn/T/tmp9lrpfsl6.py\", line 21, in <module>\n    load_and_modify = DockerOperator(\n  File \"/Users/abubakarialidu/spec-matters/.venv-airflow-eval/lib/python3.10/site-packages/airflow/models/baseoperator.py\", line 437, in apply_defaults\n    result = func(self, **kwargs, default_args=default_args)\n  File \"/Users/abubakarialidu/spec-matters/.venv-airflow-eval/lib/python3.10/site-packages/airflow/providers/docker/operators/docker.py\", line 265, in __init__\n    super().__init__(**kwargs)\n  File \"/Users/abubakarialidu/spec-matters/.venv-airflow-eval/lib/python3.10/site-packages/airflow/models/baseoperator.py\", line 437, in apply_defaults\n    result = func(self, **kwargs, default_args=default_args)\n  File \"/Users/abubakarialidu/spec-matters/.venv-airflow-eval/lib/python3.10/site-packages/airflow/models/baseoperator.py\", line 793, in __init__\n    raise AirflowException(\nairflow.exceptions.AirflowException: Invalid arguments were passed to DockerOperator (task_id: load_and_modify). Invalid arguments were:\n**kwargs: {'volumes': {'/app/data': {'bind': '/app/data', 'mode': 'rw'}}}\n"
+            }
+          }
+        ]
+      },
+      "structure_validity": {
+        "name": "structure_validity",
+        "raw_score": 10.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "constructs": {
+            "has_dag_definition": true,
+            "has_tasks": true,
+            "dag_count": 1,
+            "task_count": 5,
+            "uses_context_manager": true,
+            "uses_taskflow": false
+          },
+          "dependency_graph": {
+            "has_dependencies": true,
+            "dependency_count": 4
+          },
+          "orphan_check": {
+            "task_count": 5,
+            "orphan_count": 0
+          },
+          "_safe_dimension_eval": {
+            "ok": true
+          }
+        },
+        "issues": []
+      },
+      "configuration_validity": {
+        "name": "configuration_validity",
+        "raw_score": 9.25,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "schedule": {
+            "has_schedule": true,
+            "schedule_type": "timedelta",
+            "has_start_date": true,
+            "has_catchup": true
+          },
+          "default_args": {
+            "has_default_args": true,
+            "has_owner": true,
+            "has_retries": true,
+            "has_retry_delay": true,
+            "has_email_config": false
+          },
+          "connections": {
+            "connection_count": 1,
+            "has_connections": true
+          },
+          "security": {
+            "hardcoded_secrets": false,
+            "uses_env_vars": false
+          },
+          "_safe_dimension_eval": {
+            "ok": true
+          }
+        },
+        "issues": []
+      },
+      "task_validity": {
+        "name": "task_validity",
+        "raw_score": 8.0,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "definitions": {
+            "operator_count": 5,
+            "taskflow_count": 0,
+            "has_task_ids": true,
+            "has_python_callable": false
+          },
+          "operator_usage": {
+            "operator_types": [
+              "DockerOperator"
+            ],
+            "has_proper_imports": true,
+            "uses_standard_operators": true
+          },
+          "parameters": {
+            "has_task_ids": true,
+            "has_retries": true,
+            "has_timeouts": false
+          },
+          "_safe_dimension_eval": {
+            "ok": true
+          }
+        },
+        "issues": []
+      },
+      "executability": {
+        "name": "executability",
+        "raw_score": 9.5,
+        "weight": 1.0,
+        "penalties_applied": 0.0,
+        "error": null,
+        "details": {
+          "dryrun": {
+            "airflow_available": true,
+            "can_test": true,
+            "has_test_mode": false,
+            "test_patterns": [
+              "test_mode=True",
+              "is_paused_upon_creation=True",
+              "dag.test()"
+            ],
+            "provenance": {
+              "check_id": "pct.airflow.dryrun.test_patterns",
+              "rule_source": "core",
+              "capability_refs": [
+                "supports_dag_test"
+              ],
+              "knowledge_pack_applied": false,
+              "resolution_status": "legacy_bypass",
+              "pack_id": null,
+              "pack_version": null
+            }
+          },
+          "runtime_safety": {
+            "bare_except_count": 0
+          },
+          "external_deps": {
+            "requires_docker": true,
+            "requires_network": true,
+            "requires_filesystem": true
+          },
+          "_safe_dimension_eval": {
+            "ok": true
+          }
+        },
+        "issues": []
+      }
+    },
+    "issues": [
+      {
+        "severity": "major",
+        "category": "platform",
+        "message": "Load error: AirflowException: Invalid arguments were passed to DockerOperator (task_id: load_and_modify). Invalid arguments were:\n**kwargs: {'volumes': {'/app/data': {'bind': '/app/data', 'mode': 'rw'}}}",
+        "line": null,
+        "tool": null,
+        "details": {
+          "stage": "exec_module",
+          "error_type": "AirflowException",
+          "message": "Invalid arguments were passed to DockerOperator (task_id: load_and_modify). Invalid arguments were:\n**kwargs: {'volumes': {'/app/data': {'bind': '/app/data', 'mode': 'rw'}}}",
+          "traceback": "Traceback (most recent call last):\n  File \"/Users/abubakarialidu/orcheval/src/orcheval/platform_compliance/airflow_compliance.py\", line 174, in _check_platform_load\n    spec.loader.exec_module(module)\n  File \"<frozen importlib._bootstrap_external>\", line 883, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"/var/folders/tj/464jl5ls75l9zfnpxmsx2lrh0000gn/T/tmp9lrpfsl6.py\", line 21, in <module>\n    load_and_modify = DockerOperator(\n  File \"/Users/abubakarialidu/spec-matters/.venv-airflow-eval/lib/python3.10/site-packages/airflow/models/baseoperator.py\", line 437, in apply_defaults\n    result = func(self, **kwargs, default_args=default_args)\n  File \"/Users/abubakarialidu/spec-matters/.venv-airflow-eval/lib/python3.10/site-packages/airflow/providers/docker/operators/docker.py\", line 265, in __init__\n    super().__init__(**kwargs)\n  File \"/Users/abubakarialidu/spec-matters/.venv-airflow-eval/lib/python3.10/site-packages/airflow/models/baseoperator.py\", line 437, in apply_defaults\n    result = func(self, **kwargs, default_args=default_args)\n  File \"/Users/abubakarialidu/spec-matters/.venv-airflow-eval/lib/python3.10/site-packages/airflow/models/baseoperator.py\", line 793, in __init__\n    raise AirflowException(\nairflow.exceptions.AirflowException: Invalid arguments were passed to DockerOperator (task_id: load_and_modify). Invalid arguments were:\n**kwargs: {'volumes': {'/app/data': {'bind': '/app/data', 'mode': 'rw'}}}\n",
+          "traceback_tail": "Traceback (most recent call last):\n  File \"/Users/abubakarialidu/orcheval/src/orcheval/platform_compliance/airflow_compliance.py\", line 174, in _check_platform_load\n    spec.loader.exec_module(module)\n  File \"<frozen importlib._bootstrap_external>\", line 883, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"/var/folders/tj/464jl5ls75l9zfnpxmsx2lrh0000gn/T/tmp9lrpfsl6.py\", line 21, in <module>\n    load_and_modify = DockerOperator(\n  File \"/Users/abubakarialidu/spec-matters/.venv-airflow-eval/lib/python3.10/site-packages/airflow/models/baseoperator.py\", line 437, in apply_defaults\n    result = func(self, **kwargs, default_args=default_args)\n  File \"/Users/abubakarialidu/spec-matters/.venv-airflow-eval/lib/python3.10/site-packages/airflow/providers/docker/operators/docker.py\", line 265, in __init__\n    super().__init__(**kwargs)\n  File \"/Users/abubakarialidu/spec-matters/.venv-airflow-eval/lib/python3.10/site-packages/airflow/models/baseoperator.py\", line 437, in apply_defaults\n    result = func(self, **kwargs, default_args=default_args)\n  File \"/Users/abubakarialidu/spec-matters/.venv-airflow-eval/lib/python3.10/site-packages/airflow/models/baseoperator.py\", line 793, in __init__\n    raise AirflowException(\nairflow.exceptions.AirflowException: Invalid arguments were passed to DockerOperator (task_id: load_and_modify). Invalid arguments were:\n**kwargs: {'volumes': {'/app/data': {'bind': '/app/data', 'mode': 'rw'}}}\n"
+        }
+      }
+    ],
+    "_subprocess": {
+      "cmd": [
+        "/Users/abubakarialidu/spec-matters/.venv-airflow-eval/bin/python",
+        "-m",
+        "orcheval.platform_compliance.pct_cli",
+        "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/airflow/direct_plain/Qwen_Qwen3.5-122B-A10B/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00170/artifact.py",
+        "--orchestrator",
+        "airflow",
+        "--out",
+        "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/airflow/direct_plain/Qwen_Qwen3.5-122B-A10B/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00170/orcheval_reports/artifact.py.pct_airflow.json",
+        "--knowledge-pack-mode",
+        "legacy",
+        "--orchestrator-version",
+        "2.8"
+      ],
+      "module_name": "orcheval.platform_compliance.pct_cli",
+      "script_path": null,
+      "cwd": "/Users/abubakarialidu/orcheval",
+      "returncode": 0,
+      "timed_out": false,
+      "stdout_tail": "[\u001b[34m2026-04-30T22:08:58.002+0200\u001b[0m] {\u001b[34mpct_base.py:\u001b[0m167} INFO\u001b[0m - Running PCT (penalty-free) for airflow: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/airflow/direct_plain/Qwen_Qwen3.5-122B-A10B/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00170/artifact.py\u001b[0m\nWrote: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/airflow/direct_plain/Qwen_Qwen3.5-122B-A10B/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00170/orcheval_reports/artifact.py.pct_airflow.json\n",
+      "stderr_tail": "/var/folders/tj/464jl5ls75l9zfnpxmsx2lrh0000gn/T/tmp9lrpfsl6.py:11 RemovedInAirflow3Warning: Param `schedule_interval` is deprecated and will be removed in a future release. Please use `schedule` instead. \n"
+    },
+    "issue_summary": {
+      "total": 1,
+      "critical": 0,
+      "major": 1,
+      "minor": 0,
+      "info": 0
+    },
+    "overall_score": 8.55
+  },
+  "energy_evaluation": null,
+  "semantic_analysis": null,
+  "error_events": [
+    {
+      "source": "import_smoke",
+      "stage": "import_exec",
+      "error_type": "AirflowException",
+      "missing_module": null,
+      "message": "Invalid arguments were passed to DockerOperator (task_id: load_and_modify). Invalid arguments were:\n**kwargs: {'volumes': {'/app/data': {'bind': '/app/data', 'mode': 'rw'}}}"
+    },
+    {
+      "source": "pct_platform_load_exception",
+      "stage": "exec_module",
+      "error_type": "AirflowException",
+      "missing_module": null,
+      "message": "Invalid arguments were passed to DockerOperator (task_id: load_and_modify). Invalid arguments were:\n**kwargs: {'volumes': {'/app/data': {'bind': '/app/data', 'mode': 'rw'}}}"
+    }
+  ],
+  "warnings": [],
+  "summary": {
+    "static_score": 7.0083,
+    "compliance_score": 8.55,
+    "combined_score": 0.0,
+    "platform_gate_passed": true,
+    "import_smoke_ok": false,
+    "execution_gate_passed": false,
+    "passed": false,
+    "passed_executable": false,
+    "issues": {
+      "total": 13,
+      "critical": 0,
+      "major": 2,
+      "minor": 5,
+      "info": 6
+    },
+    "import_smoke_error_type": "AirflowException",
+    "import_smoke_missing_module": null,
+    "semantic_fidelity_oracle": null,
+    "semantic_fidelity_variant": null,
+    "semantic_issues": {
+      "total": 0,
+      "critical": 0,
+      "major": 0,
+      "minor": 0,
+      "info": 0
+    },
+    "energy_mode_used": null,
+    "energy_data_source": null,
+    "warnings_count": 0
+  },
+  "metadata": {
+    "evaluation_context": {
+      "target_orchestrator": "airflow",
+      "detected_orchestrator": "airflow",
+      "orchestrator_source": "explicit_argument",
+      "orchestrator_version": "2.8",
+      "controller_python": "/Users/abubakarialidu/.pyenv/versions/3.12.3/bin/python3",
+      "controller_python_version": "3.12.3",
+      "repo_root": "/Users/abubakarialidu/orcheval",
+      "artifacts_dir": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/airflow/direct_plain/Qwen_Qwen3.5-122B-A10B/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00170/orcheval_reports",
+      "pct_mode": "subprocess",
+      "dry_run_ephemeral_venv": false,
+      "dry_run_env": {
+        "enabled": false
+      },
+      "energy_requested": false,
+      "knowledge_pack_mode": "legacy",
+      "knowledge_pack": null,
+      "knowledge_pack_version": null,
+      "energy_mode_selected": "auto",
+      "energy_runtime_max_rows": 500,
+      "energy_runtime_max_tasks": 25,
+      "energy_runtime_timeout_s": 120,
+      "energy_seed": 1729,
+      "energy_execution_adapter": "representative",
+      "llm_provider": null,
+      "llm_model": null
+    }
+  },
+  "run_context": {
+    "pipeline_id": "canonical_intents",
+    "variant_stem": "synthetic_docker_pipeline_01_intertwino",
+    "class_id": "synthetic",
+    "class_name": "docker_pipeline_01_intertwino",
+    "orchestrator": "airflow",
+    "provider": "deepinfra",
+    "model_key": "selected",
+    "model_name": "Qwen/Qwen3.5-122B-A10B",
+    "generation_mode": "non_reasoning",
+    "prompt_sha256": "05d3db2d660d94e6fea12b8c5d1c677cc7cf02c09ca428e38661ddd91a0fabed",
+    "strategy": "non_reasoning"
+  },
+  "generation": {
+    "token_usage_summary": {
+      "gen_input_tokens": 1645,
+      "gen_output_tokens": 5872,
+      "gen_total_tokens": 7517
+    },
+    "generation_metadata": {
+      "run_type": "non_reasoning",
+      "timestamp": "2026-04-30T14:03:13.133307",
+      "input_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/dataset_input/canonical_intents/synthetic_docker_pipeline_01_intertwino.md",
+      "pipeline_id": "canonical_intents",
+      "class_id": "synthetic",
+      "class_name": "docker_pipeline_01_intertwino",
+      "variant_stem": "synthetic_docker_pipeline_01_intertwino",
+      "orchestrator": "airflow",
+      "model_info": {
+        "provider": "deepinfra",
+        "model_key": "selected",
+        "model_name": "Qwen/Qwen3.5-122B-A10B",
+        "input_price_per_mtok": null,
+        "output_price_per_mtok": null,
+        "cached_input_price_per_mtok": null
+      },
+      "token_usage": {
+        "input_tokens": 1645,
+        "output_tokens": 5872,
+        "token_count_source": "provider_usage",
+        "token_count_quality": "exact",
+        "token_count_method": "response.usage.prompt_tokens_completion_tokens"
+      },
+      "prompt_sha256": "05d3db2d660d94e6fea12b8c5d1c677cc7cf02c09ca428e38661ddd91a0fabed",
+      "prompt_chars": 4742,
+      "docker_based_detected": true,
+      "resolved_output_dir": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/airflow/direct_plain/Qwen_Qwen3.5-122B-A10B/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00170",
+      "resolved_output_filename": "artifact.py"
+    }
+  }
+}

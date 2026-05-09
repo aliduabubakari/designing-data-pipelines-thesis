@@ -1,0 +1,219 @@
+\chapter{Background and Related Work}
+\label{ch:background}
+
+\section{Purpose and Organization of the Chapter}
+\label{sec:background-purpose}
+
+The literature around data pipelines is rich but divided across communities. Workflow management explains structure; data-engineering and orchestration work explains executable platforms; practical authoring tools explain how pipelines are built in day-to-day engineering settings; notebook research explains exploratory artifacts; LLM research explains generated code; semantic-enrichment work explains domain-specific enrichment operations; validation and sustainability research explain quality and impact after artifacts exist. The task in this chapter is to synthesize those streams and identify the lifecycle gap that motivates the thesis toolbox.
+
+The chapter is organized around the same terminology defined in Chapter~\ref{ch:introduction}. A \emph{data pipeline} is treated as a designed artifact, not only as executable code. A \emph{workflow} is the executable or orchestrated form of that pipeline. A \emph{pipeline specification} and a \emph{canonical abstraction} are intermediate artifacts that make pipeline intent, structure, and dependencies inspectable before code is executed. This terminology is important because the literature is fragmented: process-management work discusses workflow structure, orchestration documentation discusses executable DAGs and runtime semantics, notebook research discusses exploratory artifacts, LLM research discusses generated code, and green-software work discusses runtime cost. The thesis connects these strands through a single design lifecycle.
+
+\section{Reference Harvesting Strategy}
+\label{sec:background-reference-harvesting}
+
+The literature base for this thesis was constructed from two complementary sources. The first source is the set of published thesis-related papers, which provides an archival record of the research directions that directly inform this thesis. Unpublished working material was used only internally to identify search terms and reference trails; it is not presented here as citable thesis output. The second source is targeted literature expansion from scholarly databases, arXiv, publisher pages, official documentation, and research indexes. The goal is not to cite every adjacent paper, but to identify the works that clarify the state of the art and expose the gaps that the thesis addresses.
+
+Table~\ref{tab:background-reference-harvest} summarizes the published thesis-related works used as reference anchors. Unpublished working material remains part of the private development process, but it is not listed as part of the published evidence base.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Published thesis-related works used as reference anchors.}
+  \label{tab:background-reference-harvest}
+  \begin{tabularx}{\textwidth}{lXX}
+    \toprule
+    Published work & Main literature streams & Role in this chapter \\
+    \midrule
+    SemT: enrichment-as-a-service~\cite{alidu2025semt_esocc} & Semantic enrichment, service engineering, reconciliation, modular enrichment services & Grounds the enrichment-pipeline class and motivates the JoT SemT running example. \\
+    LLM-based DAG creation for SemT~\cite{alidu2025llm_dag_semt} & LLM-assisted DAG generation, SemT workflows, enrichment-to-orchestration transformation & Connects semantic enrichment workflows to executable DAG artifacts. \\
+    Prompt2DAG~\cite{alidu2025prompt2dag_sse} & Text-to-pipeline generation, modular prompting, workflow-code generation, Airflow DAGs & Establishes the text-to-pipeline generation problem and motivates controlled generation. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{From Workflow Management to Data Pipeline Design}
+\label{sec:background-workflow-management}
+
+The design of data pipelines inherits ideas from workflow management, business process management, service engineering, and scientific workflow systems. Workflow-pattern research established that workflows can be analyzed through recurring control-flow structures such as sequence, parallel split, synchronization, choice, and merge~\cite{vanderaalst2003workflowpatterns}. Scientific workflow systems, including Pegasus, emphasize that workflows are structured computational processes whose execution depends on dependency management, resource selection, provenance, and automation~\cite{deelman2015pegasus}. Business process management similarly treats processes as artifacts that must be modeled, analyzed, executed, monitored, and improved~\cite{dumas2018bpm}.
+
+These traditions matter because they show that pipelines are not merely scripts. They have topology, control flow, data dependencies, external-service dependencies, runtime environments, and quality constraints. However, traditional workflow-management literature often assumes that a workflow model already exists. The thesis begins earlier in the lifecycle: with informal intent, notebooks, UI-guided enrichment actions, and natural-language descriptions that must be transformed into inspectable pipeline designs.
+
+\subsection{Gap for the Thesis}
+\label{subsec:background-workflow-gap}
+
+Workflow-management research provides a vocabulary for process structure, but it does not fully address how modern data pipelines are generated from informal, notebook-based, or LLM-mediated inputs. The thesis uses workflow theory as a foundation, then extends the discussion toward design-time representation, controlled generation, and feedback-driven redesign.
+
+\section{Data Pipeline Engineering and Orchestration Systems}
+\label{sec:background-orchestration}
+
+Data pipeline engineering has become a major practical concern because organizations increasingly depend on automated data movement, transformation, enrichment, analytics, and ML preparation. Empirical work on data pipeline management identifies challenges around pipeline evolution, dependency management, data quality, monitoring, and organizational coordination~\cite{munappy2020data_pipeline_management}. Surveys of pipeline tools show a broad tool ecosystem but also reveal that pipeline work is split across ingestion, transformation, orchestration, ML pipelines, and domain-specific platforms~\cite{mbata2024pipeline_tools}. Work on ML technical debt further shows that data dependencies, hidden feedback loops, undeclared consumers, configuration issues, and pipeline-level entanglement can create long-term maintenance risk~\cite{sculley2015hidden_technical_debt}. Underspecification in ML pipelines reinforces the same lesson: a pipeline can satisfy a narrow evaluation criterion while remaining ambiguous or unstable in deployment~\cite{damour2022underspecification}.
+
+Modern orchestration systems operationalize pipelines as workflows-as-code. Airflow centers DAG files, operators, tasks, scheduling, and DAG parsing semantics~\cite{apache_airflow_docs_2026}. Prefect emphasizes flows, tasks, deployments, and runtime state management~\cite{prefect_docs_2026}. Dagster organizes computation around assets, jobs, ops, resources, and code locations~\cite{dagster_docs_2026}. Flyte, Kestra, and Kubeflow provide additional models for containerized tasks, declarative workflows, ML pipelines, and platform-specific execution~\cite{flyte_docs_2026,kestra_docs_2026,kubeflow_ir_docs_2026}. Recent empirical work on Airflow shows that workflows-as-code introduce specific developer challenges, including configuration errors, environment setup problems, misunderstanding of platform concepts, and integration difficulties with external systems~\cite{yasmin2025airflow_challenges}.
+
+\subsection{Gap for the Thesis}
+\label{subsec:background-orchestration-gap}
+
+Orchestrators are powerful execution platforms, but they are not, by themselves, a design methodology. They require users to encode decisions about task boundaries, dependencies, external systems, and runtime assumptions in framework-specific forms. The thesis addresses the space before orchestrator code: how to capture pipeline intent, represent it in an inspectable form, generate executable artifacts, and validate them before execution.
+
+\section{Practical Pipeline Authoring Tools and Frameworks}
+\label{sec:background-practical-authoring-tools}
+
+The practical ecosystem for pipeline creation is not organized around a single authoring model. Instead, practitioners use tool families that emphasize different slices of the lifecycle: transformation modeling, loading and replication, visual dataflow construction, notebook-based prototyping, or orchestration and execution. This matters for the thesis because it shows that the fragmentation identified in the academic literature also appears in everyday data-engineering practice. A pipeline may begin as a SQL transformation project, a Python loading script, a connector configuration, a visual flow, a notebook, or a domain-specific UI interaction. A lifecycle toolbox must therefore treat these as possible entry routes rather than assuming one canonical starting point.
+
+Transformation-centered tools make this point clearly. dbt is designed to transform raw warehouse data into trusted data products, with projects organized around modular models, tests, documentation, version control, CI/CD-style workflows, and compiled transformation graphs~\cite{dbt_docs_2026}. From the thesis perspective, dbt is important because it demonstrates that practical pipeline authoring already benefits from structured artifacts: models, dependencies, tests, documentation, and metadata are part of the pipeline design, not merely comments around code. However, dbt is primarily transformation-centered. It does not, by itself, provide a general lifecycle for converting informal intent, notebooks, or domain-specific UI actions into inspectable intermediate representations and cross-target generated workflows.
+
+Loading- and replication-centered tools expose a different part of the design space. dlt is a Python-first library for loading data from APIs, databases, files, and Python objects into structured datasets; it supports schema inference, normalization, incremental loading, schema evolution, contracts, transformations, inspection, and deployment anywhere Python runs, including Airflow~\cite{dlthub_docs_2026}. Airbyte focuses on data replication and activation, with connector-driven movement from sources to destinations, UI/API/Terraform/Python access paths, and ELT or reverse-ELT use cases~\cite{airbyte_docs_2026}. These systems show that pipeline creation is often decomposed into ingestion, loading, replication, normalization, and activation rather than authored as one monolithic DAG. Their strength is practical specialization; the remaining thesis gap is how the meaning of the broader pipeline is captured, validated, and projected across routes and targets.
+
+Visual and UI-based dataflow tools provide a third practical anchor. Apache NiFi is built around managed dataflow between systems and uses flow-based programming concepts such as processors, connections, queues, process groups, and flow controllers~\cite{apache_nifi_docs_2026}. Its documentation emphasizes visual creation and management of directed graphs of processors, real-time visual command and control, provenance, routing, transformation, and mediation between systems. This family of tools is especially relevant to the SemT route in the thesis: some pipelines are authored through interaction with a graphical or domain-specific environment, not by writing code first. The challenge is to preserve the semantics of that interaction when moving toward notebooks, DAGs, validation artifacts, and execution reports.
+
+Table~\ref{tab:background-practical-tools} summarizes the practical tool families most relevant to the thesis. The table is not intended as a marketplace comparison. Its purpose is to show how existing tools solve important parts of pipeline creation while leaving open the lifecycle problem addressed here.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Practical pipeline authoring tools and their thesis-facing limitations.}
+  \label{tab:background-practical-tools}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.18\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}X}
+    \toprule
+    Tool family or example & Primary authoring mode & Main strength & Limitation from thesis viewpoint \\
+    \midrule
+    dbt & SQL/Python transformation project & Structured transformations, model dependencies, tests, documentation, metadata, and CI/CD-oriented analytics engineering workflows. & Transformation-centered rather than a complete lifecycle from informal intent, notebooks, or UI-guided authoring to cross-target workflow generation~\cite{dbt_docs_2026}. \\
+    dlt & Python-first loading pipeline & Lightweight extraction and loading with schema inference, normalization, incremental loading, contracts, inspection, and Python deployment flexibility. & Strong for loading and normalization, but not a general representation-and-validation layer across heterogeneous authoring routes~\cite{dlthub_docs_2026}. \\
+    Airbyte & Connector-driven replication, ELT, and activation & Broad source-destination movement, connector configuration, UI/API/Terraform access, and replication-oriented workflows. & Emphasizes data movement and activation more than end-to-end design abstraction, semantic preservation, and orchestrator-independent generation~\cite{airbyte_docs_2026}. \\
+    Apache NiFi and visual dataflow tools & Web-based visual dataflow authoring & Visual directed graphs, routing, transformation, mediation, monitoring, and provenance for managed dataflows. & Useful for UI-based flow construction, but platform-bound visual designs do not by themselves provide portable lifecycle representations~\cite{apache_nifi_docs_2026}. \\
+    Airflow, Prefect, Dagster, Flyte, Kestra, Kubeflow & Code-first or declarative orchestration & Scheduling, execution, task APIs, assets, deployments, containers, and platform-specific operational control. & Usually assume task structure and pipeline meaning have already been decided before orchestrator-specific artifacts are written~\cite{apache_airflow_docs_2026,prefect_docs_2026,dagster_docs_2026,flyte_docs_2026,kestra_docs_2026,kubeflow_ir_docs_2026}. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Gap for the Thesis}
+\label{subsec:background-practical-tools-gap}
+
+Existing practical tools demonstrate that pipeline authoring is already fragmented across transformation, ingestion, connector, UI, notebook, and orchestration approaches. They solve important local problems, but they do not by themselves provide a general design methodology for moving from heterogeneous source artifacts to inspectable intermediate representations, controlled generation across targets, validation, execution, and redesign based on feedback. The thesis responds to this gap by treating these authoring modes as alternative entry routes into a shared lifecycle rather than as isolated tooling silos.
+
+\section{Text-to-Code and Text-to-Workflow Generation}
+\label{sec:background-text-to-workflow}
+
+Large language models have made natural-language-to-code generation a practical research area. Early large-scale studies of code-capable models showed that LLMs can synthesize programs from natural-language prompts but also require careful evaluation against executable tests~\cite{chen2021evaluating,austin2021program_synthesis}. Surveys of LLM code generation describe progress in prompting, training, retrieval, reasoning, and evaluation, while also identifying reliability, correctness, and benchmark limitations~\cite{jiang2024llm_code_survey}. Structured chain-of-thought prompting and documentation retrieval show that better generation often depends on better intermediate reasoning or better grounding in external documentation~\cite{li2025structured_cot,zhou2023docprompting}.
+
+Text-to-workflow generation is narrower and harder than generic code generation. A generated pipeline must satisfy ordinary code requirements, but it must also satisfy workflow requirements: it must define tasks, dependencies, data movement, external-system interactions, orchestration APIs, schedules, imports, and runtime assumptions. WorkflowLLM explicitly targets workflow orchestration capability by constructing workflow-oriented training and evaluation data~\cite{fan2024workflowllm}. AFlow addresses automated agentic workflow generation by searching over workflow structures~\cite{zhang2024aflow}. Prompt2DAG and the SemT DAG-generation work connect this emerging direction to data enrichment pipelines and executable DAG artifacts~\cite{alidu2025prompt2dag_sse,alidu2025llm_dag_semt}.
+
+Research on self-debugging, self-repair, and agentic software engineering is also relevant. Self-debugging shows that LLMs can use explanations and execution feedback to improve generated programs~\cite{chen2023self_debug}. However, studies of self-repair caution that model-only repair is not a universal solution and that repair quality depends heavily on feedback quality~\cite{olausson2024self_repair}. Agentic approaches such as SWE-agent and Reflexion demonstrate the value of iterative action, environment feedback, and verbal learning, but they also make control, evaluation, and cost more important~\cite{yang2024swe_agent,shinn2023reflexion}.
+
+\subsection{Gap for the Thesis}
+\label{subsec:background-text-gap}
+
+The LLM literature shows strong potential for code and workflow generation, but much of it still treats generation as an output problem: produce code, repair code, or optimize a workflow. This thesis treats generation as one stage in a larger design lifecycle. It asks what representations, validation checks, and sustainability feedback must surround LLM generation so that the result is not merely plausible code, but a defensible pipeline design.
+
+\section{Notebook-to-Pipeline Transformation}
+\label{sec:background-notebooks}
+
+Computational notebooks are central to data work because they combine code, narrative, intermediate outputs, plots, and exploratory reasoning. They support rapid experimentation and communication, which explains their popularity in scientific and data-science contexts~\cite{perkel2018jupyter,rule2018notebooks}. However, notebook research also documents serious quality and reproducibility problems. Studies of notebook users identify pain points related to setup, dependency management, navigation, versioning, collaboration, and movement from exploration to production~\cite{chattopadhyay2020notebooks}. Large-scale analyses of Jupyter notebooks show that many notebooks contain reproducibility risks such as out-of-order execution, missing dependencies, hidden state, and fragile assumptions~\cite{pimentel2019jupyter}.
+
+For this thesis, notebooks are important because they are a common source artifact for pipelines. A notebook may contain the real logic of a pipeline, but that logic is often mixed with exploration, visualization, debugging, and ad hoc state. Transforming a notebook into a pipeline therefore requires more than wrapping cells in tasks. It requires stage detection, import handling, dependency inference, output identification, side-effect management, and target-orchestrator generation.
+
+\subsection{Gap for the Thesis}
+\label{subsec:background-notebook-gap}
+
+Notebook research explains why notebooks are difficult to reproduce and operationalize, but it does not fully solve the design problem of converting notebooks into orchestrated pipelines. The thesis contributes by treating notebook-to-pipeline transformation as a design route inside the lifecycle toolbox, alongside text-to-pipeline and UI-guided enrichment-to-pipeline routes.
+
+\section{Semantic Enrichment and Domain-Specific Pipeline Authoring}
+\label{sec:background-semt}
+
+Semantic enrichment pipelines are a specialized but important class of data pipelines. Rather than only extracting, transforming, and loading data, they enrich tabular data through operations such as reconciliation, semantic annotation, extension from external sources, modification, evaluation, and export. The SemT and SemTUI line of work positions semantic enrichment as an interactive and service-oriented process in which users can enrich tabular data with external knowledge while retaining control over ambiguous decisions~\cite{ripamonti2022semtui,ciavotta2022semantic_enrichment}. The W3C Reconciliation Service API provides a protocol for matching local data values against external entity sources, which is a key operation in many enrichment pipelines~\cite{w3c_reconciliation_2023}. Related work on data preparation tools and knowledge-graph extension also shows that enrichment is often part of a broader preparation workflow rather than a single isolated operation~\cite{hameed2020data_preparation,bucher2021kgextension}.
+
+This thesis uses the JoT SemT pipeline as one of its three running examples because enrichment pipelines are not generic ETL pipelines with different names. Their task semantics include reconciliation, extension, evaluation, and export. Their external dependencies include knowledge bases, reconciliation services, APIs, and user-mediated correction. This makes them especially useful for testing whether a pipeline-design framework can represent domain-specific operations without collapsing them into vague task labels.
+
+\subsection{Gap for the Thesis}
+\label{subsec:background-semt-gap}
+
+Semantic-enrichment research provides strong domain motivation and UI-supported authoring, but it does not by itself provide a complete lifecycle from enrichment intent to notebook generation, DAG generation, validation, execution, and sustainability feedback. The thesis uses SemT-py and the JoT pipeline to show how domain-specific enrichment workflows can become first-class pipeline-generation sources.
+
+\section{Workflow Representations and Intermediate Abstractions}
+\label{sec:background-representations}
+
+The need for explicit representation appears across workflow systems. CWL provides a vendor-neutral specification for portable analysis workflows~\cite{cwl_spec_2026}. WDL similarly supports workflow descriptions, especially in computational biology and related domains~\cite{openwdl_spec_2026}. Kubeflow Pipelines uses an intermediate representation, IR YAML, as a compiled pipeline representation that can be submitted to backends~\cite{kubeflow_ir_docs_2026}. These systems show that intermediate artifacts matter: they allow workflows to be inspected, compiled, transported, or executed across platforms.
+
+However, the representations above are usually tied to particular ecosystems, levels of abstraction, or execution assumptions. Some are designed for command-line tools, some for ML pipelines, some for containerized tasks, and some for backend compilation. The thesis requires a representation that can sit earlier in the lifecycle: close enough to user intent to preserve design meaning, but structured enough to support validation and code generation. This motivates the use of PipeSpec and OPOS in later chapters.
+
+\subsection{Gap for the Thesis}
+\label{subsec:background-representation-gap}
+
+Existing workflow specifications demonstrate the value of explicit intermediate artifacts, but they do not directly answer how a natural-language description, notebook, or UI-guided enrichment workflow should be represented before executable generation. The thesis fills this gap by developing representation layers for design-time pipeline meaning and orchestrator-independent abstraction.
+
+\section{Validation, Evaluation, and Failure Analysis}
+\label{sec:background-validation}
+
+Generated pipeline artifacts need validation before execution because syntactically plausible code can still fail as a workflow. Airflow DAGs, for example, are parsed and loaded under platform-specific constraints, so top-level imports, DAG objects, task definitions, schedules, and dependency statements can fail before any task executes~\cite{apache_airflow_docs_2026}. Similar platform-specific constraints appear in other orchestration systems through code locations, deployments, task decorators, resources, or compiled specifications~\cite{dagster_docs_2026,prefect_docs_2026,kubeflow_ir_docs_2026}.
+
+General code-generation benchmarks such as HumanEval helped establish execution-based evaluation for generated code~\cite{chen2021evaluating}. Yet workflow-code evaluation requires additional checks: structural validity, framework compliance, importability, dependency correctness, task reachability, external-system placeholders, and runtime smoke tests. These requirements motivate the validation tooling and evaluation procedures developed later in the thesis.
+
+\subsection{Gap for the Thesis}
+\label{subsec:background-validation-gap}
+
+The literature on code generation has strong execution-based evaluation traditions, and orchestrator documentation defines platform constraints, but the gap is an integrated validation layer for generated data pipelines. This thesis treats validation as part of design, not as an afterthought: pipeline artifacts should be checked at multiple levels before full execution.
+
+\section{Sustainability and Green Software}
+\label{sec:background-sustainability}
+
+Sustainability is increasingly important in software and AI systems. Green AI argues that accuracy-focused research should be balanced with efficiency and computational cost~\cite{schwartz2020greenai}. Work on quantifying ML carbon emissions highlights the role of hardware, duration, energy mix, and location in estimating emissions~\cite{lacoste2019carbon_ml}. Carbontracker and CodeCarbon show that emissions tracking can be integrated into computational workflows and reported alongside performance metrics~\cite{anthony2020carbontracker,codecarbon_2026}.
+
+For data pipelines, sustainability is not only a property of model training. Pipeline topology, task granularity, data movement, retries, external API calls, storage choices, and scheduling decisions can all affect runtime, resource use, and emissions. This thesis therefore treats sustainability as part of the pipeline design lifecycle. Static sustainability checks can reason about likely inefficiencies before execution, while runtime monitoring can provide feedback after execution.
+
+\subsection{Gap for the Thesis}
+\label{subsec:background-sustainability-gap}
+
+Green software and ML-emissions research provide methods for measuring computational impact, but pipeline generation research rarely places sustainability inside the design loop. The thesis addresses this by connecting sustainability-aware assessment to representation, generation, validation, and execution feedback.
+
+\section{Thematic Gap Analysis}
+\label{sec:background-gap-analysis}
+
+Table~\ref{tab:background-gap-analysis} summarizes the chapter's main literature streams and the gaps that motivate the thesis.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Thematic gap analysis for the thesis.}
+  \label{tab:background-gap-analysis}
+  \begin{tabularx}{\textwidth}{lXX}
+    \toprule
+    Literature stream & What existing work provides & Gap addressed by the thesis \\
+    \midrule
+    Workflow management and process models & Workflow patterns, process lifecycles, execution semantics, scientific workflow systems & Limited support for pipelines that begin as informal intent, notebooks, UI actions, or LLM-mediated descriptions. \\
+    Data pipeline engineering & Practical challenges, tool surveys, technical-debt framing, workflows-as-code evidence & Fragmented view of design, generation, validation, and sustainability. \\
+    Orchestration systems & Executable DAGs, task APIs, deployments, assets, schedules, platform-specific semantics & Orchestrator-specific abstractions do not provide a general design-time method. \\
+    Practical authoring tools & Transformation projects, loading libraries, connector platforms, visual dataflows, and code-first orchestrators & Tool families solve local authoring problems but do not provide one lifecycle across heterogeneous sources, representation, generation, validation, and feedback. \\
+    LLM code and workflow generation & Program synthesis, prompting, retrieval, self-debugging, repair, agentic generation & Generation is often treated as output production rather than lifecycle design. \\
+    Notebooks & Evidence of exploratory value, pain points, hidden state, and reproducibility problems & Need for structured notebook-to-pipeline transformation. \\
+    Semantic enrichment & Domain-specific enrichment operations, reconciliation, UI-guided enrichment & Need to connect enrichment authoring to notebooks, DAGs, validation, and execution. \\
+    Workflow specifications and IRs & Portable or backend-oriented workflow descriptions & Need for intent-preserving and orchestrator-independent design representations. \\
+    Validation and failure analysis & Execution-based code evaluation, platform constraints, static checks & Need for pipeline-specific design-time validation before full execution. \\
+    Sustainability & Carbon and energy tracking, efficiency-aware AI, green software metrics & Need to include sustainability in pipeline generation and redesign, not only after execution. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Connection to Thesis Evidence}
+\label{sec:background-materials}
+
+The literature review motivates the need for a thesis-specific evidence base, but the detailed corpus method is developed in Chapter~\ref{ch:corpus-experiments}. This section gives only a compact bridge from the literature gap to the materials used later in the dissertation.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Research materials used in the thesis.}
+  \label{tab:background-materials}
+  \begin{tabularx}{\textwidth}{lXl}
+    \toprule
+    Evidence source & Role in thesis & Main chapters \\
+    \midrule
+    Published thesis-related papers & Provide the peer-reviewed anchors for SemT, Prompt2DAG, and LLM-based DAG creation for SemT enrichment pipelines. & 2--5 \\
+    Toolbox components & Include SemT-py, Draft-First PipeSpec Generator, PipeSpec, OPOS, pipeline-codegen, DAG Builder, Jupyter-Assistant, orcheval, and the Pipeline Execution Service. & 3--6 \\
+    40-pipeline corpus & Provides empirical grounding for representation, topology analysis, validation, and design-framework synthesis. & 4, 6--9 \\
+    Three running examples & Provide depth cases for realism, enrichment specificity, and controlled topology. & 4--9 \\
+    Generated artifacts & Include specifications, generated DAGs, notebooks, validation outputs, execution traces, and sustainability reports. & 4--6 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Chapter Summary}
+\label{sec:background-summary}
+
+Across the literature and practical-tool landscape, the same pattern recurs: each stream solves an important part of the pipeline problem, but not the whole lifecycle. Workflow management contributes structure, orchestration contributes execution platforms, practical authoring tools contribute specialized ways to build transformations, loaders, replication flows, and visual dataflows, notebooks contribute exploratory provenance, LLM research contributes generative interfaces, semantic enrichment contributes domain-specific operations, validation contributes pre-execution checks, and sustainability contributes feedback about computational impact. The unresolved gap is integration. The toolbox responds by treating these concerns as stages of one design lifecycle rather than as separate afterthoughts.

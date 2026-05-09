@@ -1,0 +1,94 @@
+{
+  "evaluation_type": "platform_compliance",
+  "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/deepseek-ai_DeepSeek-V3.1/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00021/pipeline.py",
+  "orchestrator": "airflow",
+  "timestamp": "2026-05-03T04:54:56.488428",
+  "metadata": {
+    "error": "Syntax error at line 269: unterminated string literal (detected at line 269)",
+    "warnings": [],
+    "PCT": 0.0,
+    "platform_gate_passed": false,
+    "Passed": false
+  },
+  "gates_passed": false,
+  "gate_checks": [
+    {
+      "name": "syntax_valid",
+      "passed": false,
+      "message": "Syntax error at line 269: unterminated string literal (detected at line 269)",
+      "is_critical": true,
+      "details": {}
+    }
+  ],
+  "scores": {
+    "loadability": {
+      "name": "loadability",
+      "raw_score": 0.0,
+      "weight": 1.0,
+      "penalties_applied": 0.0,
+      "error": null,
+      "details": {},
+      "issues": []
+    },
+    "structure_validity": {
+      "name": "structure_validity",
+      "raw_score": 0.0,
+      "weight": 1.0,
+      "penalties_applied": 0.0,
+      "error": null,
+      "details": {},
+      "issues": []
+    },
+    "configuration_validity": {
+      "name": "configuration_validity",
+      "raw_score": 0.0,
+      "weight": 1.0,
+      "penalties_applied": 0.0,
+      "error": null,
+      "details": {},
+      "issues": []
+    },
+    "task_validity": {
+      "name": "task_validity",
+      "raw_score": 0.0,
+      "weight": 1.0,
+      "penalties_applied": 0.0,
+      "error": null,
+      "details": {},
+      "issues": []
+    },
+    "executability": {
+      "name": "executability",
+      "raw_score": 0.0,
+      "weight": 1.0,
+      "penalties_applied": 0.0,
+      "error": null,
+      "details": {},
+      "issues": []
+    }
+  },
+  "issues": [],
+  "_subprocess": {
+    "cmd": [
+      "/Users/abubakarialidu/spec-matters/.venv-airflow-eval/bin/python",
+      "-m",
+      "orcheval.platform_compliance.pct_cli",
+      "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/deepseek-ai_DeepSeek-V3.1/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00021/pipeline.py",
+      "--orchestrator",
+      "airflow",
+      "--out",
+      "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/deepseek-ai_DeepSeek-V3.1/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00021/orcheval_reports/pipeline.py.pct_airflow.json",
+      "--knowledge-pack-mode",
+      "legacy",
+      "--orchestrator-version",
+      "2.8"
+    ],
+    "module_name": "orcheval.platform_compliance.pct_cli",
+    "script_path": null,
+    "cwd": "/Users/abubakarialidu/orcheval",
+    "returncode": 0,
+    "timed_out": false,
+    "stdout_tail": "[\u001b[34m2026-05-03T04:54:56.486+0200\u001b[0m] {\u001b[34mpct_base.py:\u001b[0m167} INFO\u001b[0m - Running PCT (penalty-free) for airflow: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/deepseek-ai_DeepSeek-V3.1/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00021/pipeline.py\u001b[0m\nWrote: /Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/mediated/screening/airflow/opos_llm_assisted/deepseek-ai_DeepSeek-V3.1/M4TTRX__data-eng-project__global_dag.py/replicate_1/screening_screening01_00021/orcheval_reports/pipeline.py.pct_airflow.json\n",
+    "stderr_tail": ""
+  }
+}

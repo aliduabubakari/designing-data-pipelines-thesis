@@ -1,0 +1,11 @@
+{
+  "artifact_type": "stub_ir",
+  "content": {
+    "component_count": 2,
+    "pipeline_id": "hive_script",
+    "runtime_style": "imperative",
+    "target": "airflow"
+  },
+  "status": "ok",
+  "target": "airflow"
+}

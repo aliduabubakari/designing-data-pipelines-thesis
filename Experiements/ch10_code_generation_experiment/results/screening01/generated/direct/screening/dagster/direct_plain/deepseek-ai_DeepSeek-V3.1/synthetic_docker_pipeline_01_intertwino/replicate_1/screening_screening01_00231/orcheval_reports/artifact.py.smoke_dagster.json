@@ -1,0 +1,47 @@
+{
+  "evaluation_type": "import_smoke_test",
+  "file_path": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/deepseek-ai_DeepSeek-V3.1/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00231/artifact.py",
+  "orchestrator": "dagster",
+  "timestamp": "2026-04-30T22:09:57.203799",
+  "ok": false,
+  "stages": {
+    "compile_ok": true,
+    "import_exec_ok": false
+  },
+  "metadata": {
+    "python": "/Users/abubakarialidu/spec-matters/.venv-dagster-eval/bin/python",
+    "python_version": "3.10.13",
+    "smoke_env_flag": "PIPELINE_SMOKE_TEST=1",
+    "carbon_tracking_requested": false,
+    "carbon_scale_factor": 1.0
+  },
+  "error": {
+    "stage": "import_exec",
+    "error_type": "DagsterInvalidDefinitionError",
+    "message": "In @job pipeline_execution_dag, received too many inputs for invocation reconciliation. Only 0 defined, received 1",
+    "traceback": "Traceback (most recent call last):\n  File \"/Users/abubakarialidu/orcheval/src/orcheval/import_smoke_test_cli.py\", line 169, in main\n    spec.loader.exec_module(module)\n  File \"<frozen importlib._bootstrap_external>\", line 883, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/deepseek-ai_DeepSeek-V3.1/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00231/artifact.py\", line 102, in <module>\n    def pipeline_execution_dag():\n  File \"/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster/_core/definitions/decorators/job_decorator.py\", line 88, in __call__\n    ) = do_composition(\n  File \"/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster/_core/definitions/composition.py\", line 944, in do_composition\n    output = fn(**kwargs)\n  File \"/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/deepseek-ai_DeepSeek-V3.1/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00231/artifact.py\", line 103, in pipeline_execution_dag\n    save(column_extension(openmeteo_extension(reconciliation(load_and_modify()))))\n  File \"/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster/_core/definitions/op_definition.py\", line 476, in __call__\n    return super().__call__(*args, **kwargs)\n  File \"/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster/_core/definitions/node_definition.py\", line 203, in __call__\n    return self.get_pending_invocation()(*args, **kwargs)\n  File \"/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster/_core/definitions/composition.py\", line 419, in __call__\n    raise DagsterInvalidDefinitionError(\ndagster._core.errors.DagsterInvalidDefinitionError: In @job pipeline_execution_dag, received too many inputs for invocation reconciliation. Only 0 defined, received 1\n"
+  },
+  "_subprocess": {
+    "cmd": [
+      "/Users/abubakarialidu/spec-matters/.venv-dagster-eval/bin/python",
+      "-m",
+      "orcheval.import_smoke_test_cli",
+      "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/deepseek-ai_DeepSeek-V3.1/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00231/artifact.py",
+      "--orchestrator",
+      "dagster",
+      "--out",
+      "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/screening01/generated/direct/screening/dagster/direct_plain/deepseek-ai_DeepSeek-V3.1/synthetic_docker_pipeline_01_intertwino/replicate_1/screening_screening01_00231/orcheval_reports/artifact.py.smoke_dagster.json",
+      "--carbon-measure-power-secs",
+      "1",
+      "--carbon-scale-factor",
+      "1.0"
+    ],
+    "module_name": "orcheval.import_smoke_test_cli",
+    "script_path": null,
+    "cwd": "/Users/abubakarialidu/orcheval",
+    "returncode": 0,
+    "timed_out": false,
+    "stdout_tail": "",
+    "stderr_tail": "/Users/abubakarialidu/spec-matters/.venv-dagster-eval/lib/python3.10/site-packages/dagster/_core/definitions/composition.py:158: UserWarning: While in @job context 'pipeline_execution_dag', received an uninvoked op 'reconciliation'.\n  warnings.warn(warning_message.strip())\n"
+  }
+}
