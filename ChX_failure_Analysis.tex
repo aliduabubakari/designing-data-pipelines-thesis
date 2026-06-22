@@ -1,0 +1,568 @@
+% ============================================================================
+%  Companion Chapter X: Failure Analysis and Bounded Repair
+%  for LLM-Generated Workflow Code
+% ============================================================================
+\chapter{Failure Analysis and Bounded Repair for LLM-Generated Workflow Code}
+\label{ch:failure-analysis}
+
+\section{Purpose and Positioning}
+
+This companion chapter provides the detailed empirical evidence for the failure-analysis and bounded-repair results that the main thesis chapters reference in summary form. It draws on three previously submitted papers---the repeat-frontier study, the target-displacement analysis, and the complexity-stratified repair work---together with the feature-space decision-validation framework that ties them together. The chapter should be read alongside Chapter~\ref{ch:framework}, which uses the headline results to motivate a knowledge-grounded agentic repair architecture, and alongside Chapter~\ref{ch:structured-executable-generation}, which establishes the mediated-generation baseline against which repair is measured.
+
+The present chapter does three things. First, it provides the full experimental setting, model cohort, corpus, and evaluation protocol that underlie the failure-analysis evidence (Sections~\ref{sec:fa-experimental}--\ref{sec:fa-evaluation}). Second, it reports the core empirical results in sufficient detail for a reader to understand what bounded repair achieves, where it works, and where it does not (Sections~\ref{sec:fa-repeat-frontier}--\ref{sec:fa-complexity}). Third, it introduces the feature-space and decision-validation perspective that transforms raw repair rates into deployable policy (Sections~\ref{sec:fa-feature-space}--\ref{sec:fa-validation}). Throughout, the chapter treats the underlying papers as sources of evidence that inform the thesis argument, not as self-contained publications that merely happen to share an author.
+
+\section{Why a Separate Companion Chapter is Needed}
+\label{sec:fa-why-companion}
+
+The main thesis argument is organised around a central claim: reliable LLM-assisted pipeline generation depends on explicit representation and validation before execution. The primary evidence for that claim comes from a controlled 9-model experiment reported in Chapter~\ref{ch:structured-executable-generation}. The present chapter uses a different 5-model cohort (Qwen3-Coder-480B, gpt-oss-120b, DeepSeek-V3.2, MiniMax-M2.1, and GLM-4.7-Flash) because the repeat-frontier, target-displacement, and complexity-repair experiments were conducted as part of previously submitted papers before the Chapter~10 model cohort was finalised. Re-executing those experiments with the later cohort would have required restarting a large-scale API study, and the earlier papers already provide the evidence needed to support the thesis argument about bounded repair, failure structure, and deployable repair policy.
+
+The companion-chapter format is therefore chosen deliberately. It allows the thesis to present the failure-analysis evidence in full without disrupting the narrative coherence of the main chapter sequence. The main chapters cite the headline results (overall $p_0$, $F_5$, validation AUC, and the orchestrator-stratified frontier), while the present chapter provides the methodological detail, the supporting tables, and the interpretive context that a reader would need to assess the evidence independently.
+
+Three principles govern the relationship between this chapter and the main thesis spine:
+
+\begin{enumerate}[leftmargin=*, nosep, itemsep=2pt]
+  \item \textbf{No contradictory claims.} The companion chapter uses a different model cohort, but the claims it supports (that bounded repair recovers substantial yield, that repair is front-loaded, that repairability is jointly conditioned by model and orchestrator, and that post-failure triage can be learned prospectively) are consistent with the residual-failure evidence from the main 9-model experiment.
+  \item \textbf{Evidence reuse, not evidence duplication.} The present chapter is the primary location for the detailed repeat-frontier methodology and data. The main Chapter~\ref{ch:framework} uses summary figures from this chapter but does not re-derive them.
+  \item \textbf{Model-cohort transparency.} Every table and figure in this chapter explicitly names the 5-model cohort. The reader should never be uncertain about which evidence comes from which experiment.
+\end{enumerate}
+
+\section{Experimental Setting: Corpus, Models, and Orchestrators}
+\label{sec:fa-experimental}
+
+\subsection{Corpus and Workflow Specifications}
+
+The experiments use 40 pipeline specifications drawn from GitHub repositories and organised into the thesis corpus described in Chapter~\ref{ch:corpus}. Each specification describes a batched, acyclic ETL or data-preparation workflow with explicit task decomposition, dependency structure, and target-facing processing logic. The specifications vary in complexity from simple linear pipelines to branching fan-out/fan-in structures with external service calls and conditional gates.
+
+For the development experiments (repeat frontier, target displacement, complexity analysis), all 40 specifications are used. For the prospective validation study, a held-out set of 20 additional pipeline specifications is used, drawn from the same corpus construction protocol but withheld from all development-phase tuning.
+
+\subsection{Model Cohort}
+
+The experiments use five provider-hosted large language models accessed through a single inference provider. The model cohort is:
+
+\begin{itemize}[leftmargin=*, nosep, itemsep=1pt]
+  \item \texttt{Qwen3-Coder-480B}\footnote{Full model name: \texttt{Qwen/Qwen3-Coder-480B-A35B-Instruct-Turbo}.}: a 480B-parameter code-specialised model.
+  \item \texttt{gpt-oss-120b}\footnote{Full model name: \texttt{openai/gpt-oss-120b}.}: a 120B-parameter general-purpose model.
+  \item \texttt{DeepSeek-V3.2}\footnote{Full model name: \texttt{deepseek-ai/DeepSeek-V3.2}.}: a mixture-of-experts model.
+  \item \texttt{MiniMax-M2.1}\footnote{Full model name: \texttt{MiniMax-AI/MiniMax-M2.1}.}: a general-purpose model.
+  \item \texttt{GLM-4.7-Flash}\footnote{Full model name: \texttt{zai-org/GLM-4.7-Flash}.}: a compact fast-inference model.
+\end{itemize}
+
+This cohort was selected to span a range of model scales (from 120B to 480B parameters) and specialisations (code-specialised, general-purpose, mixture-of-experts, and compact fast-inference). The cohort is fixed for all experiments in this chapter.
+
+\subsection{Orchestration Targets}
+
+Three orchestration frameworks are used as generation targets:
+
+\begin{itemize}[leftmargin=*, nosep, itemsep=1pt]
+  \item \textbf{Apache Airflow} (version 2.8): imperative DAG-based orchestration with top-level-code loading semantics.
+  \item \textbf{Prefect} (version 3.x): hybrid imperative/declarative orchestration with decorator-based task and flow definitions.
+  \item \textbf{Dagster} (version 1.8): declarative, asset-centric orchestration with strict code-location, definition, and metadata APIs.
+\end{itemize}
+
+The three orchestrators represent distinct acceptance regimes. Airflow loads and parses DAG files repeatedly, making import behaviour and top-level code central to deployability. Prefect uses decorator-based task and flow declarations and has changed deployment surfaces across major versions. Dagster enforces strict definition-time validation that can reject workflows for incorrect callable signatures or invalid graph construction even when the code is syntactically valid.
+
+\subsection{Experimental Unit}
+
+An experimental unit is one \emph{model--pipeline--orchestrator} triple. For each triple, $n=10$ independent generation attempts are made, producing 10 distinct artifact candidates for evaluation. The full development experiment therefore comprises:
+
+\[
+5 \text{ models} \times 40 \text{ pipelines} \times 3 \text{ orchestrators} \times 10 \text{ repetitions} = 6000 \text{ initial generation attempts},
+\]
+
+followed by same-model repair attempts up to $k=5$ for each failed initial attempt.
+
+The validation study uses:
+
+\[
+5 \text{ models} \times 20 \text{ pipelines} \times 3 \text{ orchestrators} \times 3 \text{ repetitions} = 900 \text{ initial attempts},
+\]
+
+again followed by same-model repair up to $k=5$ for failures.
+
+\section{Evaluation Protocol: Two-Gate Orchestrator-Aware Acceptance}
+\label{sec:fa-evaluation}
+
+\subsection{Gate 1: Import and Load}
+
+The first evaluation gate checks whether the generated artifact can be imported and loaded by the target orchestrator's runtime. For Airflow, this means the DAG file parses without error and the DAG object is successfully constructed. For Prefect, the flow definition must be importable and registerable. For Dagster, the code location must load and all definitions must be resolvable.
+
+An artifact that fails Gate~1 is classified as an \emph{import/load failure} (failure family: \texttt{PyCompileError} or equivalent). This captures syntax errors, missing imports, undefined symbols, and unrecoverable runtime exceptions during the loading phase.
+
+\subsection{Gate 2: Orchestrator Structural Validation}
+
+The second gate checks whether the loaded artifact satisfies orchestrator-specific structural requirements. For Airflow, this includes DAG integrity checks (no cycles, valid operator signatures, correct scheduling arguments). For Prefect, this includes flow and task decorator validity, deployment surface compatibility, and correct API usage for the pinned version. For Dagster, this includes definition validity, asset and op wiring, resource binding correctness, and metadata compliance.
+
+An artifact that passes Gate~1 but fails Gate~2 is classified as an \emph{orchestrator-structure failure}. These failures are more specific than generic import errors and typically indicate that the generated code misunderstands the target framework's API contracts.
+
+\subsection{Combined Executability}
+
+An artifact is considered \emph{executable} (or \emph{passed}) if and only if it passes both Gate~1 and Gate~2 under the pinned orchestrator version. This definition is deliberately strict: it excludes artifacts that load but fail structural validation, and it excludes artifacts that pass structural checks but cannot be imported. The combined score therefore captures the full deployability requirement for the target orchestration environment.
+
+\section{The Repeat Frontier: Concepts and Definitions}
+\label{sec:fa-repeat-frontier}
+
+\subsection{Motivation}
+
+First-pass workflow generation, even with structured prompting and intermediate representations, leaves a substantial fraction of artifacts non-executable. The natural post-failure question is: should the system retry with the same model, switch to a different model, change strategy, escalate to a developer, or stop?
+
+The simplest primitive for this decision is \emph{bounded same-model repair}: after a failed initial generation, the same model receives the failure evidence and is allowed a small number of repair attempts. The repair frontier captures how much additional executable yield can be recovered as the repair budget increases.
+
+\subsection{Formal Definitions}
+
+Let $m$ be a model, $p$ a pipeline specification, and $\tau$ an orchestration target. Define:
+
+\begin{itemize}[leftmargin=*, nosep, itemsep=2pt]
+  \item $p_0(m)$: the initial first-pass success rate for model $m$, aggregated over all pipelines and orchestrators. This is the fraction of first-pass generation attempts that produce an executable artifact.
+  \item $r_k(m)$: the \emph{conditional self-repair success rate} within budget $k$. Among the initial failures for model $m$, $r_k(m)$ is the fraction that become executable after at most $k$ repair attempts by the same model.
+  \item $F_k(m) = p_0(m) + \bigl(1 - p_0(m)\bigr) \, r_k(m)$: the final executable yield after at most $k$ repair attempts.
+\end{itemize}
+
+The same quantities can be conditioned on orchestrator $\tau$, on pipeline complexity class $\kappa$, or on both simultaneously, yielding stratified repeat frontiers.
+
+\subsection{Repair Loop Protocol}
+
+The repair loop operates as follows:
+
+\begin{enumerate}[leftmargin=*, nosep, itemsep=1pt]
+  \item Generate a first-pass artifact from the pipeline specification and target.
+  \item Evaluate the artifact against the two-gate protocol.
+  \item If the artifact passes, stop and record success.
+  \item If the artifact fails, construct a repair prompt containing the pipeline specification, the failed artifact, the evaluation output (error messages, failing gate, and orchestrator-specific hints), and the instruction to produce a corrected artifact.
+  \item Feed the repair prompt to the same model and generate a candidate repair.
+  \item Evaluate the candidate repair. If it passes, stop. If it fails, increment the attempt counter and repeat from step~4 until the budget $k$ is exhausted.
+  \item If $k$ attempts are exhausted without success, record the artifact as unrecovered.
+\end{enumerate}
+
+The key design choice is that repair uses the \emph{same model} that produced the original failure. This allows the experiment to isolate the value of repetition itself, separate from the value of switching to a potentially stronger model.
+
+\section{Overall Repeat Frontier Results}
+\label{sec:fa-overall-results}
+
+\subsection{Main Frontier}
+
+Table~\ref{tab:fa-overall-frontier} shows the overall repeat frontier aggregated across all models, pipelines, and orchestrators in the development archive.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Overall repeat frontier in the development archive (6000 initial attempts, 5 models, 40 pipelines, 3 orchestrators).}
+  \label{tab:fa-overall-frontier}
+  \small
+  \begin{tabular}{lccc}
+    \toprule
+    Budget $k$ & Executable yield $F_k$ & Absolute gain over $p_0$ & Fraction of total recovered gain \\
+    \midrule
+    0 (first pass $p_0$) & 0.555 & --- & --- \\
+    1 ($F_1$)           & 0.720 & 0.165 & 52.1\% \\
+    2 ($F_2$)           & 0.789 & 0.234 & 73.8\% \\
+    3 ($F_3$)           & 0.825 & 0.270 & 85.1\% \\
+    5 ($F_5$)           & 0.872 & 0.317 & 100.0\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The headline result is clear: bounded same-model repair changes the operational success ceiling substantially. From a first-pass rate of 0.555, allowing up to five repair attempts raises the executable yield to 0.872. The gain of 0.317 absolute points means that nearly one-third of all attempted artifacts that would have been discarded after first-pass failure become executable under a modest repair budget.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.78\textwidth]{ChX_failure_Analysis/figures/figure2_overall_repair_profile_ci.pdf}
+  \caption{Overall repeat frontier. The curve shows how executable yield $F_k$ grows with repair budget $k$, from $p_0=0.555$ to $F_5=0.872$. Shaded regions indicate bootstrap confidence intervals.}
+  \label{fig:fa-overall-frontier-curve}
+\end{figure}
+
+\subsection{Front-Loaded Recovery}
+
+The gain structure is strongly front-loaded. Of the total recovered gain (0.317), 52.1\% is achieved at the first repair attempt and 73.8\% within two repair attempts. The marginal contribution of additional attempts beyond $k=2$ is positive but diminishing: the jump from $k=1$ to $k=2$ recovers 6.9 percentage points, while the jump from $k=3$ to $k=5$ recovers 4.7 percentage points.
+
+This front-loading has a practical implication: a repair budget of $k=1$ or $k=2$ captures most of the available recovery, while larger budgets provide increasingly expensive marginal gains. For deployment, this suggests that one or two repair attempts form a practical default before escalation or human review.
+
+\subsection{Model-Level Frontier}
+
+Table~\ref{tab:fa-model-frontier} breaks the repeat frontier down by model. The table reveals a consistent pattern: models with higher first-pass rates also tend to have higher final yields, but the relationship is not perfectly monotonic.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Model-level repeat frontier. Models are ordered by decreasing $F_5$.}
+  \label{tab:fa-model-frontier}
+  \small
+  \begin{tabular}{lccccc}
+    \toprule
+    Model & $p_0$ & $F_1$ & $F_2$ & $F_3$ & $F_5$ \\
+    \midrule
+    Qwen3-Coder-480B & 0.748 & 0.883 & 0.917 & 0.928 & \textbf{0.942} \\
+    gpt-oss-120b    & 0.580 & 0.758 & 0.848 & 0.877 & 0.921 \\
+    DeepSeek-V3.2   & 0.601 & 0.778 & 0.843 & 0.868 & 0.895 \\
+    MiniMax-M2.1    & 0.422 & 0.664 & 0.753 & 0.827 & 0.898 \\
+    GLM-4.7-Flash   & 0.423 & 0.517 & 0.583 & 0.623 & 0.703 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Several observations follow. First, Qwen3-Coder-480B leads on every metric: it has the highest first-pass rate (0.748), the highest final yield (0.942), and the most efficient repair profile (reaching $F_5=0.942$ with only 0.194 absolute gain from repair). Second, MiniMax-M2.1, despite a low first-pass rate of 0.422, achieves $F_5=0.898$ through aggressive repair, gaining 0.476 absolute points. This makes it the model with the largest repair-driven improvement, though not the highest final yield. Third, GLM-4.7-Flash shows the weakest repair response: it starts at $p_0=0.423$ (comparable to MiniMax-M2.1) but only reaches $F_5=0.703$, gaining just 0.280 points from repair---less than half the gain achieved by MiniMax-M2.1.
+
+These differences indicate that repairability is not simply a function of first-pass strength. Some models are much more repair-responsive than others, and the best first-pass model is not necessarily the one that gains the most from repair.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.82\textwidth]{ChX_failure_Analysis/figures/repeat_frontier_models.pdf}
+  \caption{Model-stratified repeat frontier. Each curve shows how $F_k$ evolves with repair budget for one model. Qwen3-Coder-480B leads on every budget point; MiniMax-M2.1 shows the largest repair-driven gain despite a low $p_0$; GLM-4.7-Flash shows the weakest repair response.}
+  \label{fig:fa-model-frontier}
+\end{figure}
+
+\section{Orchestrator-Sensitive Repair Profiles}
+\label{sec:fa-orchestrator}
+
+\subsection{Orchestrator-Level Frontier}
+
+Table~\ref{tab:fa-orch-frontier} shows the repeat frontier stratified by orchestration target.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Orchestrator-level repeat frontier.}
+  \label{tab:fa-orch-frontier}
+  \small
+  \begin{tabular}{lcccc}
+    \toprule
+    Orchestrator & $p_0$ & $F_2$ & $F_5$ & Interpretation \\
+    \midrule
+    Airflow  & 0.728 & 0.935 & \textbf{0.968} & Most repair-responsive \\
+    Prefect  & 0.648 & 0.855 & 0.888 & Intermediate \\
+    Dagster  & 0.289 & 0.577 & 0.760 & Hardest to recover \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The orchestrator-level differences are substantial. Airflow begins from the strongest first-pass baseline ($p_0=0.728$) and rises to $F_5=0.968$, meaning that after at most five repair attempts, only 3.2\% of Airflow artifacts remain unrecoverable. Prefect begins lower ($p_0=0.648$) and reaches $F_5=0.888$. Dagster is markedly different: it begins at only $p_0=0.289$ and reaches $F_5=0.760$. Even after five repair attempts, 24.0\% of Dagster artifacts remain non-executable.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.82\textwidth]{ChX_failure_Analysis/figures/repeat_frontier_orchestrators.pdf}
+  \caption{Orchestrator-stratified repeat frontier. Airflow is the most repair-responsive target ($F_5=0.968$); Prefect is intermediate ($F_5=0.888$); Dagster is the hardest to recover ($F_5=0.760$) despite receiving the largest number of repair attempts.}
+  \label{fig:fa-orch-frontier}
+\end{figure}
+
+The Dagster gap is important. It suggests that Dagster's strict definition-time validation imposes a harder acceptance regime that is not fully compensated by repair. Where Airflow and Prefect failures are often local import or signature issues that self-repair can address, Dagster failures more frequently involve structural API contract mismatches that require deeper target-specific knowledge.
+
+\subsection{Repair Rates Among Initial Failures}
+
+Table~\ref{tab:fa-repair-rates} reports the conditional repair rate $r_5$ among initially failed artifacts, stratified by orchestrator and by failure mode.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Conditional repair rate $r_5$ among initial failures.}
+  \label{tab:fa-repair-rates}
+  \small
+  \begin{tabular}{llccc}
+    \toprule
+    Stratum & Group & Attempted failed & Repaired within $k=5$ & $r_5$ \\
+    \midrule
+    \multirow{3}{*}{Orchestrator} & Airflow  & 545  & 481 & 0.883 \\
+                                 & Prefect  & 705  & 480 & 0.681 \\
+                                 & Dagster  & 1423 & 943 & 0.663 \\
+    \midrule
+    \multirow{3}{*}{Failure mode} & Gate 1 (import/load)     & 2591 & 1896 & 0.732 \\
+                                 & Gate 2 (orchestrator)    & 21   & 8    & 0.381 \\
+                                 & Generation or eval error & 61   & 0    & 0.000 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The failure-mode breakdown shows that most initial failures (2591 of 2673, or 96.9\%) are Gate~1 import/load failures, and these are the most repairable ($r_5=0.732$). Gate~2 orchestrator-structure failures are much rarer (21 cases) but also much harder to repair ($r_5=0.381$). Generation or evaluation errors (61 cases), which include timeouts and malformed outputs that could not be parsed, are essentially unrecoverable under same-model repair.
+
+This breakdown reinforces the thesis claim that failure analysis should distinguish between failure types. Import and load failures are often local and recoverable; deeper structural failures require different intervention strategies.
+
+\subsection{Model-Orchestrator Interaction}
+
+\begin{table}[htbp]
+  \centering
+  \caption{First-pass success rate $p_0$ by model and orchestrator.}
+  \label{tab:fa-p0-heatmap}
+  \small
+  \begin{tabular}{lccc}
+    \toprule
+    Model & Airflow & Dagster & Prefect \\
+    \midrule
+    Qwen3-Coder-480B & 0.865 & 0.590 & 0.788 \\
+    gpt-oss-120b     & 0.790 & 0.212 & 0.738 \\
+    DeepSeek-V3.2    & 0.735 & 0.415 & 0.652 \\
+    MiniMax-M2.1     & 0.722 & 0.190 & 0.352 \\
+    GLM-4.7-Flash    & 0.525 & 0.035 & 0.708 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Table~\ref{tab:fa-p0-heatmap} reveals strong model-orchestrator interactions. GLM-4.7-Flash achieves only $p_0=0.035$ on Dagster (meaning 96.5\% of its first-pass Dagster artifacts fail), but reaches $p_0=0.708$ on Prefect. Conversely, MiniMax-M2.1 achieves $p_0=0.722$ on Airflow but only $p_0=0.352$ on Prefect. Qwen3-Coder-480B is the most consistent model across orchestrators, with $p_0$ ranging from 0.590 (Dagster) to 0.865 (Airflow).
+
+These interactions confirm that workflow-generation quality is a joint property of the model, the pipeline specification, and the target orchestration framework. No single model dominates across all targets, and no single target is uniformly easier or harder across all models.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.85\textwidth]{ChX_failure_Analysis/figures/supporting_development_model_orchestrator_p0_heatmap.png}
+  \caption{First-pass success rate $p_0$ heatmap by model and orchestrator. Darker cells indicate higher first-pass executability. The heatmap reveals strong model-orchestrator interactions: GLM-4.7-Flash nearly fails entirely on Dagster ($p_0=0.035$) yet performs competently on Prefect ($p_0=0.708$).}
+  \label{fig:fa-p0-heatmap}
+\end{figure}
+
+\section{Target Displacement: The Blind Spot in Repair Evaluation}
+\label{sec:fa-target-displacement}
+
+\subsection{Motivation}
+
+Standard repair evaluation reports final pass rates: after $k$ attempts, what fraction of initial failures become executable? While useful, this collapses two qualitatively different events: (a) the model fixes the specific blocker that triggered the current repair step, and (b) the model merely shifts the artifact to a different blocking state without converging. This section introduces a \emph{target-centered evaluation lens} that separates \emph{target outcome} (did the requested blocker get removed?) from \emph{artifact outcome} (did the whole artifact become executable?).
+
+\subsection{Key Distinctions}
+
+For each repair step $t$, there is a \emph{target blocker} $b_t$: the first blocking error observed in the evaluation of the artifact at step $t-1$. The \emph{target outcome} at step $t$ is whether $b_t$ is no longer present in the artifact produced at step $t$. The \emph{artifact outcome} is whether the artifact at step $t$ passes both evaluation gates.
+
+This distinction matters because target success and artifact success can diverge. A model can remove $b_t$ while introducing or exposing a different blocker $b_{t+1} \neq b_t$. This is \emph{target displacement}: the artifact moves to a different failing state rather than converging to a passing state.
+
+\subsection{Empirical Findings}
+
+Across 2{,}612 attempted repairs in the development archive, the following patterns emerge:
+
+\begin{itemize}[leftmargin=*, nosep, itemsep=2pt]
+  \item \textbf{Direct fix and pass:} 993 cases (38.0\%) where the first repair step both removes the target blocker and produces a fully executable artifact.
+  \item \textbf{Target displacement:} 1{,}055 cases (40.4\%) where the first repair step removes the target blocker but the artifact fails on a different blocker.
+  \item \textbf{Exact persistence:} among the 708 repair chains that never converge within budget, only 42 (5.9\%) show the same exact blocker persisting across attempts. The remaining 666 cases (94.1\%) show active movement through the blocker space, with 443 (62.6\% of unresolved chains) exhibiting cross-family error churn (moving between different failure families).
+\end{itemize}
+
+The central finding is that \textbf{target displacement is at least as common as direct fix} at the first repair step (40.4\% vs.\ 38.0\%). Moreover, unresolved repair is predominantly \textbf{active churn through blocker space}, not stagnation. The model is not passively failing; it is actively editing the artifact but failing to converge.
+
+\subsection{Diagnostic Signals for Repair Policy}
+
+The target-displacement analysis provides several diagnostic signals that can inform repair policy:
+
+\begin{itemize}[leftmargin=*, nosep, itemsep=2pt]
+  \item \textbf{First-step outcome.} If the first repair step is a direct fix, the artifact has a high probability of remaining executable. If the first step is a displacement, the repair chain may still converge, but the probability is lower and the expected number of additional steps is higher.
+  \item \textbf{Blocker-family depth.} Chains that cross failure-family boundaries (e.g., moving from a syntax error to a parameter mismatch) are more fragile than chains that stay within the same family. Cross-family churn is the dominant pattern in unresolved chains.
+  \item \textbf{Edit scope.} Large-edit replacements are more likely to introduce new blockers than small-edit targeted fixes, making the edit scope a useful proxy for displacement risk.
+  \item \textbf{Orchestrator-specific surfaces.} The displacement patterns differ across orchestrators, reflecting their distinct acceptance regimes. Dagster's strict definition-time checks create layered blocker sequences that are particularly prone to displacement.
+\end{itemize}
+
+These signals suggest that repair systems should monitor not only whether an artifact passes, but also \emph{what kind of trajectory} the repair chain is following. A repair attempt that changes the failure family, involves a large edit, or targets a Dagster artifact should be treated as higher-risk and may justify earlier escalation.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.80\textwidth]{ChX_failure_Analysis/figures/failed_repair_context_rates.pdf}
+  \caption{Failed repair context rates stratified by failure family and orchestrator. The figure shows how repair outcomes vary with the failure context at the point of first failure. Import/load failures (left bars) are more recoverable than orchestrator-structure failures across all targets.}
+  \label{fig:fa-failed-repair-context}
+\end{figure}
+
+\section{Complexity-Stratified Repair Analysis}
+\label{sec:fa-complexity}
+
+\subsection{Pipeline Complexity Rubric}
+
+Pipeline specifications are stratified into four complexity classes using an augmented rule-based rubric that combines process-complexity metrics, workflow-pattern analysis, and ETL quality heuristics. The rubric scores each specification on structural dimensions including:
+
+\begin{itemize}[leftmargin=*, nosep, itemsep=1pt]
+  \item Number of tasks ($n_{\text{steps}}$)
+  \item Number of dependencies ($n_{\text{edges}}$)
+  \item Maximum parallel branches ($n_{\text{parallel}}$)
+  \item Number of branching/merging constructs ($n_{\text{branch}}$)
+  \item Number of conditional or gating constructs ($n_{\text{gate}}$)
+  \item Number of external service calls ($n_{\text{ext}}$)
+  \item Pipeline topology class ($\tau$): linear, fan-out, fan-in, branch-merge, or mixed
+\end{itemize}
+
+The composite score thresholds define four classes: Simple (5 pipelines), Moderate (15 pipelines), Complex (12 pipelines), and Very Complex (8 pipelines).
+
+\subsection{Complexity-Level Repair Frontier}
+
+Table~\ref{tab:fa-complexity-frontier} shows the repeat frontier stratified by complexity class.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Complexity-stratified repeat frontier.}
+  \label{tab:fa-complexity-frontier}
+  \small
+  \begin{tabular}{lcccccc}
+    \toprule
+    Complexity & $n$ & $p_0$ & $F_1$ & $F_2$ & $F_3$ & $F_5$ \\
+    \midrule
+    Simple       & 5  & 0.425 & 0.661 & 0.788 & 0.829 & 0.869 \\
+    Moderate     & 15 & 0.599 & 0.752 & 0.812 & 0.847 & 0.896 \\
+    Complex      & 12 & 0.544 & 0.713 & 0.776 & 0.811 & 0.863 \\
+    Very Complex & 8  & 0.568 & 0.707 & 0.764 & 0.800 & 0.841 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Several patterns are notable. First, Simple pipelines have the lowest first-pass rate ($p_0=0.425$) but recover strongly through repair, suggesting that simple pipelines fail for local code-emission reasons that are readily repairable. Second, Very Complex pipelines have a moderate first-pass rate ($p_0=0.568$) but the lowest final yield ($F_5=0.841$), suggesting that structural complexity imposes a ceiling on repair effectiveness. Third, the gap between first-pass and final yield narrows as complexity increases. Simple pipelines gain 0.444 points from repair, while Very Complex pipelines gain only 0.273 points.
+
+\subsection{Economic Efficiency by Complexity}
+
+Cost metrics reveal an even sharper complexity gradient. The repair cost per added success (in USD-equivalent token-cost units) rises substantially with complexity: 0.0067 for Simple, 0.0076 for Moderate, 0.0081 for Complex, and 0.0134 for Very Complex. Repairing a Very Complex pipeline costs roughly twice as much per additional success as repairing a Simple pipeline.
+
+This economic gradient has a policy implication: for Very Complex pipelines, the cost of bounded same-model repair may exceed the expected benefit, and escalation to a stronger model or to human review may be a more rational deployment choice than exhausting the repair budget.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.82\textwidth]{ChX_failure_Analysis/figures/empirical_repair_frontier_by_class.pdf}
+  \caption{Complexity-stratified empirical repair frontier. Simple and Moderate pipelines recover more strongly through repair than Complex and Very Complex pipelines. The gap between $p_0$ and $F_5$ narrows as complexity increases.}
+  \label{fig:fa-complexity-frontier-fig}
+\end{figure}
+
+\section{Feature-Space Perspective on Generation Failure}
+\label{sec:fa-feature-space}
+
+\subsection{From Binary Pass/Fail to Feature Vectors}
+
+The preceding sections analyse failure through pass rates and repair yields. This section shifts perspective: each pipeline specification is treated as a point in a \emph{feature space} whose dimensions capture structural properties that exist before any generation attempt is made. The feature vector for pipeline $p$ is:
+
+\[
+\mathbf{x}(p) = \bigl(\kappa(p),\; n_{\text{steps}}(p),\; n_{\text{edges}}(p),\;
+n_{\text{parallel}}(p),\; n_{\text{branch}}(p),\;
+n_{\text{gate}}(p),\; n_{\text{ext}}(p),\; n_{\text{art}}(p),\;
+\tau(p)\bigr),
+\]
+
+where $\kappa(p)$ is the complexity class, $\tau(p)$ is the topology type, and the remaining dimensions are structural counts. The key idea is that these features are \emph{pre-generation}: they can be computed from the pipeline specification alone, before any model is invoked, making them candidates for predictive deployment decisions.
+
+\subsection{Empirical Difficulty and Structural Prediction}
+
+The feature-space analysis reveals that first-pass executability and repair outcomes are correlated with structural features, but the relationship is not simple. Table~\ref{tab:fa-difficulty-mismatch} shows the distribution of pipelines where the structural complexity class and the empirical difficulty class (measured by actual first-pass success) diverge.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Structural complexity versus empirical difficulty: mismatched cases.}
+  \label{tab:fa-difficulty-mismatch}
+  \small
+  \begin{tabularx}{\textwidth}{l>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}X}
+    \toprule
+    Mismatch direction & Count & Interpretation \\
+    \midrule
+    Structurally simple, empirically hard & 3 of 5 Simple & Simple structure can still produce hard generation problems (e.g., unusual libraries, uncommon API patterns). \\
+    Structurally complex, empirically easy & 4 of 8 Very Complex & High structural complexity does not always mean generation difficulty if the pipeline uses well-known patterns. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+The mismatch cases are important because they expose the limits of a purely structural approach to difficulty prediction. Structural features provide a useful prior, but they must be combined with empirical evidence about actual model behaviour to make reliable deployment decisions.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.78\textwidth]{ChX_failure_Analysis/figures/first_pass_complexity_scatter.pdf}
+  \caption{First-pass executability versus pipeline structural complexity. Each point represents one pipeline specification. The scatter shows that structural complexity and empirical difficulty are correlated but not identical: some structurally simple pipelines are empirically hard, and vice versa.}
+  \label{fig:fa-complexity-scatter}
+\end{figure}
+
+\subsection{First-Pass Feature Deltas}
+
+When first-pass generation fails, the evaluation record provides additional features that are not available before generation: the failure family, the failing gate, the error location, and the issue count. These \emph{post-generation features} form a delta over the pre-generation feature vector and can inform repair decisions.
+
+The analysis shows that among post-generation features, the \textbf{failure family} is the single most informative predictor of repairability. Gate~1 import/load failures are substantially more repairable ($r_5=0.732$) than Gate~2 orchestrator-structure failures ($r_5=0.381$), and the failure family strongly conditions the expected number of repair attempts needed for convergence.
+
+\section{Decision Framework and Prospective Validation}
+\label{sec:fa-validation}
+
+\subsection{Two-Stage Decision Framework}
+
+The feature-space and repeat-frontier evidence is operationalised as a two-stage decision framework:
+
+\begin{itemize}[leftmargin=*, nosep, itemsep=2pt]
+  \item \textbf{Stage 1: Start Decision.} Before any generation attempt, predict which model-orchestrator pair will maximise final executable yield (or maximise cost-adjusted yield) for a given pipeline specification. The prediction uses only pre-generation structural features and archived development-phase outcomes.
+  \item \textbf{Stage 2: Post-Failure Triage.} After a failed initial generation, predict whether the failure is likely to be repairable by the same model within budget $k=5$, using the post-generation failure context (failure family, failing gate, error location, issue count, model, and orchestrator).
+\end{itemize}
+
+The framework is \emph{prospectively validated}: the Stage~1 and Stage~2 models are trained on the 40-pipeline development archive and then evaluated on a held-out 20-pipeline validation set without any parameter tuning after the validation predictions are frozen.
+
+\subsection{Validation Results}
+
+Table~\ref{tab:fa-validation-summary} summarises the prospective validation results.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Prospective validation of the two-stage decision framework (20 held-out pipelines, 900 initial runs).}
+  \label{tab:fa-validation-summary}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.28\textwidth}>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.15\textwidth}X}
+    \toprule
+    Evidence layer & Metric & Value & Interpretation \\
+    \midrule
+    Validation initial pass & $p_0$ & 0.551 & Held-out initial success remains close to the development estimate (0.555). \\
+    Validation final yield & $F_5$ & 0.838 & The main repair advantage persists under prospective validation. \\
+    Validation repair rate & $r_5$ & 0.639 & Bounded repair remains effective on unseen pipelines, though less optimistic than in development ($r_5=0.712$). \\
+    Stage~1 policy: $F_5$ regret & Mean & 0.00 pp & The frozen start policy selected model-orchestrator pairs that matched the observed best final yield on average. \\
+    Stage~2 triage: discrimination & ROC AUC & 0.788 & Post-failure repairability can be predicted well enough to support bounded routing decisions. \\
+    Stage~2 triage: precision & Avg.\ Precision & 0.856 & Among cases predicted as repairable, a high fraction are actually repairable. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+The validation results support three conclusions:
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.85\textwidth]{ChX_failure_Analysis/figures/figure4_validation_model_orchestrator_F5_heatmap_clean.pdf}
+  \caption{Prospective validation heatmap: $F_5$ by model and orchestrator on the held-out 20-pipeline validation set. The pattern confirms that the development-archive findings transfer to unseen workflows, with Qwen3-Coder-480B remaining the strongest model and Airflow the most repair-responsive orchestrator.}
+  \label{fig:fa-validation-heatmap}
+\end{figure}
+
+\begin{enumerate}[leftmargin=*, nosep, itemsep=2pt]
+  \item \textbf{Repeat yield transfers.} The $F_5$ estimate from the development archive (0.872) is somewhat optimistic relative to the validation estimate (0.838), but the difference (3.4 pp) is modest and the qualitative conclusion---that bounded repair substantially improves yield---holds in both settings.
+  \item \textbf{Start decisions are learnable.} The Stage~1 policy achieves near-zero $F_5$ regret, meaning that the frozen model-orchestrator pair selections matched the best available pair for the validation pipelines on average. This suggests that pre-generation structural features carry enough signal to support deployment routing.
+  \item \textbf{Post-failure triage is learnable.} The Stage~2 repairability model achieves ROC AUC of 0.788 and average precision of 0.856, indicating that post-failure repairability can be predicted well enough to inform repeat-versus-escalate decisions without requiring the system to attempt repair first.
+\end{enumerate}
+
+\subsection{Threshold-Sensitive Triage}
+
+The triage model's predictions are continuous (predicted probability of repairability), and the deployment decision depends on a threshold $\theta$. Table~\ref{tab:fa-triage-thresholds} illustrates the trade-off at selected thresholds.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Triage performance at selected thresholds (404 failed initial validation cases).}
+  \label{tab:fa-triage-thresholds}
+  \small
+  \begin{tabular}{lccc}
+    \toprule
+    $\theta$ & Repeated & Repair rate & Captured \\
+    \midrule
+    0.50 & 320 & 75.3\% & 93.4\% \\
+    0.70 & 141 & 85.1\% & 46.5\% \\
+    0.80 & 54  & 96.3\% & 20.2\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Lower thresholds favour recall: at $\theta=0.50$, 320 of 404 failed cases are sent for repeat, achieving a realised repair rate of 75.3\% and capturing 93.4\% of all repaired cases. Higher thresholds favour precision: at $\theta=0.80$, only 54 cases are repeated, but the realised repair rate rises to 96.3\%, while only 20.2\% of all repaired cases are captured (the remaining 79.8\% are routed to review or escalation).
+
+Neither extreme is universally correct. Instead, the threshold should be chosen as a deployment control that balances repair budget, expected yield, review burden, and the cost of false-positive repeat attempts. This is consistent with the thesis claim that repair policy should be explicit, tunable, and grounded in empirical evidence rather than improvised.
+
+\section{Implications for the Thesis}
+\label{sec:fa-implications}
+
+\subsection{Evidence Chain}
+
+The evidence presented in this chapter forms an intermediate link in the thesis evidence chain. The preceding chapters establish that explicit intermediate representations (Chapter~\ref{ch:representation}) and structured generation (Chapter~\ref{ch:structured-executable-generation}) substantially improve first-pass workflow executability. The present chapter establishes that the remaining failures are not a uniform mass of unrecoverable artifacts, but a structured residual space where bounded repair can recover substantial additional yield.
+
+Specifically, the chapter provides evidence for three claims that the main thesis argument relies on:
+
+\begin{enumerate}[leftmargin=*, nosep, itemsep=2pt]
+  \item \textbf{Bounded repair works.} Same-model repetition under a small repair budget ($k \leq 5$) nearly doubles the executable yield in the development archive (from 0.555 to 0.872) and provides substantial gains under prospective validation (from 0.551 to 0.838).
+  \item \textbf{Repair is front-loaded.} Most of the recoverable gain (73.8\%) is captured within two repair attempts, making bounded repair a practical deployment policy rather than an unbounded iterative process.
+  \item \textbf{Post-failure triage is learnable.} A frozen repairability model can predict which failures are likely to be repairable (ROC AUC 0.788, AP 0.856), supporting automated repeat-versus-escalate routing without trial-and-error repair.
+\end{enumerate}
+
+\subsection{Model Cohort and Scope Boundaries}
+
+The chapter uses a 5-model cohort that differs from the 9-model cohort in the main thesis experiment. The evidence should therefore be interpreted within its stated scope: it supports claims about the \emph{structure} of repair behaviour (front-loading, orchestrator sensitivity, failure-mode conditioning, and triage predictability), not about which specific model is best. The qualitative findings---that repair is bounded, front-loaded, and triage-predictable---are expected to generalise across capable LLM cohorts even if the exact numerical values change.
+
+\subsection{Connection to the Repair Architecture}
+
+The main thesis Chapter~\ref{ch:framework} uses the evidence from this chapter to motivate a knowledge-grounded agentic repair architecture. That architecture's design choices---bounded repair budgets, failure-context-driven routing, and evaluator-controlled acceptance---are directly informed by the empirical patterns documented here: the front-loaded gain structure justifies bounded budgets; the target-displacement evidence justifies monitoring repair trajectories rather than only final outcomes; and the triage predictability justifies learning-based repeat-versus-escalate decisions.
+
+\section{Chapter Summary}
+
+This companion chapter provided the detailed empirical evidence for the failure-analysis and bounded-repair results that the main thesis argument draws on. It used a 5-model cohort across 40 development pipelines and 20 held-out validation pipelines, evaluated under a two-gate orchestrator-aware acceptance protocol spanning Apache Airflow, Prefect, and Dagster.
+
+The core findings are:
+
+\begin{itemize}[leftmargin=*, nosep, itemsep=2pt]
+  \item Bounded same-model repair raises executable yield from $p_0=0.555$ to $F_5=0.872$ in development and from $p_0=0.551$ to $F_5=0.838$ in prospective validation.
+  \item Recovery is strongly front-loaded: 52.1\% of the gain occurs at the first repair attempt and 73.8\% within two attempts.
+  \item Repairability is jointly conditioned by model, orchestrator, and failure mode. Airflow is the most repair-responsive target ($F_5=0.968$); Dagster is the hardest ($F_5=0.760$). Gate~1 import/load failures are substantially more repairable ($r_5=0.732$) than Gate~2 orchestrator-structure failures ($r_5=0.381$).
+  \item Target displacement is at least as common as direct fix at the first repair step (40.4\% vs.\ 38.0\%), and unresolved repair is predominantly active churn through blocker space rather than stagnation.
+  \item Pipeline structural complexity conditions repair effectiveness and economic efficiency, with Very Complex pipelines reaching lower final yields ($F_5=0.841$) and higher repair cost per added success.
+  \item A two-stage decision framework (start-pair selection and post-failure triage) can be learned from development data and prospectively validated, achieving $F_5$ regret of 0.00 pp and repairability prediction with ROC AUC 0.788.
+\end{itemize}
+
+Together, these findings establish the empirical foundation for the thesis claim that post-failure behaviour should be treated as a structured, learnable policy problem rather than as an improvised recovery step.

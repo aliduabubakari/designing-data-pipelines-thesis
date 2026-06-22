@@ -1,0 +1,961 @@
+% ============================================================================
+%  THESIS OUTLINE --- Reference Document for Presentation
+%  Abubakar Alidu · June 2026
+%  Compile with: tectonic thesis_outline.tex
+% ============================================================================
+\documentclass[11pt,a4paper]{article}
+
+% ── Packages ────────────────────────────────────────────────────────────────
+\usepackage[margin=0.85in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{multicol}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{parskip}
+\usepackage{tabularx}
+\usepackage{fontawesome5}
+
+% ── Em-dash helper ──────────────────────────────────────────────────────────
+\newcommand{\tdash}{\textemdash}
+
+\usetikzlibrary{arrows.meta, positioning, fit, shapes.geometric,
+                calc, decorations.pathreplacing, backgrounds}
+
+% ── Hyperlinks ──────────────────────────────────────────────────────────────
+\hypersetup{
+  colorlinks = true,
+  linkcolor  = DeepBlue,
+  urlcolor   = DeepBlue,
+  pdftitle   = {Thesis Outline {\tdash{}} Designing Data Pipelines},
+  pdfauthor  = {Abubakar Alidu}
+}
+
+% ── Colour Palette (from presentation) ──────────────────────────────────────
+\definecolor{DeepBlue}{HTML}{123B66}
+\definecolor{SoftBlue}{HTML}{DDEBFA}
+\definecolor{SoftGreen}{HTML}{DFF4E5}
+\definecolor{SoftOrange}{HTML}{FFEAC2}
+\definecolor{SoftRed}{HTML}{FADADA}
+\definecolor{SoftPurple}{HTML}{E9E0FF}
+\definecolor{SoftYellow}{HTML}{FFF8DC}
+\definecolor{DarkGray}{HTML}{3B3B3B}
+\definecolor{MidGray}{HTML}{707070}
+
+% ── TikZ styles ─────────────────────────────────────────────────────────────
+\tikzset{
+  box/.style = {rectangle, rounded corners=3pt, draw=DeepBlue,
+                very thick, fill=SoftBlue, align=center,
+                minimum height=9mm, text width=2.5cm},
+  greenbox/.style = {rectangle, rounded corners=3pt,
+                     draw=green!45!black, very thick, fill=SoftGreen,
+                     align=center, minimum height=9mm, text width=2.5cm},
+  orangebox/.style = {rectangle, rounded corners=3pt,
+                      draw=orange!75!black, very thick, fill=SoftOrange,
+                      align=center, minimum height=9mm, text width=2.5cm},
+  purplebox/.style = {rectangle, rounded corners=3pt,
+                      draw=purple!65!black, very thick, fill=SoftPurple,
+                      align=center, minimum height=9mm, text width=2.5cm},
+  redbox/.style = {rectangle, rounded corners=3pt,
+                   draw=red!65!black, very thick, fill=SoftRed,
+                   align=center, minimum height=9mm, text width=2.5cm},
+  yellowbox/.style = {rectangle, rounded corners=3pt,
+                      draw=yellow!75!black, very thick, fill=SoftYellow,
+                      align=center, minimum height=9mm, text width=2.5cm},
+  arrow/.style = {-{Latex[length=2.5mm]}, very thick, DeepBlue},
+}
+
+% ── tcolorbox styles ────────────────────────────────────────────────────────
+\newtcolorbox{overviewbox}[2][]{
+  enhanced, breakable,
+  colback = SoftBlue, colframe = DeepBlue,
+  coltitle = white, fonttitle = \bfseries\large,
+  title = {#2},
+  boxrule = 1.2pt, arc = 4pt,
+  left = 8pt, right = 8pt, top = 6pt, bottom = 6pt,
+  #1
+}
+
+\newtcolorbox{chaptercard}[3][]{
+  enhanced, breakable,
+  colback = #2!8, colframe = #2!55!black,
+  coltitle = white, fonttitle = \bfseries\large,
+  title = {\Large #3},
+  boxrule = 1.2pt, arc = 4pt,
+  left = 10pt, right = 10pt, top = 8pt, bottom = 8pt,
+  before skip = 14pt, after skip = 8pt,
+  #1
+}
+
+\newtcolorbox{claimbox}{
+  enhanced, breakable,
+  colback = SoftPurple, colframe = purple!65!black,
+  coltitle = black, fonttitle = \bfseries,
+  title = {Core Thesis Claim},
+  boxrule = 1.0pt, arc = 4pt,
+  left = 10pt, right = 10pt, top = 6pt, bottom = 6pt,
+  before skip = 10pt, after skip = 10pt
+}
+
+\newtcolorbox{highlightbox}[1]{
+  enhanced, breakable,
+  colback = SoftYellow, colframe = yellow!75!black,
+  coltitle = black, fonttitle = \bfseries,
+  title = {#1},
+  boxrule = 0.8pt, arc = 3pt,
+  left = 8pt, right = 8pt, top = 5pt, bottom = 5pt,
+  before skip = 8pt, after skip = 8pt
+}
+
+% ── Section styling ─────────────────────────────────────────────────────────
+\titleformat{\section}
+  {\normalfont\LARGE\bfseries\color{DeepBlue}}
+  {}{0pt}{}
+\titlespacing{\section}{0pt}{18pt}{10pt}
+
+\titleformat{\subsection}
+  {\normalfont\Large\bfseries\color{DeepBlue}}
+  {}{0pt}{}
+\titlespacing{\subsection}{0pt}{14pt}{6pt}
+
+% ── Headers / Footers ───────────────────────────────────────────────────────
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{MidGray}\textsc{Thesis Outline}}
+\fancyhead[R]{\small\color{MidGray}Abubakar Alidu}
+\fancyfoot[C]{\small\color{MidGray}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% ── Compact itemize ─────────────────────────────────────────────────────────
+\newenvironment{compactitems}
+  {\begin{itemize}[leftmargin=*, nosep, itemsep=1pt, topsep=0pt, partopsep=0pt]}
+  {\end{itemize}}
+
+% ── Helper commands ─────────────────────────────────────────────────────────
+\newcommand{\paperref}[1]{\textcolor{DeepBlue}{\small \faFile*~#1}}
+\newcommand{\chgoal}[1]{\textbf{Goal:} #1}
+
+% ============================================================================
+\begin{document}
+
+% ── TITLE PAGE ──────────────────────────────────────────────────────────────
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture, overlay]
+  \fill[DeepBlue] (current page.north west) rectangle
+    ([yshift=-4.5cm]current page.north east);
+  \node[white] at ([yshift=-2.25cm]current page.north)
+    {\Huge\bfseries Designing Pipelines Before Trusting Them};
+  \node[white, font=\large] at ([yshift=-3.1cm]current page.north)
+    {Thesis Outline {\tdash{}} Reference Document for Presentation};
+  \node[white, font=\normalsize] at ([yshift=-3.7cm]current page.north)
+    {Abubakar Alidu \textbar{} June 2026};
+  \node[white, font=\small] at ([yshift=-4.15cm]current page.north)
+    {\textit{Designing Data Pipelines: Representation, Generation, Validation, and Sustainability}};
+\end{tikzpicture}
+
+\vspace*{5cm}
+
+\begin{center}
+\begin{tikzpicture}[node distance=6mm]
+  \node[box, text width=1.6cm, minimum height=8mm](a) {Intent};
+  \node[greenbox, text width=1.8cm, minimum height=8mm, right=of a](b) {Design\\Contract};
+  \node[purplebox, text width=1.8cm, minimum height=8mm, right=of b](c) {Canonical\\Spec};
+  \node[orangebox, text width=1.9cm, minimum height=8mm, right=of c](d) {Validate\\+ Render};
+  \node[greenbox, text width=2.0cm, minimum height=8mm, right=of d](e) {Deploy-Ready\\Bundle};
+  \foreach \x/\y in {a/b, b/c, c/d, d/e} {\draw[arrow](\x) -- (\y);}
+\end{tikzpicture}
+
+\vspace{6mm}
+{\Large\bfseries How can we trust LLM-generated pipelines before production?}
+
+\vspace{3mm}
+{\large By making generated code the \textbf{projection} of a
+\textbf{validated, repairable design}.}
+\end{center}
+
+\vfill
+\begin{center}
+\small\color{MidGray}
+This document serves as a chapter-by-chapter reference for the thesis presentation. \\
+Part~I summarises the thesis vision; Part~II details each chapter's origin, goal, and subsections.
+\end{center}
+
+\clearpage
+
+% ============================================================================
+%  PART I {\tdash{}} THESIS OVERVIEW
+% ============================================================================
+\section{Thesis at a Glance}
+
+% ── Core claim ──
+\begin{claimbox}
+\begin{center}
+\itshape\large
+``Reliable LLM-assisted pipeline generation is not a prompt-to-code problem. \\
+It is a \textbf{design-time lifecycle problem}: informal intent must be progressively \\
+transformed into explicit, validated, target-aware, and repairable artifacts \\
+before a pipeline is trusted for production.''
+\end{center}
+\end{claimbox}
+
+\vspace{4mm}
+
+% ── Three-column: What / Why / Output ──
+\begin{multicols}{3}
+\begin{tcolorbox}[enhanced, title={\faLightbulb\ \ What is new}, 
+  colback=SoftBlue, colframe=DeepBlue, coltitle=white, fonttitle=\bfseries,
+  arc=3pt, boxrule=0.8pt, height=5.2cm]
+\small
+The generated workflow file is treated as a \textbf{projection} of a validated
+design chain, not as the design itself.
+\end{tcolorbox}
+
+\begin{tcolorbox}[enhanced, title={\faQuestionCircle\ \ Why it matters},
+  colback=SoftGreen, colframe=green!45!black, coltitle=white, fonttitle=\bfseries,
+  arc=3pt, boxrule=0.8pt, height=5.2cm]
+\small
+LLMs make code cheap, but they can make design decisions \textbf{invisible}.
+Invisible decisions fail at runtime.
+\end{tcolorbox}
+
+\begin{tcolorbox}[enhanced, title={\faCog\ \ What it produces},
+  colback=SoftOrange, colframe=orange!75!black, coltitle=white, fonttitle=\bfseries,
+  arc=3pt, boxrule=0.8pt, height=5.2cm]
+\small
+A lifecycle where each stage creates an \textbf{inspectable artifact} and a
+gate before the next stage.
+\end{tcolorbox}
+\end{multicols}
+
+% ── Research Questions ──
+\begin{overviewbox}{Research Questions}
+\begin{enumerate}[leftmargin=*, itemsep=4pt]
+  \item How should pipeline intent be structured so that it can be inspected and transformed reliably?
+  \item What intermediate representations are needed to preserve pipeline meaning across source routes and orchestrator targets?
+  \item How should generated workflow artifacts be validated before they are trusted for execution?
+  \item What role should bounded repair, runtime evidence, and sustainability-aware feedback play after first-pass generation?
+\end{enumerate}
+\end{overviewbox}
+
+% ── Scope ──
+\begin{multicols}{2}
+\begin{tcolorbox}[enhanced, title={\faCheckCircle\ \ In Scope},
+  colback=SoftGreen, colframe=green!45!black, coltitle=white, fonttitle=\bfseries, arc=3pt]
+\small
+Primarily batched, acyclic ETL/ELT-style data-preparation and enrichment
+workflows; pipeline representation; target-aware generation; executability
+gates; repair decisions; and runtime feedback.
+\end{tcolorbox}
+
+\begin{tcolorbox}[enhanced, title={\faTimesCircle\ \ Not the Main Focus},
+  colback=SoftRed, colframe=red!65!black, coltitle=white, fonttitle=\bfseries, arc=3pt]
+\small
+Building one universal orchestrator; optimising every runtime system; or
+treating LLMs as autonomous replacements for workflow engineering.
+\end{tcolorbox}
+\end{multicols}
+
+\vspace{2mm}
+
+\begin{highlightbox}{Contributions}
+\begin{multicols}{2}
+\begin{compactitems}
+  \item \textbf{Conceptual:} A design-time view of LLM-assisted pipeline generation where trust is built through explicit artifacts and gates.
+  \item \textbf{Method:} A multi-source lifecycle covering text, notebooks, and UI-guided enrichment workflows with bounded LLM use.
+  \item \textbf{Technical:} Pipeline representations (PipeSpec, OrchSpec, OPOS), generation routes, target-aware validation, and execution feedback.
+  \item \textbf{Empirical:} A corpus-driven evidence base across representation, generation, executability, and repair lifecycle stages.
+\end{compactitems}
+\end{multicols}
+\end{highlightbox}
+
+% ── Evidence Base ──
+\begin{overviewbox}{Evidence Base}
+\begin{multicols}{2}
+\textbf{Empirical Foundation}
+\begin{compactitems}
+  \item 40-pipeline corpus for coverage and comparative analysis
+  \item 3 running cases used throughout the thesis
+  \item Multiple experiment families in representation, generation, executability, repair, and sufficiency
+\end{compactitems}
+
+\columnbreak
+
+\textbf{Artifact Foundation}
+\begin{compactitems}
+  \item Published papers anchoring key lifecycle stages
+  \item Toolbox components: PipeSpec, OPOS, generation tools, validators, execution services
+  \item Generated artifacts, validation records, runtime traces
+\end{compactitems}
+\end{multicols}
+\end{overviewbox}
+
+% ── Running Cases ──
+\begin{overviewbox}{Three Running Cases Carry the Story}
+\vspace{2mm}
+\begin{center}
+\begin{tikzpicture}[node distance=8mm and 10mm]
+  \node[greenbox, text width=4.0cm, minimum height=18mm, align=center]
+    (c1) {\textbf{Climate Data Fusion}\\[3pt]
+          \scriptsize Fan-out / fan-in graph; clean topology\\
+          \emph{Main didactic walkthrough}};
+  \node[box, text width=4.0cm, minimum height=18mm, align=center,
+        right=of c1]
+    (c2) {\textbf{Government Data Integration}\\[3pt]
+          \scriptsize Many tasks, mixed APIs, SQL, Redis, PostgreSQL\\
+          \emph{Realism stress test}};
+  \node[purplebox, text width=4.0cm, minimum height=18mm, align=center,
+        right=of c2]
+    (c3) {\textbf{Semantic Enrichment Pipeline}\\[3pt]
+          \scriptsize Reconciliation, enrichment, notebook / SemT route\\
+          \emph{Domain-semantics case}};
+\end{tikzpicture}
+\end{center}
+\end{overviewbox}
+
+% ── From Papers to Unified Thesis ──
+\begin{overviewbox}{From Paper Collection to Unified Thesis Argument}
+\small
+Paper-level contributions become \textbf{evidence for a single lifecycle}, not isolated tools.
+
+\vspace{2mm}
+\begin{tabularx}{\textwidth}{l>{\raggedright\arraybackslash}p{3.8cm}X}
+\toprule
+\textbf{Evidence} & \textbf{Do NOT frame mainly as\ldots} & \textbf{Frame in the thesis as\ldots} \\
+\midrule
+\textbf{Prompt2DAG} & a modular prompting paper & staged design artifacts improve workflow-generation reliability \\
+\textbf{Failure taxonomy} & a separate taxonomy paper & generated failures are target--runtime contract failures, not mostly syntax errors \\
+\textbf{Bounded repair} & a repair-agent paper & production readiness includes bounded recovery after first-pass failure \\
+\textbf{Model sufficiency} & a cost/latency paper & deployment needs sufficient model, sufficient repair, and sufficient cost/resource trade-offs \\
+\textbf{SemT route} & a separate enrichment tool & evidence that heterogeneous sources (UI actions, notebooks) enter the same lifecycle \\
+\bottomrule
+\end{tabularx}
+\end{overviewbox}
+
+% ── Lifecycle Spine ──
+\begin{overviewbox}{The Spine of the Thesis: Artifact Maturity}
+\begin{center}
+\begin{tikzpicture}[node distance=2mm]
+  \node[box, text width=1.30cm, minimum height=8mm](s1)  {\textbf{Raw}\\source};
+  \node[greenbox, text width=1.40cm, minimum height=8mm, right=of s1](s2)  {\textbf{Intent}\\model};
+  \node[greenbox, text width=1.55cm, minimum height=8mm, right=of s2](s3)  {\textbf{PipeSpec}\\contract};
+  \node[purplebox, text width=1.50cm, minimum height=8mm, right=of s3](s4)  {\textbf{OPOS}\\canonical};
+  \node[orangebox, text width=1.40cm, minimum height=8mm, right=of s4](s5)  {\textbf{Target}\\code};
+  \node[redbox, text width=1.40cm, minimum height=8mm, right=of s5](s6)  {\textbf{Exec.}\\record};
+  \node[yellowbox, text width=1.40cm, minimum height=8mm, right=of s6](s7)  {\textbf{Deploy}\\choice};
+  \foreach \a/\b in {s1/s2, s2/s3, s3/s4, s4/s5, s5/s6, s6/s7}
+    {\draw[arrow](\a) -- (\b);}
+
+  \node[font=\scriptsize\color{DarkGray}, text width=1.35cm, below=3mm of s1]
+    {text / UI / notebook};
+  \node[font=\scriptsize\color{DarkGray}, text width=1.45cm, below=3mm of s2]
+    {tasks + topology};
+  \node[font=\scriptsize\color{DarkGray}, text width=1.55cm, below=3mm of s3]
+    {schema-valid};
+  \node[font=\scriptsize\color{DarkGray}, text width=1.45cm, below=3mm of s4]
+    {portable graph};
+  \node[font=\scriptsize\color{DarkGray}, text width=1.45cm, below=3mm of s5]
+    {target idioms};
+  \node[font=\scriptsize\color{DarkGray}, text width=1.45cm, below=3mm of s6]
+    {runtime load};
+  \node[font=\scriptsize\color{DarkGray}, text width=1.45cm, below=3mm of s7]
+    {deploy / repair};
+
+  \draw[decorate, decoration={brace, mirror, amplitude=5pt},
+        thick, DeepBlue]
+    ($(s1.south west)+(0,-10mm)$) --
+    ($(s7.south east)+(0,-10mm)$)
+    node[midway, below=5pt, font=\footnotesize\color{DeepBlue}, text width=8cm, align=center]
+      {Hardened before production};
+\end{tikzpicture}
+\end{center}
+\end{overviewbox}
+
+\clearpage
+
+% ============================================================================
+%  PART II {\tdash{}} CHAPTER-BY-CHAPTER BREAKDOWN
+% ============================================================================
+\section{Chapter-by-Chapter Breakdown}
+
+% ----------------------------------------------------------------------------
+\subsection*{Part I: Framing (Chapters 1--3)}
+% ----------------------------------------------------------------------------
+
+\begin{chaptercard}{DeepBlue}{Chapter 1 \hspace{4pt} \textbar{} \hspace{4pt} Introduction}
+\vspace{2mm}
+\chgoal{Define the thesis problem, scope, research identity, and the central claim that reliable text-to-workflow generation depends on explicit representation and validation before execution.}
+
+\vspace{3mm}
+{\small\color{MidGray}\textbf{Based on research papers:}}
+\begin{compactitems}
+  \item \paperref{\texttt{alidu2025prompt2dag\_sse}} {\tdash{}} Prompt2DAG: A Modular Prompting Approach for Democratizing Data Pipeline Generation (SSE 2025)
+  \item \paperref{\texttt{alidu2025llm\_dag\_semt}} {\tdash{}} LLM-Based DAG Creation for Data Enrichment Pipelines in SemT (ICSOC 2024 Workshops)
+  \item \paperref{\texttt{alidu2026model\_sufficiency\_esocc}} {\tdash{}} How Much Model Is Enough? Model Sufficiency for Workflow Generation (ESOCC 2026)
+\end{compactitems}
+
+\vspace{3mm}
+\textbf{Subsections:}
+\begin{multicols}{2}
+\begin{compactitems}
+  \item Motivation
+  \item Problem Statement
+  \item Thesis Goal
+  \item Scope and Assumptions
+  \item Terminology
+  \item Abbreviations
+  \item Research Questions
+  \item Methodology Overview
+  \item The Lifecycle Toolbox
+  \item Contributions
+  \item Running Examples
+  \item Thesis Structure
+  \item Chapter Summary
+\end{compactitems}
+\end{multicols}
+\end{chaptercard}
+
+% ---
+\begin{chaptercard}{DeepBlue}{Chapter 2 \hspace{4pt} \textbar{} \hspace{4pt} Background and Related Work}
+\vspace{2mm}
+\chgoal{Situate the thesis in the literature and practical ecosystem around workflow systems, data pipelines, LLM-assisted generation, semantic enrichment, representations, validation, and sustainability.}
+
+\vspace{3mm}
+{\small\color{MidGray}\textbf{Based on research papers:}}
+\begin{compactitems}
+  \item \paperref{\texttt{alidu2025semt\_esocc}} {\tdash{}} SemT: A Framework for Enhancing Tabular Data Through Enrichment-as-a-Service (ESOCC 2025)
+  \item \paperref{\texttt{alidu2025prompt2dag\_sse}} {\tdash{}} Prompt2DAG (SSE 2025) {\tdash{}} as thesis-relevant anchor for enrichment workflows and staged generation
+\end{compactitems}
+
+\vspace{3mm}
+\textbf{Subsections:}
+\begin{multicols}{2}
+\begin{compactitems}
+  \item Purpose and Organization of the Chapter
+  \item Literature Selection Strategy
+  \item Historical Perspective: From Workflow Systems to Data Pipelines
+  \item From Workflow Management to Data Pipeline Design
+  \item Data Pipeline Engineering and Orchestration Systems
+  \item Practical Pipeline Authoring Tools and Frameworks
+  \item Compliance-Aware Data and AI Pipeline Lifecycle Toolboxes
+  \item Evolution of Prompting and LLM Assistance
+  \item Text-to-Code and Text-to-Workflow Generation
+  \item Notebook-to-Pipeline Transformation
+  \item Semantic Enrichment and Domain-Specific Pipeline Authoring
+  \item Workflow Representations, Provenance, and Intermediate Abstractions
+  \item Validation, Evaluation, and Failure Analysis
+  \item Sustainability and Green Software
+  \item Thematic Gap Analysis
+  \item Connection to Thesis Evidence
+  \item Chapter Summary
+\end{compactitems}
+\end{multicols}
+\end{chaptercard}
+
+% ---
+\begin{chaptercard}{DeepBlue}{Chapter 3 \hspace{4pt} \textbar{} \hspace{4pt} Design Principles and Research Methodology}
+\vspace{2mm}
+\chgoal{Define the design logic and methodological foundation of the thesis: why it is a design-science dissertation evaluated through empirical software-engineering experiments.}
+
+\vspace{3mm}
+{\small\color{MidGray}\textbf{Based on:} Original thesis contribution {\tdash{}} foundational methodological chapter.}
+
+\vspace{3mm}
+\textbf{Subsections:}
+\begin{multicols}{2}
+\begin{compactitems}
+  \item Purpose of the Chapter
+  \item Research Paradigm: Design Science with Empirical Software Engineering Evaluation
+  \item Why Pipeline Design is the Core Object of Study
+  \item Design Principles for the Thesis
+  \item Separation of Concerns
+  \item Design for Change and Modularity
+  \item Editable Intermediate Artifacts and Human Oversight
+  \item Target Independence and Extensibility Across Orchestrators
+  \item Bounded LLM Assistance as a System-Design Principle
+  \item The Five-Stage Methodology
+  \item Evidence Base and Units of Analysis
+  \item Evaluation Logic and Validity Strategy
+  \item Methodological Role of Agentic and Tool-Augmented Assistance
+  \item Reproducibility Checklist
+  \item Chapter Summary
+\end{compactitems}
+\end{multicols}
+\end{chaptercard}
+
+\clearpage
+
+% ----------------------------------------------------------------------------
+\subsection*{Part II: Methods and Sources (Chapters 4--6)}
+% ----------------------------------------------------------------------------
+
+\begin{chaptercard}{green!55!black}{Chapter 4 \hspace{4pt} \textbar{} \hspace{4pt} A Lifecycle Toolbox for LLM-Assisted Pipeline Generation}
+\vspace{2mm}
+\chgoal{Present the central architectural contribution of the thesis: a lifecycle toolbox for OPOS-mediated text-to-workflow generation connecting intent, representation, rendering, validation, and feedback.}
+
+\vspace{3mm}
+{\small\color{MidGray}\textbf{Based on:} Original thesis contribution {\tdash{}} the core architecture unifying all evidence.}
+
+\vspace{3mm}
+\textbf{Subsections:}
+\begin{multicols}{2}
+\begin{compactitems}
+  \item From Literature Gap to Toolbox
+  \item Why a Lifecycle Toolbox?
+  \item Positioning Among Pipeline Authoring Paradigms
+  \item Toolbox Architecture
+  \item Core Text-to-Workflow Route and Extension Contexts
+  \item Route 1: Natural-Language-to-Workflow
+  \item Extension Context 1: Notebook-Derived Workflows
+  \item Extension Context 2: UI-Guided SemT Enrichment Workflows
+  \item Shared Representation and Artifact Contracts
+  \item Generation Layer
+  \item Validation, Dry-Run Evaluation, and Feedback Layer
+  \item Toolbox Components and Roles
+  \item Support for the Running Examples
+  \item Toolbox Contribution
+  \item Chapter Summary
+\end{compactitems}
+\end{multicols}
+\end{chaptercard}
+
+% ---
+\begin{chaptercard}{green!55!black}{Chapter 5 \hspace{4pt} \textbar{} \hspace{4pt} Corpus, Running Cases, and Experimental Design}
+\vspace{2mm}
+\chgoal{Define the empirical foundation of the thesis: the 40-pipeline corpus, the three running cases, the comparison baselines, and the experimental controls.}
+
+\vspace{3mm}
+{\small\color{MidGray}\textbf{Based on:} Original thesis contribution {\tdash{}} empirical foundation chapter.}
+
+\vspace{3mm}
+\textbf{Subsections:}
+\begin{multicols}{2}
+\begin{compactitems}
+  \item Purpose of the Chapter
+  \item Role of the Corpus in the Thesis
+  \item Corpus Construction Protocol
+  \item Corpus Composition
+  \item Pipeline Name Standardization
+  \item Corpus Inventory
+  \item The Three Running Cases
+  \item Reference Artifacts
+  \item Experimental Variables and Comparison Baselines
+  \item Experiment Families
+  \item Result Artifact Inventory
+  \item Threats to Validity in the Evaluation Design
+  \item Chapter Summary
+\end{compactitems}
+\end{multicols}
+\end{chaptercard}
+
+% ---
+\begin{chaptercard}{green!55!black}{Chapter 6 \hspace{4pt} \textbar{} \hspace{4pt} LLM-Assisted Pipeline Understanding \& Generation Methodology}
+\vspace{2mm}
+\chgoal{Explain how LLM assistance is used within the thesis and where its authority stops. Formalise direct prompt-to-code as the baseline and OPOS-mediated generation as the proposed route.}
+
+\vspace{3mm}
+{\small\color{MidGray}\textbf{Based on research papers:}}
+\begin{compactitems}
+  \item \paperref{\texttt{alidu2025prompt2dag\_sse}} {\tdash{}} Prompt2DAG: staged-generation evidence (SSE 2025)
+  \item \paperref{\texttt{alidu2026model\_sufficiency\_esocc}} {\tdash{}} Model Sufficiency study (ESOCC 2026)
+\end{compactitems}
+
+\vspace{3mm}
+\textbf{Subsections:}
+\begin{multicols}{2}
+\begin{compactitems}
+  \item Purpose of the Chapter
+  \item Methodological Boundary
+  \item LLM Concepts Needed for the Protocol
+  \item Data-Pipeline-Specific Implications
+  \item Why the Thesis Focuses on System Design Around LLMs
+  \item Thesis-Specific Methodology
+  \item Direct Prompt-to-Code as Baseline
+  \item The Progressive OPOS-Mediated Natural-Language Route
+  \item Extension Context 1: Notebook Understanding and Transformation
+  \item Extension Context 2: UI-Guided Enrichment as a Structured Input
+  \item Structuring Pipeline Intent Before Representation Extraction
+  \item Tool Use, Modular Prompting, and Agentic Assistance in the Method
+  \item Chapter Summary
+\end{compactitems}
+\end{multicols}
+\end{chaptercard}
+
+\clearpage
+
+% ----------------------------------------------------------------------------
+\subsection*{Part III: Generation and Execution (Chapters 7--8)}
+% ----------------------------------------------------------------------------
+
+\begin{chaptercard}{orange!75!black}{Chapter 7 \hspace{4pt} \textbar{} \hspace{4pt} Representation: From Intent to Structured Pipeline Design}
+\vspace{2mm}
+\chgoal{Develop the core representation argument of the thesis: explain why PipeSpec and OrchSpec are needed, what pipeline meaning must be preserved, and how OPOS-mediated generation uses these artifacts.}
+
+\vspace{3mm}
+{\small\color{MidGray}\textbf{Based on research papers:}}
+\begin{compactitems}
+  \item \paperref{\texttt{alidu2025prompt2dag\_sse}} {\tdash{}} Prompt2DAG: staged-generation evidence for explicit intermediate artifacts (SSE 2025)
+  \item \paperref{\texttt{alidu2025llm\_dag\_semt}} {\tdash{}} LLM-Based DAG Creation: semantic preservation in enrichment (ICSOC 2024 Workshops)
+  \item \paperref{\texttt{alidu2025semt\_esocc}} {\tdash{}} SemT: enrichment-as-a-service model (ESOCC 2025)
+\end{compactitems}
+
+\vspace{3mm}
+\textbf{Subsections:}
+\begin{multicols}{2}
+\begin{compactitems}
+  \item Chapter Purpose
+  \item The Representation Problem
+  \item Why Pipeline Representation Must Be Implemented
+  \item Existing Representation Families and Their Limits
+  \item Requirements for a Thesis-Level Pipeline Representation
+  \item Why PipeSpec, OrchSpec, and OPOS Fit the Thesis Problem
+  \item Evidence Used in This Chapter
+  \item PipeSpec as a Design-Facing Representation
+  \item PipeSpec Schema Definition
+  \item What Must Be Preserved
+  \item PipeSpec Validation and Repair
+  \item OrchSpec as a Canonical Orchestration Abstraction
+  \item OrchSpec Schema Definition
+  \item Semantic Validation and Diff
+  \item From OrchSpec to Target IR
+  \item Extension Paths Beyond the Current Thesis Profile
+  \item Representation Pathway
+  \item Representation in the Primary Route and Extension Contexts
+  \item Running Example: JoT Enrichment Pipeline
+  \item Representation Evaluation Design
+  \item Prompt2DAG as Supporting Evidence
+  \item Chapter Summary
+\end{compactitems}
+\end{multicols}
+\end{chaptercard}
+
+% ---
+\begin{chaptercard}{orange!75!black}{Chapter 8 \hspace{4pt} \textbar{} \hspace{4pt} Orchestrators, Execution Models, and Target Artifacts}
+\vspace{2mm}
+\chgoal{Study the target platforms to which generated workflows are projected. Provide vocabulary for comparing imperative and declarative orchestration styles and motivate target-aware rendering and validation.}
+
+\vspace{3mm}
+{\small\color{MidGray}\textbf{Based on:} Survey and background chapter {\tdash{}} draws on the orchestrator ecosystem literature and practical experience with Airflow, Prefect, Dagster, and Argo-style declarative targets.}
+
+\vspace{3mm}
+\textbf{Subsections:}
+\begin{multicols}{2}
+\begin{compactitems}
+  \item Purpose and Positioning
+  \item Why Orchestrators Need Their Own Chapter
+  \item From Process Engines and Schedulers to Orchestrators
+  \item A Practical Comparison Vocabulary
+  \item Imperative and Declarative Workflow Styles
+  \item Target-Aware Generation Requirements
+  \item Apache Airflow
+  \item Prefect
+  \item Dagster
+  \item YAML-Based and Declarative Targets
+  \item Additional Targets and Specialized Niches
+  \item Cross-Orchestrator Comparison
+  \item A Reader's Selection Guide
+  \item Why This Matters for Executability
+  \item Chapter Summary
+\end{compactitems}
+\end{multicols}
+\end{chaptercard}
+
+\clearpage
+
+% ----------------------------------------------------------------------------
+\subsection*{Part IV: Evaluation and Synthesis (Chapters 9--10)}
+% ----------------------------------------------------------------------------
+
+\begin{chaptercard}{red!65!black}{Chapter 9 \hspace{4pt} \textbar{} \hspace{4pt} Validation, Execution, and Sustainability Assessment}
+\vspace{2mm}
+\chgoal{Address executability as a design problem. Present the executability framework with artifact intake, design-time evaluators, gating logic, controlled execution, and sustainability-aware assessment.}
+
+\vspace{3mm}
+{\small\color{MidGray}\textbf{Based on:} Original thesis contribution + failure taxonomy evidence.\\
+Companion evidence: \paperref{\texttt{alidu2026model\_sufficiency\_esocc}} {\tdash{}} Model Sufficiency study (ESOCC 2026).}
+
+\vspace{3mm}
+\textbf{Subsections:}
+\begin{multicols}{2}
+\begin{compactitems}
+  \item Executability as a Design Problem
+  \item Notation and Artifact Model
+  \item Executability for Declarative and Non-Declarative Artifacts
+  \item Design Requirements for an Executability Framework
+  \item Overall Architecture of the Executability Framework
+  \item Artifact Intake and Classification
+  \item Design-Time Evaluators
+  \item Gating Logic and Unified Executability Score
+  \item Version-Aware Compliance Profiles
+  \item Platform Adapters for Declarative and Non-Declarative Targets
+  \item Controlled Execution and Runtime Observation
+  \item Sustainability-Aware Evaluation
+  \item Unified Evaluation Record
+  \item Failure Model and Feedback Loop
+  \item Chapter Summary
+\end{compactitems}
+\end{multicols}
+\end{chaptercard}
+
+% ---
+\begin{chaptercard}{red!65!black}{Chapter 10 \hspace{4pt} \textbar{} \hspace{4pt} Agentic Workflow Generation for Executable Workflows}
+\vspace{2mm}
+\chgoal{Compare direct vs OPOS-mediated generation experimentally, report target-wise and model-wise uplift, analyse residual failures before repair, and investigate outlier behaviours.}
+
+\vspace{3mm}
+{\small\color{MidGray}\textbf{Based on:} Original thesis contribution {\tdash{}} the core generation experiment.\\
+Draws on: \paperref{\texttt{alidu2025prompt2dag\_sse}} (Prompt2DAG, SSE 2025) for staged-generation methodology.}
+
+\vspace{3mm}
+\textbf{Subsections:}
+\begin{multicols}{2}
+\begin{compactitems}
+  \item Purpose of the Chapter
+  \item Chapter Claim
+  \item Research Questions and Hypotheses
+  \item Experimental Design
+  \item Evaluation Measures
+  \item Main Result: Direct vs OPOS-Mediated Generation
+  \item Target-Wise Results
+  \item Model-Wise Uplift
+  \item Generation Reliability and Effort Signals
+  \item Residual Failure Concentration Before Repair
+  \item Outlier Investigation: Step-3.5-Flash
+  \item Methodological Boundaries
+  \item Discussion
+  \item Chapter Summary
+\end{compactitems}
+\end{multicols}
+\end{chaptercard}
+
+\clearpage
+
+% ----------------------------------------------------------------------------
+\subsection*{Part V: Framework and Closure (Chapters 11--12)}
+% ----------------------------------------------------------------------------
+
+\begin{chaptercard}{purple!65!black}{Chapter 11 \hspace{4pt} \textbar{} \hspace{4pt} Design Framework and Corpus Insights}
+\vspace{2mm}
+\chgoal{Translate residual failures into repair policy, present the knowledge-grounded agentic repair architecture, define authority boundaries and escalation logic, and report the final agentic experiment protocol.}
+
+\vspace{3mm}
+{\small\color{MidGray}\textbf{Based on:} Original thesis contribution {\tdash{}} bounded repair evidence drives the design.\\
+Draws on all prior papers for failure patterns and repair strategies.}
+
+\vspace{3mm}
+\textbf{Subsections:}
+\begin{multicols}{2}
+\begin{compactitems}
+  \item Purpose of the Chapter
+  \item Why the Main Mediated Result Still Leaves Important Failures
+  \item Residual Failure Space After the Core Study
+  \item Failure Regions
+  \item The Step Outlier Revisited
+  \item From Residual Failure to Repair Policy
+  \item Empirical Evidence for Bounded Repeat and Triage
+  \item Knowledge-Grounded Agentic Repair Architecture
+  \item Authority Boundaries and Escalation Logic
+  \item Protocol for the Final Agentic Experiment
+  \item Discussion
+  \item Chapter Summary
+\end{compactitems}
+\end{multicols}
+\end{chaptercard}
+
+% ---
+\begin{chaptercard}{purple!65!black}{Chapter 12 \hspace{4pt} \textbar{} \hspace{4pt} Lessons, Conclusion, and Outlook}
+\vspace{2mm}
+\chgoal{Synthesise lessons for data engineers, answer the thesis research questions, summarise contributions, acknowledge limitations, and outline future directions.}
+
+\vspace{3mm}
+{\small\color{MidGray}\textbf{Based on:} Synthesis of the entire thesis evidence chain.}
+
+\vspace{3mm}
+\textbf{Subsections:}
+\begin{multicols}{2}
+\begin{compactitems}
+  \item Purpose of the Chapter
+  \item Lessons for Data Engineers
+  \item What the Repair and Error Analyses Reveal
+  \item Answering the Thesis Research Questions
+  \item Summary of Contributions
+  \item Limitations
+  \item Outlook
+  \item Closing Reflection
+\end{compactitems}
+\end{multicols}
+\end{chaptercard}
+
+\clearpage
+
+% ----------------------------------------------------------------------------
+\subsection*{Appendix and Companion Studies}
+% ----------------------------------------------------------------------------
+
+\begin{chaptercard}{MidGray}{Appendix \hspace{4pt} \textbar{} \hspace{4pt} Representation Schemas and Protocol}
+\vspace{2mm}
+\chgoal{Provide the full formal definitions of PipeSpec, OrchSpec, and related schemas, together with the experimental protocol documentation.}
+
+\vspace{3mm}
+{\small\color{MidGray}\textbf{Based on:} Technical reference material supporting Chapters~4, 6, and 7.}
+\end{chaptercard}
+
+\vspace{4mm}
+
+% --- Companion Chapter A: Failure Analysis ---
+\begin{chaptercard}{MidGray}{Companion Chapter A \hspace{4pt} \textbar{} \hspace{4pt} Failure Analysis and Bounded Repair for LLM-Generated Workflow Code}
+\vspace{2mm}
+\chgoal{Provide the full empirical evidence for failure-analysis and bounded-repair results: the repeat frontier, target displacement, complexity-stratified repair, and the feature-space decision-validation framework. Bridges Ch10's residual failures to Ch11's agentic repair architecture.}
+
+\vspace{3mm}
+{\small\color{MidGray}\textbf{Based on research papers:}}
+\begin{compactitems}
+  \item Repeat-frontier study: ``How Many Repairs Are Enough?'' — 5 models, 40 pipelines, 3 orchestrators, 6,000 initial attempts
+  \item Target-displacement analysis: ``Beyond Pass Rates'' — 2,612 attempted repairs under a target-centered lens
+  \item Complexity-stratified repair study: pipeline complexity and bounded repair
+  \item Feature-space validation: 20 held-out pipelines, 900 runs, two-stage decision framework
+\end{compactitems}
+
+\vspace{3mm}
+\textbf{Subsections:}
+\begin{multicols}{2}
+\begin{compactitems}
+  \item Purpose and Positioning
+  \item Why a Separate Companion Chapter is Needed
+  \item Experimental Setting: Corpus, Models, Orchestrators
+  \item Evaluation Protocol: Two-Gate Orchestrator-Aware Acceptance
+  \item The Repeat Frontier: Concepts and Definitions
+  \item Overall Repeat Frontier Results
+  \item Orchestrator-Sensitive Repair Profiles
+  \item Target Displacement: The Blind Spot in Repair Evaluation
+  \item Complexity-Stratified Repair Analysis
+  \item Feature-Space Perspective on Generation Failure
+  \item Decision Framework and Prospective Validation
+  \item Implications for the Thesis
+  \item Chapter Summary
+\end{compactitems}
+\end{multicols}
+\end{chaptercard}
+
+% --- Companion Chapter B: Model Sufficiency ---
+\begin{chaptercard}{MidGray}{Companion Chapter B \hspace{4pt} \textbar{} \hspace{4pt} Model Sufficiency for Direct Workflow Generation}
+\vspace{2mm}
+\chgoal{Provide deployment-oriented evidence about direct generation under fixed controllers, focusing on executability, cost, and latency trade-offs. Clarify why model choice alone is not a sufficient explanation of workflow-generation quality.}
+
+\vspace{3mm}
+{\small\color{MidGray}\textbf{Based on research paper:}}
+\begin{compactitems}
+  \item \paperref{\texttt{alidu2026model\_sufficiency\_esocc}} {\tdash{}} How Much Model Is Enough? Model Sufficiency for Workflow Generation (ESOCC 2026, accepted)
+\end{compactitems}
+
+\vspace{3mm}
+\textbf{Subsections:}
+\begin{multicols}{2}
+\begin{compactitems}
+  \item Purpose and Positioning
+  \item Why Model Sufficiency Matters
+  \item Experimental Setting and Evaluation Boundary
+  \item Hosted Deployment Results
+  \item Failure Structure and Workflow Difficulty
+  \item Paired Provider-Hosted and Self-Hosted Qwen3.5-9B
+  \item Implications for the Thesis
+  \item Chapter Summary
+\end{compactitems}
+\end{multicols}
+\end{chaptercard}
+
+% --- Companion Chapter C: Semantic Enrichment ---
+\begin{chaptercard}{MidGray}{Companion Chapter C \hspace{4pt} \textbar{} \hspace{4pt} Semantic Enrichment Pipelines as a Structured Workflow Class}
+\vspace{2mm}
+\chgoal{Show that semantic enrichment pipelines are a structured workflow class inside the broader text-to-workflow problem space. Explain why enrichment is not just generic ETL, how SemT provides stable vocabularies, and why deterministic template-based rendering becomes plausible after PipeSpec and OrchSpec.}
+
+\vspace{3mm}
+{\small\color{MidGray}\textbf{Based on research papers:}}
+\begin{compactitems}
+  \item \paperref{\texttt{alidu2025semt\_esocc}} {\tdash{}} SemT: Enrichment-as-a-Service (ESOCC 2025)
+  \item \paperref{\texttt{alidu2025llm\_dag\_semt}} {\tdash{}} LLM-Based DAG Creation for SemT (ICSOC 2024 Workshops)
+  \item \paperref{\texttt{alidu2025prompt2dag\_sse}} {\tdash{}} Prompt2DAG (SSE 2025) {\tdash{}} interpreted through OPOS-mediated generation lens
+\end{compactitems}
+
+\vspace{3mm}
+\textbf{Subsections:}
+\begin{multicols}{2}
+\begin{compactitems}
+  \item Purpose and Positioning
+  \item Why Semantic Enrichment is Not Just Generic ETL
+  \item Related Work in Semantic Enrichment and Structured Data Preparation
+  \item SemT and the Enrichment-as-a-Service Model
+  \item Why the Same PipeSpec and OrchSpec Still Apply
+  \item Why Final Rendering Can Be Template-Based
+  \item OPOS-Mediated Generation Evidence for Staged and Template-Aware Generation
+  \item Implications for the Thesis
+  \item Chapter Summary
+\end{compactitems}
+\end{multicols}
+\end{chaptercard}
+
+% --- Companion Chapter D: Agentic Coding ---
+\begin{chaptercard}{MidGray}{Companion Chapter D \hspace{4pt} \textbar{} \hspace{4pt} Agentic Coding for Workflow Generation}
+\vspace{2mm}
+\chgoal{Examine coding-agent infrastructure as an object of study. Develop a taxonomy of agentic coding design patterns, survey eight major coding-agent systems for workflow-generation suitability, and show how the four OPOS skills (PipeSpec, OrchSpec, pipeline-codegen, orcheval) integrate with general-purpose coding agents to form a complete workflow-generation toolchain.}
+
+\vspace{3mm}
+{\small\color{MidGray}\textbf{Based on:} Original thesis contribution — architectural survey and integration design.\\
+\textbf{OPOS toolchain repositories:}}
+\begin{compactitems}
+  \item \paperref{\texttt{alidu2025pipespec\_repo}} {\tdash{}} PipeSpec: Platform-Agnostic Pipeline Extraction Format
+  \item \paperref{\texttt{alidu2025opos\_repo}} {\tdash{}} OPOS (OrchSpec): Orchestrator-Agnostic Canonical Pipeline Specification
+  \item \paperref{\texttt{alidu2025pipeline\_codegen\_repo}} {\tdash{}} Pipeline-Codegen: Deterministic Orchestrator-Ready Artifact Generation
+  \item \paperref{\texttt{alidu2025orcheval\_repo}} {\tdash{}} orcheval: Static and Dry-Run Evaluator Toolkit for Generated Workflow Code
+\end{compactitems}
+
+\vspace{3mm}
+\textbf{Subsections:}
+\begin{multicols}{2}
+\begin{compactitems}
+  \item Purpose and Positioning
+  \item What is Agentic Coding?
+  \item Design Patterns and Architecture (5 patterns)
+  \item Survey of Existing Coding Agents (8 agents)
+  \item Comparison Matrix: 14-Dimension Evaluation
+  \item Skills.md as the Integration Layer
+  \item Extensions and Custom Tools for Workflow Generation
+  \item Sub-Agent Architectures for Workflow Generation
+  \item Context Management for Long-Generation Sessions
+  \item Authority Boundaries and the Generation--Acceptance Split
+  \item Complete Walkthrough: pi + OPOS Skills
+  \item Limitations and Future Directions
+  \item Chapter Summary
+\end{compactitems}
+\end{multicols}
+\end{chaptercard}
+
+\vfill
+
+% ── Final Note ──────────────────────────────────────────────────────────────
+\begin{center}
+\begin{tikzpicture}
+  \node[purplebox, text width=0.92\textwidth, minimum height=11mm,
+        font=\footnotesize\itshape, align=center]
+    {``LLMs do not replace data engineers; they become trustworthy when embedded in
+      an inspectable lifecycle where \textbf{LLMs propose} and
+      \textbf{representations, validators, and gates decide}.''};
+\end{tikzpicture}
+\end{center}
+
+\vspace{4mm}
+
+\begin{center}
+\small\color{MidGray}
+Compiled \today \hspace{2em} \textbar{} \hspace{2em}
+\href{https://github.com/tectonic-typesetting/tectonic}{Tectonic} \LaTeX\ engine
+\end{center}
+
+\end{document}

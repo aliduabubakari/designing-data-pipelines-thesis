@@ -1,0 +1,1025 @@
+% ============================================================================
+%  Companion Chapter D: Agentic Coding for Workflow Generation
+%  Abubakar Alidu · June 2026
+% ============================================================================
+\chapter{Agentic Coding for Workflow Generation}
+\label{ch:agentic-coding}
+
+\section{Purpose and Positioning}
+\label{sec:ac-purpose}
+
+Chapters~\ref{ch:toolbox} through~\ref{ch:structured-executable-generation} developed the core thesis argument: reliable LLM-assisted pipeline generation depends on explicit intermediate representations (PipeSpec, OrchSpec), target-aware validation, and a controlled lifecycle that separates generation from acceptance. Chapter~\ref{ch:framework} then addressed the residual failure space through knowledge-grounded agentic repair. Throughout those chapters, the agent infrastructure — the coding agent that executes prompts, calls tools, manages context, and orchestrates generation — was treated as a given. This companion chapter examines that infrastructure as an object of study in its own right.
+
+The purpose of this chapter is practical. It asks: \emph{what architectural properties must a coding agent possess to serve as a reliable substrate for the OPOS-mediated workflow-generation lifecycle?} Answering this question requires three kinds of investigation. First, a structured taxonomy of coding-agent design patterns, so that the architectural choices are explicit rather than implicit. Second, a comparative survey of existing coding-agent systems, assessed specifically for their suitability to structured workflow code generation rather than general-purpose coding. Third, an examination of how the thesis's own skill artifacts — PipeSpec, OrchSpec, and pipeline-codegen — integrate with general-purpose coding agents to form a complete workflow-generation toolchain.
+
+The chapter is a companion chapter, not a core spine chapter, for two reasons. First, the central thesis claim is about representation and validation, not about coding-agent architecture. Second, the coding-agent landscape evolves rapidly; isolating the survey in a companion chapter allows the core argument to remain stable while the tool landscape changes. Nevertheless, the chapter fills an important gap: the thesis proposes a lifecycle, but that lifecycle must run \emph{on something}. Understanding what that something needs to be is an engineering contribution of the thesis.
+
+The chapter is organised as follows. Section~\ref{sec:ac-definitions} defines agentic coding and its key architectural components. Section~\ref{sec:ac-patterns} develops a taxonomy of five design patterns observed across current coding-agent systems. Section~\ref{sec:ac-survey} surveys eight major coding-agent systems and assesses each for workflow code generation. Section~\ref{sec:ac-comparison} presents a structured comparison matrix. Section~\ref{sec:ac-skills} explains how the OPOS skill suite (PipeSpec, OrchSpec, pipeline-codegen) serves as the integration layer between coding agents and the thesis lifecycle. Section~\ref{sec:ac-extensions} discusses extension and custom-tool architectures. Section~\ref{sec:ac-subagents} examines multi-agent and sub-agent patterns for workflow generation. Section~\ref{sec:ac-context} addresses context management for long-generation sessions. Section~\ref{sec:ac-authority} formalises authority boundaries between LLM-driven generation and deterministic validation. Section~\ref{sec:ac-walkthrough} provides a complete end-to-end walkthrough. Section~\ref{sec:ac-limitations} discusses limitations and future directions, and Section~\ref{sec:ac-summary} concludes.
+
+\section{What is Agentic Coding?}
+\label{sec:ac-definitions}
+
+\subsection{Definition and Scope}
+
+An \emph{agentic coding system} (or coding agent) is a software system in which one or more large language models use tools, maintain conversational and project context, and iteratively produce, inspect, and modify software artifacts in response to user intent~\cite{wang2024agentic,peng2024codest}. This definition deliberately distinguishes coding agents from three related but narrower categories:
+
+\begin{enumerate}
+  \item \textbf{Code completion systems} (e.g., GitHub Copilot inline completions, TabNine) predict the next tokens in an editor buffer but do not maintain autonomous multi-turn interaction or call tools. They are reactive, not agentic.
+  \item \textbf{Single-turn code generators} (e.g., a one-shot prompt to an LLM API) produce code without iteration, tool use, or file-system interaction. They lack the closed-loop property that defines agency.
+  \item \textbf{Traditional code generators} (e.g., template-based scaffolding tools, model-driven architecture transformers) apply deterministic rules to models or templates without LLM reasoning. They may produce correct code but cannot respond to ambiguous natural-language intent.
+\end{enumerate}
+
+The defining property of a coding agent is the \emph{closed loop}: the model proposes an action, the system executes it (writing a file, running a command, reading a validation report), the result is fed back into the model's context, and the model proposes the next action. This loop continues until the task is complete, the user intervenes, or a stop condition is reached.
+
+\subsection{Core Architectural Components}
+
+Although coding-agent implementations vary widely, most share a small set of architectural components. Table~\ref{tab:ac-core-components} summarises them.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Core architectural components shared across most coding-agent systems.}
+  \label{tab:ac-core-components}
+  \begin{tabularx}{\textwidth}{p{0.20\textwidth}X p{0.30\textwidth}}
+    \toprule
+    Component & Role & Variations \\
+    \midrule
+    LLM Core & The language model that reasons, plans, and emits text. & Provider (Anthropic, OpenAI, Google, open-weight), model size, thinking/reasoning level, temperature, top-p. \\
+
+    Tool System & The set of actions the model can invoke: read files, write files, edit text, execute commands, search code, etc. & Built-in tools (read, write, edit, bash), custom/extension tools, tool descriptions, JSON Schema for arguments. \\
+
+    Context Manager & Maintains the model's working memory: system prompt, project files, conversation history, tool results. & Token budgeting, automatic/manual compaction, context window awareness, file attachment strategies. \\
+
+    Control Loop & The iterative prompt--tool-call--result--prompt cycle that drives agent behaviour. & Single-turn vs multi-turn, stop conditions, user-steering during execution, queued messages. \\
+
+    Permission Model & Governs what the agent is allowed to do without user approval. & Sandboxing (read-only, allowed paths, blocked commands), trust levels (project, session, per-action), approval gates. \\
+
+    Session Manager & Persists agent state across invocations: conversation history, generated artifacts, branching points. & JSONL session files, session IDs, branching/forking, resumption, import/export. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{The Agentic Coding Spectrum}
+
+Coding agents are not a monolithic category. They range from thin wrappers around a single LLM to elaborate multi-agent architectures. The spectrum can be described along three axes:
+
+\begin{itemize}
+  \item \textbf{Tool breadth:} from minimal (read, write, bash) to rich (custom tools, extensions, MCP servers, domain-specific validators).
+  \item \textbf{Agent count:} from single-agent to multi-agent orchestrations with specialised sub-agents.
+  \item \textbf{Autonomy:} from user-in-the-loop (every action requires approval) to fully autonomous (only final output is reviewed).
+\end{itemize}
+
+For workflow code generation, the thesis lifecycle demands a specific point on this spectrum: rich domain-specific tools (validators, compilers, renderers), bounded autonomy (LLM proposes, validation decides), and sufficient context management to sustain multi-pipeline generation sessions. Sections~\ref{sec:ac-patterns} through~\ref{sec:ac-authority} map this requirement onto concrete architectural choices.
+
+\section{Design Patterns and Architecture for Agentic Coding Agents}
+\label{sec:ac-patterns}
+
+The coding-agent landscape, though diverse, exhibits five recurring architectural patterns. This section defines each pattern, identifies its strengths and weaknesses for workflow code generation, and grounds the taxonomy with examples.
+
+\subsection{Pattern 1: The Single-Agent Loop}
+\label{sec:ac-pattern-single}
+
+The simplest pattern: one LLM, one tool set, one control loop. The agent receives a user prompt, may call tools iteratively, and returns a final result. All reasoning and all tool use happen within a single context window.
+
+\textbf{Architecture.} The loop is: (1) user provides intent, (2) system constructs a prompt with available tools and context files, (3) model responds with text or tool calls, (4) tool results are appended to context, (5) loop repeats until completion or stop condition. There is no decomposition into sub-agents, no differentiated tool sets, and no specialised roles.
+
+\textbf{Strengths for workflow generation.} Simplicity is the main advantage. With a single agent, there is no coordination overhead, no serialization of intermediate artifacts between sub-agents, and no risk of inconsistent assumptions across agents. For simple sequential pipelines with few tasks and a single target orchestrator, a single-agent loop may be entirely sufficient.
+
+\textbf{Weaknesses for workflow generation.} Three limitations become apparent for complex pipelines. First, the single context window must hold the complete skill reference (PipeSpec schema, OrchSpec rules, codegen rules), the pipeline description, the generated artifacts, and the validation results. For a 40-pipeline corpus with multi-target generation, this quickly exceeds practical context limits. Second, the single agent must be competent at both domain analysis (extracting pipeline structure from prose) and target-specific code emission (Airflow idioms, Prefect decorators, Dagster definitions). These are different cognitive demands that may pull a model in opposing directions. Third, there is no separation of concerns between generation and validation: the same model that emits code also interprets validation results and decides on repair, creating a potential conflict of interest where the model may rationalise its own errors rather than fixing them.
+
+\textbf{Examples.} Early CLI-based coding assistants, minimal pi configurations without extensions, and basic OpenCode setups approximate this pattern.
+
+\subsection{Pattern 2: The Skill-Augmented Agent}
+\label{sec:ac-pattern-skill}
+
+The skill-augmented pattern extends the single-agent loop by loading domain-specific \emph{skills} — structured reference documents — into the agent's context. Skills describe schemas, rules, conventions, generation procedures, and common mistakes. They constrain what the agent produces without requiring custom tool code.
+
+\textbf{Architecture.} The agent loads one or more SKILL.md files (following the Agent Skills standard~\cite{agentskills2025}) into its working context. These skills are LLM-facing rather than tool-facing: they tell the model \emph{what} to produce and \emph{how} to validate its own output. Skills may include JSON schemas, enum definitions, generation checklists, common-mistake tables, and step-by-step procedures. Validation is typically handled by separate deterministic tools, not by the skill itself.
+
+\textbf{Strengths for workflow generation.} This pattern is the natural integration point for the OPOS skill suite. The PipeSpec skill gives the agent the complete schema and generation rules for producing valid pipeline extraction documents. The OrchSpec skill provides the canonical specification format and the 13 semantic checks that govern well-formedness. The pipeline-codegen skill supplies the target-specific rendering rules, executor-type mappings, and verification procedures. Critically, the skill-augmented pattern preserves the thesis boundary between LLM generation and deterministic validation: skills guide the model, but dedicated tools enforce correctness.
+
+A further strength is composability. A single agent session can load multiple skills simultaneously, covering the full lifecycle from intent to validated target code. The skills remain independently maintainable: an update to the PipeSpec schema does not require modifying the codegen skill.
+
+\textbf{Weaknesses for workflow generation.} Skills consume context tokens. The complete PipeSpec skill is approximately 8,000–10,000 tokens; OrchSpec is comparable; pipeline-codegen is 5,000–7,000 tokens. Together they consume 20,000–25,000 tokens before the first pipeline description is even provided. For models with 128K context windows this is manageable. For smaller contexts (32K–64K), it constrains how many pipelines can be processed in one session. Compaction strategies (Section~\ref{sec:ac-context}) mitigate but do not eliminate this cost.
+
+A subtler limitation is that skills are \emph{advisory}, not \emph{enforceable}. A model may ignore skill instructions, particularly under pressure from a complex prompt or after multiple compaction cycles. This is why the thesis couples skills with deterministic validation tools: the skill tells the model what to aim for; the validator tells it whether it succeeded.
+
+\textbf{Examples.} pi with SKILL.md files loaded via \texttt{--skill} or \texttt{/skill:name}, Claude Code with CLAUDE.md (a less structured but conceptually similar mechanism), and Cursor with \texttt{.cursorrules}.
+
+\subsection{Pattern 3: The Multi-Agent / Sub-Agent Architecture}
+\label{sec:ac-pattern-multi}
+
+The multi-agent pattern decomposes a complex task across multiple specialised agents, each with its own context, tool set, and (optionally) model selection. An orchestrator agent coordinates the sub-agents, delegates subtasks, and integrates results.
+
+\textbf{Architecture.} The orchestrator receives the user intent and produces a plan. It then spawns sub-agents for specific subtasks. Each sub-agent may receive a focused subset of the context and a specialised tool set. Results are returned to the orchestrator, which may validate, merge, or iterate. Common topologies include: hierarchical (one orchestrator, multiple specialists), peer-to-peer (agents collaborate directly), and sequential pipeline (output of agent $N$ is input to agent $N+1$).
+
+\textbf{Strengths for workflow generation.} Multi-agent decomposition maps naturally onto the OPOS lifecycle stages:
+
+\begin{enumerate}
+  \item \textbf{Intent Analyst:} receives natural-language description, loads PipeSpec skill, extracts structured pipeline design, produces \texttt{pipespec.json}. Can be a reasoning-strong model.
+  \item \textbf{Canonical Compiler:} performs deterministic PipeSpec-to-OrchSpec compilation. This can be a tool, not an LLM, eliminating model variance from this stage.
+  \item \textbf{Target Renderer:} receives OrchSpec, loads pipeline-codegen skill and target-specific KB, produces orchestrator code. Can be a code-specialised model.
+  \item \textbf{Validator:} runs deterministic validation tools (syntax checks, import checks, platform checks) and returns a structured pass/fail report. This should never be an LLM, to preserve the acceptance boundary.
+\end{enumerate}
+
+This decomposition provides three benefits. First, each sub-agent's context is smaller and more focused, reducing the token pressure discussed under Pattern~2. Second, different models can be selected for different stages: a strong reasoning model for intent analysis, a fast code model for rendering, deterministic tools for compilation and validation. Third, failures are localised: if the target renderer produces invalid Dagster code, the intent analyst's output is not corrupted, and the orchestrator can retry only the rendering stage.
+
+\textbf{Weaknesses for workflow generation.} Coordination overhead is the primary cost. Serialising intermediate artifacts (PipeSpec JSON, OrchSpec YAML, validation reports) between agents requires careful schema discipline and error handling. If the intent analyst produces a subtly malformed PipeSpec that passes schema validation but misinterprets the pipeline semantics, the error propagates through all downstream stages. Multi-agent architectures also increase system complexity: debugging a pipeline generation failure requires examining the trace across multiple agents rather than a single conversation log.
+
+There is also a model-selection risk. If different agents use different models, and those models have different reasoning styles or capability profiles, inconsistencies can arise. A target renderer using a weaker model may produce code that is structurally correct (graph wiring is deterministic) but contains poor-quality task bodies that later fail runtime checks.
+
+\textbf{Examples.} pi-subagents (tintinweb) implements hierarchical sub-agent delegation for pi. Claude Code supports sub-agents for parallel task execution. rpiv-mono (juicesharp) explores multi-agent orchestration patterns. These are discussed in Section~\ref{sec:ac-subagents}.
+
+\subsection{Pattern 4: The Extension-Based Architecture}
+\label{sec:ac-pattern-extension}
+
+The extension-based pattern allows the agent core to be augmented with custom tools, commands, event handlers, and UI components through a plugin system, without modifying the agent core itself.
+
+\textbf{Architecture.} The agent exposes an extension API. Extensions — typically written in TypeScript, Python, or configured as MCP (Model Context Protocol) servers — register capabilities with the agent: custom tools that the LLM can invoke, custom slash-commands that the user can trigger, event handlers that intercept tool calls or agent lifecycle events, and custom UI components that extend the terminal or IDE interface. Tools registered by extensions appear alongside built-in tools; the LLM may select them when appropriate based on their descriptions and parameter schemas.
+
+\textbf{Strengths for workflow generation.} Extensions are the natural mechanism for integrating the OPOS validation and generation toolchain into a coding agent. Rather than requiring the agent to be rebuilt with pipeline-specific tools, extensions allow the following to be registered as agent-callable tools:
+
+\begin{itemize}
+  \item \texttt{pipespec\_validate}: validates a PipeSpec document against the v1 schema and reports structured errors.
+  \item \texttt{pipespec\_to\_opos}: deterministically compiles PipeSpec to OrchSpec.
+  \item \texttt{opos\_validate}: validates an OrchSpec document against the v1 schema and 13 semantic checks.
+  \item \texttt{opos\_generate}: maps OrchSpec to target IR and renders orchestrator code (Airflow, Prefect, Dagster, Kestra).
+  \item \texttt{orcheval}: performs target-aware validation (syntax parsing, import resolution, platform compliance).
+\end{itemize}
+
+Extensions also allow enforcement of the thesis authority boundary. An extension can intercept the \texttt{write} tool call and require that a file pass validation before it is written to disk. An extension can log every tool invocation for auditability. An extension can enforce that no target artifact is emitted without a corresponding validation report.
+
+\textbf{Weaknesses for workflow generation.} Extensions require the coding agent to support an extension API, which not all agents do (see Section~\ref{sec:ac-comparison}). Developing extensions requires programming effort beyond writing a SKILL.md file. Extensions also introduce a dependency management problem: the extension must be compatible with the agent version, the orchestrator version, and the model's tool-calling behaviour.
+
+\textbf{Examples.} pi's TypeScript extension system is the most mature in this category, supporting custom tools, commands, keybindings, event handlers, and UI components. Claude Code supports MCP servers as an extension mechanism. OpenCode supports plugin-based extensions.
+
+\subsection{Pattern 5: The Deterministic--LLM Hybrid}
+\label{sec:ac-pattern-hybrid}
+
+The hybrid pattern treats the coding agent not as a monolithic LLM-driven system but as a pipeline where deterministic components handle structurally stable tasks and LLMs fill in only the parts that require flexibility or ambiguity resolution.
+
+\textbf{Architecture.} The system's control flow is defined by a deterministic graph. At specific nodes, the system may call an LLM for a bounded subtask: drafting a task body, summarising a validation error, proposing a repair for a specific failure. But the graph wiring — which component calls which, in what order, with what contracts — is deterministic. This is exactly the architecture of the pipeline-codegen tool described in Section~\ref{sec:ac-skills}: OrchMapper deterministically maps components, edges, schedules, and integrations to a Target IR; the LLM is called only to fill task bodies in llm-assisted mode, and even then it does not control graph wiring, operator selection, or retry policies.
+
+\textbf{Strengths for workflow generation.} The hybrid pattern directly implements the thesis's core design principle: \emph{deterministic where possible, LLM-assisted where necessary}. By isolating LLM involvement to bounded, well-defined subtasks, the pattern achieves three critical properties:
+
+\begin{enumerate}
+  \item \textbf{Reproducibility:} identical inputs produce identical graph structure every time, because graph wiring is deterministic.
+  \item \textbf{Controlled variance:} the only source of non-determinism is in LLM-filled task bodies, and those are bounded to specific fields (e.g., script content, SQL, HTTP body).
+  \item \textbf{Verifiability:} deterministic components can be tested with unit tests, snapshot tests, and golden-file comparisons, which is not possible for end-to-end LLM generation.
+\end{enumerate}
+
+\textbf{Weaknesses for workflow generation.} The hybrid pattern requires careful upfront design of the deterministic/LLM boundary. If the boundary is drawn incorrectly — for example, making task categorisation deterministic when it actually requires semantic understanding of natural-language descriptions — the system either fails on valid inputs or produces structurally correct but semantically wrong output. The pattern also requires maintaining both deterministic code (compilers, mappers, validators) and LLM integration code, increasing development and maintenance burden.
+
+\textbf{Examples.} pipeline-codegen's template mode (deterministic) and llm-assisted mode (hybrid). SemT-py's operation-aware stage generation. The OPOS-mediated route in Chapter~\ref{ch:structured-executable-generation}, where PipeSpec-to-OrchSpec compilation is deterministic while PipeSpec extraction uses an LLM.
+
+\subsection{Pattern Selection for Workflow Generation}
+
+Table~\ref{tab:ac-pattern-selection} summarises the suitability of each pattern for different workflow-generation scenarios.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Pattern suitability for workflow-generation scenarios. $\bullet\bullet\bullet$ = strongly suitable, $\bullet\bullet$ = adequate, $\bullet$ = possible but not recommended.}
+  \label{tab:ac-pattern-selection}
+  \begin{tabularx}{\textwidth}{p{0.28\textwidth}ccccc}
+    \toprule
+    Scenario & P1: Single-Agent & P2: Skill-Aug. & P3: Multi-Agent & P4: Extension & P5: Hybrid \\
+    \midrule
+    Simple sequential pipeline (1 target) & $\bullet\bullet\bullet$ & $\bullet\bullet\bullet$ & $\bullet$ & $\bullet\bullet$ & $\bullet\bullet\bullet$ \\
+    Complex DAG (1 target) & $\bullet\bullet$ & $\bullet\bullet\bullet$ & $\bullet\bullet$ & $\bullet\bullet\bullet$ & $\bullet\bullet\bullet$ \\
+    Multi-target (Airflow + Prefect + Dagster) & $\bullet$ & $\bullet\bullet$ & $\bullet\bullet\bullet$ & $\bullet\bullet\bullet$ & $\bullet\bullet\bullet$ \\
+    Full 40-pipeline corpus & $\bullet$ & $\bullet\bullet$ & $\bullet\bullet\bullet$ & $\bullet\bullet\bullet$ & $\bullet\bullet\bullet$ \\
+    Notebook-to-pipeline transformation & $\bullet\bullet$ & $\bullet\bullet\bullet$ & $\bullet\bullet$ & $\bullet\bullet$ & $\bullet\bullet\bullet$ \\
+    Iterative repair (bounded, $k \leq 5$) & $\bullet\bullet$ & $\bullet\bullet\bullet$ & $\bullet\bullet$ & $\bullet\bullet$ & $\bullet\bullet$ \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+For the thesis's core use case — multi-target generation over a 40-pipeline corpus with deterministic graph wiring and bounded LLM augmentation — the strongest patterns are Skill-Augmented (for LLM-facing domain knowledge), Extension-Based (for validation tool integration), and Hybrid (for the generation pipeline itself). These three patterns compose naturally: skills provide the LLM-facing reference, extensions register the validation tools, and the hybrid architecture defines the deterministic control flow.
+
+\section{Survey of Existing Coding Agents}
+\label{sec:ac-survey}
+
+This section surveys eight major coding-agent systems. For each, it describes the architecture, the skill/instruction mechanism, the extension model, and the specific strengths and limitations for structured workflow code generation. The survey is current as of mid-2026; the coding-agent landscape evolves rapidly, and specific features may change.
+
+\subsection{GitHub Copilot / Copilot Chat / Copilot Agent Mode}
+\label{sec:ac-survey-copilot}
+
+\textbf{Architecture.} GitHub Copilot has evolved from an inline code-completion tool to a multi-modal coding assistant with chat, agent mode, and code review capabilities. The agent mode (Codex CLI integration) operates in the terminal, can edit files, run commands, and iterate. The backend supports multiple models (GPT-4o, Claude Sonnet, Gemini).
+
+\textbf{Skill/instruction mechanism.} Copilot supports workspace-level instructions via \texttt{.github/copilot-instructions.md} — a single Markdown file that provides persistent guidance. This is conceptually similar to SKILL.md but less structured and supports only a single file per repository, limiting composability. There is no support for skill namespacing, conditional loading, or schema-enforced content.
+
+\textbf{Extension model.} Copilot Extensions (in preview) allow limited customisation, primarily for chat participants and custom commands. The extension model is not yet mature enough for registering custom tools with structured JSON Schema interfaces.
+
+\textbf{Strengths for workflow generation.} Massive adoption means many data engineers already have access. Strong code completion, especially for Python-based orchestrators (Airflow, Prefect, Dagster). Multi-model backend provides fallback options.
+
+\textbf{Limitations for workflow generation.}
+\begin{itemize}
+  \item No explicit intermediate-representation pipeline; all generation is direct text-to-code.
+  \item No target-aware validation; Copilot cannot run Airflow DAG parsing or Dagster definition validation.
+  \item The single-instruction-file model cannot compose PipeSpec, OrchSpec, and codegen skills.
+  \item Agent mode is generic; no pipeline-domain scaffolding exists.
+  \item No session branching or context management for multi-pipeline generation sessions.
+\end{itemize}
+
+\textbf{Workflow-generation suitability: Medium.} Copilot is an excellent general-purpose coding assistant but lacks the domain-specific tooling, skill composability, and validation integration that structured workflow generation requires.
+
+\subsection{Claude Code (Anthropic)}
+\label{sec:ac-survey-claude}
+
+\textbf{Architecture.} Claude Code is Anthropic's terminal-based coding agent. It operates in a read-eval-print loop: the agent reads the codebase, plans actions, executes tools, and integrates results. Tools include read, write, edit, bash, glob, grep, notebook operations, and web search/fetch. Sub-agents can be spawned for parallel task execution.
+
+\textbf{Skill/instruction mechanism.} \texttt{CLAUDE.md} files (at global, parent-directory, and project levels) provide persistent instructions. These are concatenated and included in the system prompt. The mechanism is simpler than the SKILL.md standard: CLAUDE.md is a free-form Markdown file without schema, versioning, or structured invocation protocols. However, it can contain substantial domain guidance when authored carefully.
+
+\textbf{Extension model.} Claude Code supports MCP (Model Context Protocol) servers, which can expose custom tools, resources, and prompts. MCP servers run as separate processes and communicate over JSON-RPC. This allows pipeline-specific tools (validators, compilers) to be exposed as MCP tools, though the integration requires running a separate server process.
+
+\textbf{Strengths for workflow generation.}
+\begin{itemize}
+  \item Strong reasoning capabilities (Claude Opus/Sonnet), well-suited to complex pipeline structure extraction.
+  \item CLAUDE.md can carry substantial domain guidance; a well-authored CLAUDE.md can approximate a skill.
+  \item MCP server support enables custom tool integration for validation.
+  \item Sub-agent support enables parallel generation for multi-target scenarios.
+  \item Extended thinking mode allows deeper reasoning for complex DAG topologies.
+\end{itemize}
+
+\textbf{Limitations for workflow generation.}
+\begin{itemize}
+  \item CLAUDE.md is unstructured; no schema enforcement, version management, or namespacing.
+  \item Skill composability is weak: all instructions merge into a single prompt without conditional loading or skill-specific tool activation.
+  \item MCP integration requires running and managing separate server processes, adding operational complexity.
+  \item No session branching or tree-based session management comparable to pi's \texttt{/fork} and \texttt{/tree}.
+  \item No tool sandboxing granularity comparable to pi's \texttt{--tools} and \texttt{--exclude-tools}.
+\end{itemize}
+
+\textbf{Workflow-generation suitability: High.} Claude Code's reasoning strength and MCP extensibility make it a strong candidate for OPOS-mediated generation, though skill composability and session management are less developed than in pi.
+
+\subsection{pi (\texttt{@earendil-works/pi-coding-agent})}
+\label{sec:ac-survey-pi}
+
+\textbf{Architecture.} pi is a minimal, aggressively extensible terminal coding harness. The core is intentionally thin: built-in tools (read, write, edit, bash), a session manager, a context manager with compaction, and an editor with slash-commands. Nearly all other capabilities — including custom tools, validation, and domain-specific knowledge — are provided through skills, extensions, and pi packages~\cite{pi2025}.
+
+\textbf{Skill/instruction mechanism.} pi implements the Agent Skills standard~\cite{agentskills2025} natively. Skills are self-contained Markdown files loaded from \texttt{\textasciitilde/.pi/agent/skills/}, \texttt{.pi/skills/}, \texttt{.agents/skills/}, or pi packages. Skills are invoked via \texttt{/skill:name} or loaded automatically when relevant. Multiple skills can be active simultaneously. Skills can be installed via pi packages (\texttt{pi install}) from npm or git, creating an ecosystem of shareable domain knowledge.
+
+\textbf{Extension model.} pi's TypeScript extension system is the most mature in the surveyed set. Extensions can register: custom tools (with JSON Schema parameter definitions), custom slash-commands, keyboard shortcuts, event handlers (tool\_call, pre\_tool\_use, etc.), and UI components (custom editors, status lines, headers, footers, overlays). Extensions have access to the full pi API: session state, tool results, model configuration, and the working directory. Extensions can be installed from local paths, npm packages, or git repositories, and bundled into shareable pi packages.
+
+\textbf{Key features for workflow generation.}
+\begin{itemize}
+  \item \textbf{Skill composability:} PipeSpec, OrchSpec, and pipeline-codegen skills can be loaded simultaneously and composed in a single session.
+  \item \textbf{Session branching:} \texttt{/fork} creates a new session from a previous point; \texttt{/tree} navigates the session tree; \texttt{/clone} duplicates the active branch. This supports iterative pipeline refinement without losing history.
+  \item \textbf{Context compaction:} \texttt{/compact} with optional custom instructions; automatic compaction on context overflow. Essential for multi-pipeline generation sessions.
+  \item \textbf{Thinking control:} \texttt{--thinking} flag and \texttt{/settings} allow adjusting reasoning depth per task. High-thinking mode for complex DAG extraction; minimal-thinking for deterministic template rendering.
+  \item \textbf{Tool sandboxing:} \texttt{--tools read,bash,write} for generation mode; \texttt{--tools read,grep,find} for review mode; \texttt{--exclude-tools bash} for safe environments.
+  \item \textbf{Session management:} \texttt{--session <id>} for resuming; \texttt{--fork <id>} for branching from CLI; \texttt{--name} for labelling; \texttt{--no-session} for ephemeral experimentation.
+  \item \textbf{Package ecosystem:} pi packages bundle extensions, skills, prompts, and themes. Community packages like rpiv-mono (multi-agent patterns) and pi-subagents (sub-agent delegation) extend the architecture further.
+\end{itemize}
+
+\textbf{Strengths for workflow generation.} pi is the coding agent whose design philosophy most closely aligns with the thesis. Its emphasis on skill composability, extension-registered validation tools, session branching, and bounded LLM assistance mirrors the thesis lifecycle. The four OPOS skills (PipeSpec, OrchSpec, pipeline-codegen, orcheval) are designed as pi-consumable SKILL.md files. The pipeline-codegen tool can be registered as a pi extension, providing the \texttt{opos\_generate} and \texttt{opos\_validate} tools directly in the agent loop. Session branching allows exploring alternative generation strategies (different prompt families, different models) without corrupting the primary generation path.
+
+\textbf{Limitations for workflow generation.}
+\begin{itemize}
+  \item pi's minimalism means that multi-agent orchestration requires community extensions (pi-subagents, rpiv-mono) rather than being a core feature.
+  \item The extension API, while powerful, requires TypeScript development; not all pipeline engineers will write extensions.
+  \item pi is relatively new compared to Copilot or Claude Code; the ecosystem of pipeline-specific packages is still growing.
+\end{itemize}
+
+\textbf{Workflow-generation suitability: Highest.} pi's skill composability, extension system, session branching, and alignment with the thesis design philosophy make it the strongest candidate for hosting the complete OPOS-mediated workflow-generation lifecycle.
+
+\subsection{OpenCode / OpenCode Zen / OpenCode Go}
+\label{sec:ac-survey-opencode}
+
+\textbf{Architecture.} OpenCode is an open-source coding agent available in multiple compute tiers (Zen, Go, and self-hosted). It supports multiple LLM providers and provides a terminal-based interactive interface with tool use, file editing, and command execution.
+
+\textbf{Skill/instruction mechanism.} OpenCode supports custom instructions via configuration files, but it does not implement the Agent Skills standard natively. Instruction composability and conditional loading are limited compared to pi.
+
+\textbf{Extension model.} OpenCode supports plugins, but the extension API is less mature than pi's TypeScript system. Custom tool registration is possible but requires more boilerplate.
+
+\textbf{Strengths for workflow generation.} Open-source transparency; configurable provider backends; community-driven development.
+
+\textbf{Limitations for workflow generation.} Less mature skill and extension ecosystem; no session branching comparable to pi; no structured thinking-level control; limited context-management tooling for long-generation sessions.
+
+\textbf{Workflow-generation suitability: Medium.} OpenCode can serve as a substrate for OPOS-mediated generation but requires more custom integration work than pi or Claude Code.
+
+\subsection{Cursor Agent}
+\label{sec:ac-survey-cursor}
+
+\textbf{Architecture.} Cursor is an IDE-based coding agent built on VS Code. Its agent mode can read, edit, and create files across the codebase, execute terminal commands, and reason about project-wide context.
+
+\textbf{Skill/instruction mechanism.} \texttt{.cursorrules} provides project-level instructions. Similar to CLAUDE.md, it is a single free-form file without skill namespacing or structured invocation.
+
+\textbf{Extension model.} Cursor leverages the VS Code extension ecosystem, but custom agent-tool registration is not a primary extension surface. The agent mode is tightly integrated with the IDE rather than designed as an extensible agent platform.
+
+\textbf{Strengths for workflow generation.} Strong codebase understanding; good multi-file editing; IDE integration appeals to engineers who prefer graphical tools.
+
+\textbf{Limitations for workflow generation.} IDE-bound — no standalone CLI for batch pipeline generation across a corpus. Single instruction file limits skill composability. No custom tool registration for domain-specific validators. No session branching for iterative refinement.
+
+\textbf{Workflow-generation suitability: Low--Medium.} Cursor is an excellent general coding assistant but is not designed for the batch, multi-target, skill-composed workflow generation that the thesis requires.
+
+\subsection{Aider}
+\label{sec:ac-survey-aider}
+
+\textbf{Architecture.} Aider is a terminal-based, git-integrated coding agent that uses a map-reduce approach to code editing. It is designed for incremental changes to existing codebases, with strong git integration for tracking, committing, and reverting changes.
+
+\textbf{Skill/instruction mechanism.} Conventions files provide project-level guidance. Similar to CLAUDE.md in structure and limitations.
+
+\textbf{Extension model.} Aider supports custom commands and limited plugin functionality, but the extension surface is narrower than pi's or Claude Code's MCP support.
+
+\textbf{Strengths for workflow generation.} Excellent git integration; strong at incremental code modification.
+
+\textbf{Limitations for workflow generation.} Designed for editing existing code, not for generating complete workflow artifacts from structured specifications. No skill composability. No target-aware validation integration. No session branching.
+
+\textbf{Workflow-generation suitability: Low.} Aider's edit-focused design makes it unsuitable as a primary agent for workflow generation from intent, though it could serve as a repair agent for modifying existing pipeline code.
+
+\subsection{Windsurf / Codeium}
+\label{sec:ac-survey-windsurf}
+
+\textbf{Architecture.} Windsurf (formerly Codeium) is an IDE-based agent with ``Cascade'' multi-step reasoning. It can navigate codebases, execute multi-file operations, and maintain context across interactions.
+
+\textbf{Skill/instruction mechanism.} Workspace-level rules via configuration. Limited composability.
+
+\textbf{Extension model.} IDE-bound; limited agent-specific extension surface.
+
+\textbf{Strengths for workflow generation.} Good multi-step reasoning; strong at understanding existing codebases.
+
+\textbf{Limitations for workflow generation.} IDE-bound (no standalone CLI for batch generation). Limited skill composability. No custom tool registration for validators. No session branching.
+
+\textbf{Workflow-generation suitability: Low--Medium.} Similar to Cursor: strong general agent, but not designed for the structured, multi-target, validation-gated workflow generation that is the thesis focus.
+
+\subsection{Codex CLI (OpenAI)}
+\label{sec:ac-survey-codex}
+
+\textbf{Architecture.} Codex CLI is OpenAI's terminal-based coding agent, providing native integration with GPT-4o and other OpenAI models. It can edit files, run commands, and iterate on code.
+
+\textbf{Skill/instruction mechanism.} Custom instructions via configuration. Limited to single-file or workspace-level guidance.
+
+\textbf{Extension model.} Limited. Codex CLI is designed as a streamlined terminal agent rather than an extensible platform.
+
+\textbf{Strengths for workflow generation.} Direct access to GPT-4o; strong general code generation; simple interface.
+
+\textbf{Limitations for workflow generation.} OpenAI-only model backend (no provider flexibility). No skill composability. No extension system for domain-specific tools. No session branching. Limited context management for long sessions.
+
+\textbf{Workflow-generation suitability: Medium.} Codex CLI can generate workflow code but lacks the tooling infrastructure for the complete OPOS lifecycle: no skill system, no custom validators, no branching, no multi-model support.
+
+\section{Comparison Matrix: Coding Agents for Workflow Code Generation}
+\label{sec:ac-comparison}
+
+Table~\ref{tab:ac-comparison-matrix} provides a structured comparison of the eight surveyed agents across dimensions relevant to structured workflow code generation. The table is organised so that dimensions most critical to the thesis lifecycle appear first.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Structured comparison of coding agents for workflow code generation. $\bullet\bullet\bullet$ = strong/excellent, $\bullet\bullet$ = adequate, $\bullet$ = limited, $-$ = absent.}
+  \label{tab:ac-comparison-matrix}
+  \begin{tabularx}{\textwidth}{p{0.16\textwidth}cccccccc}
+    \toprule
+    Dimension & Copilot & Claude Code & \textbf{pi} & OpenCode & Cursor & Aider & Windsurf & Codex CLI \\
+    \midrule
+    Skill/instruction mechanism & $\bullet$ & $\bullet\bullet$ & $\bullet\bullet\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ \\
+    Skill composability (multiple skills) & $-$ & $\bullet$ & $\bullet\bullet\bullet$ & $-$ & $-$ & $-$ & $-$ & $-$ \\
+    Structured skill standard (Agent Skills) & $-$ & $-$ & $\bullet\bullet\bullet$ & $-$ & $-$ & $-$ & $-$ & $-$ \\
+    Extension/plugin system & $\bullet$ & $\bullet\bullet$ & $\bullet\bullet\bullet$ & $\bullet\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & $-$ \\
+    Custom tool registration & $\bullet$ & $\bullet\bullet$ & $\bullet\bullet\bullet$ & $\bullet$ & $-$ & $\bullet$ & $-$ & $-$ \\
+    Multi-agent / sub-agent support & $-$ & $\bullet\bullet$ & $\bullet\bullet$ (via ext.) & $\bullet$ & $-$ & $-$ & $-$ & $-$ \\
+    Session branching / forking & $-$ & $-$ & $\bullet\bullet\bullet$ & $-$ & $-$ & $-$ & $-$ & $-$ \\
+    Context compaction (manual + auto) & $\bullet\bullet$ (auto) & $\bullet\bullet$ (auto) & $\bullet\bullet\bullet$ (both) & $\bullet\bullet$ (auto) & $\bullet\bullet$ (auto) & $\bullet$ & $\bullet\bullet$ (auto) & $\bullet$ \\
+    Thinking/reasoning control & $-$ & $\bullet\bullet$ & $\bullet\bullet\bullet$ & $-$ & $-$ & $-$ & $-$ & $-$ \\
+    Tool sandboxing / allowlisting & $\bullet$ & $\bullet$ & $\bullet\bullet\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ \\
+    Multi-provider model support & $\bullet\bullet\bullet$ & $\bullet$ & $\bullet\bullet\bullet$ & $\bullet\bullet\bullet$ & $\bullet\bullet\bullet$ & $\bullet\bullet\bullet$ & $\bullet\bullet$ & $\bullet$ \\
+    CLI / headless mode for batch runs & $\bullet\bullet$ & $\bullet\bullet\bullet$ & $\bullet\bullet\bullet$ & $\bullet\bullet\bullet$ & $-$ & $\bullet\bullet\bullet$ & $-$ & $\bullet\bullet\bullet$ \\
+    Session import/export & $-$ & $-$ & $\bullet\bullet\bullet$ & $-$ & $-$ & $-$ & $-$ & $-$ \\
+    Package ecosystem (skills/extensions) & $-$ & $-$ & $\bullet\bullet\bullet$ & $\bullet$ & $-$ & $-$ & $-$ & $-$ \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Several patterns emerge from this comparison. First, \textbf{skill composability} is the most differentiating dimension: only pi supports the Agent Skills standard with multiple simultaneously active skills, namespaced invocation, and a package ecosystem for skill distribution. This makes pi uniquely suited to the OPOS skill suite, which requires three independently maintained but co-active skills. Second, \textbf{session branching} is unique to pi among the surveyed agents; for iterative pipeline refinement, the ability to fork a session at any point, explore alternative generation strategies, and merge successful paths is a substantial practical advantage. Third, \textbf{extension-based custom tool registration} is strongest in pi (TypeScript extensions) and Claude Code (MCP servers), making these the two agents most capable of integrating the OPOS validation and generation toolchain.
+
+The comparison also reveals a general limitation: no surveyed agent provides native, built-in pipeline-domain knowledge. All agents are general-purpose coding tools. The pipeline-domain knowledge must be supplied externally — through skills, extensions, or custom tools. This reinforces the thesis argument: the agent is infrastructure; the domain knowledge and validation logic must be provided by the pipeline-engineering system around it.
+
+\section{Skills.md as the Integration Layer}
+\label{sec:ac-skills}
+
+The thesis's core technical artifacts — PipeSpec, OrchSpec, and pipeline-codegen — are packaged as a set of \texttt{SKILL.md} files following the Agent Skills standard~\cite{agentskills2025}. This section explains the design rationale, describes each skill's role, and shows how the three skills compose into a complete workflow-generation chain.
+
+\subsection{The Agent Skills Standard}
+
+The Agent Skills standard defines a format for self-contained, LLM-consumable domain knowledge documents. A SKILL.md file includes: a name, a description, structured sections covering schemas, rules, procedures, checklists, and common mistakes, and an invocation trigger that tells the agent when the skill is relevant. Critically, skills are \emph{advisory}: they guide the LLM's output but do not enforce correctness — enforcement comes from separate validation tools.
+
+Key properties of the standard that matter for the OPOS skill suite:
+
+\begin{itemize}
+  \item \textbf{Self-contained:} each skill is a single Markdown file with no external dependencies at load time. This simplifies distribution and versioning.
+  \item \textbf{Schema-carrying:} skills can include full JSON Schema definitions, enum tables, field descriptions, and validation rules, all formatted for LLM consumption.
+  \item \textbf{Composable:} multiple skills can be active in one agent session. The PipeSpec, OrchSpec, pipeline-codegen, and orcheval skills are designed to compose without conflicts.
+  \item \textbf{Versionable:} skills can carry version identifiers. The OPOS skills use version ``1.0'' throughout.
+  \item \textbf{Distributable:} if packaged in a pi package or git repository, skills are installable via \texttt{pi install} and shareable across projects and teams.
+\end{itemize}
+
+\subsection{The Four OPOS Skills}
+
+Table~\ref{tab:ac-opos-skills} summarises the four skills, their roles, inputs, outputs, and the degree of determinism in the process they guide.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{The four OPOS skills: PipeSpec, OrchSpec, pipeline-codegen, and orcheval.}
+  \label{tab:ac-opos-skills}
+  \begin{tabularx}{\textwidth}{p{0.14\textwidth}p{0.18\textwidth}p{0.16\textwidth}p{0.18\textwidth}X}
+    \toprule
+    Skill & Role in lifecycle & Input & Output & Determinism \\
+    \midrule
+    \textbf{PipeSpec} & Intent $\rightarrow$ structured design & Natural-language pipeline description & \texttt{pipespec.json} & LLM-driven; validated by \texttt{pipespec-validate} \\
+    \textbf{OrchSpec (OPOS)} & PipeSpec $\rightarrow$ canonical spec & \texttt{pipespec.json} (validated) & \texttt{opos.yaml} (canonical) & Deterministic compilation by \texttt{pipespec2opos} \\
+    \textbf{pipeline-codegen} & OrchSpec $\rightarrow$ target code & \texttt{opos.yaml} + optional Impl. Spec & Target artifacts (Airflow, Prefect, Dagster, Kestra) & Graph wiring: deterministic. Task bodies: template or LLM-assisted (bounded) \\
+    \textbf{orcheval} & Target code $\rightarrow$ validated artifact & Target orchestrator code & Unified evaluation report & Fully deterministic multi-stage (SAT + Smoke + PCT + Energy) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsubsection{PipeSpec Skill}
+
+The PipeSpec skill provides the complete v1 schema for pipeline extraction documents. It defines:
+
+\begin{itemize}
+  \item The top-level document structure (7 required keys: \texttt{pipespec\_version}, \texttt{metadata}, \texttt{pipeline\_summary}, \texttt{components}, \texttt{flow\_structure}, \texttt{parameters}, \texttt{integrations}).
+  \item Component categories (8 enum values: Extractor, Transformer, Loader, Reconciliator, QualityCheck, Notifier, Sensor, Custom).
+  \item Executor types (7 enum values: python, http, sql, bash, email, docker, custom).
+  \item Flow patterns (5 enum values: sequential, parallel, dag, conditional, loop).
+  \item The complete \texttt{flow\_structure} schema: nodes, edges, entry points, edge types, DAG constraints.
+  \item Parameter typing (5 groups: pipeline, schedule, execution, components, environment).
+  \item Integration catalogue and data lineage requirements.
+  \item A generation checklist, common-mistake table, and iterative repair loop documentation.
+\end{itemize}
+
+The skill is approximately 8,000 tokens in length. It is designed to give the LLM everything it needs to produce valid PipeSpec output from a natural-language pipeline description without requiring the LLM to have memorised the schema.
+
+\subsubsection{OrchSpec (OPOS) Skill}
+
+The OrchSpec skill defines the canonical, orchestrator-agnostic pipeline specification format. It documents:
+
+\begin{itemize}
+  \item The relationship between PipeSpec and OrchSpec: PipeSpec is the \emph{intent} layer; OrchSpec is the \emph{canonical} layer produced by deterministic compilation.
+  \item The 6 required top-level keys: \texttt{opos\_version}, \texttt{pipeline\_id}, \texttt{description}, \texttt{metadata}, \texttt{components}, \texttt{flow}.
+  \item Naming conventions: lowercase snake\_case for IDs (which differs from PipeSpec's PascalCase convention for some fields).
+  \item Executor types in OrchSpec naming: \texttt{python\_script}, \texttt{http\_request}, \texttt{container}, \texttt{sql}, \texttt{email}, \texttt{bash}, \texttt{custom} — different from PipeSpec's \texttt{python}, \texttt{http}, \texttt{docker}.
+  \item Parameter types in UPPERCASE: \texttt{STRING}, \texttt{INT}, \texttt{FLOAT}, \texttt{BOOLEAN} — different from PipeSpec's lowercase.
+  \item The 13 semantic validation checks (SEM001–SEM013): entry-point existence, edge-endpoint references, DAG acyclicity, integration references, secret references, unique IDs, sequential flow constraints, schedule coherence, category-executor compatibility, component reachability, connectedness, retry policy coherence.
+  \item Deterministic canonical ordering rules for integrations, components, and edges.
+  \item Complete minimal examples in both YAML and JSON.
+\end{itemize}
+
+The OrchSpec skill is approximately 10,000 tokens. It serves a dual purpose: guiding LLMs that need to \emph{understand} OrchSpec documents (for reasoning about target requirements) and documenting the format produced by the deterministic \texttt{pipespec2opos} compiler.
+
+\subsubsection{Pipeline-Codegen Skill}
+
+The pipeline-codegen skill defines the final stage: converting an OrchSpec document into target orchestrator artifacts. It covers:
+
+\begin{itemize}
+  \item The deterministic mapping pipeline: OrchSpec $\rightarrow$ OrchMapper $\rightarrow$ Target IR $\rightarrow$ Renderer $\rightarrow$ Verifier.
+  \item Target capabilities: Airflow 2.8 (imperative), Prefect 3.x (imperative), Dagster 1.8 (imperative), Kestra 0.18 (declarative).
+  \item Execution types and their target-specific mappings.
+  \item Two generation modes: template (fully deterministic) and llm-assisted (bounded augmentation for task bodies only).
+  \item Packaging strategies: single\_workflow, split\_workflows, componentized\_container.
+  \item Multi-provider LLM support for the llm-assisted mode: OpenAI, OpenRouter, DeepInfra, DeepSeek, Anthropic, Ollama.
+  \item Verification pipeline: manifest integrity, SHA-256 checksums, syntax validation (AST parsing for Python, YAML structure for Kestra), Kestra-specific semantic checks.
+  \item A deterministic guarantee: identical inputs produce identical graph structure; LLM-assisted mode only varies task-internal content.
+\end{itemize}
+
+The pipeline-codegen skill is approximately 5,000–7,000 tokens. It is designed to give the LLM enough knowledge about target-specific idioms to generate well-formed code when in llm-assisted mode, while making the boundaries of LLM involvement explicit.
+
+\subsubsection{Orcheval Skill}
+
+The orcheval skill defines the final stage of the OPOS lifecycle: evaluating generated workflow code through a multi-stage deterministic pipeline~\cite{alidu2025orcheval_repo}. It covers:
+
+\begin{itemize}
+  \item \textbf{Static Analysis (SAT):} flake8, pylint, radon, and bandit integration for code-quality assessment. Runs in the controller Python environment.
+  \item \textbf{Smoke Testing:} compile and import/dry-run checks executed in the target orchestrator's runtime environment (configured venv or ephemeral dry-run venv).
+  \item \textbf{Platform Compliance Testing (PCT):} orchestrator-specific gate checks — Airflow DAG-loading semantics, Prefect decorator conformance, Dagster definition-time validation, Kestra YAML structural checks.
+  \item \textbf{Energy Evaluation:} runtime energy estimation and carbon tracking via CodeCarbon, with a fallback chain from sampled data to LLM-generated synthetic data to heuristic static rules.
+  \item \textbf{DAG Comparison:} Jaccard similarity across task sets, edge sets, and structural properties for comparing generated artifacts against reference implementations.
+  \item \textbf{Unified Evaluation Record:} a single JSON report combining all stages with a combined score $S_{\text{code}} = \alpha \cdot \text{SAT} + (1-\alpha) \cdot \text{PCT}$, gated by YAML validity and execution-gate pass/fail.
+  \item \textbf{Knowledge-Pack Hybrid Model:} three modes — \texttt{legacy} (hard-coded rules), \texttt{pack} (deterministic from versioned JSON knowledge packs), \texttt{auto} (pack with legacy fallback). Every pack-aware check emits provenance metadata including \texttt{check\_id}, \texttt{rule\_source}, and \texttt{knowledge\_pack\_applied}.
+  \item \textbf{Penalty-free invariant:} \texttt{EvaluationScore.penalties\_applied} is always 0.0 — evaluators report evidence but do not apply ad-hoc penalties, preserving auditability.
+\end{itemize}
+
+The orcheval skill is approximately 6,000--8,000 tokens. It is particularly important for the thesis because it provides the operational realisation of Chapter~\ref{ch:executability-framework}'s executability framework as an agent-consumable, deterministic tool. Where Chapter~\ref{ch:executability-framework} defines the mathematical framework ($X_{\tau}(a)$, $\mathcal{U}_{\tau}(a)$, the evaluation gates), orcheval provides the concrete implementation that a coding agent can invoke to produce those evaluations.
+
+Unlike the PipeSpec and pipeline-codegen skills, which guide LLM-driven generation, the orcheval skill is primarily a \emph{documentation of a deterministic tool}. Its role in the agent context is to help the LLM understand evaluation results — interpreting error codes, deciding on repair strategies from structured failure reports, and knowing when to escalate rather than retry. The tool itself runs deterministically; the skill makes its output interpretable.
+
+\subsection{The Complete Skill Composition Chain}
+
+Figure~\ref{fig:ac-skill-composition} shows how the four skills compose with deterministic tools to form the complete OPOS-mediated workflow-generation chain.
+
+\begin{figure}[htbp]
+  \centering
+  \fbox{%
+  \begin{minipage}{0.94\textwidth}
+    \small
+    \vspace{0.4em}
+    \begin{center}
+    \begin{tikzpicture}[
+      node distance=8mm,
+      box/.style={rectangle, rounded corners=3pt, draw=black!60, fill=blue!5, align=center, minimum width=3.2cm, minimum height=8mm, font=\small},
+      skill/.style={rectangle, rounded corners=3pt, draw=blue!60!black, fill=blue!10, align=center, minimum width=3.2cm, minimum height=8mm, font=\small\bfseries},
+      tool/.style={rectangle, rounded corners=3pt, draw=green!50!black, fill=green!5, align=center, minimum width=3.2cm, minimum height=8mm, font=\small},
+      arrow/.style={-{Latex[length=2mm]}, thick, black!60},
+    ]
+      \node[box] (intent) {User Intent\\(text / notebook / UI)};
+      \node[skill, below=of intent] (ps) {\\ SKILL: PipeSpec\\\\ \scriptsize LLM extracts structured design};
+      \node[tool, below=of ps] (pv) {\\ TOOL: pipespec-validate\\\\ \scriptsize Deterministic schema check};
+      \node[box, below=of pv, fill=yellow!8, draw=yellow!60!black] (psdoc) {\\ pipespec.json\\(validated)};
+      \node[tool, below=of psdoc] (comp) {\\ TOOL: pipespec2opos\\\\ \scriptsize Deterministic compilation};
+      \node[skill, below=of comp] (os) {\\ SKILL: OrchSpec (OPOS)\\\\\scriptsize LLM understands canonical structure};
+      \node[box, below=of os, fill=yellow!8, draw=yellow!60!black] (osdoc) {\\ opos.yaml\\(canonical)};
+      \node[tool, below=of osdoc] (mapper) {\\ TOOL: OrchMapper\\\\ \scriptsize Deterministic graph wiring};
+      \node[skill, below=of mapper] (cg) {\\ SKILL: pipeline-codegen\\\\\scriptsize LLM fills task bodies (bounded)};
+      \node[tool, below=of cg] (verify) {\\ TOOL: orcheval\\\\ \scriptsize Target-aware validation};
+      \node[box, below=of verify, fill=green!8, draw=green!60!black] (deploy) {\\ Deploy-Ready Artifact\\\\ \scriptsize (Airflow / Prefect / Dagster / Kestra)};
+
+      \draw[arrow] (intent) -- (ps);
+      \draw[arrow] (ps) -- (pv);
+      \draw[arrow] (pv) -- (psdoc);
+      \draw[arrow] (psdoc) -- (comp);
+      \draw[arrow] (comp) -- (os);
+      \draw[arrow] (os) -- (osdoc);
+      \draw[arrow] (osdoc) -- (mapper);
+      \draw[arrow] (mapper) -- (cg);
+      \draw[arrow] (cg) -- (verify);
+      \draw[arrow] (verify) -- (deploy);
+
+      % Legend
+      \node[skill, below=2mm of deploy, xshift=-5.5cm, minimum width=1.8cm, font=\footnotesize] (leg-s) {SKILL = LLM-facing};
+      \node[tool, right=2mm of leg-s, minimum width=1.8cm, font=\footnotesize] (leg-t) {TOOL = Deterministic};
+    \end{tikzpicture}
+    \end{center}
+    \vspace{0.4em}
+  \end{minipage}
+  }
+  \caption{Complete OPOS-mediated workflow-generation chain showing the alternation between LLM-driven stages (guided by skills) and deterministic tool stages (enforcing correctness). Yellow boxes represent validated intermediate artifacts; the green box represents the deploy-ready output.}
+  \label{fig:ac-skill-composition}
+\end{figure}
+
+The chain alternates between \textbf{skill-guided LLM stages} (where the model produces content under the guidance of a SKILL.md reference) and \textbf{deterministic tool stages} (where validation, compilation, and verification enforce correctness). This alternation is the operational realisation of the thesis's core principle: LLMs propose, deterministic tools decide.
+
+\subsection{How a Coding Agent Consumes These Skills}
+
+In pi, loading the four skills is a single CLI invocation:
+
+\begin{verbatim}
+pi --skill /path/to/pipespec/skills.md \
+   --skill /path/to/opos/skills.md \
+   --skill /path/to/pipeline-codegen/skills.md \
+   --skill /path/to/orcheval/skills.md \
+   "Generate a Prefect workflow for this pipeline description: ..."
+\end{verbatim}
+
+The agent then follows the chain: (1) PipeSpec skill guides extraction of a structured design; (2) the \texttt{pipespec-validate} tool checks the output; (3) the \texttt{pipespec2opos} tool deterministically compiles to OrchSpec; (4) the OrchSpec skill provides the canonical vocabulary the agent needs to reason about target rendering; (5) the pipeline-codegen skill guides code emission, with the OrchMapper handling deterministic graph wiring; (6) the \texttt{orcheval} tool validates the target artifact.
+
+In a deployment setting, the skills would be installed as a pi package:
+
+\begin{verbatim}
+pi install npm:@opos/pipeline-skills
+\end{verbatim}
+
+This makes the complete workflow-generation toolchain installable in a single command and shareable across teams.
+
+\section{Extensions and Custom Tools for Workflow Generation}
+\label{sec:ac-extensions}
+
+Beyond skills (which provide LLM-facing knowledge), the OPOS lifecycle depends on several deterministic tools. This section discusses how those tools are integrated with coding agents through extension architectures.
+
+\subsection{Required Tools for the OPOS Lifecycle}
+
+Table~\ref{tab:ac-required-tools} lists the tools required to operationalise the OPOS lifecycle within a coding agent, their functions, and their determinism properties.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Tools required to operationalise the OPOS lifecycle within a coding agent.}
+  \label{tab:ac-required-tools}
+  \begin{tabularx}{\textwidth}{p{0.21\textwidth}p{0.18\textwidth}X p{0.12\textwidth}}
+    \toprule
+    Tool & Stage & Function & Deterministic? \\
+    \midrule
+    \texttt{pipespec-validate} & After PipeSpec extraction & Validates \texttt{pipespec.json} against v1 schema; checks graph integrity, cross-references, enum values. Returns structured error report with JSON paths. & Yes \\
+    \texttt{pipespec2opos} & PipeSpec $\rightarrow$ OrchSpec & Deterministically compiles validated PipeSpec to canonical OrchSpec. Handles naming normalisation (PascalCase $\rightarrow$ snake\_case), type conversion, structural reorganisation. & Yes \\
+    \texttt{opos-validate} & After OrchSpec generation & Validates \texttt{opos.yaml} against v1 schema; runs 13 semantic checks (SEM001–SEM013). Returns structured error codes and messages. & Yes \\
+    \texttt{opos-generate} & OrchSpec $\rightarrow$ target code & Maps OrchSpec to Target IR via OrchMapper; renders orchestrator code. In template mode: fully deterministic. In llm-assisted mode: deterministic graph + bounded LLM for task bodies. & Partially \\
+    \texttt{orcheval} & After target code generation & Target-aware validation: syntax parsing (AST for Python, YAML structure for Kestra), import resolution, platform-compliance checks, dry-run simulation. & Yes \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Integration Patterns}
+
+Three patterns exist for integrating these tools with coding agents.
+
+\textbf{Pattern A: CLI-as-Tool.} Tools are invoked via the agent's \texttt{bash} capability. The agent runs shell commands, captures stdout/stderr, and interprets results. This is the simplest integration pattern and works with any coding agent that supports command execution.
+
+\begin{itemize}
+  \item \textbf{Advantages:} No agent-specific code; works universally; tools can be tested independently.
+  \item \textbf{Disadvantages:} Output is unstructured text; the agent must parse error messages; error handling is fragile; tool results are not typed.
+  \item \textbf{Example:} \texttt{bash: pipespec-validate input.json --json-report}
+\end{itemize}
+
+\textbf{Pattern B: Registered Custom Tools.} Tools are registered with the agent's extension API as typed, JSON Schema-described functions. The agent's LLM can invoke them directly, receiving structured JSON output. This is the recommended pattern for production use.
+
+\begin{itemize}
+  \item \textbf{Advantages:} Structured input/output; proper error handling; the LLM can reason about typed results; tools can be session-aware.
+  \item \textbf{Disadvantages:} Requires agent-specific extension code; tighter coupling to the agent's extension API.
+  \item \textbf{Example (pi extension):} \texttt{pi.registerTool(\{ name: "pipespec\_validate", parameters: JSONSchema, handler: ... \})}
+\end{itemize}
+
+\textbf{Pattern C: Hosted Service.} Tools run as a local or remote HTTP service. The agent calls endpoints via HTTP or a registered tool wrapper. This pattern is useful when tools have heavy dependencies, require a GPU, or need shared state across sessions.
+
+\begin{itemize}
+  \item \textbf{Advantages:} Independent scaling; shared state; can serve multiple agent instances.
+  \item \textbf{Disadvantages:} Operational complexity; network dependency; service must be running.
+  \item \textbf{Example:} pipeline-codegen's KB service (\texttt{GET /v1/kb/\{target\}/\{version\}}) providing orchestrator-version knowledge packs.
+\end{itemize}
+
+\subsection{Validation Gates as Read-Only Informers}
+
+A critical architectural decision in the OPOS lifecycle is that validation tools are \textbf{read-only informers}, not auto-fixers. When \texttt{pipespec-validate} finds a schema violation, it reports the error — it does not attempt to fix it. The LLM reads the validation report and decides on a repair strategy, but the validation tool itself only reports pass or fail, with structured error information.
+
+This design preserves the thesis boundary between generation and acceptance. If validation tools automatically corrected errors, the acceptance gate would become indistinguishable from generation, and the thesis's central claim — that explicit, inspectable validation improves reliability — would be undermined. Instead, the architecture ensures that:
+
+\begin{enumerate}
+  \item Every validation is an explicit, logged event in the session.
+  \item Every repair is a deliberate LLM action, not a silent tool-side correction.
+  \item The chain of evidence from generation through validation to acceptance or rejection is fully auditable.
+\end{enumerate}
+
+\section{Sub-Agent Architectures for Workflow Generation}
+\label{sec:ac-subagents}
+
+Section~\ref{sec:ac-pattern-multi} introduced the multi-agent pattern in the abstract. This section examines concrete sub-agent architectures for workflow generation, drawing on community extensions and the thesis's own decomposition logic.
+
+\subsection{Hierarchical Orchestrator with Specialists}
+
+The hierarchical pattern places an orchestrator agent at the top, delegating to specialised sub-agents. For workflow generation, the decomposition follows the OPOS lifecycle stages:
+
+\begin{description}
+  \item[Intent Analyst] Receives the natural-language pipeline description. Loads the PipeSpec skill. Produces a validated \texttt{pipespec.json}. Can use a reasoning-strong model (e.g., Claude Opus, GPT-4o with high thinking).
+  \item[Canonical Compiler] Receives the validated PipeSpec. Invokes the deterministic \texttt{pipespec2opos} tool. Produces \texttt{opos.yaml}. This sub-agent may not need an LLM at all — it is a thin wrapper around a deterministic tool — though an LLM can provide helpful commentary and cross-checking.
+  \item[Target Renderer] Receives the OrchSpec and the target specification (e.g., ``Airflow 2.8''). Loads the pipeline-codegen skill. Invokes OrchMapper for deterministic graph wiring, then fills task bodies (template mode or llm-assisted). Produces target-specific code. Can use a code-specialised model (e.g., Qwen-Coder, DeepSeek-Coder).
+  \item[Validator] Receives the generated target code. Invokes \texttt{orcheval} deterministically. Returns a structured pass/fail report with error codes. This sub-agent should \emph{never} use an LLM for acceptance decisions.
+\end{description}
+
+\textbf{Community implementations.} The pi-subagents extension~\cite{tintinweb2025} implements hierarchical sub-agent delegation for pi, allowing a parent agent to spawn child agents with restricted tool sets and context windows. The rpiv-mono package~\cite{juicesharp2025} provides orchestration patterns for multi-agent workflows, including hierarchical, peer-to-peer, and sequential topologies.
+
+\subsection{Peer-to-Peer Review Pattern}
+
+In the peer-to-peer pattern, multiple agents independently generate artifacts for the same pipeline, and a reviewer agent compares the outputs and produces a consensus or a best selection. This pattern is useful for critical pipelines where the cost of failure is high and the cost of redundant generation is acceptable.
+
+\textbf{Workflow-generation application:} Two or three agents (possibly using different models) independently generate target code from the same OrchSpec. A reviewer agent compares the outputs, cross-validates against the OrchSpec, and selects the artifact with the fewest validation errors or the highest combined evaluation score. This pattern provides a form of ensemble reliability without requiring the models to interact during generation.
+
+\subsection{Sequential Pipeline Pattern}
+
+The sequential pipeline pattern maps each lifecycle stage to a separate agent invocation, with the output of each stage serving as the validated input contract for the next. This is the pattern most naturally aligned with the OPOS lifecycle and most closely approximates the Deterministic--LLM Hybrid pattern (Pattern~5, Section~\ref{sec:ac-pattern-hybrid}).
+
+\textbf{Workflow-generation application:}
+
+\begin{verbatim}
+Stage 1: Intent Analyst  → pipespec.json (validated)
+Stage 2: Compiler        → opos.yaml (canonical)
+Stage 3: Renderer        → airflow_dag.py (generated)
+Stage 4: Validator       → validation_report.json (pass/fail)
+\end{verbatim}
+
+Each stage can be a separate pi session, invoked with \texttt{pi --session <prev-id> --fork} to preserve the full lineage. Alternatively, a single session with session branching can navigate through the stages while maintaining traceability.
+
+\subsection{When Multi-Agent Helps — and When It Doesn't}
+
+Multi-agent architectures are not a universal solution. Table~\ref{tab:ac-multi-agent-tradeoffs} provides guidance on when the added complexity is justified.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{When multi-agent architectures help for workflow generation and when they add unnecessary overhead.}
+  \label{tab:ac-multi-agent-tradeoffs}
+  \begin{tabularx}{\textwidth}{p{0.35\textwidth}cc}
+    \toprule
+    Scenario & Single-Agent + Skills & Multi-Agent \\
+    \midrule
+    Simple sequential pipeline, one target & Sufficient; no overhead & Unnecessary complexity \\
+    Complex DAG with many integrations & Adequate with good skill coverage & Separation of concerns helps for debugging \\
+    Multi-target generation (3+ orchestrators) & Context overflow risk & One specialist per target reduces per-agent context \\
+    Batch generation (40-pipeline corpus) & Requires careful context management & Sequential pipeline with per-stage sessions works well \\
+    Iterative repair ($k \leq 5$) & Sufficient within a single session & Overhead unless repair requires different expertise per failure family \\
+    Notebook-to-pipeline transformation & Sufficient (single-skill variant) & May help: notebook specialist + code specialist \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+For the thesis's core use case — 40 pipelines, 3 targets, mediated generation, bounded repair — a sequential pipeline pattern with separate sessions per stage provides the best balance of traceability, context management, and reproducibility. The simpler single-agent + skills pattern is sufficient for individual pipeline development and debugging.
+
+\section{Context Management for Long-Generation Sessions}
+\label{sec:ac-context}
+
+Workflow generation sessions can be long. The core Chapter~\ref{ch:structured-executable-generation} experiment generated 6,480 artifacts (40 pipelines $\times$ 3 targets $\times$ 9 models $\times$ 3 replicates $\times$ 2 methods). Even a single pipeline through the full OPOS lifecycle — intent analysis, PipeSpec extraction, compilation, rendering, validation — consumes substantial context: the four skills (26,000–33,000 tokens), the pipeline description, intermediate artifacts, validation reports, and conversation history. Context-window management is therefore not a secondary concern; it is a primary architectural constraint.
+
+\subsection{The Compaction Problem}
+
+When a coding agent's context approaches the model's context-window limit, the system must \emph{compact}: summarise older content to make room for new content. Compaction is inherently lossy. The agent must decide what to preserve in full detail and what to summarise. For workflow generation, the priorities are:
+
+\begin{enumerate}
+  \item \textbf{Preserve:} active skill schemas and rules (needed for every generation decision), the current pipeline's validated intermediate artifacts (PipeSpec, OrchSpec), the current validation error report (needed for repair).
+  \item \textbf{Summarise:} previous pipelines' generation history (preserve outcome summaries), verbose tool output (e.g., full stack traces — keep error type and location), earlier drafts of the current artifact that have been superseded.
+\end{enumerate}
+
+\subsection{Strategies}
+
+\begin{description}
+  \item[Skill Caching.] Load skills once at session start. After compaction, the agent may need to re-reference specific schema sections, but the full skill text is available in the session history files. pi's \texttt{/compact} command supports custom instructions, allowing the user to specify: ``Preserve PipeSpec schema rules; summarise pipeline descriptions for already-completed pipelines.''
+
+  \item[Pipeline Batching.] Process pipelines one at a time, starting a fresh session for each pipeline. This eliminates cross-pipeline context pressure but loses the ability to learn patterns across pipelines (e.g., common failure modes, shared integration patterns).
+
+  \item[Incremental Compaction with Skill Anchoring.] Compact after each pipeline is completed, but preserve the skill schemas as anchored (never-summarised) content. The agent keeps skill knowledge fresh while discarding per-pipeline detail.
+
+  \item[Session Branching.] pi's \texttt{/fork} command creates a new session from any point in the history. For multi-strategy exploration (e.g., trying different prompt families for the same pipeline), the agent can fork before each attempt, explore independently, and merge the best result.
+
+  \item[External State Management.] Write intermediate artifacts to files as they are produced. If context is lost after compaction, the agent can re-read the artifact files rather than relying on conversation memory. This is consistent with the thesis practice of treating intermediate artifacts (PipeSpec JSON, OrchSpec YAML) as the authoritative records, not the conversation that produced them.
+\end{description}
+
+Table~\ref{tab:ac-context-strategies} compares these strategies quantitatively.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Context management strategies for multi-pipeline workflow generation sessions.}
+  \label{tab:ac-context-strategies}
+  \begin{tabularx}{\textwidth}{p{0.22\textwidth}X p{0.22\textwidth}p{0.14\textwidth}}
+    \toprule
+    Strategy & Description & Risk & Token efficiency \\
+    \midrule
+    Skill caching & Load skills once; preserve during compaction & Skill detail may fade after repeated compaction & High \\
+    Pipeline batching & Fresh session per pipeline & Loses cross-pipeline learning & Maximum per-pipeline \\
+    Incremental compaction + anchoring & Compact per pipeline; anchor skills & Skill detail preserved; per-pipeline context lost & Medium \\
+    Session branching & Fork for alternative strategies & Requires agent support (\texttt{/fork}, \texttt{/tree}) & Variable \\
+    External state & Write artifacts to files; re-read as needed & I/O overhead; coordination complexity & Depends on file size \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{pi-Specific Context-Management Features}
+
+pi provides several features that directly support context management for long-generation sessions:
+
+\begin{itemize}
+  \item \textbf{\texttt{/compact [prompt]}:} Manual compaction with optional custom instructions. For workflow generation, a typical instruction would be: ``Preserve PipeSpec v1 schema, OrchSpec v1 schema, and pipeline-codegen rules. Summarise the last 3 pipelines' results. Keep the current pipeline's full generation trace.''
+  \item \textbf{\texttt{/tree}:} Navigate the session tree. The user can jump to any previous point in the session and continue from there, which is invaluable when a generation strategy fails and the user wants to backtrack.
+  \item \textbf{\texttt{/fork}:} Create a new session from a previous point. Use this to explore alternative generation strategies without polluting the primary session.
+  \item \textbf{\texttt{--thinking}:} Control model reasoning depth. For simple template-mode generation, use \texttt{--thinking off} or \texttt{--thinking minimal} to reduce token consumption. For complex DAG extraction, use \texttt{--thinking high} or \texttt{--thinking xhigh}.
+  \item \textbf{\texttt{--tools}:} Limit available tools for specific stages. A validation-only session can use \texttt{--tools read,bash} to prevent the model from editing files it should only inspect.
+\end{itemize}
+
+\section{Authority Boundaries and the Generation--Acceptance Split}
+\label{sec:ac-authority}
+
+The thesis's central design principle — LLMs propose, deterministic tools decide — must be mapped onto coding-agent architecture. This section formalises the authority boundaries and discusses enforcement mechanisms.
+
+\subsection{What the Agent Controls}
+
+Within the OPOS-mediated lifecycle, the coding agent (and the LLM within it) controls:
+
+\begin{itemize}
+  \item How to interpret natural-language intent and structure it for PipeSpec extraction.
+  \item How to render target-specific code from a canonical OrchSpec (bounded by the pipeline-codegen skill).
+  \item How many repair iterations to attempt for a failed artifact.
+  \item Which model to use for which subtask (if multi-agent).
+  \item How to phrase repair prompts based on validation error reports.
+\end{itemize}
+
+\subsection{What the Validation Tools Control}
+
+The validation tools (pipespec-validate, opos-validate, orcheval) control:
+
+\begin{itemize}
+  \item Whether a PipeSpec document is schema-valid and semantically consistent.
+  \item Whether an OrchSpec document passes all 13 semantic checks.
+  \item Whether generated code compiles, imports, and passes platform-specific checks.
+  \item Whether an artifact meets the execution gate $X_{\tau}(a)$.
+\end{itemize}
+
+These tools operate independently of the LLM. They receive an artifact, apply deterministic checks, and return a structured report. They do not consult the LLM, and the LLM cannot override their decisions.
+
+\subsection{Enforcement Mechanisms}
+
+\begin{description}
+  \item[At the skill level.] Each SKILL.md includes a generation checklist that tells the LLM what self-checks to perform before emitting output. For example, the PipeSpec skill checklist includes: ``Verify all component IDs are valid; verify every component has a matching flow\_structure node; verify no secret values are embedded.'' These self-checks reduce (but do not eliminate) the rate of validation failures.
+
+  \item[At the tool level.] Validation tools return structured pass/fail reports. The agent's control loop should read these reports and decide accordingly: if the report indicates failure, the agent should not proceed to the next stage until the failure is resolved or an escalation decision is made.
+
+  \item[At the extension level.] pi extensions can intercept tool calls and enforce policy. For example, an extension can intercept the \texttt{write} tool call, run the artifact through \texttt{orcheval}, and block the write if validation fails. Extensions can also enforce that every generated artifact is accompanied by a validation report with the same base filename.
+
+  \item[At the session level.] Session branching allows exploring risky generation paths without corrupting the primary session. If a repair attempt introduces new errors, the user can restore the pre-repair session state via \texttt{/tree} and try a different strategy.
+\end{description}
+
+\subsection{The Authority Boundary Diagram}
+
+Figure~\ref{fig:ac-authority-boundary} visualises the split between agent-controlled generation and tool-controlled acceptance.
+
+\begin{figure}[htbp]
+  \centering
+  \fbox{%
+  \begin{minipage}{0.94\textwidth}
+    \small
+    \vspace{0.4em}
+    \begin{center}
+    \begin{tikzpicture}[
+      node distance=6mm and 12mm,
+      agent/.style={rectangle, rounded corners=4pt, draw=blue!60!black, fill=blue!8, align=center, minimum width=3.5cm, minimum height=10mm, font=\small},
+      gate/.style={rectangle, rounded corners=4pt, draw=red!60!black, fill=red!8, align=center, minimum width=3.5cm, minimum height=10mm, font=\small\bfseries},
+      arrow/.style={-{Latex[length=2.5mm]}, thick, blue!60!black},
+      gatearrow/.style={-{Latex[length=2.5mm]}, thick, red!60!black},
+    ]
+      \node[agent] (intent) {LLM: Intent Analysis\\\scriptsize Guided by PipeSpec skill};
+      \node[gate, below=of intent] (gate1) {GATE: pipespec-validate\\\scriptsize Deterministic schema check};
+      \node[agent, below=of gate1] (compile) {TOOL: pipespec2opos\\\scriptsize Deterministic compilation};
+      \node[gate, below=of compile] (gate2) {GATE: opos-validate\\\scriptsize 13 semantic checks};
+      \node[agent, below=of gate2] (render) {LLM: Target Rendering\\\scriptsize Guided by codegen skill};
+      \node[gate, below=of render] (gate3) {GATE: orcheval\\\scriptsize Syntax + import + platform};
+      \node[agent, below=of gate3, fill=green!15, draw=green!60!black] (accept) {ACCEPT: Deploy-ready\\\scriptsize Artifact passes all gates};
+
+      \draw[arrow] (intent) -- node[right, font=\footnotesize] {pipespec.json} (gate1);
+      \draw[gatearrow] (gate1) -- node[right, font=\footnotesize] {Pass} (compile);
+      \draw[arrow] (compile) -- node[right, font=\footnotesize] {opos.yaml} (gate2);
+      \draw[gatearrow] (gate2) -- node[right, font=\footnotesize] {Pass} (render);
+      \draw[arrow] (render) -- node[right, font=\footnotesize] {target code} (gate3);
+      \draw[gatearrow] (gate3) -- node[right, font=\footnotesize] {Pass} (accept);
+
+      % Fail branches
+      \draw[gatearrow, dashed] (gate1.east) -- ++(1.5cm,0) |- node[above, pos=0.75, font=\footnotesize, text=red!60!black] {Fail $\rightarrow$ Repair} (intent.east);
+      \draw[gatearrow, dashed] (gate2.east) -- ++(1.5cm,0) |- node[above, pos=0.75, font=\footnotesize, text=red!60!black] {Fail $\rightarrow$ Repair} (compile.east);
+      \draw[gatearrow, dashed] (gate3.east) -- ++(1.5cm,0) |- node[above, pos=0.75, font=\footnotesize, text=red!60!black] {Fail $\rightarrow$ Repair} (render.east);
+
+      \node[font=\footnotesize\bfseries, blue!60!black, below=1mm of accept, xshift=-4cm] {LLM proposes};
+      \node[font=\footnotesize\bfseries, red!60!black, right=3cm] {Gates decide};
+    \end{tikzpicture}
+    \end{center}
+    \vspace{0.4em}
+  \end{minipage}
+  }
+  \caption{Authority boundary in the OPOS-mediated workflow-generation lifecycle. Blue boxes represent LLM-controlled generation stages. Red boxes represent deterministic validation gates. Dashed lines show repair loops triggered by gate failures — the LLM proposes a repair, but the gate must still pass.}
+  \label{fig:ac-authority-boundary}
+\end{figure}
+
+The diagram makes visible a critical architectural property: every LLM-produced artifact passes through at least one deterministic gate before it can influence the next stage. There is no path from intent to deploy-ready artifact that bypasses all three gates. This property is what distinguishes the OPOS lifecycle from direct text-to-code generation, where the LLM's output is accepted without any intermediate structural validation.
+
+\section{Complete Walkthrough: A Coding Agent Using the OPOS Lifecycle}
+\label{sec:ac-walkthrough}
+
+This section provides a concrete end-to-end walkthrough, showing how a coding agent (pi) uses the four OPOS skills and associated tools to generate a workflow from a natural-language description.
+
+\subsection{Scenario}
+
+\textbf{Pipeline:} Climate Data Fusion — a daily batched ETL pipeline that collects observations from five climate data sources (NOAA, ECMWF, Copernicus, local sensors, satellite data), normalises each source independently, merges the normalised outputs, runs quality checks, and publishes the final dataset to an object store.
+
+\textbf{Target:} Apache Airflow 2.8.
+
+\textbf{Agent:} pi with PipeSpec, OrchSpec, and pipeline-codegen skills loaded, plus pipeline-codegen tools registered as extensions.
+
+\subsection{Step 1: Load Skills and Tools}
+
+The user starts pi with the four skills and the pipeline-codegen extension providing the validation and generation tools:
+
+\begin{verbatim}
+pi --skill ~/.pi/agent/skills/pipespec/skills.md \
+   --skill ~/.pi/agent/skills/opos/skills.md \
+   --skill ~/.pi/agent/skills/pipeline-codegen/skills.md \
+   --skill ~/.pi/agent/skills/orcheval/skills.md \
+   -e @opos/pipeline-codegen/extension
+\end{verbatim}
+
+The extension registers five tools: \texttt{pipespec\_validate}, \texttt{pipespec\_to\_opos}, \texttt{opos\_validate}, \texttt{opos\_generate}, and \texttt{orcheval}.
+
+\subsection{Step 2: PipeSpec Extraction}
+
+\textbf{User prompt:} ``Extract a PipeSpec v1 document from this pipeline description: The Climate Data Fusion pipeline collects daily observations from NOAA, ECMWF, Copernicus, local IoT sensors, and satellite imagery. Each source is fetched and normalised independently. After all normalisation tasks succeed, the outputs are merged into a unified climate dataset. Quality checks validate completeness and consistency. The final dataset is published to an S3-compatible object store.''
+
+\textbf{Agent actions:}
+\begin{enumerate}
+  \item The LLM reads the PipeSpec skill and the pipeline description.
+  \item It produces a candidate \texttt{pipespec.json} with: 12 components (5 fetchers + 5 normalisers + 1 merge + 1 quality check + 1 publish), a DAG flow pattern, entry points at the 5 fetchers, edges connecting each fetcher to its normaliser and all normalisers to the merge, and integration entries for each data source and the S3 store.
+  \item It calls \texttt{pipespec\_validate} on the candidate document.
+  \item The validator reports: ``PASS: schema valid, all component IDs unique, all edges reference valid node IDs, DAG is acyclic, no embedded secrets.''
+\end{enumerate}
+
+\textbf{Output:} \texttt{climate\_fusion.pipespec.json} (validated).
+
+\subsection{Step 3: Canonical Compilation}
+
+\textbf{Agent actions:}
+\begin{enumerate}
+  \item The LLM calls \texttt{pipespec\_to\_opos} with the validated PipeSpec.
+  \item The tool deterministically maps: PipeSpec component IDs to OrchSpec snake\_case IDs (\texttt{extract\_noaa}, \texttt{normalise\_noaa}, etc.), executor types normalised (\texttt{python} $\rightarrow$ \texttt{python\_script}, \texttt{http} $\rightarrow$ \texttt{http\_request}), parameters converted to UPPERCASE types, integrations flattened from \texttt{integrations.connections[]} to \texttt{integrations[]}.
+  \item The LLM calls \texttt{opos\_validate} on the compiled OrchSpec.
+  \item The validator reports: ``PASS: all 13 semantic checks passed. Components reachable, DAG acyclic, no disconnected subgraphs, integration references resolved, category-executor pairs compatible.''
+\end{enumerate}
+
+\textbf{Output:} \texttt{climate\_fusion.opos.yaml} (canonical, validated).
+
+\subsection{Step 4: Target Code Generation}
+
+\textbf{Agent actions:}
+\begin{enumerate}
+  \item The LLM calls \texttt{opos\_generate} with parameters: \texttt{target=airflow}, \texttt{target\_version=2.8}, \texttt{mode=llm\_assisted}, \texttt{strict=true}.
+  \item The OrchMapper deterministically maps the OrchSpec components and edges to a Target IR: 12 Airflow tasks (5 PythonOperators for fetchers, 5 PythonOperators for normalisers, 1 PythonOperator for merge, 1 PythonOperator for quality check, 1 S3ToLocalOperator for publish), edges translated to Airflow dependency operators (\texttt{>>}), schedule mapped to a cron expression.
+  \item For each task that lacks a body (the fetchers and normalisers), the LLM (guided by the pipeline-codegen skill) generates Python functions: HTTP requests for API-based fetchers, file-read operations for local sensor data, image-processing stubs for satellite data, and normalisation logic for each source's specific schema.
+  \item The renderer emits \texttt{climate\_fusion\_dag.py}.
+\end{enumerate}
+
+\textbf{Output:} \texttt{climate\_fusion\_dag.py} (Airflow 2.8 DAG).
+
+\subsection{Step 5: Validation}
+
+\textbf{Agent actions:}
+\begin{enumerate}
+  \item The LLM calls \texttt{orcheval} with parameters: \texttt{target=airflow}, \texttt{target\_version=2.8}, \texttt{artifact=climate\_fusion\_dag.py}.
+  \item The validator checks: AST syntax (passes), import resolution (all imports resolve — \texttt{airflow}, \texttt{airflow.operators.python}, \texttt{airflow.operators.s3}), DAG-level structure (DAG context detected, schedule interval valid, no top-level code outside DAG context), task dependency consistency (all tasks connected, no orphan tasks, entry tasks identified).
+  \item \texttt{orcheval} reports: ``PASS: executable, $X_{\text{airflow}}(a) = 1$. Score: 6.8/10.''
+\end{enumerate}
+
+\textbf{Output:} \texttt{climate\_fusion\_dag.py} (validated, executable), \texttt{climate\_fusion\_validation.json} (validation report).
+
+\subsection{Step 6: Artifact Record}
+
+\textbf{Agent actions:}
+\begin{enumerate}
+  \item The LLM writes the complete artifact bundle to a versioned output directory:
+  \begin{verbatim}
+  output/climate_fusion/
+  ├── 01_intent.txt              # Original natural-language description
+  ├── 02_pipespec.json           # Validated PipeSpec
+  ├── 03_opos.yaml               # Validated OrchSpec
+  ├── 04_target_ir.json          # Intermediate Target IR
+  ├── 05_airflow_dag.py          # Generated Airflow DAG
+  ├── 06_validation_report.json  # orcheval report
+  └── 07_checksums.sha256        # SHA-256 checksums
+  \end{verbatim}
+  \item The agent calls the checksum verification tool to confirm artifact integrity.
+\end{enumerate}
+
+\textbf{Output:} Complete, versioned, auditable artifact bundle.
+
+\subsection{What the Walkthrough Demonstrates}
+
+This walkthrough demonstrates five architectural properties:
+
+\begin{enumerate}
+  \item \textbf{Skill-guided generation:} The LLM produces structured artifacts under the guidance of domain-specific SKILL.md references, not from implicit model knowledge.
+  \item \textbf{Deterministic where possible:} PipeSpec-to-OrchSpec compilation and graph wiring are deterministic; only task bodies rely on LLM generation.
+  \item \textbf{Gated acceptance:} Every artifact passes through at least one deterministic validation gate before influencing the next stage.
+  \item \textbf{Complete audit trail:} Every intermediate artifact, validation report, and checksum is preserved, making the generation process fully auditable.
+  \item \textbf{Tool composability:} Skills (LLM-facing knowledge) and tools (deterministic enforcement) compose seamlessly within a single agent session.
+\end{enumerate}
+
+\section{Limitations and Future Directions}
+\label{sec:ac-limitations}
+
+\subsection{Current Limitations}
+
+The agentic coding approach to workflow generation, as described in this chapter, has several limitations that should be acknowledged.
+
+\textbf{Skill coverage.} The OPOS skills cover the v1 schemas for PipeSpec, OrchSpec, and pipeline-codegen. These schemas handle batched, acyclic ETL/ELT workflows. They do not cover streaming pipelines, event-driven workflows, or pipelines with complex conditional branching at the task-execution level. Extending the skill suite to these pipeline classes requires additional schema development and corresponding skill updates.
+
+\textbf{Model dependence.} The skill-augmented pattern relies on the LLM's ability to follow structured instructions. As shown in Chapter~\ref{ch:structured-executable-generation}, some models (e.g., Step-3.5-Flash) fail to emit clean target code even when provided with validated OrchSpec and pipeline-codegen skills. Skills can improve the input contract but cannot guarantee clean output for every model.
+
+\textbf{Context-window pressure.} The four OPOS skills consume 26,000--33,000 tokens before any pipeline content is added. For models with smaller context windows (32K--64K tokens), this constrains how many pipelines can be processed in one session. The strategies in Section~\ref{sec:ac-context} mitigate this, but the fundamental tension between skill detail and context economy remains.
+
+\textbf{Agent ecosystem maturity.} The coding-agent landscape evolves rapidly. Features that are distinguishing today (skill composability, session branching, extension tool registration) may become standard across all agents within a year. Conversely, specific agents recommended in this chapter may be superseded. The architectural principles (skill-augmented generation, gated acceptance, deterministic-LLM hybrid) are more stable than any specific agent recommendation.
+
+\textbf{Multi-agent complexity.} While multi-agent architectures offer theoretical advantages for workflow generation, the practical coordination overhead — serializing artifacts, managing context across agents, debugging cross-agent failures — is non-trivial. For many use cases, a single-agent + skills pattern with external tools is more reliable than a multi-agent orchestration.
+
+\textbf{Validation-tool coverage.} The \texttt{orcheval} tool checks syntax, imports, and platform compliance for Airflow, Prefect, and Dagster. It does not currently cover Kestra's YAML-specific validation, Argo Workflows, Kubeflow Pipelines, or Flyte. Each new orchestrator target requires new validation logic.
+
+\subsection{Future Directions}
+
+\textbf{Self-improving skills.} A coding agent that encounters a novel pipeline pattern not covered by the current skills could propose a skill update — a new component category, a new edge type, a new validation rule — for human review. Over time, the skill suite would grow to cover empirically observed pipeline diversity.
+
+\textbf{Orchestrator-version-aware knowledge bases.} pipeline-codegen's KB service provides orchestrator-version knowledge packs for LLM context enrichment. Extending this to support automatic detection of new orchestrator releases and backfill of KB entries would keep the generation toolchain current without manual intervention.
+
+\textbf{Cross-agent benchmark for workflow generation.} The comparison in Section~\ref{sec:ac-comparison} is qualitative. A quantitative benchmark — a standard suite of 20--40 pipeline descriptions, generated across multiple coding agents, evaluated under the same executability framework — would provide rigorous comparative evidence. Such a benchmark could be modelled on the Chapter~\ref{ch:structured-executable-generation} experimental design but extended to compare coding-agent architectures rather than generation methods.
+
+\textbf{Skill marketplace for pipeline generation.} As the Agent Skills standard gains adoption, a shared registry of pipeline-domain skills could emerge: not only the OPOS skills but also orchestrator-specific codegen skills (e.g., a Dagster-specific skill that knows Dagster's asset APIs, a Kestra-specific skill that knows declarative YAML patterns), domain-specific enrichment skills (e.g., a skills for financial data pipelines, healthcare data pipelines), and validation skills (e.g., GDPR compliance checks for data pipelines).
+
+\textbf{Agentic repair with skill-guided repair strategies.} Currently, validation tools report errors and the LLM improvises repairs. A future extension could include skill sections specifically for repair: common failure patterns, recommended repair strategies per failure family, and escalation rules based on failure complexity. This would make repair more systematic and less dependent on LLM improvisation.
+
+\section{Chapter Summary}
+\label{sec:ac-summary}
+
+This chapter examined the coding-agent infrastructure on which the thesis's OPOS-mediated workflow-generation lifecycle runs. It made five main contributions.
+
+First, it developed a taxonomy of five architectural patterns observed across current coding-agent systems: the Single-Agent Loop, the Skill-Augmented Agent, the Multi-Agent/Sub-Agent Architecture, the Extension-Based Architecture, and the Deterministic--LLM Hybrid. These patterns are not mutually exclusive; the strongest workflow-generation architectures compose the Skill-Augmented, Extension-Based, and Hybrid patterns.
+
+Second, it surveyed eight major coding-agent systems (GitHub Copilot, Claude Code, pi, OpenCode, Cursor, Aider, Windsurf, Codex CLI) and assessed each against fourteen dimensions relevant to structured workflow code generation. pi emerged as the most suitable agent for the OPOS lifecycle, owing to its native support for the Agent Skills standard, its mature TypeScript extension system, its session branching and compaction capabilities, and its tool sandboxing granularity. Claude Code ranked second, with strong reasoning and MCP-based extensibility.
+
+Third, it explained how the thesis's four OPOS skills (PipeSpec, OrchSpec, pipeline-codegen, orcheval) serve as the integration layer between general-purpose coding agents and the pipeline-domain lifecycle. The skills are self-contained, composable, LLM-facing references that guide generation, while deterministic tools (validators, compilers, verifiers) enforce correctness. The complete chain alternates between skill-guided LLM stages and deterministic tool stages, operationalising the thesis principle: LLMs propose, deterministic tools decide.
+
+Fourth, it examined extension architectures for integrating OPOS tools (validators, compilers, renderers) with coding agents, and formalised the authority boundary that separates agent-controlled generation from tool-controlled acceptance. Three enforcement levels — skill-level self-checks, tool-level pass/fail reports, and extension-level policy enforcement — ensure that no artifact bypasses validation.
+
+Fifth, it provided a complete end-to-end walkthrough demonstrating a coding agent (pi) generating an Airflow DAG from a natural-language pipeline description using the four OPOS skills and associated tools, producing a fully auditable artifact bundle.
+
+The chapter's central message is that general-purpose coding agents can serve as reliable substrates for structured workflow generation, but only when domain knowledge is packaged as agent-consumable skills, validation tools are registered as deterministic gates, and the architecture respects the boundary between generation and acceptance. The OPOS skill suite and toolchain realise this vision, making the thesis lifecycle deployable on current coding-agent infrastructure while remaining portable as the agent landscape evolves.
+
+\end{document}
