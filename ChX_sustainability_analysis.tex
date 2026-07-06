@@ -1,0 +1,448 @@
+\chapter{Sustainability Analysis of Direct vs.\ OPOS-Mediated Workflow Generation}
+\label{ch:sustainability-analysis}
+
+\section{Introduction}
+
+The preceding analytical chapters established a central claim of this thesis: workflow code generation is not only a language-generation problem, but also a representation, validation, and execution problem. Direct text-to-code generation can produce plausible orchestrator code, but the resulting artifacts frequently fail executability checks, omit dependency structure, or encode workflows whose operational semantics cannot be trusted. OPOS-mediated generation, by contrast, introduces an intermediate representation that makes workflow intent explicit before target-specific code is emitted.
+
+This chapter asks whether that methodological difference also affects the sustainability of generated workflow code. The question is not as simple as asking which route emits code with lower measured energy consumption. Workflow sustainability has at least three layers. First, an artifact must be viable: code that does not execute cannot be a sustainable production workflow. Second, it must expose a trustworthy workflow structure: static sustainability metrics depend on extracted task graphs, and these metrics can be misleading when generated code omits dependencies. Third, conditional on viability and graph fidelity, the artifact should avoid eco-design anti-patterns and unnecessary runtime cost.
+
+The initial analysis in this chapter produced an important methodological surprise. Raw PISCES static metrics sometimes favored direct generation, but closer inspection showed that this was partly because direct artifacts can appear highly parallel when they omit dependency edges. In other words, the raw metric can reward \emph{apparent} parallelism produced by incomplete workflow structure. This does not invalidate PISCES; it clarifies the interpretation of its evidence tier. Static sustainability scores must be read as properties of the extracted code graph, not necessarily of the intended workflow. To address this, this chapter reports both raw sustainability metrics and validity-adjusted metrics that condition sustainability on executability, dependency completeness, and existing orcheval quality scores.
+
+The resulting finding is nuanced but useful. OPOS-mediated generation does not automatically produce lower-energy code. Among artifacts that are executable under both routes, direct code often has better raw static sustainability scores. However, OPOS-mediated generation produces a higher yield of executable workflows, and when sustainability is adjusted by executability and evaluation quality, OPOS shows a clearer advantage as a production-oriented workflow generation method.
+
+\section{Research Questions}
+
+The chapter is organized around one central research question:
+
+\begin{quote}
+\textit{Does OPOS-mediated workflow generation produce more sustainable workflow code than direct text-to-code generation, once sustainability is conditioned on executability and workflow completeness?}
+\end{quote}
+
+This question is decomposed into five subquestions.
+
+\begin{description}
+\item[RQ1: Raw static sustainability.] Do OPOS-mediated artifacts trigger fewer eco-design violations or show better static graph sustainability than direct artifacts?
+\item[RQ2: Production viability.] Does OPOS-mediated generation produce a higher yield of executable workflow artifacts?
+\item[RQ3: Validity-adjusted sustainability.] Does the route effect change when sustainability is adjusted by executability and orcheval quality?
+\item[RQ4: Conditional sustainability.] Among matched pairs where both direct and OPOS-mediated artifacts execute successfully, which route has better sustainability metrics?
+\item[RQ5: Measurement validity.] What do the results reveal about the limits of graph-based sustainability evaluation for generated workflow code?
+\end{description}
+
+The hypotheses were therefore revised from a simple ``OPOS emits greener code'' claim to a layered hypothesis:
+
+\begin{description}
+\item[H1:] Raw static sustainability may not favor OPOS, because direct generation can appear more parallel when dependencies are missing.
+\item[H2:] OPOS-mediated generation should improve executable workflow yield.
+\item[H3:] Executable-adjusted and orcheval-adjusted sustainability should favor OPOS more strongly than raw static sustainability.
+\item[H4:] Runtime energy should not be substantially worse for OPOS-mediated workflows once artifacts are executable.
+\item[H5:] Missing dependency structure is a construct-validity threat for static sustainability metrics and should be explicitly measured.
+\end{description}
+
+\section{Experimental Design}
+
+\subsection{Generation Routes}
+
+The independent variable is the route used to generate workflow code:
+
+\begin{itemize}
+    \item \textbf{Direct generation} (\texttt{direct\_plain}): the LLM receives a natural-language workflow specification and emits target orchestrator code directly.
+    \item \textbf{OPOS-mediated generation} (\texttt{opos\_llm\_assisted}): the LLM emits an OPOS intermediate representation, which is then lowered deterministically into target orchestrator code.
+\end{itemize}
+
+The same model, target orchestrator, pipeline specification, and replicate index define a matched pair. The matched-pairs design isolates the generation route as the main comparison variable.
+
+\subsection{Evaluation Corpus}
+
+The experiment reuses the Chapter~10 screening matrix. No workflows were regenerated for this chapter. The sustainability analysis uses the already generated artifacts and their existing orcheval execution records.
+
+\begin{table}[htbp]
+\centering
+\caption{Experimental matrix for the sustainability analysis. The experiment begins with 252 generation attempts and evaluates all artifacts for which PISCES reports could be produced. The paired design compares direct and OPOS-mediated artifacts with the same model, pipeline, orchestrator, and replicate.}
+\label{tab:sust-experiment-matrix}
+\small
+\begin{tabular}{l l}
+\toprule
+Dimension & Values \\
+\midrule
+Generation routes & Direct; OPOS-mediated \\
+Generation attempts & 252 total; 126 per route \\
+Matched pairs & 126 direct--mediated pairs \\
+Models & 14 model identifiers in the screening matrix \\
+Pipeline specifications & 3: complex ETL, fan-out/fan-in climate fusion, Docker pipeline \\
+Targets & Airflow 2.8, Prefect 2.x, Dagster 1.8 \\
+Replicates & 1 per model--pipeline--target--route cell \\
+PISCES reports & 228 reports: 113 direct, 115 mediated \\
+Merged analysis rows & 252 rows with generation, orcheval, and PISCES fields \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{PISCES Sustainability Evidence}
+
+PISCES provides three relevant evidence layers.
+
+\begin{enumerate}
+    \item \textbf{Static eco-design analysis}: extracts a workflow graph and fires heuristic rules such as \texttt{NO\_DEPENDENCIES\_DETECTED}, \texttt{DEEP\_SEQUENTIAL\_CHAIN}, \texttt{LARGE\_FAN\_OUT}, and \texttt{SENSOR\_POKE\_MODE}.
+    \item \textbf{Import/build measurement}: measures energy and CO$_2$eq during workflow import and DAG/flow/job construction.
+    \item \textbf{Representative runtime measurement}: runs bounded deterministic \texttt{fuzz\_fill} workloads and measures energy through CodeCarbon.
+\end{enumerate}
+
+All runtime measurements in this chapter are low-confidence comparative measurements rather than production-equivalent carbon measurements. The workload is bounded and deterministic: 100 rows, up to 25 tasks, energy mode \texttt{fuzz\_fill}, carbon country \texttt{ITA}, and a 50$\times$ scaling factor. This setup is appropriate for route comparison but not for estimating production emissions.
+
+\subsection{Validity-Adjusted Metrics}
+
+The main methodological correction introduced in this chapter is to distinguish raw static sustainability from sustainability conditioned on workflow validity. Let $S_i$ be the raw PISCES static sustainability index for artifact $i$. In the current PISCES reports, this value is the extracted graph's parallelism index, computed as:
+
+\[
+S_i = \frac{\mathrm{max\_parallel\_width}_i}{\mathrm{task\_count}_i}.
+\]
+
+This score can be high when a generated workflow contains many tasks but no detected dependency edges. Such a workflow appears maximally parallel, even if it is actually under-specified. To prevent this metric from being interpreted as production sustainability on its own, the analysis derives four additional metrics:
+
+\[
+S^{exec}_i = S_i \times E_i
+\]
+
+\[
+S^{orch}_i = S_i \times E_i \times \frac{Q_i}{10}
+\]
+
+\[
+S^{sc}_i = S_i \times E_i \times \frac{A_i}{10} \times \frac{C_i}{10}
+\]
+
+\[
+S^{yield}_i = S_i \times E_i \times G_i.
+\]
+
+Here $E_i$ is the binary orcheval executability result, $Q_i$ is the orcheval combined score, $A_i$ is the static score, $C_i$ is the compliance score, and $G_i$ is a graph-completeness indicator that is zero when PISCES detects missing dependencies in a multi-task workflow. The most important metric for the thesis argument is $S^{exec}_i$, because it asks a simple production-oriented question: \emph{how much static sustainability is delivered by artifacts that actually execute?} The orcheval-adjusted variants are stricter because they also discount executable artifacts with weaker overall quality or compliance.
+
+\section{Measurement Coverage}
+
+Table~\ref{tab:sust-coverage} summarizes generation and PISCES coverage. OPOS-mediated generation produced slightly more PISCES reports than direct generation, but fewer reports reached runtime measurement because 16 mediated reports contained PISCES evaluation errors compared with 1 direct report. This matters because the runtime measurement layer and the orcheval executability layer are not identical: PISCES can run a bounded synthetic workload for artifacts that do not pass the stricter orcheval executable gate.
+
+\begin{table}[htbp]
+\centering
+\caption{Coverage of generation, PISCES reporting, runtime measurement, and PISCES error counts by generation route. Runtime measurement indicates that PISCES obtained representative runtime energy values; executability is reported separately in Table~\ref{tab:sust-viability-yield}.}
+\label{tab:sust-coverage}
+\small
+\begin{tabular}{l r r r r r}
+\toprule
+Route & Attempts & Generated & PISCES reports & Runtime measured & PISCES errors \\
+\midrule
+Direct & 126 & 113 & 113 & 112 & 1 \\
+OPOS-mediated & 126 & 115 & 115 & 99 & 16 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Overall Results}
+
+\subsection{Raw and Validity-Adjusted Metrics}
+
+Table~\ref{tab:sust-main-results} presents the main paired comparison. Positive differences mean that the mediated route is higher than direct; for lower-is-better metrics, positive differences favor direct. The raw static sustainability index favors direct generation, but the executable-adjusted sustainability index favors OPOS mediation.
+
+\begin{table}[htbp]
+\centering
+\caption{Main matched-pairs comparison of direct and OPOS-mediated generation. Values are paired means. $\Delta$ is mediated minus direct. Cohen's $d$ is computed on paired differences. Higher is better for yield and sustainability indices; lower is better for eco-design violations, import emissions, and runtime energy.}
+\label{tab:sust-main-results}
+\small
+\begin{tabular}{l r r r r r r}
+\toprule
+Metric & $n$ & Direct & Mediated & $\Delta$ & $d$ & $p$ \\
+\midrule
+Executable workflow yield $\uparrow$ & 126 & 0.468 & \textbf{0.643} & +0.175 & +0.25 & \textbf{0.0055} \\
+Runtime-measured yield $\uparrow$ & 126 & \textbf{0.889} & 0.786 & -0.103 & -0.21 & \textbf{0.0230} \\
+Dependency completeness $\uparrow$ & 126 & 0.452 & \textbf{0.484} & +0.032 & +0.07 & 0.4164 \\
+Eco-design violations $\downarrow$ & 103 & \textbf{0.660} & 0.738 & +0.078 & +0.16 & 0.1171 \\
+Major eco-design violations $\downarrow$ & 103 & 0.010 & \textbf{0.000} & -0.010 & -0.10 & 0.3197 \\
+Raw static sustainability $\uparrow$ & 89 & \textbf{0.835} & 0.768 & -0.067 & -0.32 & \textbf{0.0033} \\
+Executable-adjusted sustainability $\uparrow$ & 89 & 0.442 & \textbf{0.597} & +0.155 & +0.24 & \textbf{0.0244} \\
+Orcheval-adjusted sustainability $\uparrow$ & 89 & 0.356 & \textbf{0.438} & +0.082 & +0.17 & 0.1188 \\
+Static+compliance-adjusted sustainability $\uparrow$ & 89 & 0.286 & \textbf{0.319} & +0.033 & +0.09 & 0.4156 \\
+Import CO$_2$eq (kg) $\downarrow$ & 89 & \textbf{4e-06} & 5e-06 & $\approx$0 & +0.24 & \textbf{0.0239} \\
+Runtime energy (kWh) $\downarrow$ & 89 & \textbf{9e-06} & 9e-06 & $\approx$0 & +0.10 & 0.3578 \\
+Runtime CO$_2$eq (kg) $\downarrow$ & 89 & \textbf{3e-06} & 3e-06 & $\approx$0 & +0.10 & 0.3578 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The first result is that OPOS-mediated generation improves executable workflow yield by 17.5 percentage points. This confirms the production-viability advantage already observed in Chapter~10. The second result is that direct generation has better raw static sustainability. This result should not be interpreted as direct generation producing more sustainable workflows in general; it means that the extracted graphs of direct artifacts look more parallel under the PISCES static proxy. The third result is that once sustainability is multiplied by executability, OPOS-mediated generation becomes better: 0.597 vs.\ 0.442, $p=0.0244$. The orcheval-adjusted and static+compliance-adjusted variants also point in the OPOS direction, although their effects are smaller and not statistically significant.
+
+Figure~\ref{fig:sust-adjustment-comparison} visualizes the reversal. Direct generation starts higher on raw static sustainability, but OPOS-mediated generation becomes higher after executability and quality adjustment.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{Experiements/ch0x_sustainability/results/screening01/analysis/sustainability_adjustment_comparison.png}
+\caption{Raw versus validity-adjusted sustainability. Direct generation has higher raw static sustainability, but OPOS-mediated generation has higher executable-adjusted, orcheval-adjusted, and static+compliance-adjusted sustainability. This figure shows why raw graph sustainability and production-oriented sustainability should be reported separately.}
+\label{fig:sust-adjustment-comparison}
+\end{figure}
+
+\subsection{Production Viability and Sustainable Yield}
+
+Table~\ref{tab:sust-viability-yield} reports route-level production viability. The complete-executable rate uses a strict graph-completeness penalty, so it should be interpreted as a conservative metric. It is especially strict for Prefect and Dagster, where graph extraction can be limited by framework style. The executable rate is therefore the primary viability measure; dependency-missing rate is retained as a construct-validity warning.
+
+\begin{table}[htbp]
+\centering
+\caption{Production viability and sustainable-yield summary by route. Executable rate uses orcheval's executable gate. Complete executable additionally requires no missing-dependency penalty under PISCES' static graph extraction. Mean sustainable-yield score is raw static sustainability multiplied by executability and the graph-completeness indicator.}
+\label{tab:sust-viability-yield}
+\small
+\begin{tabular}{l r r r r r}
+\toprule
+Route & Attempts & Executable rate & Complete executable & Dependency missing & Mean yield score \\
+\midrule
+Direct & 126 & 0.468 & 0.190 & 0.548 & \textbf{0.097} \\
+OPOS-mediated & 126 & \textbf{0.643} & \textbf{0.262} & \textbf{0.516} & 0.086 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The yield table shows why the interpretation must be layered. OPOS produces more executable artifacts and more complete-executable artifacts under the strict definition. However, the strict sustainable-yield score is slightly higher for direct generation because direct Airflow artifacts that pass the graph-completeness gate have relatively high raw static scores. This score should not be treated as the sole sustainability result; rather, it highlights that graph completeness and parser coverage materially affect static sustainability conclusions.
+
+\subsection{Eco-Design Rule Frequencies}
+
+The rule-level extraction bug in the first analysis pass was corrected before producing Table~\ref{tab:sust-rule-frequency}. PISCES stores fired rules as dictionaries, not plain string IDs; the updated aggregation extracts both \texttt{rule\_id} and \texttt{severity}. The corrected rule frequencies show that \texttt{NO\_DEPENDENCIES\_DETECTED} is the dominant rule for both routes. This is a measurement warning as much as a workflow warning: for generated code, missing extracted dependencies can reflect genuinely incomplete code, parser limitations, or framework-specific imperative styles.
+
+\begin{table}[htbp]
+\centering
+\caption{Corrected PISCES eco-design rule frequencies by route. Counts are computed from the extracted \texttt{rule\_id} field of each fired-rule dictionary. Rates use the number of PISCES reports for each route as denominator.}
+\label{tab:sust-rule-frequency}
+\small
+\begin{tabular}{l r r r r}
+\toprule
+Rule & Direct count & Direct rate & Mediated count & Mediated rate \\
+\midrule
+\texttt{SENSOR\_POKE\_MODE} & 1 & 0.009 & 0 & 0.000 \\
+\texttt{DEEP\_SEQUENTIAL\_CHAIN} & 0 & 0.000 & 12 & 0.104 \\
+\texttt{HIGH\_XCOM\_INTENSITY} & 0 & 0.000 & 0 & 0.000 \\
+\texttt{HIGH\_FREQUENCY\_HEAVY\_COMPUTE} & 0 & 0.000 & 0 & 0.000 \\
+\texttt{LARGE\_FAN\_OUT} & 6 & 0.053 & 9 & 0.078 \\
+\texttt{NO\_DEPENDENCIES\_DETECTED} & 69 & 0.611 & 65 & 0.565 \\
+\texttt{SPEC\_CODE\_EDGE\_MISMATCH} & 0 & 0.000 & 0 & 0.000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:sust-rule-orchestrator} shows the same pattern by orchestrator. Airflow is the clearest route-specific case: mediated Airflow has no missing-dependency warnings, but it triggers \texttt{DEEP\_SEQUENTIAL\_CHAIN} and \texttt{LARGE\_FAN\_OUT} more often. Prefect and Dagster, by contrast, are dominated by \texttt{NO\_DEPENDENCIES\_DETECTED}, reflecting either generated code omissions, PISCES parser limitations, or both.
+
+\begin{table}[htbp]
+\centering
+\caption{Dominant rule frequencies by orchestrator and generation route. Counts are route--orchestrator report counts. The table emphasizes the route--target interaction: Airflow exposes OPOS' explicit dependency structure, while Prefect and Dagster expose graph-extraction limitations.}
+\label{tab:sust-rule-orchestrator}
+\small
+\begin{tabular}{l l r r r r}
+\toprule
+Target & Route & Reports & No dependencies & Deep chain & Large fan-out \\
+\midrule
+Airflow & Direct & 38 & 1 & 0 & 5 \\
+Airflow & OPOS-mediated & 38 & 0 & 12 & 9 \\
+Prefect & Direct & 38 & 38 & 0 & 0 \\
+Prefect & OPOS-mediated & 39 & 33 & 0 & 0 \\
+Dagster & Direct & 37 & 30 & 0 & 1 \\
+Dagster & OPOS-mediated & 38 & 32 & 0 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{Experiements/ch0x_sustainability/results/screening01/analysis/eco_violations_by_route_orchestrator.png}
+\caption{Mean eco-design violations by generation route and orchestrator. The aggregate route comparison hides platform-specific behavior: OPOS-mediated Airflow exposes explicit dependency structures that trigger sequential-chain and fan-out rules, while Prefect and Dagster are dominated by missing-dependency extraction warnings.}
+\label{fig:sust-eco-by-orchestrator}
+\end{figure}
+
+\section{Conditional Side-by-Side Analysis}
+
+A second analysis asks a stricter question: when both members of a matched pair are executable, does OPOS-mediated code still look more sustainable? Table~\ref{tab:sust-both-executable} answers no for static metrics. Among the 38 matched pairs where both direct and mediated artifacts pass the executable gate, direct artifacts have fewer eco-design violations and higher static sustainability. Runtime energy remains statistically indistinguishable.
+
+\begin{table}[htbp]
+\centering
+\caption{Conditional side-by-side comparison restricted to matched pairs where both direct and OPOS-mediated artifacts are executable. This table separates production-yield effects from per-artifact sustainability among mutual successes.}
+\label{tab:sust-both-executable}
+\small
+\begin{tabular}{l r r r r r r}
+\toprule
+Metric & $n$ & Direct & Mediated & $\Delta$ & $d$ & $p$ \\
+\midrule
+Eco-design violations $\downarrow$ & 38 & \textbf{0.500} & 0.711 & +0.211 & +0.51 & \textbf{0.0034} \\
+Raw static sustainability $\uparrow$ & 38 & \textbf{0.772} & 0.676 & -0.096 & -0.43 & \textbf{0.0125} \\
+Orcheval-adjusted sustainability $\uparrow$ & 38 & \textbf{0.629} & 0.495 & -0.134 & -0.79 & \textbf{0.00003} \\
+Static+compliance-adjusted sustainability $\uparrow$ & 38 & \textbf{0.510} & 0.358 & -0.152 & -1.07 & \textbf{$<$0.0001} \\
+Import CO$_2$eq (kg) $\downarrow$ & 38 & \textbf{5e-06} & 6e-06 & $\approx$0 & +0.19 & 0.2377 \\
+Runtime energy (kWh) $\downarrow$ & 38 & \textbf{8e-06} & 9e-06 & $\approx$0 & +0.13 & 0.4278 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:sust-both-complete} applies an even stricter condition: both artifacts must be executable and complete under the PISCES missing-dependency criterion. Only 19 pairs satisfy this condition. The direction remains the same: direct artifacts have better static scores, while runtime energy remains indistinguishable. This result is important because it prevents overclaiming. OPOS improves the probability of producing an executable workflow, but conditional on both routes succeeding, direct generation can emit leaner-looking code for this screening subset.
+
+\begin{table}[htbp]
+\centering
+\caption{Conditional comparison restricted to matched pairs where both routes are executable and neither artifact receives the PISCES missing-dependency penalty. The small sample reflects the strictness of the graph-completeness criterion.}
+\label{tab:sust-both-complete}
+\small
+\begin{tabular}{l r r r r r r}
+\toprule
+Metric & $n$ & Direct & Mediated & $\Delta$ & $d$ & $p$ \\
+\midrule
+Eco-design violations $\downarrow$ & 19 & \textbf{0.000} & 0.421 & +0.421 & +0.83 & \textbf{0.0022} \\
+Raw static sustainability $\uparrow$ & 19 & \textbf{0.544} & 0.353 & -0.192 & -0.66 & \textbf{0.0105} \\
+Orcheval-adjusted sustainability $\uparrow$ & 19 & \textbf{0.440} & 0.251 & -0.189 & -1.30 & \textbf{$<$0.0001} \\
+Runtime energy (kWh) $\downarrow$ & 19 & \textbf{8e-06} & 9e-06 & $\approx$0 & +0.13 & 0.5804 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Orchestrator-Specific Interpretation}
+
+The route effect is strongly target-dependent. Table~\ref{tab:sust-orchestrator-yield} summarizes viability and dependency warnings by orchestrator. OPOS-mediated generation improves executability for Airflow and Prefect, and only slightly for Dagster. Airflow is also the only target where the PISCES graph extraction clearly recognizes OPOS' dependency structure: mediated Airflow has a dependency-missing rate of zero. In Prefect and Dagster, missing-dependency warnings remain high for both routes, so graph-based static sustainability is less reliable.
+
+\begin{table}[htbp]
+\centering
+\caption{Production viability by orchestrator and route. Executable rate is the orcheval executable gate. Complete executable additionally applies the PISCES missing-dependency penalty. The table shows that OPOS' viability advantage is strongest for Airflow and Prefect, while graph-completeness interpretation is target-dependent.}
+\label{tab:sust-orchestrator-yield}
+\small
+\begin{tabular}{l l r r r r}
+\toprule
+Target & Route & Attempts & Executable rate & Complete executable & Dependency missing \\
+\midrule
+Airflow & Direct & 42 & 0.571 & 0.571 & 0.024 \\
+Airflow & OPOS-mediated & 42 & \textbf{0.762} & \textbf{0.762} & \textbf{0.000} \\
+Prefect & Direct & 42 & 0.452 & 0.000 & 0.905 \\
+Prefect & OPOS-mediated & 42 & \textbf{0.762} & 0.000 & \textbf{0.786} \\
+Dagster & Direct & 42 & 0.381 & 0.000 & \textbf{0.714} \\
+Dagster & OPOS-mediated & 42 & \textbf{0.405} & \textbf{0.024} & 0.762 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For Airflow, OPOS makes dependencies explicit. This improves executability and graph completeness, but also exposes sequential structure that PISCES penalizes. Direct Airflow artifacts sometimes look better because they contain fewer extracted edges or simpler wiring. For Prefect, the imperative style makes static edge extraction difficult; both routes receive many missing-dependency warnings, and therefore raw graph sustainability should be treated cautiously. For Dagster, the asset/job model similarly reduces the reliability of simple static edge extraction.
+
+\section{Mediation Analysis}
+
+Table~\ref{tab:sust-mediation} summarizes the mediation analysis using executability as the mediator. Executability fully explains the route effect on executable workflow yield by definition. More interestingly, executability has a positive indirect effect on executable-adjusted and orcheval-adjusted sustainability, while the direct effect of route on raw static sustainability remains negative. This is the central statistical expression of the chapter's argument: OPOS' sustainability advantage is mediated through production viability, not through a lower raw static graph cost.
+
+\begin{table}[htbp]
+\centering
+\caption{Mediation analysis with executability as mediator. Total effect is route $\rightarrow$ outcome; indirect effect is route $\rightarrow$ executability $\rightarrow$ outcome. Positive values favor OPOS-mediated generation.}
+\label{tab:sust-mediation}
+\small
+\begin{tabular}{l r r r r}
+\toprule
+Outcome & Total effect & Direct effect & Indirect effect & Proportion mediated \\
+\midrule
+Executable workflow yield & +0.1746 & +0.0000 & +0.1746 & 1.00 \\
+Raw static sustainability & -0.0669 & -0.0374 & -0.0294 & 0.44 \\
+Executable-adjusted sustainability & +0.1546 & -0.0660 & +0.2206 & 1.43 \\
+Orcheval-adjusted sustainability & +0.0817 & -0.0905 & +0.1723 & 2.11 \\
+Runtime energy & $\approx$0 & $\approx$0 & $\approx$0 & 0.11 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The proportion mediated can exceed 1 or become negative when direct and indirect effects have opposite signs. This occurs here because the direct route effect on static sustainability favors direct generation, while the indirect route effect through executability favors OPOS. The decomposition therefore supports the layered interpretation: OPOS mediation improves the probability of getting a usable workflow, but the target code emitted by the current lowering pipeline is not yet optimized for static eco-design.
+
+\section{Measurement Validity: What PISCES Revealed}
+
+The most important methodological lesson is that sustainability evaluation of generated workflow code must distinguish \emph{apparent graph sustainability} from \emph{valid workflow sustainability}. Static graph metrics are useful because they are cheap, reproducible, and available even when artifacts fail runtime execution. However, they can be misleading when the extracted graph is incomplete.
+
+The raw PISCES sustainability index is not wrong; it answers a narrower question: given the graph that can be extracted from the artifact, how parallel does that graph appear? For generated workflow code, the extracted graph may not represent the intended workflow. A direct artifact can omit dependencies and thereby appear more parallel than a semantically complete OPOS-derived workflow. This is why Table~\ref{tab:sust-main-results} reports both raw and adjusted metrics.
+
+This suggests a general methodology for sustainability evaluation in generated infrastructure code:
+
+\begin{enumerate}
+    \item Report static sustainability metrics as low-confidence evidence unless graph completeness is established.
+    \item Treat missing-dependency rules as validity warnings, not merely eco-design warnings.
+    \item Condition sustainability claims on executability when the research question concerns production workflow generation.
+    \item Compare route effects both over the full generation attempt set and over mutually executable matched pairs.
+    \item Use target-specific interpretation, because Airflow, Prefect, and Dagster expose dependency structure differently.
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{Experiements/ch0x_sustainability/results/screening01/analysis/forest_plot_effect_sizes.png}
+\caption{Effect sizes across raw, viability, adjusted, and energy metrics. Positive values indicate higher mediated-minus-direct scores for higher-is-better metrics and higher mediated-minus-direct values for lower-is-better metrics. The plot emphasizes that the route effect depends on the metric definition.}
+\label{fig:sust-forest}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\textwidth]{Experiements/ch0x_sustainability/results/screening01/analysis/sustainability_vs_quality.png}
+\caption{Relationship between PISCES raw static sustainability and orcheval static quality. The scatter shows that static sustainability and code quality are not equivalent. High apparent sustainability can coexist with weaker workflow validity, and high-quality executable artifacts can expose more dependency structure, reducing apparent parallelism.}
+\label{fig:sust-quality-scatter}
+\end{figure}
+
+\section{Discussion}
+
+\subsection{Why Raw Static Metrics Favor Direct Generation}
+
+The raw static result favors direct generation because direct artifacts often contain simpler or less complete dependency graphs. If PISCES extracts many tasks and few edges, the graph appears highly parallel. From an energy perspective, parallelism can be beneficial because it reduces wall-clock infrastructure time. From a workflow correctness perspective, however, missing edges can be a serious defect. This creates a tension between static sustainability and semantic completeness.
+
+The OPOS-mediated route makes dependencies explicit. This is beneficial for auditability, validation, and execution, but it can lower the raw parallelism index because the extracted graph has a longer critical structure and lower maximum-width-to-task-count ratio. The result is therefore not that OPOS is intrinsically less sustainable. It is that OPOS exposes workflow structure that the static metric can penalize, while direct generation can hide structure by omitting it.
+
+\subsection{Why Executability-Adjusted Metrics Favor OPOS}
+
+The executable-adjusted result is closer to the thesis' notion of sustainable workflow generation. A non-executable artifact cannot be a sustainable operational workflow, regardless of its apparent static graph score. When the raw sustainability score is multiplied by executability, OPOS-mediated generation improves from 0.442 to 0.597 over direct generation. This improvement is statistically significant and aligns with the broader claim that representation-mediated generation produces more production-viable artifacts.
+
+The orcheval-adjusted metrics are more conservative. They still favor OPOS in direction, but the effects are not statistically significant. This suggests that OPOS' current advantage is mostly a yield advantage rather than a per-artifact eco-design advantage. The OPOS lowering stage produces more workflows that execute, but it is not yet optimized for energy-aware graph design.
+
+\subsection{Runtime Energy Parity}
+
+Runtime energy is statistically indistinguishable between the routes. In the main paired analysis, both routes consume approximately 9e-06 kWh under the bounded representative workload, with $p=0.3578$. In the both-executable subset, the difference remains non-significant. This is a useful result: OPOS-mediated generation does not appear to impose a measurable runtime energy penalty in this controlled workload, even when it introduces more explicit structure.
+
+The import carbon result is less favorable to OPOS: mediated artifacts show slightly higher import emissions in the main paired analysis. The effect is small, and the absolute values are tiny. It likely reflects additional imports, wrappers, or generated scaffolding in the mediated artifacts. This is a target for compiler improvement rather than evidence against the OPOS methodology.
+
+\subsection{Implications for PISCES}
+
+This chapter also evaluates PISCES itself. The corrected rule extraction and validity-adjusted metrics show that PISCES should treat graph completeness as part of sustainability confidence. A workflow with many tasks and no dependencies should not receive an unqualified high sustainability score simply because it appears parallel. Instead, PISCES should either lower confidence, apply a completeness penalty, or report a separate apparent-parallelism score.
+
+The experiment therefore motivates three PISCES improvements:
+
+\begin{itemize}
+    \item \textbf{Confidence-aware static scoring}: expose raw graph sustainability separately from graph-fidelity-adjusted sustainability.
+    \item \textbf{Reference-graph comparison}: when an OPOS or specification graph is available, compare extracted code edges against the intended graph.
+    \item \textbf{Target-specific extraction}: improve Prefect and Dagster dependency extraction so that imperative and asset-based workflow styles are not over-penalized by \texttt{NO\_DEPENDENCIES\_DETECTED}.
+\end{itemize}
+
+\section{Implications for OPOS}
+
+The OPOS framework already improves the rate at which generated workflows become executable artifacts. The sustainability results suggest the next layer of improvement: sustainability-aware lowering. Because OPOS contains an explicit intermediate workflow structure, the compiler can reason about dependency chains and fan-out patterns before emitting target code.
+
+Potential compiler improvements include:
+
+\begin{itemize}
+    \item identifying independent OPOS steps and preserving parallelizable groups during target lowering;
+    \item avoiding unnecessary sequential chains in generated Airflow dependencies;
+    \item introducing task groups, mapped tasks, or concurrency controls where supported by the target orchestrator;
+    \item minimizing import/build overhead by reducing unnecessary scaffolding;
+    \item emitting target-specific patterns that improve PISCES graph extraction for Prefect and Dagster.
+\end{itemize}
+
+The chapter therefore does not show that OPOS already optimizes sustainability. It shows that OPOS creates a better substrate for sustainability optimization because the compiler can inspect and transform an explicit workflow graph.
+
+\section{Threats to Validity}
+
+\begin{itemize}
+    \item \textbf{Construct validity}: Static graph sustainability is a proxy, not a direct carbon measurement. The raw PISCES index can overestimate incomplete workflows with missing dependencies.
+    \item \textbf{Graph extraction validity}: PISCES' dependency extraction is stronger for Airflow than for Prefect and Dagster in this dataset. Missing-dependency warnings should therefore be interpreted as a mixture of artifact defects and parser limitations.
+    \item \textbf{Runtime measurement validity}: Runtime energy uses bounded \texttt{fuzz\_fill} workloads and CodeCarbon estimates. These are comparative measurements, not production-equivalent emissions.
+    \item \textbf{Internal validity}: The screening matrix uses one replicate per cell. The matched-pairs design controls for model, target, and pipeline, but within-cell stochastic variation is not estimated.
+    \item \textbf{External validity}: The corpus contains three pipeline specifications and three orchestrators. Results may differ for larger production DAGs, streaming workflows, GPU-heavy workloads, or native orchestrator deployments.
+    \item \textbf{Toolchain validity}: PISCES, orcheval, and the OPOS lowering pipeline are evolving thesis artifacts. The corrected analysis improves rule extraction and validity adjustment, but future versions may change measured effects.
+\end{itemize}
+
+\section{Conclusion}
+
+This chapter revises the sustainability analysis of direct versus OPOS-mediated workflow generation by separating raw static sustainability from production-valid sustainability. The main findings are:
+
+\begin{enumerate}
+    \item \textbf{Raw static sustainability favors direct generation.} Direct artifacts have higher raw PISCES static sustainability scores, partly because missing or sparse dependency structure can produce apparent parallelism.
+    \item \textbf{OPOS improves executable workflow yield.} OPOS-mediated generation raises the executable rate from 46.8\% to 64.3\%, a statistically significant improvement.
+    \item \textbf{Executable-adjusted sustainability favors OPOS.} When sustainability is conditioned on executability, OPOS-mediated generation scores 0.597 versus 0.442 for direct generation.
+    \item \textbf{Among mutual successes, direct remains statically leaner.} In the subset where both routes are executable, direct generation has fewer eco-design violations and higher static sustainability, while runtime energy remains indistinguishable.
+    \item \textbf{PISCES exposed a measurement problem.} Static graph-based sustainability can reward incomplete direct artifacts unless graph completeness and executability are included in the analysis.
+    \item \textbf{The OPOS opportunity is compiler-level sustainability optimization.} OPOS does not automatically guarantee greener code, but its explicit IR creates the right location for target-aware sustainability transformations.
+\end{enumerate}
+
+The chapter's contribution is therefore both empirical and methodological. Empirically, it shows that OPOS-mediated generation improves the yield of executable, sustainability-assessable workflows. Methodologically, it shows that sustainability evaluation of generated workflow code must be validity-aware: apparent parallelism is not the same as sustainable workflow design.

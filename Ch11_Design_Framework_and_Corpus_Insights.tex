@@ -1,159 +1,260 @@
-\chapter{Executability Results, Failure Analysis, and Sustainability Findings}
-\label{ch:validation-execution-sustainability}
+\chapter{Failure Space Analysis and Knowledge-Grounded Agentic Repair}
 \label{ch:framework}
+\label{ch:validation-execution-sustainability}
+\label{ch:agentic-repair}
 
 \section{Purpose of the Chapter}
 
-Chapter~\ref{ch:executability-framework} defined the executability framework as a staged, target-aware assessment stack. The purpose of this chapter is to report what that framework revealed when applied to the generated and transformed workflow artifacts in the thesis. The focus therefore shifts from system design to empirical evidence: what passed, what failed, where failures accumulated, how runtime behavior differed across targets and routes, and what sustainability-relevant observations emerged.
+Chapter~\ref{ch:structured-executable-generation} established the main empirical claim of the thesis: validated OPOS substantially improves first-pass executability relative to direct text-to-code generation. That result is strong, but it does not exhaust the problem. Even after mediated generation, 656 of the 3240 attempted artifacts in the core study remain non-executable. The present chapter therefore asks a different question. Rather than asking whether structure helps at all, it asks what kinds of failures remain after structured mediation, what those residual failures reveal about workflow generation, and how a knowledge-grounded agentic design can respond to them.
 
-The chapter does not redefine executability. Instead, it reads the unified evaluation records produced by the framework and interprets them across artifact families, orchestrator targets, and generation routes.
+The chapter has two related jobs. First, it provides a diagnostic account of the residual failure space left by the main experiment. Second, it introduces the repair architecture motivated by that failure space. The chapter is therefore neither a second leaderboard comparison nor a free-form implementation narrative. It is a diagnostic-and-design chapter that explains why the next layer of the thesis must be failure-aware, knowledge-grounded, and explicitly bounded.
 
-To keep the analysis precise, the chapter reuses the evaluator notation introduced earlier. Static adequacy is discussed through $\Sigma$ and $\operatorname{SAT}$, import and load behavior through $\mathcal{I}_{\tau}$, declarative validity through $\Delta_{\tau}$, platform compliance through $\Pi_{\tau}$ and $\operatorname{PCT}_{\tau}$, execution admissibility through $X_{\tau}$, controlled execution through $\Gamma_{\tau}$, and sustainability-aware evidence through $\Omega_{\tau}$. This makes it possible to state results in terms of where the framework localized failure or success rather than only in terms of target names.
+\section{Why the Main Mediated Result Still Leaves Important Failures}
+
+The main experiment reduced the full non-executable burden from 1537 direct attempts to 656 mediated attempts. That reduction is substantial, but it is not the same as elimination. From the perspective of deployment, each residual failure still represents a workflow artifact that must be inspected, retried, repaired, or escalated.
+
+To reason about those residual failures, the chapter treats each failed artifact as a failure context rather than as a binary miss. For an artifact $a$ targeting orchestrator $\tau$, generated under model $m$ from OPOS instance $O$, define
+\[
+\phi_{\tau}(a) = \big(\mathcal{U}_{\tau}(a), O, \tau, m\big),
+\]
+where $\mathcal{U}_{\tau}(a)$ is the unified evaluation record introduced in Chapter~\ref{ch:executability-framework}. The purpose of $\phi_{\tau}(a)$ is to preserve not only the fact of failure, but also the available evidence about where the failure occurred, which target contract was being enforced, and what structured information was already available upstream.
+
+This formulation matters because not all failures deserve the same response. Some are local emission errors. Some are target-specific interface mismatches. Some are import or dependency problems. Some arise before target semantics can even be checked. A meaningful repair architecture must therefore begin with diagnosis rather than with blind repetition.
+
+\section{Residual Failure Space After the Core Study}
+
+The first diagnostic result is that OPOS mediation changes not only the success rate, but also the shape of the residual failure space. Direct generation produces a broad and heterogeneous error distribution, whereas mediated generation leaves a smaller and much more concentrated residual set.
 
 \begin{table}[htbp]
   \centering
-  \caption{Framework symbols reused in the executability results chapter.}
-  \label{tab:executability-results-symbols}
+  \caption{Residual failure-space summary after the core Chapter~10 study.}
+  \label{tab:ch11-residual-summary}
   \small
-  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.2\textwidth}X}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.24\textwidth}cc>{\raggedright\arraybackslash}p{0.14\textwidth}X}
     \toprule
-    Symbol & Interpretation in the results chapter \\
+    Route & Attempted artifacts & Non-executable attempts & Unique evaluated failure families & Dominant residual families \\
     \midrule
-    $\Sigma(a)$, $\operatorname{SAT}(a)$ & static adequacy evidence for code-based artifacts \\
-    $\mathcal{I}_{\tau}(a)$ & compile and load behavior under target $\tau$ \\
-    $\Delta_{\tau}(a)$ & declarative specification validity under target $\tau$ \\
-    $\Pi_{\tau}(a)$, $\operatorname{PCT}_{\tau}(a)$ & target-compliance diagnostics and compliance score \\
-    $X_{\tau}(a)$ & gate deciding whether the artifact may enter controlled execution \\
-    $\Gamma_{\tau}(a)$ & normalized runtime execution evidence \\
-    $\Omega_{\tau}(a)$ & sustainability-aware evidence attached to the run \\
+    Direct text-to-code (\texttt{direct\_plain}) & 3240 & 1537 & 20 & \texttt{TypeError}, \texttt{ImportError}, \texttt{ModuleNotFoundError}, target-definition errors, \texttt{PyCompileError} \\
+    OPOS-mediated (\texttt{opos\_llm\_assisted}) & 3240 & 656 & 2 & \texttt{PyCompileError}, \texttt{ParameterCheckError} \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
-\section{How the Results Are Read}
-\label{sec:executability-results-reading}
+This shift is important. In the direct route, the generator must infer workflow structure, backend idiom, dependency assumptions, and code-level realization at the same time. The result is a failure space that mixes missing imports, wrong signatures, invalid task definitions, naming errors, scheduler-facing mistakes, and compile-time breakdowns. In the mediated route, the graph, task decomposition, and orchestration-facing structure have already been stabilized. As a result, the residual failure space collapses to a much narrower set of backend-emission problems.
 
-The framework introduced in Chapter~\ref{ch:executability-framework} produces a staged record for every assessed artifact. Results in this chapter are therefore interpreted along the same stages:
+Put differently, Chapter~10 showed that OPOS improves first-pass executability. Table~\ref{tab:ch11-residual-summary} adds a second claim: OPOS also simplifies the diagnosis problem. A smaller and more structured residual space is easier to reason about, easier to repair locally, and easier to connect to targeted knowledge.
 
+\section{Failure Regions}
+
+The residual evidence can be organized into four failure regions that matter for later repair policy.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Failure regions revealed by the core study.}
+  \label{tab:ch11-failure-regions}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.19\textwidth}X X X}
+    \toprule
+    Failure region & Direct-route evidence & Mediated-route evidence & Interpretation for repair \\
+    \midrule
+    Compile and emission failures & Present, but mixed with many other categories; 116 direct failures were compile-related. & Dominant residual family across Airflow and Prefect, and one of the two residual families overall; 379 mediated failures are \texttt{PyCompileError}. & These failures arise after structure has largely been fixed and therefore invite local code-emission repair rather than full workflow reinterpretation. \\
+    Import and dependency failures & Common in the direct route; 312 \texttt{ImportError} and 191 \texttt{ModuleNotFoundError} failures. & Essentially absent as a large residual family after mediation. & OPOS does not solve environment setup directly, but it reduces the need for the generator to improvise ad hoc imports and bindings. \\
+    Platform-semantic failures & Visible especially in Dagster and Airflow through \texttt{DagsterInvalidDefinitionError}, \texttt{AirflowException}, and related target-specific errors. & Strongly reduced. Where they remain, they concentrate in Dagster-facing parameter and signature checks. & These failures require target-aware knowledge, not only generic code repair. \\
+    Parameter and interface wiring failures & Present but one among many direct categories. & The second major residual mediated family; 264 failures are \texttt{ParameterCheckError}, concentrated in Dagster. & These failures suggest that the remaining difficulty lies in satisfying strict backend-local callable and parameter contracts once the overall workflow topology is already fixed. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+The target-wise mediated evidence sharpens this point further. For Airflow, the mediated residual is entirely compile-centered: 123 failed evaluated artifacts collapse to \texttt{PyCompileError}. Prefect behaves similarly, with 128 mediated residual failures also dominated by compile failure. Dagster remains harder. Its mediated residual includes both 128 compile failures and 264 \texttt{ParameterCheckError} cases, showing that strict signature and callable-interface requirements still impose extra burden even after the workflow graph has been stabilized.
+
+This target-wise concentration is analytically useful. In the direct route, failure diagnosis must still ask whether the model misunderstood the pipeline itself. In the mediated route, that question is much less central. The remaining failures are more local, more backend-specific, and more compatible with targeted repair policies.
+
+\section{The Step Outlier Revisited}
+
+The strongest negative outlier from Chapter~\ref{ch:structured-executable-generation} deserves a second, more diagnostic reading here. For \texttt{stepfun-ai/Step-3.5-Flash}, direct generation achieved first-pass executability for 115 of 357 evaluated artifacts, or 32.2\%. The mediated route dropped to 35 of 357, or 9.8\%.
+
+The local evidence indicates that this is not best understood as a failure of representation. Instead, it is primarily a failure of code-emission discipline. Among the 322 failed evaluated mediated Step artifacts, 320 are classified as \texttt{PyCompileError}. Sampled artifacts show that some generated Python functions begin with natural-language reasoning prose inside the function body rather than with executable statements. In other words, the model sometimes violates the most basic output contract before target semantics can be judged at all.
+
+This interpretation matters for the thesis. The Step outlier does not invalidate the broader claim that structured mediation improves executability. It shows something more precise: structured representation and emission alignment are distinct factors. OPOS can stabilize workflow meaning, but it cannot force every model to respect the final code-only emission contract. This is exactly the kind of residual failure for which a bounded repair layer is more appropriate than another round of end-to-end reinterpretation.
+
+\section{From Residual Failure to Repair Policy}
+
+Once the residual failure space is visible, the post-failure problem changes form. The relevant question is no longer only how to generate a workflow, but how to operate workflow repair under bounded effort. The archived feature-space validation bundle captures this setting directly through repeat-frontier quantities:
+\[
+p_0(m) = \text{initial first-pass success rate for model } m,
+\]
+\[
+r_k(m) = \text{conditional self-repair success within budget } k,
+\]
+\[
+F_k(m) = p_0(m) + \bigl(1-p_0(m)\bigr)r_k(m).
+\]
+
+These quantities reframe failure handling as a bounded service-construction policy. After an initial miss, the system can repeat, locally repair, or escalate, but each option consumes budget and should therefore be justified by the observed failure context.
+
+\section{Empirical Evidence for Bounded Repeat and Triage}
+
+The feature-space bundle provides the empirical basis for this policy view. Its validation protocol covers
+\[
+20 \text{ pipelines} \times 5 \text{ models} \times 3 \text{ orchestrators} \times 3 \text{ repetitions} = 900
+\]
+initial runs, followed by same-model repair attempts up to a repair budget of $k=5$ for initially failed cases.
+
+The archived bundle contributes two complementary evidence layers. The larger development archive contains 6000 attempted artifacts and establishes the overall repeat frontier: $p_0 = 0.555$, $r_5 = 0.712$, and $F_5 = 0.872$. The held-out validation study then tests whether the start and triage policies remain useful on unseen workflows. Table~\ref{tab:ch11-repeat-validation-summary} summarizes the results used in this chapter.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Bounded repeat and triage evidence used to motivate the Chapter~11 repair architecture.}
+  \label{tab:ch11-repeat-validation-summary}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}p{0.14\textwidth}X}
+    \toprule
+    Evidence layer & Metric & Value & Interpretation \\
+    \midrule
+    Development repeat frontier & Initial pass rate $p_0$ & 0.555 & First-pass acceptance is substantial but still leaves many recoverable failures. \\
+    Development repeat frontier & Conditional repair rate $r_5$ & 0.712 & Bounded same-model repair recovers most failed initial cases in the development archive. \\
+    Development repeat frontier & Final executable yield $F_5$ & 0.872 & Repetition plus repair changes the operational success ceiling substantially. \\
+    Validation study & Initial pass rate $p_0$ & 0.551 & Held-out initial success remains close to the development estimate. \\
+    Validation study & Conditional repair rate $r_5$ & 0.639 & Bounded repair remains effective on unseen pipelines, though less optimistic than in development. \\
+    Validation study & Final executable yield $F_5$ & 0.838 & The main repair advantage persists under prospective validation. \\
+    Frozen Stage~1 policy & Mean $F_5$ regret & 0.00 pp & The frozen start policy selected pairs that matched the observed best final yield on average. \\
+    Frozen Stage~2 triage & ROC AUC / average precision & 0.788 / 0.856 & Post-failure repairability can be predicted well enough to support bounded routing decisions. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+These results already justify a bounded-repair interpretation. They show that post-failure behavior is not merely anecdotal. Repeat yield, repairability, and policy quality can all be estimated and validated explicitly.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.82\textwidth]{Experiements/llm_workflow_feature_space_bundle_20260514/figures/output/repeat_frontier_orchestrators.png}
+  \caption{Repeat frontier by orchestrator in the development archive. Airflow begins from the strongest first-pass baseline and rises to $F_5=0.968$, Prefect rises from $p_0=0.648$ to $F_5=0.888$, while Dagster begins much lower at $p_0=0.289$ and only reaches $F_5=0.760$ under the same repair budget.}
+  \label{fig:ch11-repeat-frontier-orchestrators}
+\end{figure}
+
+Figure~\ref{fig:ch11-repeat-frontier-orchestrators} shows that bounded repeat utility is strongly orchestrator-sensitive. Airflow is already strong at first pass and remains the easiest target to recover. Dagster is different: it has the lowest first-pass rate, the highest failed-initial burden, and the most expensive repair profile. This matches the Chapter~10 residual analysis, where Dagster retained the largest concentration of parameter- and interface-wiring failures even after OPOS mediation.
+
+The complexity evidence points in the same direction. In the development archive, simple workflows achieve $F_5 = 0.869$ with repair cost per added success of roughly 0.0067 USD-equivalent units, while very complex workflows reach only $F_5 = 0.841$ and require roughly 0.0134 per added success. Complexity does not eliminate repair value, but it changes the economics enough that escalation becomes a meaningful policy option rather than only a theoretical one.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.74\textwidth]{Experiements/llm_workflow_feature_space_bundle_20260514/figures/output/decision_repeat_policy_threshold.png}
+  \caption{Threshold-sensitive repeat versus review routing in the development archive. Higher thresholds increase realized repair precision among repeated cases, but sharply reduce repaired-case recall.}
+  \label{fig:ch11-repeat-threshold}
+\end{figure}
+
+The validation triage results provide a concrete operating example. At threshold 0.70, the frozen triage model recommends repeat for 141 of 404 failed initial validation cases and achieves a realized repair rate of 85.1\% on those repeated cases. Raising the threshold to 0.80 increases repeat precision to 96.3\%, but captures only 20.2\% of all repaired cases. Figure~\ref{fig:ch11-repeat-threshold} therefore illustrates the practical trade-off that the later repair architecture must manage: higher confidence filters make repeat more selective, but they also leave more potentially repairable cases for review or escalation.
+
+These results do not prove that all failures should be handed to an agentic repair loop. They support a more measured claim: bounded same-model repetition and post-failure triage can recover substantial additional yield, and those decisions can be learned and validated prospectively rather than improvised. This is exactly the bridge needed between Chapter~10's residual failure space and the repair architecture introduced next.
+
+The claim boundary is also important. The current validation artifact supports repeat-policy and triage analysis. It does not yet justify broad claims about cross-model escalation, universal agent superiority, or unconstrained autonomous repair. The architecture proposed below is therefore deliberately bounded by evaluation, grounded knowledge, and explicit acceptance gates.
+
+\section{Knowledge-Grounded Agentic Repair Architecture}
+
+The repair architecture proposed by the thesis is not a free-form swarm of code-writing agents. It is a constrained controller built around explicit artifacts, evaluator feedback, and bounded authority. Its purpose is to localize and repair failures that remain after structured generation has already fixed most of the workflow semantics.
+
+Let the available knowledge bundle be
+\[
+\mathcal{K} = \mathcal{K}_{\text{rep}} \cup \mathcal{K}_{\text{target}} \cup \mathcal{K}_{\text{error}} \cup \mathcal{K}_{\text{case}},
+\]
+where:
 \begin{itemize}
-  \item \textbf{artifact-level validity:} whether the artifact is locally well formed;
-  \item \textbf{platform compliance:} whether it satisfies the contract of the target orchestrator;
-  \item \textbf{environment readiness:} whether dependencies and runtime assumptions are satisfied;
-  \item \textbf{controlled execution:} whether the artifact can be submitted and observed successfully;
-  \item \textbf{sustainability-aware observation:} what resource-sensitive patterns appear in successful or partially successful runs.
+  \item $\mathcal{K}_{\text{rep}}$ contains representation-level knowledge about PipeSpec, OPOS, task roles, dependencies, and required interfaces;
+  \item $\mathcal{K}_{\text{target}}$ contains orchestrator-specific artifact rules and backend contracts;
+  \item $\mathcal{K}_{\text{error}}$ contains failure-pattern knowledge tied to evaluator outputs;
+  \item $\mathcal{K}_{\text{case}}$ contains artifact-local context such as the failed code, the validated OPOS, and the current evaluation record.
 \end{itemize}
 
-This structure matters because not all failures mean the same thing. A declarative workflow that fails specification validation reveals a different design problem from a Python workflow that parses correctly but fails when the target platform tries to construct it. The chapter therefore reports results as localized failures and successes rather than as one undifferentiated success rate.
+The repair policy then chooses an action from
+\[
+\pi\bigl(\phi_{\tau}(a), \mathcal{K}\bigr) \in \{\textsc{repeat}, \textsc{repair}, \textsc{escalate}\}.
+\]
 
-\section{Validation Outcomes by Artifact Family and Target}
-\label{sec:executability-validation-outcomes}
-
-The first result dimension concerns how artifacts behave before runtime execution begins. Here the most important contrast is still the difference between declarative and non-declarative artifacts.
-
-For declarative targets, the dominant early result types are specification acceptance, required-field failure, graph inconsistency, and invalid target-specific values. These results expose whether the generation route emitted a structurally admissible workflow document. For non-declarative targets, the dominant early result types are parsing success, import safety, workflow-object constructibility, and target-construct recognition. These expose whether the generated module behaves like a workflow program rather than merely resembling one textually.
-
-Results should therefore be reported in a way that keeps artifact family visible. Cross-target comparison is useful, but only when the reader can still see whether the artifact was being tested against a specification contract or a program-loading contract. This is also where the value of the Chapter~\ref{ch:orchestrators} discussion becomes evident: the results are interpretable precisely because the target validity boundaries were defined earlier.
+This design is knowledge-grounded in two senses. First, repair prompts are grounded in explicit artifacts and evaluation evidence rather than in a fresh unconstrained re-description of the task. Second, the policy itself is grounded in a bounded view of what kinds of failures are likely to be locally repairable.
 
 \begin{table}[htbp]
   \centering
-  \caption{Result dimensions reported by the executability framework.}
-  \label{tab:executability-result-dimensions}
+  \caption{Agent roles in the bounded repair architecture.}
+  \label{tab:ch11-agent-roles}
   \small
-  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.22\textwidth}XX}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.20\textwidth}X X}
     \toprule
-    Result dimension & Typical reported outcomes & Interpretation role \\
+    Role & Main responsibility & Authority boundary \\
     \midrule
-    Artifact-level validity & schema pass/fail, parse pass/fail, import pass/fail & distinguishes local well-formedness from later platform or runtime issues \\
-    Platform compliance & accepted, rejected, warning-bearing, partially compliant & shows whether artifacts satisfy target-specific contracts \\
-    Environment readiness & dependency-ready, secret/config gaps, runtime mismatch & separates platform-valid artifacts from environment-blocked artifacts \\
-    Controlled execution & successful run, failed run, partial run, timeout & shows what happened after gated artifacts reached runtime \\
-    Sustainability-aware observation & duration, retries, data-movement signals, energy/carbon estimates & reveals resource-sensitive consequences of design choices \\
+    Supervisor / router & Build the failure context, select repeat/repair/escalate action, enforce budget. & Cannot declare success; must hand the artifact back to the evaluator. \\
+    Failure analyst & Interpret $\mathcal{U}_{\tau}(a)$ and localize likely failure region. & Diagnoses only; does not emit accepted code directly. \\
+    Knowledge retriever & Select target, representation, and error knowledge relevant to the failure context. & Provides evidence; does not choose acceptance. \\
+    Repair planner & Convert diagnosis plus retrieved knowledge into a local repair plan. & Limited to bounded edits or bounded regeneration requests. \\
+    Artifact editor / generator & Produce the candidate repaired artifact. & Cannot bypass the repair plan or the evaluator. \\
+    Evaluator / auditor & Re-run validation and executability checks on the candidate artifact. & Sole source of acceptance or rejection. \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
-\section{Failure Taxonomy and Localization}
-\label{sec:executability-failure-taxonomy}
+This role separation mirrors the broader thesis architecture. Interpretation, lowering, emission, validation, and acceptance remain distinct. The agentic layer adds adaptive routing and localized repair, but it does not collapse those roles back into one opaque generation step.
 
-One of the most useful outcomes of the framework is a localized failure model. Instead of treating all non-executable artifacts as equivalent, the results can be grouped into failure families tied to the stage at which the artifact was rejected or failed.
+\section{Authority Boundaries and Escalation Logic}
 
-\textbf{Representation-linked failures} arise when artifacts remain weakly grounded in upstream meaning. These often reflect missing structure, unresolved field commitments, or instability introduced before target realization even begins.
+The most important design constraint is that repair must remain bounded. A failed artifact should not trigger an unstructured loop of endless retries. Instead, the system should use the failure context to distinguish between cases that are plausibly local and cases that are structurally weak.
 
-\textbf{Generation-linked failures} arise when the route emits a superficially plausible artifact that does not preserve the necessary target contract. These failures often appear as malformed constructs, incomplete wiring, or target-specific misuse.
+One useful abstract form is:
+\[
+\pi(\phi) =
+\begin{cases}
+\textsc{repeat}, & \hat{r}_k(\phi) \ge \theta_r \ \text{and the failure appears local;}\\
+\textsc{repair}, & \theta_e \le \hat{r}_k(\phi) < \theta_r \ \text{and grounded repair evidence is available;}\\
+\textsc{escalate}, & \hat{r}_k(\phi) < \theta_e \ \text{or the failure appears structural.}
+\end{cases}
+\]
+Here $\hat{r}_k(\phi)$ is a predicted repairability estimate for the current failure context under repair budget $k$, and $\theta_r,\theta_e$ are deployment thresholds rather than universal constants.
 
-\textbf{Platform-compliance failures} arise when the artifact is locally well formed but violates orchestrator-specific assumptions. They are especially useful because they show the point at which platform semantics become decisive.
+The bundle evidence suggests how such thresholds should be interpreted. Lower thresholds favor recall and therefore keep more cases in the repeat pool. Higher thresholds favor precision and therefore reserve repetition for only the most clearly repairable failures. The validation study shows that neither extreme is universally correct. Instead, thresholds should be chosen as deployment controls that balance repair yield, budget, and review burden against the expected failure profile of the target environment.
 
-\textbf{Environment-linked failures} arise when an otherwise admissible artifact cannot execute because dependencies, services, configuration, paths, or runtime assumptions are missing or inconsistent.
-
-\textbf{Runtime and sustainability-linked failures} arise when the artifact executes poorly, retries excessively, times out, or reveals inefficient operational structure even when it is technically executable.
-
-\begin{table}[htbp]
-  \centering
-  \caption{Failure families used to interpret executability results.}
-  \label{tab:executability-failure-taxonomy}
-  \small
-  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.23\textwidth}XX}
-    \toprule
-    Failure family & Typical manifestation & What it usually implies \\
-    \midrule
-    Representation-linked & missing structure, unstable interfaces, unresolved semantic fields & upstream meaning was not stabilized strongly enough before generation \\
-    Generation-linked & malformed constructs, broken task definitions, incorrect lowering & route-level transformation introduced target-invalid structure \\
-    Platform-compliance & orchestrator rejects artifact despite local well-formedness & target contract differs from the assumptions used during generation \\
-    Environment-linked & missing modules, secrets, services, paths, or runtime settings & artifact is structurally admissible but not operationally runnable as configured \\
-    Runtime / sustainability-linked & retries, timeouts, excessive duration, heavy data movement & design is executable but operationally weak, inefficient, or unstable \\
-    \bottomrule
-  \end{tabularx}
-\end{table}
-
-This taxonomy is analytically important because it closes the loop to the earlier lifecycle chapters. It becomes possible to say not only that an artifact failed, but whether the likely corrective action belongs in the description, the representation layer, the generation route, the target mapping, or the execution configuration.
-
-\section{Execution Observations}
-\label{sec:executability-execution-observations}
-
-Once artifacts pass the earlier gates, the executability framework records runtime behavior through controlled execution and normalized telemetry. The main results at this stage concern whether artifacts can be submitted successfully, whether tasks advance through expected state transitions, whether outputs are produced, and whether runtime behavior remains stable enough to count as operationally credible.
-
-Execution observations are particularly useful because they often reveal defects that design-time checks cannot. Some workflows pass local validity and platform compliance but still expose hidden dependency assumptions, brittle external calls, or unstable stage behavior once they are run. In these cases, runtime evidence is not merely confirmatory. It is diagnostic.
-
-The chapter should therefore interpret execution results along at least three dimensions:
+In practice, the three actions mean different things.
 
 \begin{itemize}
-  \item \textbf{submission success:} whether the target platform accepts the artifact into its execution path;
-  \item \textbf{workflow progression:} whether tasks move through the expected runtime states;
-  \item \textbf{artifact outcome quality:} whether logs, outputs, and observed behavior are consistent with the intended workflow semantics.
+  \item \textbf{\textsc{repeat}:} bounded same-model retry when the artifact is close to executable and the failure appears recoverable without new interpretation.
+  \item \textbf{\textsc{repair}:} targeted, evidence-grounded repair when the evaluator has localized the issue and suitable target or representation knowledge can be supplied.
+  \item \textbf{\textsc{escalate}:} review, higher-authority intervention, or broader model change when the failure is structural, poorly localized, or repeatedly unrecoverable.
 \end{itemize}
 
-This layered reporting is more informative than a flat run-success count because it shows where the operational bottleneck lies.
+This logic fits the residual evidence from the core study. Compile-only mediated failures often look like local repair candidates. Dagster parameter mismatches often look like target-aware repair candidates. Step-style emission failures may require stricter output control or escalation rather than more of the same generation behavior.
 
-\section{Sustainability Findings}
-\label{sec:executability-sustainability-findings}
+\section{Protocol for the Final Agentic Experiment}
 
-The executability framework also attaches sustainability-aware observations to the same evaluation record. This makes it possible to interpret successful execution not only in terms of correctness but also in terms of operational cost.
+The final end-to-end agentic experiment is the remaining empirical step of the thesis and is therefore specified here as a protocol rather than reported as a completed result. Its purpose will be to test whether the bounded, knowledge-grounded repair architecture can recover additional executable yield beyond the Chapter~10 mediated baseline without sacrificing auditability.
 
-Two classes of sustainability finding are especially important. The first arises from \textbf{static design properties}, such as excessive fan-out, repeated external calls, avoidable data movement, or topology choices likely to increase execution overhead. The second arises from \textbf{runtime behavior}, such as long duration, unstable retries, repeated failure-recovery cycles, or energy/carbon signals captured during controlled execution.
+The planned comparison is:
+\begin{itemize}
+  \item \textbf{Baseline 1:} \texttt{direct\_plain}
+  \item \textbf{Baseline 2:} \texttt{opos\_llm\_assisted}
+  \item \textbf{Extension:} knowledge-grounded agentic repair applied to failed first-pass artifacts from the mediated route
+\end{itemize}
 
-The key value of these findings is comparative rather than absolute. They allow the thesis to ask which design patterns or generation routes tend to produce heavier operational footprints, which targets impose different efficiency trade-offs, and where redesign might reduce unnecessary cost without changing core workflow semantics.
+The main outcomes should be:
+\begin{itemize}
+  \item recovered first-pass-equivalent executability after bounded repair;
+  \item additional success rate by failure family and by target;
+  \item repair effort, retry budget, and evaluator-confirmed quality after repair;
+  \item whether concentrated residual cases such as \texttt{PyCompileError} and \texttt{ParameterCheckError} are substantially more recoverable than diffuse direct-route failures.
+\end{itemize}
 
-\section{Cross-Target and Cross-Route Interpretation}
-\label{sec:executability-cross-target-interpretation}
+This planned experiment should be interpreted as an extension of the current chapter, not as a prerequisite for its claims. The present chapter already establishes why an agentic layer is needed: the main mediated route leaves a smaller, more localized, and more repair-oriented residual failure space. The final experiment will test how much of that space can be recovered under bounded repair policy.
 
-The executability results are strongest when read comparatively. The framework makes it possible to compare declarative and non-declarative artifact outcomes, direct and mediated generation routes, and different target platforms without pretending that all failures are commensurable.
+\section{Discussion}
 
-From the target perspective, the framework can reveal where one orchestrator's contract is stricter or more fragile than another's. From the route perspective, it can show where representation-mediated generation produces artifacts that are easier to validate and execute than direct or weakly structured generation paths. From the sustainability perspective, it can highlight whether some routes or targets tend to accumulate heavier runtime costs, more retries, or more dependency-sensitive behavior.
+Three conclusions follow from the diagnostic evidence.
 
-This comparative reading is what turns the chapter into more than a list of isolated failures. It allows the executability evidence to speak back to the design choices made earlier in the thesis.
+\textbf{First, OPOS changes the repair problem as well as the generation problem.} Chapter~10 showed that OPOS improves executability. The present chapter shows that it also collapses a wide direct-route failure space into a far narrower mediated residual space. That makes downstream repair more targeted and less entangled with full workflow reinterpretation.
 
-\section{Implications for Redesign and Lifecycle Feedback}
-\label{sec:executability-redesign-implications}
+\textbf{Second, the remaining mediated failures are local enough to motivate knowledge-grounded repair.} When the residual failure families are dominated by compile errors and backend-local parameter mismatches, a bounded repair controller has a plausible object of work. The failure evidence is no longer telling the system to rediscover the whole workflow. It is telling the system to repair specific artifact-local breakdowns.
 
-The final contribution of the results chapter is not only to report outcomes, but to show how those outcomes feed back into pipeline redesign.
+\textbf{Third, agentic repair should be bounded by evaluator evidence, not driven by unconstrained autonomy.} The repeat-frontier bundle supports a measured policy view: bounded repetition can recover substantial yield, and repairability can be predicted prospectively, but the current evidence does not justify uncontrolled looping or sweeping cross-model escalation claims. The design implication is to combine explicit artifacts, targeted knowledge, bounded repair budgets, and evaluator-controlled acceptance.
 
-If failures concentrate at the representation boundary, the implication is that upstream meaning capture needs strengthening. If failures concentrate in target compliance, the implication is that generation and lowering rules need refinement. If failures appear only at runtime, the implication is more likely to lie in environment assumptions, integration contracts, or execution topology. If sustainability concerns dominate otherwise successful runs, the implication is that design quality cannot be judged by correctness alone.
-
-This feedback view keeps the results chapter aligned with the broader lifecycle argument of the thesis. Executability findings do not end the pipeline story; they inform the next design iteration.
+These conclusions also clarify the role of the thesis's final chapter. The question after agentic repair is no longer only whether executability can be improved, but what broader design lessons follow for dependable, maintainable, and sustainability-aware workflow construction.
 
 \section{Chapter Summary}
-\label{sec:executability-results-summary}
 
-This chapter has reframed executability outcomes as structured evidence rather than simple pass/fail labels. Validation outcomes, platform-compliance checks, environment readiness, runtime observations, and sustainability-aware signals together form a richer picture of what it means for generated pipelines to be operationally credible.
+This chapter examined the residual failure space left after the main structured-generation result. It showed that OPOS-mediated generation not only improves first-pass executability, but also compresses a large and diverse direct failure space into a much narrower set of residual backend-emission and parameter-binding failures. It then used the repeat-frontier validation artifact to show that bounded repair and triage can recover substantial additional yield under explicit budget control.
 
-The most important result of this framing is localization. The framework makes it possible to identify where failures occur, how they differ across artifact families and targets, and what kinds of redesign they imply. These findings complete the technical lifecycle developed across the thesis and prepare the final conclusion, where the broader contribution of the work can be summarized.
+On that basis, the chapter introduced a knowledge-grounded agentic repair architecture built around explicit failure contexts, targeted knowledge retrieval, bounded repeat/repair/escalate decisions, and evaluator-controlled acceptance. The final end-to-end agentic experiment remains the last empirical extension to run, but the diagnostic and architectural rationale for that extension is now in place.

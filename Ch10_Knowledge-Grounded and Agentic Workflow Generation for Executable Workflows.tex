@@ -1,249 +1,372 @@
-\chapter{Knowledge-Grounded and Agentic Workflow Generation for Executable Workflows}
-\label{ch:knowledge-grounded-agentic-generation}
+\chapter{Structured Representations for Executable Workflow Generation}
+\label{ch:structured-executable-generation}
 
 \section{Purpose of the Chapter}
 
-This chapter introduces the most modern generation theme in the thesis: workflow code generation as a knowledge-grounding problem rather than as a pure prompting problem. Earlier chapters established why generation should be bounded by representations, target awareness, and executability checks. The purpose of the present chapter is to explain how those ideas can be extended into agentic and retrieval-grounded generation systems that decide when to reuse the same model, when to repair locally, and when to escalate to stronger model capability.
+Chapter~\ref{ch:representation} established that pipeline meaning can be made explicit through PipeSpec and OPOS. Chapter~\ref{ch:generation} then explained how those representations participate in controlled generation routes, while Chapter~\ref{ch:executability-framework} defined how generated artifacts are assessed for executability. The purpose of the present chapter is to connect those layers empirically. Its central question is whether a validated structured orchestration representation improves executable workflow generation relative to direct text-to-code prompting.
 
-The chapter therefore sits at the intersection of architecture and evidence. It defines a design space for knowledge provision during workflow synthesis, presents a multi-agent architecture organized around explicit intermediate artifacts, reports matched comparison results from the current agentic study, and lays out the next calibrated escalation experiment planned for this thesis.
+The chapter therefore presents the main matched comparison of the thesis:
+
+\begin{itemize}
+  \item \textbf{Direct route:} canonical pipeline description text $\rightarrow$ target-specific code
+  \item \textbf{Mediated route:} validated OPOS $\rightarrow$ target-specific code
+\end{itemize}
+
+This is the core quantitative test of the thesis proposal. If structured representation matters in practice, it should improve first-pass executability and overall artifact quality under the same targets, model families, and evaluation framework.
 
 \section{Chapter Claim}
 
-The main claim of the chapter is that executable workflow generation improves not simply because a stronger model is used, but because knowledge is supplied in a more structured, auditable, and target-aware way during synthesis. In this view, prompt text is only one source of knowledge. Taxonomy guidance, validation feedback, retrieved documentation, curated mechanism notes, and neutral workflow representations are all knowledge-bearing artifacts that can change generation quality.
+The main claim of the chapter is that a validated structured intermediate representation materially improves executable workflow generation. More precisely, providing OPOS before target-specific code generation produces workflow artifacts that are more likely to satisfy the execution gate $X_{\tau}(a)$ and more likely to achieve higher overall evaluation quality than direct text-to-code generation alone.
 
-This claim matters because workflow code generation is unusually sensitive to omitted operational detail. A generated script may look plausible while still failing to construct a valid DAG, missing a required integration idiom, or violating the expectations of a target orchestrator. If workflow synthesis is treated as a knowledge-provisioning problem, then improvements can be studied through architecture, policy, and evidence rather than through prompt wording alone.
+This claim matters because workflow generation fails in many ways that are not visible at the prompt level. A generated artifact may look plausible while still breaking target-specific imports, misbinding task interfaces, omitting scheduler-facing structure, or violating orchestrator-specific construct rules. If OPOS reduces those failure modes, it provides empirical support for the broader thesis argument that explicit representations are not just documentation devices. They are practical control layers for reliable generation.
 
-\section{Planned Chapter Structure}
+\section{Research Questions and Hypotheses}
 
-The chapter is organized around four connected questions.
-
-\begin{enumerate}
-  \item What forms of in-context knowledge can be supplied to a workflow generator?
-  \item How should an agentic workflow synthesis system be structured around intermediate artifacts and explicit control points?
-  \item What do the current matched multi-agent comparison results already show about taxonomy guidance, adaptive repair, and targeted retrieval?
-  \item How should a calibrated repeat-versus-escalate experiment be designed so that model escalation becomes a reproducible policy variable rather than an ad hoc behavior?
-\end{enumerate}
-
-\section{Workflow Generation as a Knowledge-Provisioning Problem}
-\label{sec:ch09-knowledge-problem}
-
-The generation routes introduced earlier in the thesis already imply that workflow code quality depends on what the generator knows. Text-only generation depends on whether the prompt makes structure explicit. Representation-mediated generation depends on whether the intermediate artifact preserves semantics cleanly. Notebook reconstruction depends on whether latent workflow structure can be recovered reliably from procedural traces.
-
-This chapter generalizes that insight. It treats workflow synthesis quality as a function of the \emph{form}, \emph{timing}, and \emph{authority} of the knowledge supplied to the generation system. The relevant knowledge forms in the current study are:
-
-\begin{itemize}
-  \item prompt-only workflow descriptions,
-  \item taxonomy-guided prompting,
-  \item gate and validation feedback,
-  \item targeted retrieval over orchestrator knowledge,
-  \item curated mechanism-specific knowledge artifacts,
-  \item neutral workflow intermediate representations.
-\end{itemize}
-
-\begin{table}[htbp]
-  \centering
-  \caption{Knowledge modes considered in Chapter~\ref{ch:knowledge-grounded-agentic-generation}.}
-  \label{tab:ch09-knowledge-modes}
-  \small
-  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.19\textwidth}XX}
-    \toprule
-    Mode & Knowledge source & Typical advantage & Main risk \\
-    \midrule
-    Direct prompting & workflow description only & cheapest and simplest baseline & missing orchestrator-specific detail \\
-    Taxonomy-guided prompting & description plus structured failure prior & modest improvement with low added cost & still single-shot and weakly adaptive \\
-    Validation-guided repair & evaluator output and residual evidence & targeted local correction & repeated local edits may drift or stagnate \\
-    Retrieval-guided repair & official or targeted external documentation & mechanism recovery for hard failures & cost, noise, and retrieval irrelevance \\
-    Curated structured knowledge & compact mechanism-specific notes or cards & more controlled grounding than raw retrieval & preparation overhead and scope limits \\
-    IR-mediated generation & explicit neutral workflow abstraction & separates planning from backend realization & requires stable intermediate representation design \\
-    \bottomrule
-  \end{tabularx}
-\end{table}
-
-\section{From Single-Shot Prompting to Agentic Workflow Synthesis}
-\label{sec:ch09-design-space}
-
-The current experimental design studies a progression from single-shot prompting to adaptive, multi-step generation. The first baseline is direct prose-to-code generation, where one model receives a workflow description and emits target-specific code in one pass. The second condition adds taxonomy guidance as a lightweight knowledge intervention without introducing full agent coordination.
-
-The adaptive conditions move beyond these baselines by allowing the system to inspect intermediate failures and act on them. In the current multi-agent comparison this adaptive behavior is realized through conditional residual guidance, optional targeted retrieval, and model-ladder escalation. The important shift is not that the system talks to itself more. The important shift is that it can produce and inspect intermediate evidence, classify failure, and choose between local repair and capability escalation.
-
-This design space makes workflow generation experimentally interesting because it allows knowledge strategy to vary independently from target set, prompt class, and denominator geometry. The chapter therefore studies agentic generation not as an isolated novelty, but as a disciplined extension of the thesis argument that inspectable intermediate control improves reliability.
-
-\section{A Multi-Agent Architecture for Workflow Code Generation}
-\label{sec:ch09-architecture}
-
-The thesis does not frame agentic generation as ``one clever agent'' that writes a workflow end to end. Instead, it treats generation as a coordinated synthesis problem with explicit roles and explicit artifacts. The architectural emphasis is therefore on decomposition, bounded authority, and inspectability.
-
-\subsection{Design Requirements}
-
-An agentic workflow synthesis system in this thesis should satisfy at least five requirements.
-
-\begin{itemize}
-  \item \textbf{Intent preservation:} business and pipeline meaning should remain stable across planning, generation, and repair.
-  \item \textbf{Target awareness:} backend generation should respect orchestrator-specific artifact contracts.
-  \item \textbf{Bounded repair:} the system should prefer local, evidence-grounded correction over broad rewrites.
-  \item \textbf{Cost awareness:} repeated attempts and model escalation should be treated as budgeted decisions.
-  \item \textbf{Auditability:} prompts, messages, decisions, and artifacts should be stored in an inspectable run trace.
-\end{itemize}
-
-\subsection{Core Roles}
-
-The current architecture is centered on a small set of roles that can be described independently of any one implementation:
-
-\begin{itemize}
-  \item \textbf{Supervisor or router:} owns stop conditions, budget, and escalation policy.
-  \item \textbf{Requirement analyst:} extracts entities, control flow, constraints, and uncertainties from the source description.
-  \item \textbf{Planner:} converts extracted meaning into a neutral workflow plan.
-  \item \textbf{Backend generator:} emits orchestrator-specific code or specifications from the neutral plan.
-  \item \textbf{Evaluator:} applies deterministic checks, gate logic, and platform-aware validation.
-  \item \textbf{Error resolver:} interprets failures and proposes minimal fixes or escalation.
-  \item \textbf{Audit component:} records prompts, messages, artifacts, costs, and decisions.
-\end{itemize}
-
-\subsection{Neutral Workflow Intermediate Representation}
-
-The strongest architectural idea for the planned extension of this chapter is the use of a neutral workflow intermediate representation. Instead of mapping directly from prose to Airflow, Prefect, or Dagster code, the system should first express workflow meaning in an explicit backend-neutral form. That representation can include tasks, dependencies, triggers, retries, resources, integration placeholders, interfaces, and expected side effects.
-
-This design matters for two reasons. First, it separates workflow understanding from backend realization. Second, it gives later evaluators and repair policies a more stable semantic anchor than free-form code alone. The planned calibrated escalation experiment will therefore treat the neutral intermediate representation as a first-class artifact rather than as an implementation detail.
-
-\begin{table}[htbp]
-  \centering
-  \caption{Agent roles and authority boundaries for the Chapter~9 architecture.}
-  \label{tab:ch09-agent-roles}
-  \small
-  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.2\textwidth}XX}
-    \toprule
-    Role & Primary artifact & Main responsibility & Authority boundary \\
-    \midrule
-    Supervisor & run state and policy trace & choose accept, repair, repeat, or escalate actions & should follow a frozen policy in formal experiments \\
-    Requirement analyst & structured requirement summary & extract entities, schedule, dependencies, and ambiguities & should not invent backend-specific syntax \\
-    Planner & neutral workflow plan or IR & stabilize workflow structure before backend realization & should not silently alter business intent during repair \\
-    Backend generator & target-specific workflow artifact & compile workflow meaning into orchestrator idioms & should not redesign the workflow semantics \\
-    Evaluator & gate reports and compliance evidence & localize failure and certify admissibility & should remain deterministic where possible \\
-    Error resolver & repair plan and residual analysis & propose bounded corrections or escalation rationale & should avoid broad rewrites unless explicitly justified \\
-    Audit layer & event log and artifact trace & preserve reproducibility and cost visibility & should not influence model content directly \\
-    \bottomrule
-  \end{tabularx}
-\end{table}
-
-\section{Repeat, Repair, or Escalate}
-\label{sec:ch09-policy}
-
-The methodological core of the planned experiment is that the system should not improvise escalation. It should apply a pre-declared policy over observed generation state. In the present chapter, that policy is framed through five possible actions:
+The chapter addresses three connected questions.
 
 \begin{enumerate}
-  \item accept the artifact;
-  \item repeat with the same model;
-  \item repair with the same model;
-  \item escalate to the next model tier;
-  \item defer to human or oracle review.
+  \item Does OPOS-mediated generation improve first-pass executability relative to direct text-to-code generation?
+  \item Is the mediated gain consistent across multiple orchestrator targets?
+  \item Do most tested model families benefit from structured mediation, or is the effect limited to only a few models?
 \end{enumerate}
 
-Same-model repetition is most defensible when the artifact appears structurally close to valid and the residual failure looks stochastic or localized. Same-model repair is most defensible when the evaluator exposes a precise defect and the workflow meaning appears otherwise stable. Escalation is most defensible when the same failure class persists, key workflow structure is omitted, or the observed failure pattern suggests a capability limit rather than a local code defect.
-
-The policy perspective matters because it turns model escalation into a scientific variable. The reader should not interpret escalation here as an informal convenience. It is instead a cost-aware action whose value depends on the expected probability of success, the extra token and latency budget, and the semantic risk of additional generation.
-
-\section{Current Empirical Evidence from the Matched Multi-Agent Comparison}
-\label{sec:ch09-current-results}
-
-The current empirical base for this chapter comes from the matched C9 comparison study in the multi-agent workflow generation project. The key advantage of that study is denominator discipline: all compared approaches share the same cohort geometry, orchestrator targets, prompt class, and repetition design. This makes the results interpretable as strategy differences rather than as artifact-sampling differences.
-
-At present, the strongest completed comparison shows the following overall pass rates:
+The experimental hypotheses are:
 
 \begin{itemize}
-  \item \textbf{Direct prompting:} 76.0\%
-  \item \textbf{Taxonomy-guided single-shot:} 78.9\%
-  \item \textbf{Conditional residual guidance (CRG):} 93.8\%
-  \item \textbf{Conditional residual guidance plus targeted retrieval (CRG+TR):} 94.1\%
+  \item \textbf{H1:} OPOS-mediated generation improves first-pass executability over direct text-to-code generation.
+  \item \textbf{H2:} The mediated gain remains visible across Airflow, Prefect, and Dagster.
+  \item \textbf{H3:} Most tested models benefit from structured mediation, even though the magnitude of uplift may vary by family.
 \end{itemize}
 
-These results already support several chapter-level interpretations. First, lightweight taxonomy guidance helps, but the gain is modest relative to direct prompting. Second, the largest performance improvement comes from adaptive control rather than from retrieval alone. Third, targeted retrieval appears to add a small but real increment on top of a strong adaptive controller, rather than fundamentally changing the quality frontier by itself.
+\section{Experimental Design}
 
-The per-orchestrator pattern is especially informative. In the current matched comparison, the hardest target appears to be Dagster. The observed pass rate rises from 55.0\% under direct prompting to 87.0\% under the CRG+TR condition, which suggests that harder backend-specific generation regimes benefit most from stronger knowledge control and residual analysis.
+\subsection{Corpus, Targets, and Models}
+
+The chapter uses the forty-pipeline corpus introduced in Chapter~\ref{ch:corpus-experiments}. Each pipeline is evaluated against three orchestrator targets:
+
+\begin{itemize}
+  \item Airflow
+  \item Prefect
+  \item Dagster
+\end{itemize}
+
+For each pipeline-target pair, the experiment compares one direct generation method and one mediated generation method. Both methods are run with three first-pass replicates and are evaluated under the target-aware executability framework defined in Chapter~\ref{ch:executability-framework}.
+
+The core model set was selected after a screening phase over the surfaced DeepInfra catalog. The final study uses nine models spanning five families:
+
+\begin{itemize}
+  \item Qwen
+  \item DeepSeek
+  \item Gemma
+  \item GLM
+  \item Step
+\end{itemize}
+
+The screening phase served only to define the study pool. The main quantitative evidence in this chapter comes from the matched core run, denoted \texttt{core01}.
 
 \begin{table}[htbp]
   \centering
-  \caption{Current matched comparison results to be expanded in Chapter~9.}
-  \label{tab:ch09-current-results}
+  \caption{Exact model cohort used in the Chapter~10 core study.}
+  \label{tab:ch10-model-cohort}
   \small
-  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.27\textwidth}cccX}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.48\textwidth}cc}
     \toprule
-    Strategy & Overall pass & Attempt-0 pass & Avg.\ turns & Immediate interpretation \\
+    Model identifier & Family & Role in the study \\
     \midrule
-    Direct prompting & 76.0\% & 76.0\% & 1.00 & strong low-cost baseline, but weak on hard targets \\
-    Taxonomy-guided single-shot & 78.9\% & 78.9\% & 1.00 & useful low-cost knowledge intervention \\
-    CRG & 93.8\% & 26.7\% & 2.38 & strongest current gain comes from adaptive control \\
-    CRG+TR & 94.1\% & 27.8\% & 2.50 & retrieval adds marginal gain on top of adaptive control \\
+    \texttt{Qwen/Qwen3-Max-Thinking} & Qwen & stronger direct baseline case \\
+    \texttt{Qwen/Qwen3.6-35B-A3B} & Qwen & medium-capacity structured-generation case \\
+    \texttt{deepseek-ai/DeepSeek-V3.1} & DeepSeek & general open-weight comparison model \\
+    \texttt{deepseek-ai/DeepSeek-V3.2-Exp} & DeepSeek & stronger DeepSeek family comparison model \\
+    \texttt{google/gemma-4-26B-A4B-it} & Gemma & medium-capacity comparison model \\
+    \texttt{google/gemma-4-31B-it} & Gemma & larger Gemma comparison model \\
+    \texttt{zai-org/GLM-4.6} & GLM & weaker direct-baseline stress case \\
+    \texttt{zai-org/GLM-5} & GLM & stronger GLM comparison model \\
+    \texttt{stepfun-ai/Step-3.5-Flash} & Step & negative-outlier stress case \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
-\section{Cost-Aware Escalation and the Case for a New Experiment}
-\label{sec:ch09-escalation-motivation}
+This cohort was chosen to avoid a one-family story. The chapter does not compare a single open-weight model against a single mediated system. It compares two generation routes across multiple families and capacity profiles, so that any observed gain is less likely to be dismissed as a family-specific prompt quirk.
 
-Although the current comparison already demonstrates that adaptive generation strategies outperform direct single-shot baselines, it does not yet isolate calibrated escalation as a policy variable. That is where the earlier model-scaling evidence becomes useful. The existing scaling study suggests that the cost-quality frontier is not trivial and that not all failures should be treated identically.
+\begin{table}[htbp]
+  \centering
+  \caption{Core Chapter~10 experimental design.}
+  \label{tab:ch10-experiment-design}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.26\textwidth}X}
+    \toprule
+    Design element & Instantiation in the core study \\
+    \midrule
+    Corpus & 40 pipelines from the Chapter~\ref{ch:corpus-experiments} corpus \\
+    Targets & Airflow, Prefect, Dagster \\
+    Generation methods & \texttt{direct\_plain}, \texttt{opos\_llm\_assisted} \\
+    Input contract & canonical text description for direct, validated OPOS for mediated \\
+    Model pool & 9 models from the Qwen, DeepSeek, Gemma, GLM, and Step families \\
+    Replicates & 3 first-pass attempts per pipeline-target-model cell \\
+    Evaluation framework & target-aware executability assessment from Chapter~\ref{ch:executability-framework} \\
+    Primary outcome & first-pass executability \\
+    Secondary outcome & combined evaluation score from the unified record \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
 
-The current interpretation is that workflow-generation outcomes fall into at least three empirical regions. Some pipeline-orchestrator cells are consistently easy and succeed repeatedly at the same model tier. Some are consistently hard and show deterministic failure signatures across repeats. Others lie in a mixed region, where one repetition succeeds and another fails, making same-tier repetition scientifically plausible rather than merely hopeful.
+\subsection{Compared Methods}
 
-This observation motivates the next experiment for the chapter. If mixed cells and persistent-failure cells can be separated empirically, then repetition and escalation can be treated as different actions with different expected value. A calibrated multi-agent policy can then be evaluated against simpler baselines such as always-large generation or fixed small-to-large cascades.
+The two compared methods differ only in what they provide to the target-specific generator.
 
-\section{Planned Experiment: Calibrated Multi-Agent Escalation}
-\label{sec:ch09-planned-experiment}
+\textbf{Direct generation} uses the canonical text description directly. It therefore asks the model to recover workflow structure, execution assumptions, and target-specific idioms from prose alone.
 
-The planned Chapter~9 experiment asks whether a calibrated multi-agent escalation policy can approach the executable quality of strong large-model baselines at lower cost per executable workflow. The experiment should use a frozen policy derived from retrospective calibration rather than threshold tuning performed after observing the test cohort.
+\textbf{Mediated generation} uses validated OPOS as input to the target-specific generator. In this condition, the model no longer has to infer the workflow graph from free text. Task structure, dependencies, scheduling cues, and orchestration-facing interfaces have already been stabilized in a canonical representation before code is emitted.
 
-\subsection{Research Questions and Hypotheses}
+This distinction makes the chapter methodologically important. The comparison does not ask whether a stronger prompt can sometimes outperform a weaker one. It asks whether moving from free-text intent to a validated structured representation changes executable generation quality under otherwise comparable conditions.
 
-The experiment is designed to answer the following questions.
+\subsection{Fairness Controls and Comparison Logic}
 
-\begin{itemize}
-  \item Does an agentic, intermediate-representation-aware workflow generator improve executability relative to direct prose-to-code generation?
-  \item Can calibrated repeat-versus-escalate policies reduce cost per executable workflow while preserving near-frontier quality?
-  \item Which failure classes benefit from same-model repetition, and which are better treated as escalation-sensitive failures?
-  \item Are escalation needs primarily pipeline-specific, orchestrator-specific, or model-family-specific?
-\end{itemize}
-
-\subsection{Planned Baselines}
-
-The baseline family should include at least:
-
-\begin{itemize}
-  \item direct one-shot small model,
-  \item direct one-shot large model,
-  \item repeat-only small model,
-  \item fixed cascade,
-  \item calibrated cascade,
-  \item multi-agent without escalation,
-  \item multi-agent with calibrated escalation.
-\end{itemize}
-
-\subsection{Metrics}
-
-The primary metrics should include executable rate, pass rate, semantic fidelity, cost per executable workflow, latency per executable workflow, attempts per success, escalation rate, and repair success rate. Secondary metrics can include topology fidelity, issue burden, code complexity, and reproducibility across repeated runs.
-
-\subsection{Experimental Discipline}
-
-The most important methodological requirement is that the supervisor policy should be frozen before the main evaluation stage. Model ladder, attempt budget, repair budget, thresholds, gates, and evaluation criteria should all be recorded explicitly. This reduces the risk that the final result is interpreted as a manually tuned agent demonstration rather than as a reproducible experimental protocol.
-
-\section{Discussion and Implications}
-\label{sec:ch09-discussion}
-
-The current evidence already supports one strong conclusion: knowledge strategy matters at least as much as prompt phrasing or raw model capability. Taxonomy guidance helps modestly, while adaptive residual-guided generation helps much more. Retrieval is useful, but its current effect appears incremental rather than transformative when strong control logic is already present.
-
-For the thesis as a whole, the deeper implication is that workflow code generation should be engineered as a bounded synthesis process. Structured meaning should be stabilized early, target-aware checks should be inserted before trust, and escalation should be governed by evidence rather than by intuition. This perspective aligns with the broader thesis argument that reliable pipelines emerge from inspectable design layers rather than from one-shot generation alone.
-
-\section{Chapter Deliverables}
-\label{sec:ch09-deliverables}
-
-By the time this chapter is fully completed, it should contribute:
+Several controls keep the direct-versus-mediated comparison interpretable.
 
 \begin{itemize}
-  \item a conceptual framing of workflow generation as a knowledge-grounding problem;
-  \item a documented multi-agent architecture for workflow synthesis;
-  \item a clear interpretation of the current matched comparison evidence;
-  \item a fully specified escalation experiment that can be executed and reported later in the thesis.
+  \item The same forty pipelines are used under both methods.
+  \item The same orchestrator targets and target versions are used under both methods.
+  \item The same model cohort is used under both methods.
+  \item Both methods are evaluated with the same Chapter~\ref{ch:executability-framework} stack.
+  \item No post-generation repair loop is allowed inside the main comparison. Chapter~10 is therefore a first-pass experiment, not a repair experiment.
 \end{itemize}
+
+These controls matter because the chapter is testing the value of the intermediate representation itself. The mediated route is not allowed to win by secretly adding a repair policy or a stronger acceptance standard. Its advantage, if any, must come from changing the input contract from free text to validated OPOS.
+
+\subsection{Run Cardinality}
+
+The core study is a full crossed design over:
+\[
+40 \text{ pipelines} \times 3 \text{ targets} \times 9 \text{ models} \times 3 \text{ replicates}.
+\]
+
+This yields 3240 attempted artifacts per method. Because the chapter compares two methods, the full Chapter~10 corpus therefore contains 6480 attempted generation events before evaluation.
+
+That cardinality is large enough to make the result meaningful at several levels simultaneously:
+\begin{itemize}
+  \item overall route comparison;
+  \item per-target comparison;
+  \item per-model comparison;
+  \item outlier diagnosis.
+\end{itemize}
+
+\section{Evaluation Measures}
+
+The chapter reuses the notation introduced in Chapter~\ref{ch:executability-framework}. For an artifact $a$ targeting orchestrator $\tau$, executability is determined through the unified framework record $\mathcal{U}_{\tau}(a)$. The chapter reports two main outcome types.
+
+\begin{itemize}
+  \item \textbf{First-pass executability:} whether the artifact passes the execution gate and is marked executable by the framework. In the reported tables, generation failures are counted as non-executable attempts.
+  \item \textbf{Combined evaluation score:} the aggregate quality score emitted by the unified evaluator, which combines static adequacy and platform-compliance evidence.
+\end{itemize}
+
+The main rate reported in this chapter is therefore:
+\[
+\operatorname{ExecRate}(m) = \frac{\#\{a \in \mathcal{A}_m : X_{\tau}(a)=1\}}{\#\mathcal{A}_m},
+\]
+where $\mathcal{A}_m$ denotes all attempted artifacts generated under method $m$.
+
+This definition is deliberately conservative. A generation that never produced an evaluable artifact still counts against first-pass executability because, from the user perspective, it did not yield a usable workflow.
+
+\subsection{Denominator Accounting}
+
+The conservative denominator choice is important enough to state explicitly. In the direct route, 3225 of the 3240 attempted artifacts produced evaluable outputs, meaning that 15 attempts failed before evaluation. In the mediated route, 3227 of the 3240 attempted artifacts produced evaluable outputs, leaving 13 generation-level misses.
+
+These misses are not removed from the main executability denominator. They remain in the denominator because the question the chapter asks is operational rather than aesthetic: if a user asks for a workflow artifact under a target contract, did the route yield a usable executable artifact on that first attempt or not?
+
+This choice also prevents a subtle bias. If non-emitted artifacts were discarded before computing the main rate, a route could appear stronger simply because its hardest failures vanished from the statistics. The present chapter avoids that inflation by treating generation-level misses as first-pass non-executable outcomes.
+
+\section{Main Result: Direct vs OPOS-Mediated Generation}
+
+The central result of the chapter is summarized in Table~\ref{tab:ch10-overall-results}. Across the full core run, direct text-to-code generation achieved first-pass executability for 1703 of 3240 attempted artifacts, or 52.6\%. OPOS-mediated generation achieved first-pass executability for 2584 of 3240 attempted artifacts, or 79.8\%.
+
+This corresponds to an absolute uplift of 27.2 percentage points. The average combined evaluator score also rises substantially, from 4.18 under direct generation to 5.86 under mediated generation. The mediated route therefore improves both the binary executable outcome and the graded quality measure emitted by the Chapter~\ref{ch:executability-framework} stack.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Overall Chapter~10 result: direct text-to-code generation versus OPOS-mediated generation.}
+  \label{tab:ch10-overall-results}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.28\textwidth}cccc}
+    \toprule
+    Method & Attempted artifacts & Evaluable artifacts & Executable artifacts & Exec.\ rate / Avg.\ score \\
+    \midrule
+    Direct text-to-code (\texttt{direct\_plain}) & 3240 & 3225 & 1703 & 52.6\% / 4.18 \\
+    OPOS-mediated generation (\texttt{opos\_llm\_assisted}) & 3240 & 3227 & 2584 & 79.8\% / 5.86 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Two additional observations matter. First, the difference is not being driven by one or two isolated cases. The comparison spans the full 40-pipeline corpus, three orchestrators, nine models, and three replicates. Second, the mediated gain is large enough to be operationally meaningful. A representation layer that increases first-pass executability by more than a quarter of the full denominator changes how much repair effort is needed downstream.
+
+It is also worth distinguishing between denominator views. On the full attempted denominator, the mediated route reaches 79.8\% and the direct route 52.6\%. If one conditions only on evaluable artifacts, the mediated route achieves 80.1\% and the direct route 52.8\%. The difference between these two views is small, which is reassuring: the main mediated gain is not an artifact of bookkeeping at the generation boundary. It reflects a large difference in end-to-end usable output.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.82\textwidth]{Experiements/ch10_code_generation_experiment/results/core01/analysis/figures/overall_generation_vs_executability.png}
+  \caption{Overall Chapter~10 comparison. Generation success rates are nearly identical across methods, while first-pass executability diverges sharply. This shows that the main mediated advantage comes from producing artifacts that survive target-aware evaluation, not merely from emitting more files.}
+  \label{fig:ch10-overall-comparison}
+\end{figure}
+
+A paired cell view makes the same point more sharply. Among the 3212 matched cells for which both routes produced evaluable artifacts, both methods succeeded in 1454 cases and both failed in 401. The important asymmetry lies in the discordant cells: OPOS-mediated generation succeeded while the direct route failed in 1118 cases, whereas the direct route succeeded while the mediated route failed in only 239 cases. In other words, among cells where the two routes disagreed, the mediated route held a 4.68:1 advantage. This paired reading is especially useful because it removes concerns that the overall result might be driven only by different generation-miss patterns. Even when both routes produce an artifact for the same pipeline-target-model-replicate cell, the OPOS-mediated route is far more likely to cross the execution gate.
+
+\section{Target-Wise Results}
+
+The mediated gain remains visible across all three orchestrator targets. Table~\ref{tab:ch10-target-results} shows that Airflow, Prefect, and Dagster all benefit from OPOS mediation.
+
+Airflow rises from 63.1\% to 87.7\%, an uplift of 24.6 percentage points. Prefect rises from 56.0\% to 88.1\%, an uplift of 32.0 points. Dagster remains the hardest target overall, but still improves from 38.6\% to 63.5\%, an uplift of 24.9 points.
+
+The target-wise picture is therefore important for two reasons. First, it shows that the mediated gain is not restricted to one platform. Second, it reveals that harder targets remain harder even after mediation. OPOS improves the generation contract, but it does not eliminate all backend-specific complexity.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Target-wise first-pass executability and combined-score outcomes.}
+  \label{tab:ch10-target-results}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.18\textwidth}cccc}
+    \toprule
+    Target & Direct exec.\ rate & Mediated exec.\ rate & Absolute uplift & Direct / mediated avg.\ score \\
+    \midrule
+    Airflow & 63.1\% & 87.7\% & +24.6 points & 5.10 / 6.68 \\
+    Prefect & 56.0\% & 88.1\% & +32.0 points & 4.45 / 6.42 \\
+    Dagster & 38.6\% & 63.5\% & +24.9 points & 3.00 / 4.49 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Dagster is the clearest example of persistent backend difficulty. Direct generation performs poorly there, and even the mediated route does not fully close the gap to Airflow and Prefect. This pattern is consistent with the broader thesis argument that generation quality depends not only on structured input, but also on how demanding the target artifact contract is.
+
+The target-wise results also help interpret what OPOS is and is not doing. OPOS does not make all targets equally easy. Instead, it stabilizes workflow meaning before backend emission. The remaining gap across targets therefore reflects backend-local burden rather than only missing upstream structure.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.84\textwidth]{Experiements/ch10_code_generation_experiment/results/core01/analysis/figures/target_wise_executability.png}
+  \caption{Target-wise executability under the direct and OPOS-mediated routes. The mediated gain remains visible for Airflow, Prefect, and Dagster, with the largest absolute improvement on Prefect and the lowest baseline still on Dagster.}
+  \label{fig:ch10-target-wise}
+\end{figure}
+
+The paired target-level picture is consistent with the aggregate rates. In matched Airflow cells, the mediated route succeeded while the direct route failed in 328 cases, compared with only 59 cells in the reverse direction. For Prefect the imbalance is even stronger, at 385 mediated-only wins versus 44 direct-only wins. Dagster remains the hardest target, but even there the mediated route wins 405 discordant cells compared with 136 for the direct route. The target-wise effect is therefore not just a macro-level percentage shift. It is a repeated cell-level advantage under the same target contract.
+
+\section{Model-Wise Uplift}
+
+The mediated improvement also generalizes across most model families in the study. Table~\ref{tab:ch10-model-uplift} reports first-pass executability by model under both routes. Eight of the nine tested models improve under mediation, often substantially.
+
+Several of the largest gains occur for models whose direct baseline is weak. For example, \texttt{Qwen/Qwen3.6-35B-A3B} rises from 47.3\% to 90.3\%. \texttt{deepseek-ai/DeepSeek-V3.1} rises from 46.9\% to 87.5\%. \texttt{zai-org/GLM-4.6} rises from 36.7\% to 88.6\%. These cases are especially important because they support the thesis claim that structured representation helps weaker direct generators by stabilizing workflow meaning before backend emission begins.
+
+The pattern is not only that stronger models remain strong. In several cases the mediated route compresses the spread between weaker and stronger direct baselines. This suggests that OPOS is acting as a control layer on problem difficulty. It reduces how much each model must improvise about topology, dependency ordering, and interface structure before it can begin emitting target code.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Per-model executability under direct and OPOS-mediated generation.}
+  \label{tab:ch10-model-uplift}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.42\textwidth}ccc}
+    \toprule
+    Model & Direct exec.\ rate & Mediated exec.\ rate & Uplift \\
+    \midrule
+    Qwen/Qwen3-Max-Thinking & 72.2\% & 88.5\% & +16.3 points \\
+    Qwen/Qwen3.6-35B-A3B & 47.3\% & 90.3\% & +43.0 points \\
+    deepseek-ai/DeepSeek-V3.1 & 46.9\% & 87.5\% & +40.6 points \\
+    deepseek-ai/DeepSeek-V3.2-Exp & 60.6\% & 89.7\% & +29.2 points \\
+    google/gemma-4-26B-A4B-it & 54.4\% & 88.3\% & +33.9 points \\
+    google/gemma-4-31B-it & 57.8\% & 87.8\% & +30.0 points \\
+    zai-org/GLM-4.6 & 36.7\% & 88.6\% & +51.9 points \\
+    zai-org/GLM-5 & 66.9\% & 89.7\% & +22.9 points \\
+    stepfun-ai/Step-3.5-Flash & 32.2\% & 9.8\% & -22.4 points \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+The only strong negative outlier is \texttt{stepfun-ai/Step-3.5-Flash}, which drops from 32.2\% under direct generation to 9.8\% under mediated generation. This outlier should not be hidden, but it also should not be allowed to obscure the broader pattern: the mediated route improves eight of the nine tested models, and the positive uplifts are large for most of them.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.88\textwidth]{Experiements/ch10_code_generation_experiment/results/core01/analysis/figures/model_uplift.png}
+  \caption{Per-model first-pass executability under the direct and OPOS-mediated routes. Eight of the nine tested models improve under mediation, and the largest gains occur for models with comparatively weak direct baselines.}
+  \label{fig:ch10-model-uplift}
+\end{figure}
+
+The model-wise distribution matters for the thesis argument because it shows that structured mediation is not only helping models that were already close to success. The largest positive uplifts occur for \texttt{zai-org/GLM-4.6} (+52.2 points), \texttt{Qwen/Qwen3.6-35B-A3B} (+41.7 points), and \texttt{deepseek-ai/DeepSeek-V3.1} (+40.6 points). These are exactly the kinds of cases in which a representation layer should be most valuable: it removes the need for weaker direct generators to improvise topology, interfaces, and dependency order from prose alone.
+
+\section{Generation Reliability and Effort Signals}
+
+The core Chapter~10 claim is about executability rather than cost, but the run archive also reveals an informative operational picture. Table~\ref{tab:ch10-effort-signals} summarizes the main reliability and effort proxies captured during the \texttt{core01} run.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Generation reliability and effort signals for the two Chapter~10 methods. Exact provider-side token traces were archived only for the direct route; the mediated route is therefore compared here through generation duration and artifact-size proxies.}
+  \label{tab:ch10-effort-signals}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.28\textwidth}cccc}
+    \toprule
+    Method & Generation success & Mean / median duration & Mean input bytes & Mean output bytes \\
+    \midrule
+    \texttt{direct\_plain} & 99.54\% & 96.9 s / 54.6 s & 3738 & 7315 \\
+    \texttt{opos\_llm\_assisted} & 99.60\% & 182.3 s / 55.7 s & 8116 & 28935 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Two aspects of Table~\ref{tab:ch10-effort-signals} are especially important. First, the two methods are almost identical at the coarse generation-success boundary: 99.54\% for the direct route and 99.60\% for the mediated route. The main Chapter~10 effect is therefore not that OPOS magically prevents files from being emitted. Rather, it changes what kind of artifact is emitted, and those artifacts then survive evaluation far more often. Second, median generation times are surprisingly similar, around fifty-five seconds for both methods, while the means diverge strongly. This indicates that the mediated route carries a longer upper tail rather than simply shifting all runs uniformly upward.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.84\textwidth]{Experiements/ch10_code_generation_experiment/results/core01/analysis/figures/generation_effort_proxies.png}
+  \caption{Operational effort proxies in the Chapter~10 core run. The mediated route operates on larger inputs and often emits much larger artifacts, but its median generation time remains close to the direct baseline; the main latency difference appears in the upper tail.}
+  \label{fig:ch10-effort}
+\end{figure}
+
+Figure~\ref{fig:ch10-effort} also shows that the mediated route operates over substantially larger structured inputs and often emits much larger target artifacts. Mean input size increases from 3738 bytes in the direct route to 8116 bytes in the mediated route, while mean output size increases from 7315 bytes to 28935 bytes. This is consistent with the architectural role of OPOS. The mediated route does not ask the model for a short compact guess. It asks it to lower a richer explicit structure into orchestrator-facing code that often contains more complete scaffolding, interfaces, and dependency material.
+
+The available token traces offer one additional diagnostic. Exact provider-side token usage was archived for all generated direct artifacts but not for the mediated route, so a symmetric token comparison is not possible in the present archive. Even so, the direct-route token diagnostics are informative: direct artifacts that eventually passed executability used an average of 4084 total tokens, while direct artifacts that failed executability used an average of 5356 total tokens. Output-token counts show the same pattern, rising from 2750 for successful direct artifacts to 3983 for failed ones. In other words, failed direct generations were not typically failing because they were too short to say anything useful. They were often failing while being longer and more verbose, which is consistent with unstable or drifting emission rather than only with under-generation.
+
+\section{Residual Failure Concentration Before Repair}
+
+The Chapter~10 run also reveals that the mediated gain is not just a numeric uplift. It changes the shape of the failure space. Under the direct route, residual failed artifacts span twenty distinct failure families, led by \texttt{TypeError} (511), \texttt{ImportError} (312), \texttt{ModuleNotFoundError} (191), \texttt{DagsterInvalidDefinitionError} (130), and \texttt{PyCompileError} (116). Under the mediated route, the entire residual failure space collapses to just two dominant families: \texttt{PyCompileError} (379) and \texttt{ParameterCheckError} (264).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.86\textwidth]{Experiements/ch10_code_generation_experiment/results/core01/analysis/figures/failure_family_concentration.png}
+  \caption{Residual failure-family concentration after the Chapter~10 core run. The direct route leaves a broad heterogeneous failure space, while the mediated route concentrates remaining failures into a much narrower set of compile- and parameter-oriented problems.}
+  \label{fig:ch10-failure-concentration}
+\end{figure}
+
+This concentration result is important for two reasons. First, it helps explain why the executability gain is so large. OPOS does not merely reduce failure frequency. It removes large portions of the direct route's heterogeneous error space by stabilizing graph structure, dependency ordering, and task interfaces before target code is emitted. Second, it provides the clean bridge to Chapter~11. Once the residual failure space has been compressed to a narrower set of backend-facing problems, bounded repair and escalation strategies become much more plausible than when the system is still failing across many unrelated semantic regions.
+
+\section{Outlier Investigation: Step-3.5-Flash}
+
+The Step model family deserves a focused diagnostic discussion because it is the only case in which structured mediation degrades rather than improves first-pass executability. The local failure evidence indicates that this is not best explained as a representation problem.
+
+Most failed Step artifacts under the mediated route collapse to zero-score outcomes at the earliest import or compile boundary. In the current core run, 320 of the 322 failed mediated Step evaluations are classified as \texttt{PyCompileError}. Sampled artifacts show that some generated functions include reasoning prose inside Python bodies rather than only executable statements. In other words, the model sometimes breaks the code-emission contract itself before the workflow can even be judged on target semantics.
+
+This observation matters for interpretation. The Step outlier does not show that OPOS is unhelpful in general. Instead, it shows that structured input and model alignment are distinct variables. A strong representation contract can stabilize workflow meaning while still leaving some models unable to emit clean target code reliably.
+
+The outlier therefore strengthens the methodological reading of the chapter. It prevents the thesis from claiming that representation alone solves all generation failure. What the results actually show is more precise: structured representation substantially improves executability for most tested models, but it does not override model-specific emission failures when those failures occur before target semantics can even be checked.
+
+\section{Methodological Boundaries}
+
+The chapter should also be read with two explicit boundaries in mind.
+
+\textbf{First, this is a code-generation executability study, not a notebook-recovery study.} Chapter~\ref{ch:generation} established that notebook-based and SemT-aware routes are architecturally important, but they are not included in the present quantitative comparison. The Chapter~10 claim is therefore about text-to-code and OPOS-to-code generation under matched targets.
+
+\textbf{Second, this is a first-pass study, not a repair study.} No same-model self-repair loop, agentic repair loop, or cross-model escalation policy is allowed inside the Chapter~10 comparison. This boundary is deliberate. If the mediated route wins here, it wins before repair begins. That makes the result a cleaner validation of structured representation itself.
+
+\section{Discussion}
+
+Taken together, the results support three main conclusions.
+
+\textbf{First, structured mediation works.} The direct-versus-mediated comparison shows a large and practically meaningful gain in first-pass executability. This is the main empirical validation of the thesis proposal that structured representations are useful not only for understanding pipelines, but also for producing executable workflow artifacts.
+
+\textbf{Second, the gain generalizes.} The uplift is visible across all three orchestrator targets and across eight of the nine tested models. This makes it difficult to explain the result away as a target-specific quirk or a one-family effect.
+
+\textbf{Third, target difficulty and model alignment still matter.} Dagster remains the hardest backend even after mediation, and the Step outlier shows that some models fail before representation-level benefits can be realized. Structured representation therefore improves generation, but it does not eliminate the need for target-aware validation or later failure analysis.
+
+\textbf{Fourth, the benefit is visible not only in outcome quality but also in failure geometry.} The mediated route preserves essentially the same generation-success rate as the direct route, but it converts that emitted output into executable artifacts much more often and leaves behind a dramatically narrower residual failure space. That is a strong sign that OPOS is functioning as a control layer rather than as mere descriptive metadata.
+
+These conclusions position the next chapter naturally. Once the main benefit of structured mediation has been established, the remaining question is no longer whether structure helps at all. The next question is what kinds of failures remain, why they remain, and how knowledge-grounded or agentic repair strategies might address them.
 
 \section{Chapter Summary}
-\label{sec:ch09-summary}
 
-This chapter treats agentic workflow generation as an extension of the thesis lifecycle argument rather than as a separate topic. Its role is to show that executable workflow generation can be improved when knowledge is introduced in controlled forms such as taxonomy guidance, residual evidence, targeted retrieval, and calibrated escalation policies. The current matched comparison already shows that adaptive control substantially outperforms direct prompting. The next experiment will determine how much of that advantage can be preserved through a more explicit, cost-aware escalation policy.
+This chapter reported the main quantitative validation of the thesis claim that structured intermediate representation improves executable workflow generation. Across the full matched core run, OPOS-mediated generation outperformed direct text-to-code generation by a large margin in first-pass executability and in average evaluator score. The gain remained visible across Airflow, Prefect, and Dagster, and across most tested model families.
+
+The chapter also identified an important boundary condition. Representation helps substantially, but it does not eliminate model-specific code-emission failures, as shown by the Step outlier. The next chapter therefore shifts from the main direct-versus-mediated result to the residual failure space and the knowledge-grounded, agentic strategies designed to address it.

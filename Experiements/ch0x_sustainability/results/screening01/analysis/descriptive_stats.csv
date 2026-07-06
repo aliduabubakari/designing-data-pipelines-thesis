@@ -1,0 +1,29 @@
+route,metric,label,n,mean,std,min,max
+direct,executable_score,Executable Workflow Yield,126,0.468254,0.501,0.0,1.0
+direct,runtime_measured_score,Runtime-Measured Workflow Yield,126,0.888889,0.3155,0.0,1.0
+direct,graph_completeness_score,Dependency Completeness Score,126,0.452381,0.4997,0.0,1.0
+direct,eco_rules_total,Total Eco-Design Violations,113,0.672566,0.4714,0.0,1.0
+direct,eco_rules_major,Major Eco-Design Violations,113,0.00885,0.0941,0.0,1.0
+direct,sustainability_index,Raw Static Sustainability Index,112,0.820897,0.2782,0.0,1.0
+direct,dependency_adjusted_sustainability,Dependency-Adjusted Sustainability Index,112,0.204825,0.3056,0.0,0.96
+direct,executable_adjusted_sustainability,Executable-Adjusted Sustainability Index,112,0.421507,0.448,0.0,1.0
+direct,orcheval_adjusted_sustainability,Orcheval-Adjusted Sustainability Index,112,0.33677,0.358,0.0,0.875
+direct,static_compliance_adjusted_sustainability,Static+Compliance-Adjusted Sustainability Index,112,0.268001,0.2871,0.0,0.7656
+direct,sustainable_yield_score,Sustainable Workflow Yield Score,126,0.096895,0.2189,0.0,0.8
+direct,import_emissions_kgco2eq,Import Carbon Emissions (kgCO2eq),112,4e-06,0.0,1e-06,1.4e-05
+direct,runtime_energy_kwh,Runtime Energy (kWh),112,8e-06,0.0,2e-06,1.2e-05
+direct,runtime_emissions_kgco2eq,Runtime Carbon Emissions (kgCO2eq),112,3e-06,0.0,1e-06,4e-06
+mediated,executable_score,Executable Workflow Yield,126,0.642857,0.4811,0.0,1.0
+mediated,runtime_measured_score,Runtime-Measured Workflow Yield,126,0.785714,0.412,0.0,1.0
+mediated,graph_completeness_score,Dependency Completeness Score,126,0.484127,0.5017,0.0,1.0
+mediated,eco_rules_total,Total Eco-Design Violations,115,0.747826,0.4362,0.0,1.0
+mediated,eco_rules_major,Major Eco-Design Violations,115,0.0,0.0,0.0,0.0
+mediated,sustainability_index,Raw Static Sustainability Index,99,0.768258,0.3352,0.2,1.0
+mediated,dependency_adjusted_sustainability,Dependency-Adjusted Sustainability Index,99,0.111692,0.181,0.0,0.962963
+mediated,executable_adjusted_sustainability,Executable-Adjusted Sustainability Index,99,0.594015,0.422,0.0,1.0
+mediated,orcheval_adjusted_sustainability,Orcheval-Adjusted Sustainability Index,99,0.43414,0.3043,0.0,0.79208
+mediated,static_compliance_adjusted_sustainability,Static+Compliance-Adjusted Sustainability Index,99,0.314666,0.2204,0.0,0.625103
+mediated,sustainable_yield_score,Sustainable Workflow Yield Score,126,0.085774,0.1662,0.0,0.962963
+mediated,import_emissions_kgco2eq,Import Carbon Emissions (kgCO2eq),99,5e-06,0.0,1e-06,1.3e-05
+mediated,runtime_energy_kwh,Runtime Energy (kWh),99,9e-06,0.0,2e-06,1.1e-05
+mediated,runtime_emissions_kgco2eq,Runtime Carbon Emissions (kgCO2eq),99,3e-06,0.0,1e-06,4e-06

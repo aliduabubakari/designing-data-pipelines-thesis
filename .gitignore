@@ -14,3 +14,15 @@ __pycache__/
 *.fdb_latexmk
 *.fls
 *.synctex.gz
+
+# Temp working directories
+.tmp*
+tmp/
+
+# Temp office files
+~$*
+*.docx
+
+# PISCES generated reports (large, reproducible)
+pisces_reports/
+records/pisces/

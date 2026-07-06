@@ -1,0 +1,10 @@
+# PISCES generated reports (large JSON blobs — reproducible from scripts)
+results/screening01/pisces_reports/
+results/screening01/records/pisces/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Environment
+.env

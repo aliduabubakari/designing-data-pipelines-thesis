@@ -1,0 +1,15 @@
+group_type,group_value,route,attempts,generated,generated_rate,executable,executable_rate,runtime_measured,runtime_measured_rate,complete_executable,complete_executable_rate,dependency_missing,dependency_missing_rate,mean_sustainable_yield_score
+overall,all,direct,126,113,0.896825,59,0.468254,112,0.888889,24,0.190476,69,0.547619,0.096895
+overall,all,mediated,126,115,0.912698,81,0.642857,99,0.785714,33,0.261905,65,0.515873,0.085774
+orchestrator,airflow,direct,42,38,0.904762,24,0.571429,38,0.904762,24,0.571429,1,0.02381,0.290685
+orchestrator,dagster,direct,42,37,0.880952,16,0.380952,36,0.857143,0,0.0,30,0.714286,0.0
+orchestrator,prefect,direct,42,38,0.904762,19,0.452381,38,0.904762,0,0.0,38,0.904762,0.0
+orchestrator,airflow,mediated,42,38,0.904762,32,0.761905,33,0.785714,32,0.761905,0,0.0,0.234394
+orchestrator,dagster,mediated,42,38,0.904762,17,0.404762,33,0.785714,1,0.02381,32,0.761905,0.022928
+orchestrator,prefect,mediated,42,39,0.928571,32,0.761905,33,0.785714,0,0.0,33,0.785714,0.0
+pipeline,M4TTRX__data-eng-project__global_dag.py,direct,42,36,0.857143,16,0.380952,35,0.833333,5,0.119048,20,0.47619,0.028492
+pipeline,synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py,direct,42,41,0.97619,28,0.666667,41,0.97619,13,0.309524,28,0.666667,0.147908
+pipeline,synthetic_docker_pipeline_01_intertwino,direct,42,36,0.857143,15,0.357143,36,0.857143,6,0.142857,21,0.5,0.114286
+pipeline,M4TTRX__data-eng-project__global_dag.py,mediated,42,36,0.857143,21,0.5,26,0.619048,9,0.214286,16,0.380952,0.070309
+pipeline,synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py,mediated,42,40,0.952381,24,0.571429,37,0.880952,12,0.285714,25,0.595238,0.12987
+pipeline,synthetic_docker_pipeline_01_intertwino,mediated,42,39,0.928571,36,0.857143,36,0.857143,12,0.285714,24,0.571429,0.057143

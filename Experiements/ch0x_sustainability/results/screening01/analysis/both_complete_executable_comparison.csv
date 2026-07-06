@@ -1,0 +1,15 @@
+metric,label,direction,n_pairs,mean_direct,mean_mediated,mean_difference,t_statistic,t_p_value,t_significant_05,wilcoxon_z,wilcoxon_p_value,cohens_d,effect_size_label,hypothesis_supported
+executable_score,Executable Workflow Yield,higher_better,19,1.0,1.0,0.0,0.0,1.0,False,0.0,1.0,,negligible,False
+runtime_measured_score,Runtime-Measured Workflow Yield,higher_better,19,1.0,1.0,0.0,0.0,1.0,False,0.0,1.0,,negligible,False
+graph_completeness_score,Dependency Completeness Score,higher_better,19,1.0,1.0,0.0,0.0,1.0,False,0.0,1.0,,negligible,False
+eco_rules_total,Total Eco-Design Violations,lower_better,19,0.0,0.421053,0.421053,3.6181,0.002248,True,2.8284,0.004678,0.8301,large,False
+eco_rules_major,Major Eco-Design Violations,lower_better,19,0.0,0.0,0.0,0.0,1.0,False,0.0,1.0,,negligible,False
+sustainability_index,Raw Static Sustainability Index,higher_better,19,0.544498,0.352632,-0.191866,-2.8785,0.01049,True,-2.3868,0.016998,-0.6604,medium,False
+dependency_adjusted_sustainability,Dependency-Adjusted Sustainability Index,higher_better,19,0.544498,0.352632,-0.191866,-2.8785,0.01049,True,-2.3868,0.016998,-0.6604,medium,False
+executable_adjusted_sustainability,Executable-Adjusted Sustainability Index,higher_better,19,0.544498,0.352632,-0.191866,-2.8785,0.01049,True,-2.3868,0.016998,-0.6604,medium,False
+orcheval_adjusted_sustainability,Orcheval-Adjusted Sustainability Index,higher_better,19,0.441388,0.270548,-0.17084,-3.1926,0.005448,True,-2.8977,0.003759,-0.7324,medium,False
+static_compliance_adjusted_sustainability,Static+Compliance-Adjusted Sustainability Index,higher_better,19,0.353112,0.202723,-0.150388,-3.515,0.002783,True,-3.1795,0.001476,-0.8064,large,False
+sustainable_yield_score,Sustainable Workflow Yield Score,higher_better,19,0.544498,0.352632,-0.191866,-2.8785,0.01049,True,-2.3868,0.016998,-0.6604,medium,False
+import_emissions_kgco2eq,Import Carbon Emissions (kgCO2eq),lower_better,19,8e-06,8e-06,0.0,0.5216,0.608375,False,1.0463,0.295424,0.1197,negligible,False
+runtime_energy_kwh,Runtime Energy (kWh),lower_better,19,8e-06,9e-06,1e-06,0.563,0.580428,False,0.9658,0.334138,0.1292,negligible,False
+runtime_emissions_kgco2eq,Runtime Carbon Emissions (kgCO2eq),lower_better,19,3e-06,3e-06,0.0,0.563,0.580428,False,0.9658,0.334138,0.1292,negligible,False

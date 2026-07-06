@@ -41,10 +41,15 @@ EVALUABLE_GENERATION_STATUSES = {
 
 def load_generation_records(run_id: str) -> list[dict[str, str]]:
     records: list[dict[str, str]] = []
-    for name in ("direct_generation_records.csv", "mediated_generation_records.csv"):
-        path = RESULTS_ROOT / run_id / name
-        if path.exists():
-            records.extend(read_csv_rows(path))
+    records_root = RESULTS_ROOT / run_id / "records"
+    for kind in ("direct", "mediated"):
+        kind_dir = records_root / kind
+        if not kind_dir.exists():
+            continue
+        for path in sorted(kind_dir.glob("*.json")):
+            payload = read_json_if_exists(path)
+            if isinstance(payload, dict):
+                records.append({str(key): payload.get(key, "") for key in payload.keys()})
     return records
 
 

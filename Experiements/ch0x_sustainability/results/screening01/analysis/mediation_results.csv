@@ -1,0 +1,15 @@
+metric,label,n_observations,path_c_total_effect,path_c_p_value,path_a_route_to_mediator,path_a_p_value,path_b_mediator_to_outcome,path_b_p_value,path_cp_direct_effect,path_cp_p_value,indirect_effect,proportion_mediated
+executable_score,Executable Workflow Yield,252,0.174603,0.005161,0.174603,0.005161,1.0,1.0,0.0,1.0,0.174603,1.0
+runtime_measured_score,Runtime-Measured Workflow Yield,252,-0.103175,0.026515,0.174603,0.005161,0.396552,0.0,-0.172414,2.2e-05,0.069239,-0.6711
+graph_completeness_score,Dependency Completeness Score,252,0.031746,0.615254,0.174603,0.005161,-0.14767,0.021716,0.05753,0.366081,-0.025784,-0.8122
+eco_rules_total,Total Eco-Design Violations,206,0.07767,0.22629,0.15534,0.020816,0.075021,0.265239,0.066016,0.309554,0.011654,0.15
+eco_rules_major,Major Eco-Design Violations,206,-0.009709,0.318496,0.15534,0.020816,-0.011845,0.246172,-0.007869,0.424302,-0.00184,0.1895
+sustainability_index,Raw Static Sustainability Index,178,-0.066887,0.14088,0.280899,4.5e-05,-0.104811,0.038805,-0.037446,0.426451,-0.029441,0.4402
+dependency_adjusted_sustainability,Dependency-Adjusted Sustainability Index,178,-0.089359,0.021333,0.280899,4.5e-05,0.059092,0.172348,-0.105958,0.009221,0.016599,-0.1858
+executable_adjusted_sustainability,Executable-Adjusted Sustainability Index,178,0.15463,0.019227,0.280899,4.5e-05,0.785358,0.0,-0.065976,0.107922,0.220606,1.4267
+orcheval_adjusted_sustainability,Orcheval-Adjusted Sustainability Index,178,0.081743,0.106323,0.280899,4.5e-05,0.613321,0.0,-0.090538,0.003459,0.172281,2.1076
+static_compliance_adjusted_sustainability,Static+Compliance-Adjusted Sustainability Index,178,0.032919,0.401029,0.280899,4.5e-05,0.477477,0.0,-0.101203,3e-05,0.134123,4.0743
+sustainable_yield_score,Sustainable Workflow Yield Score,252,-0.011121,0.65011,0.174603,0.005161,0.171667,0.0,-0.041095,0.068464,0.029974,-2.6952
+import_emissions_kgco2eq,Import Carbon Emissions (kgCO2eq),178,0.0,0.235153,0.280899,4.5e-05,1e-06,0.008924,0.0,0.719989,0.0,0.6892
+runtime_energy_kwh,Runtime Energy (kWh),178,0.0,0.343099,0.280899,4.5e-05,0.0,0.740568,0.0,0.422255,0.0,0.1104
+runtime_emissions_kgco2eq,Runtime Carbon Emissions (kgCO2eq),178,0.0,0.343099,0.280899,4.5e-05,0.0,0.740568,0.0,0.422255,0.0,0.1104

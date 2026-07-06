@@ -1,8 +1,8 @@
 {
   "run_id": "core01",
   "phase": "core",
-  "rows_considered": 1,
-  "generated": 1,
-  "failed": 0,
+  "rows_considered": 1080,
+  "generated": 1078,
+  "failed": 2,
   "records_file": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01/mediated_generation_records.csv"
 }
