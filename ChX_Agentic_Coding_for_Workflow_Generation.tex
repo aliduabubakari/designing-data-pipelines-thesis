@@ -10,11 +10,11 @@
 
 Chapters~\ref{ch:toolbox} through~\ref{ch:structured-executable-generation} developed the core thesis argument: reliable LLM-assisted pipeline generation depends on explicit intermediate representations (PipeSpec, OrchSpec), target-aware validation, and a controlled lifecycle that separates generation from acceptance. Chapter~\ref{ch:framework} then addressed the residual failure space through knowledge-grounded agentic repair. Throughout those chapters, the agent infrastructure — the coding agent that executes prompts, calls tools, manages context, and orchestrates generation — was treated as a given. This companion chapter examines that infrastructure as an object of study in its own right.
 
-The purpose of this chapter is practical. It asks: \emph{what architectural properties must a coding agent possess to serve as a reliable substrate for the OPOS-mediated workflow-generation lifecycle?} Answering this question requires three kinds of investigation. First, a structured taxonomy of coding-agent design patterns, so that the architectural choices are explicit rather than implicit. Second, a comparative survey of existing coding-agent systems, assessed specifically for their suitability to structured workflow code generation rather than general-purpose coding. Third, an examination of how the thesis's own skill artifacts — PipeSpec, OrchSpec, and OPOS Target Renderer — integrate with general-purpose coding agents to form a complete workflow-generation toolchain.
+The purpose of this chapter is practical. It asks: \emph{what architectural properties must a coding agent possess to serve as a reliable substrate for the OPOS-mediated workflow-generation lifecycle?} Answering this question requires four kinds of investigation. First, a structured taxonomy of coding-agent design patterns, so that the architectural choices are explicit rather than implicit. Second, a comparative survey of existing coding-agent systems, assessed specifically for their suitability to structured workflow code generation rather than general-purpose coding. Third, an examination of how the thesis's own skill artifacts — PipeSpec, OrchSpec, and OPOS Target Renderer — integrate with general-purpose coding agents to form a complete workflow-generation toolchain. Fourth, an empirical residual-repair study that treats PipeSpec and OrchSpec as \emph{agent harnesses}: external contracts that constrain an agent's repair actions, preserve auditability, and keep acceptance authority with deterministic validators rather than with the LLM.
 
 The chapter is a companion chapter, not a core spine chapter, for two reasons. First, the central thesis claim is about representation and validation, not about coding-agent architecture. Second, the coding-agent landscape evolves rapidly; isolating the survey in a companion chapter allows the core argument to remain stable while the tool landscape changes. Nevertheless, the chapter fills an important gap: the thesis proposes a lifecycle, but that lifecycle must run \emph{on something}. Understanding what that something needs to be is an engineering contribution of the thesis.
 
-The chapter is organised as follows. Section~\ref{sec:ac-definitions} defines agentic coding and its key architectural components. Section~\ref{sec:ac-patterns} develops a taxonomy of five design patterns observed across current coding-agent systems. Section~\ref{sec:ac-survey} surveys eight major coding-agent systems and assesses each for workflow code generation. Section~\ref{sec:ac-comparison} presents a structured comparison matrix. Section~\ref{sec:ac-skills} explains how the OPOS skill suite (PipeSpec, OrchSpec, OPOS Target Renderer) serves as the integration layer between coding agents and the thesis lifecycle. Section~\ref{sec:ac-extensions} discusses extension and custom-tool architectures. Section~\ref{sec:ac-subagents} examines multi-agent and sub-agent patterns for workflow generation. Section~\ref{sec:ac-context} addresses context management for long-generation sessions. Section~\ref{sec:ac-authority} formalises authority boundaries between LLM-driven generation and deterministic validation. Section~\ref{sec:ac-walkthrough} provides a complete end-to-end walkthrough. Section~\ref{sec:ac-limitations} discusses limitations and future directions, and Section~\ref{sec:ac-summary} concludes.
+The chapter is organised as follows. Section~\ref{sec:ac-definitions} defines agentic coding and its key architectural components. Section~\ref{sec:ac-patterns} develops a taxonomy of five design patterns observed across current coding-agent systems. Section~\ref{sec:ac-survey} surveys eight major coding-agent systems and assesses each for workflow code generation. Section~\ref{sec:ac-comparison} presents a structured comparison matrix. Section~\ref{sec:ac-skills} explains how the OPOS skill suite (PipeSpec, OrchSpec, OPOS Target Renderer) serves as the integration layer between coding agents and the thesis lifecycle. Section~\ref{sec:ac-extensions} discusses extension and custom-tool architectures. Section~\ref{sec:ac-subagents} examines multi-agent and sub-agent patterns for workflow generation. Section~\ref{sec:ac-context} addresses context management for long-generation sessions. Section~\ref{sec:ac-authority} formalises authority boundaries between LLM-driven generation and deterministic validation. Section~\ref{sec:ac-harnessed-repair} defines the harnessed-repair experiment. Section~\ref{sec:ac-walkthrough} provides a complete end-to-end walkthrough. Section~\ref{sec:ac-limitations} discusses limitations and future directions, and Section~\ref{sec:ac-summary} concludes.
 
 \section{What is Agentic Coding?}
 \label{sec:ac-definitions}
@@ -104,7 +104,7 @@ A further strength is composability. A single agent session can load multiple sk
 
 A subtler limitation is that skills are \emph{advisory}, not \emph{enforceable}. A model may ignore skill instructions, particularly under pressure from a complex prompt or after multiple compaction cycles. This is why the thesis couples skills with deterministic validation tools: the skill tells the model what to aim for; the validator tells it whether it succeeded.
 
-\textbf{Examples.} pi with SKILL.md files loaded via \texttt{--skill} or \texttt{/skill:name}, Claude Code with CLAUDE.md (a less structured but conceptually similar mechanism), and Cursor with \texttt{.cursorrules}.
+\textbf{Examples.} pi with SKILL.md files loaded via \texttt{--skill} or \texttt{/skill:name}, Claude Code with reusable skills and project memory files~\cite{claude_code_skills_2026}, and Cursor with \texttt{.cursorrules}.
 
 \subsection{Pattern 3: The Multi-Agent / Sub-Agent Architecture}
 \label{sec:ac-pattern-multi}
@@ -151,7 +151,7 @@ Extensions also allow enforcement of the thesis authority boundary. An extension
 
 \textbf{Weaknesses for workflow generation.} Extensions require the coding agent to support an extension API, which not all agents do (see Section~\ref{sec:ac-comparison}). Developing extensions requires programming effort beyond writing a SKILL.md file. Extensions also introduce a dependency management problem: the extension must be compatible with the agent version, the orchestrator version, and the model's tool-calling behaviour.
 
-\textbf{Examples.} pi's TypeScript extension system is the most mature in this category, supporting custom tools, commands, keybindings, event handlers, and UI components. Claude Code supports MCP servers as an extension mechanism. OpenCode supports plugin-based extensions.
+\textbf{Examples.} pi's TypeScript extension system is the most mature in this category, supporting custom tools, commands, keybindings, event handlers, and UI components. Claude Code supports MCP servers, plugins, and deterministic hooks as extension and enforcement mechanisms~\cite{claude_code_hooks_2026,mcp_tools_2025}. OpenCode supports plugin-based extensions.
 
 \subsection{Pattern 5: The Deterministic--LLM Hybrid}
 \label{sec:ac-pattern-hybrid}
@@ -227,31 +227,32 @@ This section surveys eight major coding-agent systems. For each, it describes th
 \subsection{Claude Code (Anthropic)}
 \label{sec:ac-survey-claude}
 
-\textbf{Architecture.} Claude Code is Anthropic's terminal-based coding agent. It operates in a read-eval-print loop: the agent reads the codebase, plans actions, executes tools, and integrates results. Tools include read, write, edit, bash, glob, grep, notebook operations, and web search/fetch. Sub-agents can be spawned for parallel task execution.
+\textbf{Architecture.} Claude Code is Anthropic's terminal-based coding agent. It operates in a read-eval-print loop: the agent reads the codebase, plans actions, executes tools, and integrates results. Tools include read, write, edit, bash, glob, grep, notebook operations, and web search/fetch. Sub-agents can be spawned with separate context windows, specialised prompts, and restricted tool access~\cite{claude_code_subagents_2026}.
 
-\textbf{Skill/instruction mechanism.} \texttt{CLAUDE.md} files (at global, parent-directory, and project levels) provide persistent instructions. These are concatenated and included in the system prompt. The mechanism is simpler than the SKILL.md standard: CLAUDE.md is a free-form Markdown file without schema, versioning, or structured invocation protocols. However, it can contain substantial domain guidance when authored carefully.
+\textbf{Skill/instruction mechanism.} Claude Code supports both persistent memory files such as \texttt{CLAUDE.md} and reusable skills. \texttt{CLAUDE.md} files provide project and user-level guidance, while skills package task-specific instructions and supporting resources that can be loaded when relevant~\cite{claude_code_skills_2026}. This makes Claude Code a stronger harness host than a single-memory-file description suggests, although the OPOS skills in this thesis are still written primarily for the Agent Skills/pi convention.
 
-\textbf{Extension model.} Claude Code supports MCP (Model Context Protocol) servers, which can expose custom tools, resources, and prompts. MCP servers run as separate processes and communicate over JSON-RPC. This allows pipeline-specific tools (validators, compilers) to be exposed as MCP tools, though the integration requires running a separate server process.
+\textbf{Extension model.} Claude Code supports MCP (Model Context Protocol) servers, which can expose custom tools, resources, and prompts. MCP servers run as separate processes and communicate over JSON-RPC. Claude Code also supports hooks and plugins, allowing deterministic commands to run at lifecycle points around agent actions~\cite{claude_code_hooks_2026}. This combination is important for harnessing: PipeSpec/OrchSpec context can guide the agent, MCP tools can expose validators and compilers, and hooks can enforce that certain gates are run before an artifact is accepted.
 
 \textbf{Strengths for workflow generation.}
 \begin{itemize}
   \item Strong reasoning capabilities (Claude Opus/Sonnet), well-suited to complex pipeline structure extraction.
-  \item CLAUDE.md can carry substantial domain guidance; a well-authored CLAUDE.md can approximate a skill.
-  \item MCP server support enables custom tool integration for validation.
+  \item Skills and memory files can carry substantial domain guidance and representation contracts.
+  \item MCP server support enables custom tool integration for validation and compilation.
+  \item Hooks can enforce deterministic checks around write, edit, or completion events.
   \item Sub-agent support enables parallel generation for multi-target scenarios.
   \item Extended thinking mode allows deeper reasoning for complex DAG topologies.
 \end{itemize}
 
 \textbf{Limitations for workflow generation.}
 \begin{itemize}
-  \item CLAUDE.md is unstructured; no schema enforcement, version management, or namespacing.
-  \item Skill composability is weak: all instructions merge into a single prompt without conditional loading or skill-specific tool activation.
+  \item Memory files remain free-form and do not enforce schema correctness.
+  \item OPOS-specific skill packaging, versioning, and invocation conventions would need adaptation from the pi-oriented skill suite.
   \item MCP integration requires running and managing separate server processes, adding operational complexity.
   \item No session branching or tree-based session management comparable to pi's \texttt{/fork} and \texttt{/tree}.
   \item No tool sandboxing granularity comparable to pi's \texttt{--tools} and \texttt{--exclude-tools}.
 \end{itemize}
 
-\textbf{Workflow-generation suitability: High.} Claude Code's reasoning strength and MCP extensibility make it a strong candidate for OPOS-mediated generation, though skill composability and session management are less developed than in pi.
+\textbf{Workflow-generation suitability: High.} Claude Code's reasoning strength, skills, sub-agents, MCP extensibility, plugins, and hooks make it a strong secondary host for OPOS harnessing. In this thesis, it is best treated as a portability target for the harness contract rather than as the primary implementation platform.
 
 \subsection{pi (\texttt{@earendil-works/pi-coding-agent})}
 \label{sec:ac-survey-pi}
@@ -317,7 +318,7 @@ This section surveys eight major coding-agent systems. For each, it describes th
 \subsection{Aider}
 \label{sec:ac-survey-aider}
 
-\textbf{Architecture.} Aider is a terminal-based, git-integrated coding agent that uses a map-reduce approach to code editing. It is designed for incremental changes to existing codebases, with strong git integration for tracking, committing, and reverting changes.
+\textbf{Architecture.} Aider is a terminal-based, git-integrated coding agent designed for incremental code changes. It supports several chat modes, including an architect-style workflow that separates higher-level reasoning from edit production~\cite{aider_modes_2026}. Its strengths are strongest when a concrete code artifact already exists.
 
 \textbf{Skill/instruction mechanism.} Conventions files provide project-level guidance. Similar to CLAUDE.md in structure and limitations.
 
@@ -327,7 +328,7 @@ This section surveys eight major coding-agent systems. For each, it describes th
 
 \textbf{Limitations for workflow generation.} Designed for editing existing code, not for generating complete workflow artifacts from structured specifications. No skill composability. No target-aware validation integration. No session branching.
 
-\textbf{Workflow-generation suitability: Low.} Aider's edit-focused design makes it unsuitable as a primary agent for workflow generation from intent, though it could serve as a repair agent for modifying existing pipeline code.
+\textbf{Workflow-generation suitability: Low--Medium.} Aider's edit-focused design makes it unsuitable as a primary agent for full workflow generation from intent, but it is a plausible lightweight comparator for harnessed repair because the failed artifact already exists.
 
 \subsection{Windsurf / Codeium}
 \label{sec:ac-survey-windsurf}
@@ -374,11 +375,11 @@ Table~\ref{tab:ac-comparison-matrix} provides a structured comparison of the eig
     Dimension & Copilot & Claude Code & \textbf{pi} & OpenCode & Cursor & Aider & Windsurf & Codex CLI \\
     \midrule
     Skill/instruction mechanism & $\bullet$ & $\bullet\bullet$ & $\bullet\bullet\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ \\
-    Skill composability (multiple skills) & $-$ & $\bullet$ & $\bullet\bullet\bullet$ & $-$ & $-$ & $-$ & $-$ & $-$ \\
-    Structured skill standard (Agent Skills) & $-$ & $-$ & $\bullet\bullet\bullet$ & $-$ & $-$ & $-$ & $-$ & $-$ \\
+    Skill composability (multiple skills) & $-$ & $\bullet\bullet$ & $\bullet\bullet\bullet$ & $-$ & $-$ & $-$ & $-$ & $-$ \\
+    Structured skill standard (Agent Skills) & $-$ & $\bullet$ & $\bullet\bullet\bullet$ & $-$ & $-$ & $-$ & $-$ & $-$ \\
     Extension/plugin system & $\bullet$ & $\bullet\bullet$ & $\bullet\bullet\bullet$ & $\bullet\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & $-$ \\
     Custom tool registration & $\bullet$ & $\bullet\bullet$ & $\bullet\bullet\bullet$ & $\bullet$ & $-$ & $\bullet$ & $-$ & $-$ \\
-    Multi-agent / sub-agent support & $-$ & $\bullet\bullet$ & $\bullet\bullet$ (via ext.) & $\bullet$ & $-$ & $-$ & $-$ & $-$ \\
+    Multi-agent / sub-agent support & $-$ & $\bullet\bullet\bullet$ & $\bullet\bullet$ (via ext.) & $\bullet$ & $-$ & $-$ & $-$ & $-$ \\
     Session branching / forking & $-$ & $-$ & $\bullet\bullet\bullet$ & $-$ & $-$ & $-$ & $-$ & $-$ \\
     Context compaction (manual + auto) & $\bullet\bullet$ (auto) & $\bullet\bullet$ (auto) & $\bullet\bullet\bullet$ (both) & $\bullet\bullet$ (auto) & $\bullet\bullet$ (auto) & $\bullet$ & $\bullet\bullet$ (auto) & $\bullet$ \\
     Thinking/reasoning control & $-$ & $\bullet\bullet$ & $\bullet\bullet\bullet$ & $-$ & $-$ & $-$ & $-$ & $-$ \\
@@ -391,7 +392,7 @@ Table~\ref{tab:ac-comparison-matrix} provides a structured comparison of the eig
   \end{tabularx}
 \end{table}
 
-Several patterns emerge from this comparison. First, \textbf{skill composability} is the most differentiating dimension: only pi supports the Agent Skills standard with multiple simultaneously active skills, namespaced invocation, and a package ecosystem for skill distribution. This makes pi uniquely suited to the OPOS skill suite, which requires three independently maintained but co-active skills. Second, \textbf{session branching} is unique to pi among the surveyed agents; for iterative pipeline refinement, the ability to fork a session at any point, explore alternative generation strategies, and merge successful paths is a substantial practical advantage. Third, \textbf{extension-based custom tool registration} is strongest in pi (TypeScript extensions) and Claude Code (MCP servers), making these the two agents most capable of integrating the OPOS validation and generation toolchain.
+Several patterns emerge from this comparison. First, \textbf{skill composability} is a differentiating dimension: pi supports the Agent Skills standard with multiple simultaneously active skills, namespaced invocation, and a package ecosystem for skill distribution, while Claude Code now provides a separate skills mechanism alongside memory files. This makes pi the most direct host for the OPOS skill suite, but it also makes Claude Code a credible portability target. Second, \textbf{session branching} is unique to pi among the surveyed agents; for iterative pipeline refinement, the ability to fork a session at any point, explore alternative generation strategies, and merge successful paths is a substantial practical advantage. Third, \textbf{extension-based custom tool registration and enforcement} is strongest in pi (TypeScript extensions) and Claude Code (MCP servers plus hooks), making these the two agents most capable of integrating the OPOS validation and generation toolchain.
 
 The comparison also reveals a general limitation: no surveyed agent provides native, built-in pipeline-domain knowledge. All agents are general-purpose coding tools. The pipeline-domain knowledge must be supplied externally — through skills, extensions, or custom tools. This reinforces the thesis argument: the agent is infrastructure; the domain knowledge and validation logic must be provided by the pipeline-engineering system around it.
 
@@ -488,7 +489,7 @@ The OPOS Target Renderer skill is approximately 5,000–7,000 tokens. It is desi
 
 \subsubsection{Orcheval Skill}
 
-The OPOS Design-Time Validator skill defines the final stage of the OPOS lifecycle: evaluating generated workflow code through a multi-stage deterministic pipeline~\cite{alidu2025OPOS Design-Time Validator_repo}. It covers:
+The OPOS Design-Time Validator skill defines the final stage of the OPOS lifecycle: evaluating generated workflow code through a multi-stage deterministic pipeline~\cite{alidu2025orcheval_repo}. It covers:
 
 \begin{itemize}
   \item \textbf{Static Analysis (SAT):} flake8, pylint, radon, and bandit integration for code-quality assessment. Runs in the controller Python environment.
@@ -866,6 +867,58 @@ Figure~\ref{fig:ac-authority-boundary} visualises the split between agent-contro
 
 The diagram makes visible a critical architectural property: every LLM-produced artifact passes through at least one deterministic gate before it can influence the next stage. There is no path from intent to deploy-ready artifact that bypasses all three gates. This property is what distinguishes the OPOS lifecycle from direct text-to-code generation, where the LLM's output is accepted without any intermediate structural validation.
 
+\section{PipeSpec and OrchSpec as Agent Harnesses}
+\label{sec:ac-harnessed-repair}
+
+The previous sections describe skills, tools, and authority boundaries as architectural mechanisms. This section turns that architecture into an empirical question: can the thesis representations act as \emph{harnesses} for a coding agent after generation has failed?
+
+In this chapter, a harness is a structured control layer around an agent. It gives the agent enough context to act, but keeps the acceptance decision outside the model. A harness may include a representation contract (PipeSpec or OrchSpec), a failed artifact, a deterministic validation report, a bounded repair budget, and a rule that only the validator can mark success. This definition is deliberately narrower than a general multi-agent system. The contribution is not that many agents can collaborate, but that an ordinary coding agent can be disciplined by explicit workflow representations.
+
+\subsection{Residual-Failure Study Design}
+
+The source population is the residual failure set from Chapter~\ref{ch:structured-executable-generation}: artifacts generated by the \texttt{opos\_llm\_assisted} route that were evaluated by \texttt{orcheval} but did not pass the executable gate. The study therefore reuses the Chapter~10 corpus, target versions, models, generated artifacts, and evaluation reports. It does not rerun the full generation pipeline. This keeps the experiment focused on repair and control rather than repeating the direct-versus-mediated generation comparison.
+
+The independent variable is the amount of harness context given to the repair agent:
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Harnessed repair conditions for the residual-failure study.}
+  \label{tab:ac-harness-conditions}
+  \begin{tabularx}{\textwidth}{p{0.22\textwidth}p{0.24\textwidth}X}
+    \toprule
+    Condition & Harness Level & Context available to the repair agent \\
+    \midrule
+    \texttt{C0\_ERROR\_ONLY} & None & Failed code, original \texttt{orcheval} report, target metadata. \\
+    \texttt{C1\_ORCHSPEC} & OrchSpec & C0 plus the validated gold OrchSpec for the pipeline. \\
+    \texttt{C2\_PIPESPEC\_ORCHSPEC} & PipeSpec + OrchSpec & C1 plus the validated gold PipeSpec, preserving both source-level intent and canonical orchestration structure. \\
+    \texttt{C3\_FULL\_HARNESS} & Full harness & C2 plus a failure-family repair playbook, a representation-preservation checklist, and explicit gate-authority instructions. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Each condition uses the same bounded loop: copy the failed artifact, prompt the agent for a complete corrected artifact, run syntax checks and \texttt{orcheval}, feed the new validation report into the next attempt if needed, and stop on executable success, repeated hard failure, or the attempt budget. The default budget is three attempts. PISCES is intentionally excluded from the main experiment; sustainability can be analysed later as an exploratory property of recovered artifacts, but it is not part of the harness hypothesis.
+
+\subsection{Metrics and Expected Evidence}
+
+The main outcome is \texttt{RecoveredRate}: the fraction of attempted failed artifacts that become executable after bounded repair. The key effect is \texttt{HarnessLift}, defined as recovery under a representation-harnessed condition minus recovery under the error-only baseline. Additional metrics capture repair burden and behavioural differences: attempts to recovery, wall-clock time, estimated prompt and output tokens, final score delta, changed-line ratio, repeated-failure signatures, and failure-family transitions.
+
+This metric set matters because a harness can be valuable even when two conditions recover a similar number of artifacts. A representation-harnessed repair that changes fewer lines, preserves task identifiers, avoids deleting dependencies, and produces a clearer failure transition is preferable to an unconstrained repair that happens to satisfy syntax by weakening the workflow. The experiment therefore treats executability as necessary but not sufficient evidence.
+
+The chapter's hypotheses are:
+
+\begin{enumerate}
+  \item Representation-harnessed repair recovers more failed artifacts than error-only repair.
+  \item OrchSpec alone helps, but PipeSpec plus OrchSpec better preserves the intended workflow semantics.
+  \item The full harness reduces over-editing and repeated local failure.
+  \item Harnessing is most effective for local residual failures, such as \texttt{PyCompileError}, \texttt{ImportError}, and target-API parameter mismatches.
+  \item Dagster remains the hardest target, even when the agent is harnessed by structured representations.
+\end{enumerate}
+
+\subsection{Framework Role}
+
+The framework comparison is secondary. pi is used as the primary host because the OPOS skills and tools are already packaged around its skill and extension conventions. Claude Code is the most relevant portability host because current documentation exposes skills, subagents, hooks, plugins, and MCP-based tools. Aider can serve as a lightweight repair baseline because its edit-oriented workflow is well matched to already-existing failed artifacts. The empirical claim, however, is about the harness contract, not about universal superiority of any one agent framework.
+
 \section{Complete Walkthrough: A Coding Agent Using the OPOS Lifecycle}
 \label{sec:ac-walkthrough}
 
@@ -989,6 +1042,8 @@ The agentic coding approach to workflow generation, as described in this chapter
 
 \textbf{Agent ecosystem maturity.} The coding-agent landscape evolves rapidly. Features that are distinguishing today (skill composability, session branching, extension tool registration) may become standard across all agents within a year. Conversely, specific agents recommended in this chapter may be superseded. The architectural principles (skill-augmented generation, gated acceptance, deterministic-LLM hybrid) are more stable than any specific agent recommendation.
 
+\textbf{Harness evaluation scope.} The residual-repair experiment evaluates bounded repair over artifacts that have already failed the Chapter~10 executable gate. It is not a fresh end-to-end generation benchmark, and it should not be interpreted as evidence that agents can create reliable workflows without structured representations. Its claim is narrower: representations can constrain and improve repair behaviour after a mediated generation failure.
+
 \textbf{Multi-agent complexity.} While multi-agent architectures offer theoretical advantages for workflow generation, the practical coordination overhead — serializing artifacts, managing context across agents, debugging cross-agent failures — is non-trivial. For many use cases, a single-agent + skills pattern with external tools is more reliable than a multi-agent orchestration.
 
 \textbf{Validation-tool coverage.} The \texttt{OPOS Design-Time Validator} tool checks syntax, imports, and platform compliance for Airflow, Prefect, and Dagster. It does not currently cover Kestra's YAML-specific validation, Argo Workflows, Kubeflow Pipelines, or Flyte. Each new orchestrator target requires new validation logic.
@@ -999,16 +1054,16 @@ The agentic coding approach to workflow generation, as described in this chapter
 
 \textbf{Orchestrator-version-aware knowledge bases.} OPOS Target Renderer's KB service provides orchestrator-version knowledge packs for LLM context enrichment. Extending this to support automatic detection of new orchestrator releases and backfill of KB entries would keep the generation toolchain current without manual intervention.
 
-\textbf{Cross-agent benchmark for workflow generation.} The comparison in Section~\ref{sec:ac-comparison} is qualitative. A quantitative benchmark — a standard suite of 20--40 pipeline descriptions, generated across multiple coding agents, evaluated under the same executability framework — would provide rigorous comparative evidence. Such a benchmark could be modelled on the Chapter~\ref{ch:structured-executable-generation} experimental design but extended to compare coding-agent architectures rather than generation methods.
+\textbf{Cross-agent harness portability.} The comparison in Section~\ref{sec:ac-comparison} is mostly architectural. A useful next step is not a broad league table of agents, but a portability study in which the same failed artifacts, PipeSpec/OrchSpec bundles, repair budgets, and \texttt{orcheval} gates are hosted in pi, Claude Code, and Aider. This would test whether the harness contract transfers across agent runtimes.
 
 \textbf{Skill marketplace for pipeline generation.} As the Agent Skills standard gains adoption, a shared registry of pipeline-domain skills could emerge: not only the OPOS skills but also orchestrator-specific codegen skills (e.g., a Dagster-specific skill that knows Dagster's asset APIs, a Kestra-specific skill that knows declarative YAML patterns), domain-specific enrichment skills (e.g., a skills for financial data pipelines, healthcare data pipelines), and validation skills (e.g., GDPR compliance checks for data pipelines).
 
-\textbf{Agentic repair with skill-guided repair strategies.} Currently, validation tools report errors and the LLM improvises repairs. A future extension could include skill sections specifically for repair: common failure patterns, recommended repair strategies per failure family, and escalation rules based on failure complexity. This would make repair more systematic and less dependent on LLM improvisation.
+\textbf{Agentic repair with skill-guided repair strategies.} The harnessed-repair experiment already introduces failure-family playbooks as an experimental condition. A future extension could promote those playbooks into reusable skills: common failure patterns, recommended repair strategies per failure family, target-specific escalation rules, and examples of unacceptable over-repair. This would make repair more systematic and less dependent on LLM improvisation.
 
 \section{Chapter Summary}
 \label{sec:ac-summary}
 
-This chapter examined the coding-agent infrastructure on which the thesis's OPOS-mediated workflow-generation lifecycle runs. It made five main contributions.
+This chapter examined the coding-agent infrastructure on which the thesis's OPOS-mediated workflow-generation lifecycle runs. It made six main contributions.
 
 First, it developed a taxonomy of five architectural patterns observed across current coding-agent systems: the Single-Agent Loop, the Skill-Augmented Agent, the Multi-Agent/Sub-Agent Architecture, the Extension-Based Architecture, and the Deterministic--LLM Hybrid. These patterns are not mutually exclusive; the strongest workflow-generation architectures compose the Skill-Augmented, Extension-Based, and Hybrid patterns.
 
@@ -1018,7 +1073,9 @@ Third, it explained how the thesis's four OPOS skills (PipeSpec, OrchSpec, OPOS 
 
 Fourth, it examined extension architectures for integrating OPOS tools (validators, compilers, renderers) with coding agents, and formalised the authority boundary that separates agent-controlled generation from tool-controlled acceptance. Three enforcement levels — skill-level self-checks, tool-level pass/fail reports, and extension-level policy enforcement — ensure that no artifact bypasses validation.
 
-Fifth, it provided a complete end-to-end walkthrough demonstrating a coding agent (pi) generating an Airflow DAG from a natural-language pipeline description using the four OPOS skills and associated tools, producing a fully auditable artifact bundle.
+Fifth, it reframed PipeSpec and OrchSpec as agent harnesses and defined a residual-failure experiment over Chapter~10 artifacts. The experiment compares error-only repair against OrchSpec-harnessed, PipeSpec-plus-OrchSpec-harnessed, and full-harness repair, with \texttt{orcheval} as the sole acceptance authority and PISCES reserved for optional exploratory analysis.
+
+Sixth, it provided a complete end-to-end walkthrough demonstrating a coding agent (pi) generating an Airflow DAG from a natural-language pipeline description using the four OPOS skills and associated tools, producing a fully auditable artifact bundle.
 
 The chapter's central message is that general-purpose coding agents can serve as reliable substrates for structured workflow generation, but only when domain knowledge is packaged as agent-consumable skills, validation tools are registered as deterministic gates, and the architecture respects the boundary between generation and acceptance. The OPOS skill suite and toolchain realise this vision, making the thesis lifecycle deployable on current coding-agent infrastructure while remaining portable as the agent landscape evolves.
 

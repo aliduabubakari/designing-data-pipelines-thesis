@@ -2,128 +2,245 @@
 \label{ch:lessons-conclusion-outlook}
 \label{ch:conclusion}
 
-\section{Purpose of the Chapter}
+\section{Chapter Purpose}
+\label{sec:ch12-purpose}
 
-This chapter closes the thesis by turning the full evidence base into practical lessons, final conclusions, and future directions. Its role is not to collect every remaining result. Instead, it should interpret what the thesis implies for data engineers, workflow-tool builders, and researchers who want to generate, validate, repair, and operate pipelines more effectively.
+This chapter closes the thesis by converting the technical evidence into lessons, direct answers to the research questions, limitations, and future work. The preceding chapters developed a lifecycle argument: reliable LLM-assisted text-to-workflow generation is not achieved by asking a model to produce plausible code in one step. It is achieved by structuring intent, representing workflow meaning explicitly, rendering target artifacts under platform contracts, evaluating those artifacts with staged evidence, and using bounded repair and sustainability feedback when first-pass generation is not enough.
 
-The chapter should therefore combine three tasks:
+The conclusion therefore has a practical role as well as a scholarly one.\sidenote{The final chapter is deliberately synthetic. It does not introduce a new experiment; it explains what the completed evidence base means for researchers, data engineers, and tool builders.} It asks what has been learned from the full technical sequence: representation and intent structuring, target-platform contracts, evaluation metrics, generation quality, residual failure, bounded repair, agentic recovery, and sustainability evidence.
 
-\begin{enumerate}
-  \item draw practical lessons from the thesis-wide evidence;
-  \item summarize the main scientific contributions and their limits;
-  \item identify the most important next steps for future work.
-\end{enumerate}
+\begin{remark}[Final Thesis Claim]
+Generated workflow artifacts should be treated as lifecycle artifacts rather than as standalone code completions. Their trustworthiness depends on whether pipeline intent is represented, target contracts are satisfied, evaluation evidence is recorded, repair is bounded, and sustainability claims are conditioned on workflow viability.
+\end{remark}
+
+\section{The Argument Revisited}
+\label{sec:ch12-argument-revisited}
+
+The thesis began from a common practical problem: data engineers increasingly ask LLMs to help produce workflow code, but plausible generated code is not the same as a trustworthy workflow artifact. A generated Airflow DAG, Prefect flow, Dagster definition, or declarative workflow file must preserve the intended pipeline design and satisfy the target platform's contract before it should be trusted.
+
+The core response developed here is OPOS-mediated workflow generation. PipeSpec captures design-facing pipeline intent. OrchSpec normalizes that intent into a canonical orchestration representation. Target-specific rendering then produces workflow artifacts that can be validated under explicit target contracts. This route does not remove the model from the lifecycle. Instead, it bounds model assistance inside a system where intermediate artifacts and deterministic evaluators have authority.
+
+\marginnote{The thesis does not argue that LLMs should replace data engineers. It argues that LLM assistance becomes more useful when embedded in inspectable pipeline-engineering workflows.}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Chronological technical spine of the thesis.}
+  \label{tab:ch12-technical-spine}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.18\textwidth}>{\raggedright\arraybackslash}p{0.29\textwidth}X}
+    \toprule
+    Chapter & Main role & What it contributes to the final argument \\
+    \midrule
+    Chapter 1 & Problem, scope, terminology, and research questions. & Defines text-to-workflow generation as a design-lifecycle problem. \\
+    Chapter 2 & Background and related work. & Shows that workflow systems, LLM generation, validation, repair, and sustainability literatures remain fragmented. \\
+    Chapter 3 & Design principles and methodology. & Establishes bounded LLM assistance, staged validation, and reproducible empirical design. \\
+    Chapter 4 & Lifecycle architecture. & Defines the staged source-to-representation-to-target-to-validation route. \\
+    Chapter 5 & PipeSpec, OrchSpec, and OPOS. & Provides the representation layer that preserves workflow intent. \\
+    Chapter 6 & Target platforms and validation contracts. & Shows why workflow validity is target-relative. \\
+    Chapter 7 & Evaluation framework. & Defines executability, failure, repair, semantic, and sustainability evidence. \\
+    Chapter 8 & Generation quality. & Shows that OPOS mediation improves first-pass executability over direct generation. \\
+    Chapter 9 & Residual failure and bounded repair. & Shows that remaining failures are structured and repair should be staged. \\
+    Chapter 10 & Representation-harnessed agentic recovery. & Defines the next repair layer under evaluator authority. \\
+    Chapter 11 & Sustainability evidence. & Shows that sustainability claims must be validity-aware. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Answers to the Research Questions}
+\label{sec:ch12-rq-answers}
+
+Chapter~\ref{ch:introduction} organized the thesis around four research questions. The direct answers are summarized in Table~\ref{tab:ch12-rq-answers} and then discussed in the sections that follow.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Final answers to the thesis research questions.}
+  \label{tab:ch12-rq-answers}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.10\textwidth}>{\raggedright\arraybackslash}p{0.37\textwidth}X}
+    \toprule
+    RQ & Question & Final answer \\
+    \midrule
+    RQ1 & How should pipeline intent be structured so that it can be inspected and transformed reliably? & Pipeline intent should be structured as explicit tasks, dependencies, data products, interfaces, assumptions, and external integrations before target code is emitted. Coherent descriptions help, but durable reliability requires inspectable intermediate artifacts rather than prose alone. \\
+    RQ2 & What intermediate representations are needed to preserve pipeline meaning across the lifecycle and across targets? & A two-level representation is useful: PipeSpec for design-facing intent and OrchSpec for canonical orchestration structure. Together, they make OPOS a control layer between informal intent and target-specific workflow artifacts. \\
+    RQ3 & How should generated workflow artifacts be validated before they are trusted for execution? & They should be validated through staged, target-aware evidence: artifact intake, static adequacy, import/load or schema checks, platform compliance, semantic fidelity, controlled execution where appropriate, and unified evaluation records. Syntax alone is insufficient. \\
+    RQ4 & What role should bounded repair, runtime evidence, and sustainability-aware feedback play after first-pass generation? & They should act as post-generation evidence and escalation layers. Bounded repair can recover local residual failures, agentic recovery should remain representation-harnessed and evaluator-controlled, and sustainability claims should be conditioned on executability and graph completeness. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{RQ1: Structuring Pipeline Intent}
+\label{subsec:ch12-rq1}
+
+The first research question asked how pipeline intent should be structured so that it can be inspected and transformed reliably. The answer is that useful intent structuring must capture more than a list of tasks. It must expose task identity, ordering, data movement, execution mechanisms, external systems, assumptions, outputs, and operational constraints.
+
+The description-quality evidence showed that control flow and execution mechanisms are especially important. At the same time, it showed that raw implementation-heavy structure is not automatically good when handed directly to a model. The thesis therefore distinguishes \emph{description structure} from \emph{representation structure}. A good source description should preserve Tier-1 workflow facts without prematurely forcing target-specific implementation details into the prompt.
+
+\subsection{RQ2: Intermediate Representations}
+\label{subsec:ch12-rq2}
+
+The second research question asked what intermediate representations are needed to preserve pipeline meaning across the lifecycle and across targets. The thesis answer is PipeSpec plus OrchSpec within the OPOS lifecycle.
+
+PipeSpec is close to user intent and supports inspection, correction, and design-level review. OrchSpec is stricter and supports canonical orchestration semantics, graph validation, target projection, comparison, and repair. This separation matters because a single representation has difficulty serving both purposes. A design-facing artifact should remain accessible and adaptable; a target-facing canonical artifact should be normalized and precise.
+
+\begin{definition}[Thesis Representation Principle]
+Pipeline meaning should be captured before target-specific code is generated, and the representation should separate design-facing intent from canonical orchestration structure.
+\end{definition}
+
+\subsection{RQ3: Validation Before Execution}
+\label{subsec:ch12-rq3}
+
+The third research question asked how generated workflow artifacts should be validated before being trusted for execution. The answer is staged target-aware evaluation. A generated workflow artifact can be valid Python but an invalid Airflow DAG. It can be valid YAML but an invalid workflow specification. It can be executable in a synthetic setting while failing to preserve the intended dependency graph.
+
+The evaluation framework therefore separates static adequacy, target compliance, semantic fidelity, controlled execution, repair behavior, and sustainability evidence. This separation prevents one strong signal from hiding another failed gate. It also gives later chapters the vocabulary needed to distinguish first-pass executability, residual failure, repair recovery, and sustainability evidence.
+
+\subsection{RQ4: Repair, Runtime Evidence, and Sustainability Feedback}
+\label{subsec:ch12-rq4}
+
+The fourth research question asked what role bounded repair, runtime evidence, and sustainability-aware feedback should play after first-pass generation. The answer is that they should be treated as controlled post-generation layers, not as excuses to trust first-pass artifacts blindly.
+
+The failure analysis showed that OPOS-mediated generation narrows the residual failure space, but does not eliminate it. Bounded same-model repair is useful mainly for local emission failures. Agentic recovery should be representation-harnessed, attempt-bounded, and evaluator-controlled. Sustainability evidence should be validity-aware: non-executable artifacts and incomplete extracted graphs cannot support production-oriented sustainability claims merely because they look efficient under a static proxy.
+
+\section{Main Contributions}
+\label{sec:ch12-contributions}
+
+The thesis makes five main contributions.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Summary of thesis contributions.}
+  \label{tab:ch12-contributions}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.27\textwidth}X}
+    \toprule
+    Contribution & Summary \\
+    \midrule
+    Lifecycle framing & The thesis reframes LLM-assisted pipeline generation as a staged lifecycle rather than a one-step prompt-to-code task. \\
+    Representation artifacts & PipeSpec and OrchSpec define a practical representation boundary for preserving pipeline intent and orchestration semantics. \\
+    Target-aware validation framework & The thesis defines staged evaluators and metrics for assessing generated workflow artifacts under concrete target contracts. \\
+    Empirical generation evidence & The direct-versus-OPOS comparison shows that representation mediation improves first-pass executability and narrows the residual failure space. \\
+    Post-generation evidence layers & The failure, repair, agentic recovery, and sustainability chapters show how generated artifacts should be diagnosed, recovered, and evaluated after first-pass generation. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
 
 \section{Lessons for Data Engineers}
+\label{sec:ch12-lessons-data-engineers}
 
-This section should translate the thesis from research language into practical engineering implications. The main lesson is that data pipelines should not be treated as artifacts that become understandable only after execution. Their quality can be shaped much earlier through explicit descriptions, intermediate representations, target-aware validation, and better handling of workflow knowledge during generation and repair.
+The practical message for data engineers is straightforward: do not treat generated workflow code as trustworthy because it looks idiomatic. Workflow code is executable infrastructure. It deserves the same kind of staged review that a hand-written production workflow would receive, with extra attention to the fact that LLMs can omit dependencies, invent APIs, or produce plausible but invalid target constructs.
 
-The most useful practitioner-level lessons to develop here are:
+\begin{remark}[Practical Engineering Lesson]
+The most useful generated artifact is not necessarily the longest or most polished code file. It is the artifact whose intent, dependencies, target assumptions, validation evidence, and remaining risks are inspectable.
+\end{remark}
 
-\begin{itemize}
-  \item workflow descriptions should be structured enough to expose tasks, dependencies, interfaces, and operational assumptions;
-  \item generated pipeline code should not be trusted because it looks plausible;
-  \item intermediate representations make backend projection and review easier;
-  \item orchestrator-specific failures often reflect missing mechanism knowledge rather than only bad prompt wording;
-  \item retrieval and repair are useful, but they should be bounded and evidence-driven.
-\end{itemize}
+For practitioners, the thesis suggests seven habits.
 
-\section{What the Repair and Error Analyses Reveal}
+\begin{enumerate}
+  \item Capture pipeline intent explicitly before generating code.
+  \item Preserve task dependencies and data-flow assumptions as first-class design objects.
+  \item Choose the target platform before evaluating correctness, because validity is target-relative.
+  \item Validate generated artifacts before live execution or deployment.
+  \item Treat failure reports as diagnostic evidence, not just as prompts for blind retry.
+  \item Use bounded repair and stop conditions rather than unbounded debugging loops.
+  \item Interpret sustainability signals only after checking executability and graph completeness.
+\end{enumerate}
 
-This section should use the repair studies and ablation work to explain what happens after initial generation fails. The main interpretive question is not only whether repair succeeds, but what kinds of failure trajectories appear, which classes of blockers persist, when repair causes displacement or churn, and what kinds of knowledge help mitigate those problems.
+\section{Lessons for Researchers}
+\label{sec:ch12-lessons-researchers}
 
-The section should connect to the repair analyses in a way that supports practice-oriented lessons:
+For researchers, the thesis has a methodological lesson: workflow-generation studies should not stop at syntax, benchmark pass rate, or model comparison. The object being generated is a target artifact embedded in a workflow platform. Evaluation therefore needs to model source intent, representation adequacy, target validity, failure class, repair policy, and sustainability confidence.
 
-\begin{itemize}
-  \item many failures are mechanism-specific rather than purely syntactic;
-  \item early bounded repairs are often useful, while long repair loops should be treated cautiously;
-  \item curated mechanism knowledge may outperform raw retrieval when the failure class is narrow and version-sensitive;
-  \item repair should preserve intent rather than optimize only for local compilation or compliance signals.
-\end{itemize}
-
-\section{Answering the Thesis Research Questions}
-
-This section should answer the research questions from the introduction directly and concisely. The answers should draw on the full thesis narrative:
-
-\begin{itemize}
-  \item description quality influences downstream generation quality;
-  \item structured representations are central to portable and inspectable workflow design;
-  \item generation is most reliable when treated as controlled transformation rather than unconstrained synthesis;
-  \item executability must be assessed through target-aware staged evidence;
-  \item knowledge-grounded and agentic generation can improve workflow executability when bounded by explicit policy;
-  \item repair results reveal the limits of current systems and the value of mechanism-aware mitigation.
-\end{itemize}
+This matters especially when comparing models. The thesis used different models and serving conditions across studies because the work unfolded over time and because model availability changed. That does not make the evidence incoherent. The thesis-level claim is not that one model is best. It is that lifecycle design changes the reliability conditions under which models are used.
 
 \begin{table}[htbp]
   \centering
-  \caption{Research questions and final answer placeholders.}
-  \label{tab:ch11-rq-answers}
+  \caption{Methodological lessons for future workflow-generation research.}
+  \label{tab:ch12-research-lessons}
   \small
-  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.12\textwidth}XX}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.30\textwidth}X}
     \toprule
-    RQ & Short answer placeholder & Main evidence base \\
+    Lesson & Implication for future studies \\
     \midrule
-    RQ1 & \placeholder{Complete after final revision.} & Chapters 4--7 \\
-    RQ2 & \placeholder{Complete after final revision.} & Chapters 6--7 \\
-    RQ3 & \placeholder{Complete after final revision.} & Chapters 7--9 \\
-    RQ4 & \placeholder{Complete after final revision.} & Chapter 8 \\
-    RQ5 & \placeholder{Complete after final revision.} & Chapter 9 \\
-    RQ6 & \placeholder{Complete after final revision.} & Chapter 11 repair and ablation discussion \\
+    Separate generation from acceptance & Models may emit candidates, but validators should define success. \\
+    Use matched comparisons where possible & Route effects should be compared under the same target, model, pipeline, and replicate structure. \\
+    Report failure geometry & A method can improve by narrowing failures even when it does not eliminate them. \\
+    Condition post-generation claims & Repair and sustainability analyses should account for executability and completeness. \\
+    Avoid model-leaderboard drift & Model choice is an experimental condition; lifecycle design is the thesis-level object. \\
+    Preserve evaluation records & Unified records make later failure, repair, and sustainability analyses possible. \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
-\section{Summary of Contributions}
+\section{Lessons for Tool Builders}
+\label{sec:ch12-lessons-tool-builders}
 
-This section should summarize the main thesis contributions at a high level. A useful draft structure is:
+For workflow-tool builders, the thesis suggests that future LLM-assisted data-engineering tools should not be designed as prompt boxes attached to code generators. They should be designed as lifecycle systems with explicit artifacts and authority boundaries.
+
+A practical toolchain should support:
 
 \begin{itemize}
-  \item a design-centered view of data pipelines;
-  \item a lifecycle toolbox for text-to-pipeline generation;
-  \item representation-layer contributions through structured intermediate forms;
-  \item multi-route generation analysis across text, notebooks, and canonical representations;
-  \item an executability framework for target-aware assessment;
-  \item a knowledge-grounded perspective on agentic workflow generation;
-  \item repair and mitigation insights for post-generation failure.
+  \item intent elicitation and clarification;
+  \item representation editing and validation;
+  \item target-aware rendering;
+  \item staged executable checks;
+  \item failure classification and bounded repair;
+  \item repair trace recording;
+  \item sustainability evidence with confidence and completeness indicators.
 \end{itemize}
+
+The most important design pattern is separation of authority. The LLM can interpret, draft, transform, and repair. The user, the representation validators, target validators, and evaluation tools decide whether the artifact is acceptable.
 
 \section{Limitations}
+\label{sec:ch12-limitations}
 
-This section should discuss the main boundaries of the thesis honestly. The current likely limitations include:
+The thesis has clear limitations.
 
 \begin{itemize}
-  \item corpus size and representativeness;
-  \item synthetic benchmark assumptions;
-  \item orchestrator-version dependence;
-  \item evaluator and platform-environment dependence;
-  \item partial integration of the lifecycle tools into one platform;
-  \item uncertainty in sustainability and semantic-fidelity measurement.
+  \item \textbf{Workflow scope:} the main scope is batched, acyclic ETL/ELT-style data-preparation and enrichment workflows. Streaming, event-driven, human-approval, and complex cyclic workflows require additional representation profiles.
+  \item \textbf{Target scope:} Airflow, Prefect, and Dagster dominate the empirical evidence. Declarative and infrastructure-native targets are discussed as extension contexts but are not evaluated at the same depth.
+  \item \textbf{Corpus size:} the main generation study uses a controlled corpus and selected running cases. Broader industrial corpora would test external validity more strongly.
+  \item \textbf{Evaluator dependence:} target-aware evaluation depends on the configured versions, local environments, and evaluator implementations.
+  \item \textbf{Agentic results:} the agentic recovery chapter currently defines the harnessed experiment and reports pilot diagnostics, but final recovery claims require a verified evaluator environment and completed run.
+  \item \textbf{Sustainability evidence:} PISCES provides useful static and bounded runtime evidence, but not production-equivalent carbon accounting.
+  \item \textbf{Implementation maturity:} the thesis artifacts are research tools. They demonstrate a lifecycle architecture, but a production platform would need stronger integration, security hardening, version management, and user-interface design.
 \end{itemize}
+
+\section{Future Work}
+\label{sec:ch12-future-work}
+
+The most important future work follows directly from these limitations.
 
 \begin{table}[htbp]
   \centering
-  \caption{Limitations and corresponding future-work directions.}
-  \label{tab:ch11-limitations-future}
+  \caption{Future-work directions following from the thesis.}
+  \label{tab:ch12-future-work}
   \small
-  \begin{tabularx}{\textwidth}{XX}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.28\textwidth}X}
     \toprule
-    Limitation & Future work direction \\
+    Direction & Rationale \\
     \midrule
-    Limited corpus size & expand with more real-world and longitudinal workflow corpora \\
-    Orchestrator version sensitivity & benchmark multiple platform versions and compatibility layers \\
-    Partial lifecycle-tool integration & build a unified end-to-end authoring and evaluation platform \\
-    Measurement uncertainty & strengthen semantic and sustainability instrumentation \\
-    Bounded knowledge assets & expand curated mechanism knowledge and version-aware retrieval support \\
+    Broader workflow domains & Extend PipeSpec and OrchSpec profiles to streaming, event-driven, ML, scientific, and human-in-the-loop workflows. \\
+    More target platforms & Evaluate declarative targets such as Kestra, Argo Workflows, and Kubernetes-native workflow infrastructure more deeply. \\
+    Stronger semantic fidelity metrics & Compare generated artifacts against reference graphs, task mechanisms, and expected data-flow semantics more systematically. \\
+    Completed harnessed repair study & Rerun the agentic recovery matrix under a verified evaluator environment and report recovery, burden, and preservation outcomes. \\
+    Sustainability-aware compilation & Use OPOS graphs to optimize dependency structure, task grouping, import overhead, and target-specific sustainability patterns before code emission. \\
+    Human review interfaces & Build tools that let engineers inspect PipeSpec, OrchSpec, validation reports, repair traces, and sustainability evidence in one workflow. \\
+    Longitudinal production studies & Study how generated workflow artifacts evolve under real maintenance, changing data sources, target upgrades, and operational incidents. \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
-\section{Outlook}
+\section{Final Outlook}
+\label{sec:ch12-final-outlook}
 
-The outlook section should point toward the most meaningful extensions of the thesis. In particular, it should emphasize broader target coverage, richer intermediate representations, stronger human-in-the-loop review interfaces, improved repair guidance, and larger-scale controlled studies of cost-aware model routing for workflow generation.
+The thesis points toward a practical future for LLM-assisted data engineering, but not the simplest imagined one. The future is not a single model that turns a vague request into production infrastructure without inspection. The stronger future is a workflow-design environment where human intent, structured representations, target-aware generation, validation, repair, and sustainability evidence remain connected.
 
-The chapter should also make clear that the thesis does not argue for replacing data engineers with generation systems. The deeper implication is that better pipeline engineering tools can be built when generation, validation, and repair are treated as inspectable stages rather than as opaque automation.
+In that future, LLMs are valuable assistants because they can help translate between informal intent and formal artifacts. But the trustworthiness of the resulting workflow comes from the lifecycle around the model. A generated artifact should carry its design history: what was intended, how it was represented, which target contract it was rendered for, which gates it passed, which failures were repaired, and what sustainability evidence is available.
 
 \section{Closing Reflection}
+\label{sec:ch12-closing-reflection}
 
-The closing reflection should return to the main thesis title and argument. A concise closing message for the final version is that designing data pipelines is not only a matter of writing executable workflow code. It is a matter of shaping a lifecycle in which intent, representation, generation, validation, knowledge, and operational feedback remain connected and inspectable.
+The central lesson of the thesis is that workflow generation is a design problem before it is a code-generation problem. A data pipeline is not only a script to be emitted. It is a set of decisions about data, tasks, dependencies, assumptions, interfaces, execution semantics, validation boundaries, and operational consequences.
+
+LLMs can help with that design work, but only when their role is bounded. They should help humans and tools express intent, draft representations, produce candidate artifacts, and repair failures. They should not silently define correctness, erase dependencies, bypass target contracts, or certify sustainability.
+
+The contribution of OPOS and the surrounding lifecycle is to make that boundary visible. It turns text-to-workflow generation from an opaque act of synthesis into a sequence of inspectable transformations. That, ultimately, is the thesis's answer to the reliability problem: do not ask generated workflow code to be trusted all at once. Give it a lifecycle in which trust can be earned, checked, repaired, and revised.

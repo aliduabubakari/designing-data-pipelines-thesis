@@ -1,0 +1,254 @@
+# Government Data Integration Pipeline
+
+Pipeline Summary:
+- Pipeline ID: M4TTRX__data-eng-project__global_dag.py
+- Name: global_dag
+- Purpose: Process French government death-record and power-plant data through ingestion, cleansing, SQL generation, and PostgreSQL loading.
+- Execution model: batch
+- Topology pattern: staged_etl
+- Business domain: government_data
+- Notes: The pipeline has two major stages, `ingestion_pipeline` and `staging_pipeline`, connected by top-level start and end markers. It includes a conditional branch around death-data persistence and uses mixed mechanisms including shell commands, Python callables, and SQL execution.
+
+Control Flow:
+- Entry points:
+  - start_global
+- Dependencies:
+  - start_global -> ingestion_pipeline
+  - ingestion_pipeline -> staging_pipeline
+  - staging_pipeline -> end_global
+  - ingestion_pipeline.start -> ingestion_pipeline.get_city_code_geo
+  - ingestion_pipeline.start -> ingestion_pipeline.get_nuclear_json
+  - ingestion_pipeline.start -> ingestion_pipeline.get_death_resource_list
+  - ingestion_pipeline.start -> ingestion_pipeline.get_thermal_json
+  - ingestion_pipeline.get_nuclear_json -> ingestion_pipeline.get_nuclear_data
+  - ingestion_pipeline.get_death_resource_list -> ingestion_pipeline.get_death_resources
+  - ingestion_pipeline.get_thermal_json -> ingestion_pipeline.get_thermal_data
+  - ingestion_pipeline.get_nuclear_data -> ingestion_pipeline.end
+  - ingestion_pipeline.get_death_resources -> ingestion_pipeline.end
+  - ingestion_pipeline.get_thermal_data -> ingestion_pipeline.end
+  - ingestion_pipeline.get_city_code_geo -> ingestion_pipeline.end
+  - staging_pipeline.start -> staging_pipeline.import_nuclear_clean_data
+  - staging_pipeline.start -> staging_pipeline.import_thermal_clean_data
+  - staging_pipeline.start -> staging_pipeline.create_power_plants_table
+  - staging_pipeline.start -> staging_pipeline.create_death_table
+  - staging_pipeline.create_death_table -> staging_pipeline.load_data_from_ingestion
+  - staging_pipeline.load_data_from_ingestion -> staging_pipeline.cleanse_death_data
+  - staging_pipeline.cleanse_death_data -> staging_pipeline.death_emptiness_check
+  - staging_pipeline.death_emptiness_check -> staging_pipeline.staging_end
+  - staging_pipeline.death_emptiness_check -> staging_pipeline.store_deaths_in_postgres
+  - staging_pipeline.store_deaths_in_postgres -> staging_pipeline.clean_tmp_death_files
+  - staging_pipeline.clean_tmp_death_files -> staging_pipeline.staging_end
+  - staging_pipeline.import_nuclear_clean_data -> staging_pipeline.import_thermal_clean_data
+  - staging_pipeline.import_thermal_clean_data -> staging_pipeline.create_power_plants_table
+  - staging_pipeline.create_power_plants_table -> staging_pipeline.create_plant_persist_sql_query
+  - staging_pipeline.create_plant_persist_sql_query -> staging_pipeline.store_plants_in_postgres
+  - staging_pipeline.store_plants_in_postgres -> staging_pipeline.staging_end
+
+Operational Context:
+- Schedule type: manual
+- Schedule expression: unknown
+- Catchup/backfill: false
+- Retries/default retry policy: most observed executable tasks use `retries=1`; observed retry delays are `10 seconds`
+
+External Systems:
+- http_api: data.gouv.fr dataset API (https://www.data.gouv.fr/api/1/datasets/)
+- database: PostgreSQL (postgres_default)
+- database: Redis (redis:6379)
+- filesystem: pipeline working directories under `dags/data` and `dags/sql`
+
+Data Artifacts / Interfaces:
+- file: dags/data/ingestion/city_geo_loc.csv (city geographic lookup data)
+- file: dags/data/ingestion/nuclear_plants.json (nuclear metadata response)
+- file: dags/data/ingestion/thermal_plants.json (thermal metadata response)
+- file: dags/data/ingestion/death_resources.json (death-resource list)
+- file: dags/data/ingestion/death_*.txt (raw death-record files)
+- file: dags/data/ingestion/nuclear.csv (raw nuclear plant CSV)
+- file: dags/data/ingestion/thermal_plants_.csv (raw thermal plant CSV)
+- file: dags/data/staging/nuclear_clean_datas.csv (clean nuclear plant data)
+- file: dags/data/staging/thermal_plants_clean.csv (clean thermal plant data)
+- file: dags/sql/tmp/death_insert.sql (generated SQL for deaths)
+- file: dags/sql/tmp/plant_insert.sql (generated SQL for plants)
+- table: deaths (processed death records)
+- table: power_plants (processed power-plant records)
+- redis_key: death_raw (staged death data)
+- redis_key: imported_death_files (import tracking)
+
+Pipeline Steps:
+1. start_global — start_global
+  - Objective: Start the top-level pipeline.
+  - Mechanism: unknown
+  - Inputs: none
+  - Outputs: control token for top-level orchestration
+  - Parameters: none
+  - Integration refs: none
+  - Failure handling: unknown
+2. ingestion_pipeline — ingestion_pipeline
+  - Objective: Execute the ingestion-stage subgraph.
+  - Mechanism: orchestration_group
+  - Inputs: control token from `start_global`
+  - Outputs: ingested raw files and metadata artifacts
+  - Parameters: none
+  - Integration refs: data.gouv.fr dataset API, filesystem
+  - Failure handling: unknown at group level
+3. staging_pipeline — staging_pipeline
+  - Objective: Execute the staging-stage subgraph for transformation and persistence.
+  - Mechanism: orchestration_group
+  - Inputs: outputs from ingestion stage
+  - Outputs: populated PostgreSQL tables and cleaned temporary artifacts
+  - Parameters: none
+  - Integration refs: PostgreSQL, Redis, filesystem
+  - Failure handling: unknown at group level
+4. end_global — end_global
+  - Objective: Mark completion of the top-level pipeline.
+  - Mechanism: unknown
+  - Inputs: completion token from `staging_pipeline`
+  - Outputs: none
+  - Parameters: none
+  - Integration refs: none
+  - Failure handling: unknown
+
+Detailed Task Catalogue:
+- ingestion_pipeline.start
+  - Objective: Start the ingestion stage.
+  - Mechanism: unknown
+- ingestion_pipeline.get_city_code_geo
+  - Objective: Download city geographic location data.
+  - Mechanism: shell_command
+  - Inputs: url `https://static.data.gouv.fr/resources/communes-de-france-base-des-codes-postaux/20200309-131459/communes-departement-region.csv`
+  - Outputs: `dags/data/ingestion/city_geo_loc.csv`
+  - Parameters: bash command observed in source-derived structure
+  - Integration refs: data.gouv.fr dataset API, filesystem
+- ingestion_pipeline.get_nuclear_json
+  - Objective: Download nuclear plant metadata.
+  - Mechanism: shell_command
+  - Inputs: url `https://www.data.gouv.fr/api/1/datasets/63587afc1e8e90e9ce487174/`
+  - Outputs: `dags/data/ingestion/nuclear_plants.json`
+  - Parameters: bash command observed in source-derived structure
+  - Integration refs: data.gouv.fr dataset API, filesystem
+- ingestion_pipeline.get_nuclear_data
+  - Objective: Extract nuclear plant CSV data from metadata.
+  - Mechanism: python_callable
+  - Inputs: `dags/data/ingestion/nuclear_plants.json`
+  - Outputs: `dags/data/ingestion/nuclear.csv`
+  - Parameters: none observed
+  - Integration refs: filesystem
+- ingestion_pipeline.get_death_resource_list
+  - Objective: Fetch the list of death-data resources.
+  - Mechanism: python_callable
+  - Inputs: url `https://www.data.gouv.fr/api/1/datasets/5de8f397634f4164071119c5`
+  - Outputs: `dags/data/ingestion/death_resources.json`
+  - Parameters: none observed
+  - Integration refs: data.gouv.fr dataset API, filesystem
+- ingestion_pipeline.get_death_resources
+  - Objective: Download death-data files from the resource list.
+  - Mechanism: python_callable
+  - Inputs: `dags/data/ingestion/death_resources.json`
+  - Outputs: `dags/data/ingestion/death_*.txt`
+  - Parameters: `max_resource=5`
+  - Integration refs: data.gouv.fr dataset API, filesystem
+- ingestion_pipeline.get_thermal_json
+  - Objective: Download thermal plant metadata.
+  - Mechanism: shell_command
+  - Inputs: url `https://www.data.gouv.fr/api/1/datasets/63587afb1cc488641390f68e/`
+  - Outputs: `dags/data/ingestion/thermal_plants.json`
+  - Parameters: bash command observed in source-derived structure
+  - Integration refs: data.gouv.fr dataset API, filesystem
+- ingestion_pipeline.get_thermal_data
+  - Objective: Extract thermal plant CSV data from metadata.
+  - Mechanism: python_callable
+  - Inputs: `dags/data/ingestion/thermal_plants.json`
+  - Outputs: `dags/data/ingestion/thermal_plants_.csv`
+  - Parameters: none observed
+  - Integration refs: filesystem
+- ingestion_pipeline.end
+  - Objective: End the ingestion stage.
+  - Mechanism: unknown
+- staging_pipeline.start
+  - Objective: Start the staging stage.
+  - Mechanism: unknown
+- staging_pipeline.import_nuclear_clean_data
+  - Objective: Clean and transform nuclear plant data.
+  - Mechanism: python_callable
+  - Inputs: `dags/data/ingestion/nuclear.csv`
+  - Outputs: `dags/data/staging/nuclear_clean_datas.csv`
+  - Parameters: none observed
+  - Integration refs: filesystem
+- staging_pipeline.import_thermal_clean_data
+  - Objective: Clean and transform thermal plant data.
+  - Mechanism: python_callable
+  - Inputs: `dags/data/ingestion/thermal_plants_.csv`
+  - Outputs: `dags/data/staging/thermal_plants_clean.csv`
+  - Parameters: none observed
+  - Integration refs: filesystem
+- staging_pipeline.create_power_plants_table
+  - Objective: Create the power plants table.
+  - Mechanism: sql_query
+  - Inputs: `dags/sql/create_power_plant_table.sql`
+  - Outputs: `table:power_plants`
+  - Parameters: none observed
+  - Integration refs: PostgreSQL
+- staging_pipeline.create_death_table
+  - Objective: Create the deaths table.
+  - Mechanism: sql_query
+  - Inputs: `dags/sql/create_death_table.sql`
+  - Outputs: `table:deaths`
+  - Parameters: none observed
+  - Integration refs: PostgreSQL
+- staging_pipeline.load_data_from_ingestion
+  - Objective: Load death-data files and track imports in Redis.
+  - Mechanism: python_callable
+  - Inputs: `dags/data/ingestion/death_*.txt`
+  - Outputs: `redis_key:death_raw`, `redis_key:imported_death_files`
+  - Parameters: none observed
+  - Integration refs: Redis, filesystem
+- staging_pipeline.cleanse_death_data
+  - Objective: Process raw death data and generate SQL insertion statements.
+  - Mechanism: python_callable
+  - Inputs: `redis_key:death_raw`, `dags/data/ingestion/city_geo_loc.csv`
+  - Outputs: `dags/sql/tmp/death_insert.sql`
+  - Parameters: none observed
+  - Integration refs: Redis, filesystem
+- staging_pipeline.death_emptiness_check
+  - Objective: Decide whether death-data persistence should proceed.
+  - Mechanism: python_callable
+  - Inputs: `dags/sql/tmp/death_insert.sql`
+  - Outputs: branch decision token
+  - Parameters: none observed
+  - Integration refs: filesystem
+- staging_pipeline.store_deaths_in_postgres
+  - Objective: Insert death data into PostgreSQL.
+  - Mechanism: sql_query
+  - Inputs: `dags/sql/tmp/death_insert.sql`
+  - Outputs: `table:deaths`
+  - Parameters: none observed
+  - Integration refs: PostgreSQL
+- staging_pipeline.clean_tmp_death_files
+  - Objective: Clean temporary death-data artifacts.
+  - Mechanism: python_callable
+  - Inputs: `redis_key:death_raw`, `dags/sql/tmp/death_insert.sql`
+  - Outputs: cleaned temporary state
+  - Parameters: none observed
+  - Integration refs: Redis, filesystem
+- staging_pipeline.create_plant_persist_sql_query
+  - Objective: Generate SQL insertion statements for plant data.
+  - Mechanism: python_callable
+  - Inputs: `dags/data/staging/thermal_plants_clean.csv`, `dags/data/staging/nuclear_clean_datas.csv`
+  - Outputs: `dags/sql/tmp/plant_insert.sql`
+  - Parameters: none observed
+  - Integration refs: filesystem
+- staging_pipeline.store_plants_in_postgres
+  - Objective: Insert plant data into PostgreSQL.
+  - Mechanism: sql_query
+  - Inputs: `dags/sql/tmp/plant_insert.sql`
+  - Outputs: `table:power_plants`
+  - Parameters: none observed
+  - Integration refs: PostgreSQL
+- staging_pipeline.staging_end
+  - Objective: End the staging stage.
+  - Mechanism: unknown
+
+Assumptions / Unknowns:
+- The exact implementation construct for `ingestion_pipeline` and `staging_pipeline` should be modeled as nested orchestration structure rather than as ordinary executable business steps when the final `PipeSpec` is annotated.
+- Trigger rules and branch semantics beyond the observed conditional edges are unknown.
+- Timezone is unknown.
+- Executor images, runtime resources, and secret references are unknown from the available evidence.

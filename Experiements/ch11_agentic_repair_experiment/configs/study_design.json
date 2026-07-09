@@ -1,0 +1,60 @@
+{
+  "experiment_name": "PipeSpec and OrchSpec as Agent Harnesses",
+  "version": "2.0",
+  "source": {
+    "ch10_core01_root": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch10_code_generation_experiment/results/core01",
+    "evaluation_records_glob": "records/evaluation/*.json",
+    "route_family": "mediated",
+    "method_id": "opos_llm_assisted",
+    "required_status": "evaluated",
+    "required_passed_executable": false
+  },
+  "gold_representations": {
+    "pipespec_root": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/pipespec",
+    "orchspec_root": "/Users/abubakarialidu/Desktop/Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/opos"
+  },
+  "targets": [
+    "airflow",
+    "prefect",
+    "dagster"
+  ],
+  "primary_failure_families": [
+    "PyCompileError",
+    "ParameterCheckError",
+    "ImportError",
+    "ModuleNotFoundError",
+    "PlatformComplianceError"
+  ],
+  "conditions": [
+    "C0_ERROR_ONLY",
+    "C1_ORCHSPEC",
+    "C2_PIPESPEC_ORCHSPEC",
+    "C3_FULL_HARNESS"
+  ],
+  "default_model": "deepseek-v3",
+  "max_repair_attempts_per_case": 3,
+  "acceptance_authority": "orcheval",
+  "repeat_failure_stop": true,
+  "pisces": {
+    "enabled_for_main_study": false,
+    "status": "exploratory_only"
+  },
+  "initial_focus": {
+    "airflow": [
+      "PyCompileError",
+      "ImportError",
+      "PlatformComplianceError"
+    ],
+    "prefect": [
+      "PyCompileError",
+      "ImportError",
+      "PlatformComplianceError"
+    ],
+    "dagster": [
+      "ParameterCheckError",
+      "PyCompileError",
+      "ImportError",
+      "PlatformComplianceError"
+    ]
+  }
+}

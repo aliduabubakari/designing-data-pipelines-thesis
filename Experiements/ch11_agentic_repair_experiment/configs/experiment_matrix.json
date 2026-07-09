@@ -1,0 +1,128 @@
+{
+  "experiment": {
+    "name": "PipeSpec and OrchSpec as Agent Harnesses",
+    "version": "2.0",
+    "description": "Bounded repair of failed Ch10 OPOS-mediated artifacts under increasing representation-harness context."
+  },
+  "conditions": {
+    "C0_ERROR_ONLY": {
+      "label": "Error-only repair",
+      "harness_level": "none",
+      "include_failed_artifact": true,
+      "include_evaluation_report": true,
+      "include_orchspec": false,
+      "include_pipespec": false,
+      "include_failure_playbook": false,
+      "include_preservation_checklist": false,
+      "description": "Baseline agentic repair with only failed code, evaluator report, and target metadata."
+    },
+    "C1_ORCHSPEC": {
+      "label": "OrchSpec harness",
+      "harness_level": "orchspec",
+      "include_failed_artifact": true,
+      "include_evaluation_report": true,
+      "include_orchspec": true,
+      "include_pipespec": false,
+      "include_failure_playbook": false,
+      "include_preservation_checklist": true,
+      "description": "Repair with the canonical orchestration contract available as immutable context."
+    },
+    "C2_PIPESPEC_ORCHSPEC": {
+      "label": "PipeSpec + OrchSpec harness",
+      "harness_level": "pipespec_orchspec",
+      "include_failed_artifact": true,
+      "include_evaluation_report": true,
+      "include_orchspec": true,
+      "include_pipespec": true,
+      "include_failure_playbook": false,
+      "include_preservation_checklist": true,
+      "description": "Repair with both source-level intent and canonical orchestration contracts."
+    },
+    "C3_FULL_HARNESS": {
+      "label": "Full harness",
+      "harness_level": "full",
+      "include_failed_artifact": true,
+      "include_evaluation_report": true,
+      "include_orchspec": true,
+      "include_pipespec": true,
+      "include_failure_playbook": true,
+      "include_preservation_checklist": true,
+      "description": "Full representation harness plus failure-family repair playbook and gate-preservation checklist."
+    }
+  },
+  "models": [
+    {
+      "id": "deepseek-v3",
+      "provider": "deepinfra",
+      "model_name": "deepseek-ai/DeepSeek-V3.1",
+      "model_family": "deepseek",
+      "role": "primary_repair_model",
+      "rationale": "Strongest Ch10 performer; depth for complex repair reasoning"
+    },
+    {
+      "id": "qwen-35b",
+      "provider": "deepinfra",
+      "model_name": "Qwen/Qwen3.6-35B-A3B",
+      "model_family": "qwen",
+      "role": "medium_tier_model",
+      "rationale": "Good balance of capability and speed; MoE architecture, 35B active"
+    },
+    {
+      "id": "gemma-26b",
+      "provider": "deepinfra",
+      "model_name": "google/gemma-4-26B-A4B-it",
+      "model_family": "google",
+      "role": "efficiency_model",
+      "rationale": "Smaller model for efficiency comparison; tests if harness helps weaker models more"
+    }
+  ],
+  "selection": {
+    "source_run_id": "core01",
+    "source_route_family": "mediated",
+    "source_method_id": "opos_llm_assisted",
+    "status": "evaluated",
+    "passed_executable": false,
+    "require_artifact": true,
+    "require_evaluation_report": true,
+    "require_orchspec": true,
+    "prefer_failure_families": [
+      "PyCompileError",
+      "ParameterCheckError",
+      "ImportError",
+      "ModuleNotFoundError",
+      "PlatformComplianceError"
+    ]
+  },
+  "deepinfra": {
+    "base_url": "https://api.deepinfra.com/v1/openai",
+    "api_key_env": "DEEPINFRA_TOKEN",
+    "note": "DeepInfra exposes an OpenAI-compatible endpoint. pi uses a custom provider extension to register this."
+  },
+  "repair": {
+    "max_attempts": 3,
+    "repeat_failure_stop": true,
+    "agent_timeout_s": 600,
+    "orcheval_timeout_s": 180,
+    "acceptance_authority": "orcheval",
+    "temperature": 0
+  },
+  "evaluation": {
+    "orcheval": {
+      "command": "python -m orcheval.unified_evaluator {artifact} --orchestrator {target} --orchestrator-version {target_version} --knowledge-pack-mode legacy --stdout"
+    },
+    "pisces": {
+      "enabled": false,
+      "note": "PISCES is exploratory only and intentionally excluded from main harness hypotheses."
+    }
+  },
+  "secondary_framework_study": {
+    "enabled": false,
+    "note": "Optional portability check after the pi-hosted harness experiment is complete.",
+    "hosts": [
+      "pi",
+      "claude-code",
+      "aider"
+    ],
+    "recommended_scope": "10-20 representative failed cases, not a broad framework benchmark"
+  }
+}
