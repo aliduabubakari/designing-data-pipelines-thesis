@@ -1,0 +1,585 @@
+{
+  "case_id": "M4TTRX__data-eng-project__global_dag.py.json",
+  "compiled_orchspec": {
+    "non_strict_validation": {
+      "errors": [],
+      "summary": {
+        "error_count": 0,
+        "schema_version": "1.0",
+        "valid": true,
+        "warning_count": 13
+      },
+      "warnings": [
+        {
+          "code": "SEM017",
+          "message": "edge staging_pipeline\u2192staging_pipeline_create_death_table: source outputs ['object'] have no overlap with target inputs ['file']",
+          "path": "$.flow.edges"
+        },
+        {
+          "code": "SEM017",
+          "message": "edge staging_pipeline\u2192staging_pipeline_create_power_plants_table: source outputs ['object'] have no overlap with target inputs ['file']",
+          "path": "$.flow.edges"
+        },
+        {
+          "code": "SEM017",
+          "message": "edge staging_pipeline\u2192staging_pipeline_import_nuclear_clean_data: source outputs ['object'] have no overlap with target inputs ['file']",
+          "path": "$.flow.edges"
+        },
+        {
+          "code": "SEM017",
+          "message": "edge staging_pipeline\u2192staging_pipeline_import_thermal_clean_data: source outputs ['object'] have no overlap with target inputs ['file']",
+          "path": "$.flow.edges"
+        },
+        {
+          "code": "SEM017",
+          "message": "edge staging_pipeline_create_death_table\u2192staging_pipeline_load_data_from_ingestion: source outputs ['table'] have no overlap with target inputs ['file']",
+          "path": "$.flow.edges"
+        },
+        {
+          "code": "SEM017",
+          "message": "edge staging_pipeline_create_power_plants_table\u2192staging_pipeline_create_plant_persist_sql_query: source outputs ['table'] have no overlap with target inputs ['file']",
+          "path": "$.flow.edges"
+        },
+        {
+          "code": "SEM017",
+          "message": "edge staging_pipeline_death_emptiness_check\u2192staging_pipeline_store_deaths_in_postgres: source outputs ['object'] have no overlap with target inputs ['file']",
+          "path": "$.flow.edges"
+        },
+        {
+          "code": "SEM017",
+          "message": "edge staging_pipeline_store_deaths_in_postgres\u2192staging_pipeline_clean_tmp_death_files: source outputs ['table'] have no overlap with target inputs ['file', 'object']",
+          "path": "$.flow.edges"
+        },
+        {
+          "code": "SEM019",
+          "message": "IO kind 'object' is incompatible with integration type 'database' (expected one of: ['filesystem', 'object_store'])",
+          "path": "$.components[14].io[1]"
+        },
+        {
+          "code": "SEM019",
+          "message": "IO kind 'object' is incompatible with integration type 'database' (expected one of: ['filesystem', 'object_store'])",
+          "path": "$.components[14].io[2]"
+        },
+        {
+          "code": "SEM019",
+          "message": "IO kind 'object' is incompatible with integration type 'database' (expected one of: ['filesystem', 'object_store'])",
+          "path": "$.components[16].io[0]"
+        },
+        {
+          "code": "SEM019",
+          "message": "IO kind 'object' is incompatible with integration type 'database' (expected one of: ['filesystem', 'object_store'])",
+          "path": "$.components[22].io[0]"
+        },
+        {
+          "code": "SEM021",
+          "message": "parameters declared but not consumed by any component: retry_policy",
+          "path": "$.parameters"
+        }
+      ]
+    },
+    "sha256": "808b11a42e5e89dcff779d5fbd6dd782fdad4f90712ba06478968b414d18b3d6",
+    "strict_validation": {
+      "errors": [],
+      "summary": {
+        "error_count": 0,
+        "schema_version": "1.0",
+        "valid": true,
+        "warning_count": 13
+      },
+      "warnings": [
+        {
+          "code": "SEM017",
+          "message": "edge staging_pipeline\u2192staging_pipeline_create_death_table: source outputs ['object'] have no overlap with target inputs ['file']",
+          "path": "$.flow.edges"
+        },
+        {
+          "code": "SEM017",
+          "message": "edge staging_pipeline\u2192staging_pipeline_create_power_plants_table: source outputs ['object'] have no overlap with target inputs ['file']",
+          "path": "$.flow.edges"
+        },
+        {
+          "code": "SEM017",
+          "message": "edge staging_pipeline\u2192staging_pipeline_import_nuclear_clean_data: source outputs ['object'] have no overlap with target inputs ['file']",
+          "path": "$.flow.edges"
+        },
+        {
+          "code": "SEM017",
+          "message": "edge staging_pipeline\u2192staging_pipeline_import_thermal_clean_data: source outputs ['object'] have no overlap with target inputs ['file']",
+          "path": "$.flow.edges"
+        },
+        {
+          "code": "SEM017",
+          "message": "edge staging_pipeline_create_death_table\u2192staging_pipeline_load_data_from_ingestion: source outputs ['table'] have no overlap with target inputs ['file']",
+          "path": "$.flow.edges"
+        },
+        {
+          "code": "SEM017",
+          "message": "edge staging_pipeline_create_power_plants_table\u2192staging_pipeline_create_plant_persist_sql_query: source outputs ['table'] have no overlap with target inputs ['file']",
+          "path": "$.flow.edges"
+        },
+        {
+          "code": "SEM017",
+          "message": "edge staging_pipeline_death_emptiness_check\u2192staging_pipeline_store_deaths_in_postgres: source outputs ['object'] have no overlap with target inputs ['file']",
+          "path": "$.flow.edges"
+        },
+        {
+          "code": "SEM017",
+          "message": "edge staging_pipeline_store_deaths_in_postgres\u2192staging_pipeline_clean_tmp_death_files: source outputs ['table'] have no overlap with target inputs ['file', 'object']",
+          "path": "$.flow.edges"
+        },
+        {
+          "code": "SEM019",
+          "message": "IO kind 'object' is incompatible with integration type 'database' (expected one of: ['filesystem', 'object_store'])",
+          "path": "$.components[14].io[1]"
+        },
+        {
+          "code": "SEM019",
+          "message": "IO kind 'object' is incompatible with integration type 'database' (expected one of: ['filesystem', 'object_store'])",
+          "path": "$.components[14].io[2]"
+        },
+        {
+          "code": "SEM019",
+          "message": "IO kind 'object' is incompatible with integration type 'database' (expected one of: ['filesystem', 'object_store'])",
+          "path": "$.components[16].io[0]"
+        },
+        {
+          "code": "SEM019",
+          "message": "IO kind 'object' is incompatible with integration type 'database' (expected one of: ['filesystem', 'object_store'])",
+          "path": "$.components[22].io[0]"
+        },
+        {
+          "code": "SEM021",
+          "message": "parameters declared but not consumed by any component: retry_policy",
+          "path": "$.parameters"
+        }
+      ]
+    }
+  },
+  "graph_preservation": {
+    "compiled_component_ids": [
+      "end_global",
+      "ingestion_pipeline",
+      "ingestion_pipeline_end",
+      "ingestion_pipeline_get_city_code_geo",
+      "ingestion_pipeline_get_death_resource_list",
+      "ingestion_pipeline_get_death_resources",
+      "ingestion_pipeline_get_nuclear_data",
+      "ingestion_pipeline_get_nuclear_json",
+      "ingestion_pipeline_get_thermal_data",
+      "ingestion_pipeline_get_thermal_json",
+      "staging_pipeline",
+      "staging_pipeline_clean_tmp_death_files",
+      "staging_pipeline_cleanse_death_data",
+      "staging_pipeline_create_death_table",
+      "staging_pipeline_create_plant_persist_sql_query",
+      "staging_pipeline_create_power_plants_table",
+      "staging_pipeline_death_emptiness_check",
+      "staging_pipeline_import_nuclear_clean_data",
+      "staging_pipeline_import_thermal_clean_data",
+      "staging_pipeline_load_data_from_ingestion",
+      "staging_pipeline_staging_end",
+      "staging_pipeline_store_deaths_in_postgres",
+      "staging_pipeline_store_plants_in_postgres",
+      "start_global"
+    ],
+    "compiled_edges": [
+      [
+        "ingestion_pipeline",
+        "ingestion_pipeline_get_city_code_geo"
+      ],
+      [
+        "ingestion_pipeline",
+        "ingestion_pipeline_get_death_resource_list"
+      ],
+      [
+        "ingestion_pipeline",
+        "ingestion_pipeline_get_nuclear_json"
+      ],
+      [
+        "ingestion_pipeline",
+        "ingestion_pipeline_get_thermal_json"
+      ],
+      [
+        "ingestion_pipeline",
+        "staging_pipeline"
+      ],
+      [
+        "ingestion_pipeline_get_city_code_geo",
+        "ingestion_pipeline_end"
+      ],
+      [
+        "ingestion_pipeline_get_death_resource_list",
+        "ingestion_pipeline_get_death_resources"
+      ],
+      [
+        "ingestion_pipeline_get_death_resources",
+        "ingestion_pipeline_end"
+      ],
+      [
+        "ingestion_pipeline_get_nuclear_data",
+        "ingestion_pipeline_end"
+      ],
+      [
+        "ingestion_pipeline_get_nuclear_json",
+        "ingestion_pipeline_get_nuclear_data"
+      ],
+      [
+        "ingestion_pipeline_get_thermal_data",
+        "ingestion_pipeline_end"
+      ],
+      [
+        "ingestion_pipeline_get_thermal_json",
+        "ingestion_pipeline_get_thermal_data"
+      ],
+      [
+        "staging_pipeline",
+        "end_global"
+      ],
+      [
+        "staging_pipeline",
+        "staging_pipeline_create_death_table"
+      ],
+      [
+        "staging_pipeline",
+        "staging_pipeline_create_power_plants_table"
+      ],
+      [
+        "staging_pipeline",
+        "staging_pipeline_import_nuclear_clean_data"
+      ],
+      [
+        "staging_pipeline",
+        "staging_pipeline_import_thermal_clean_data"
+      ],
+      [
+        "staging_pipeline_clean_tmp_death_files",
+        "staging_pipeline_staging_end"
+      ],
+      [
+        "staging_pipeline_cleanse_death_data",
+        "staging_pipeline_death_emptiness_check"
+      ],
+      [
+        "staging_pipeline_create_death_table",
+        "staging_pipeline_load_data_from_ingestion"
+      ],
+      [
+        "staging_pipeline_create_plant_persist_sql_query",
+        "staging_pipeline_store_plants_in_postgres"
+      ],
+      [
+        "staging_pipeline_create_power_plants_table",
+        "staging_pipeline_create_plant_persist_sql_query"
+      ],
+      [
+        "staging_pipeline_death_emptiness_check",
+        "staging_pipeline_staging_end"
+      ],
+      [
+        "staging_pipeline_death_emptiness_check",
+        "staging_pipeline_store_deaths_in_postgres"
+      ],
+      [
+        "staging_pipeline_import_nuclear_clean_data",
+        "staging_pipeline_import_thermal_clean_data"
+      ],
+      [
+        "staging_pipeline_import_thermal_clean_data",
+        "staging_pipeline_create_power_plants_table"
+      ],
+      [
+        "staging_pipeline_load_data_from_ingestion",
+        "staging_pipeline_cleanse_death_data"
+      ],
+      [
+        "staging_pipeline_store_deaths_in_postgres",
+        "staging_pipeline_clean_tmp_death_files"
+      ],
+      [
+        "staging_pipeline_store_plants_in_postgres",
+        "staging_pipeline_staging_end"
+      ],
+      [
+        "start_global",
+        "ingestion_pipeline"
+      ]
+    ],
+    "exact": true,
+    "identifier_map": {
+      "end_global": "end_global",
+      "ingestion_pipeline": "ingestion_pipeline",
+      "ingestion_pipeline_end": "ingestion_pipeline_end",
+      "ingestion_pipeline_get_city_code_geo": "ingestion_pipeline_get_city_code_geo",
+      "ingestion_pipeline_get_death_resource_list": "ingestion_pipeline_get_death_resource_list",
+      "ingestion_pipeline_get_death_resources": "ingestion_pipeline_get_death_resources",
+      "ingestion_pipeline_get_nuclear_data": "ingestion_pipeline_get_nuclear_data",
+      "ingestion_pipeline_get_nuclear_json": "ingestion_pipeline_get_nuclear_json",
+      "ingestion_pipeline_get_thermal_data": "ingestion_pipeline_get_thermal_data",
+      "ingestion_pipeline_get_thermal_json": "ingestion_pipeline_get_thermal_json",
+      "staging_pipeline": "staging_pipeline",
+      "staging_pipeline_clean_tmp_death_files": "staging_pipeline_clean_tmp_death_files",
+      "staging_pipeline_cleanse_death_data": "staging_pipeline_cleanse_death_data",
+      "staging_pipeline_create_death_table": "staging_pipeline_create_death_table",
+      "staging_pipeline_create_plant_persist_sql_query": "staging_pipeline_create_plant_persist_sql_query",
+      "staging_pipeline_create_power_plants_table": "staging_pipeline_create_power_plants_table",
+      "staging_pipeline_death_emptiness_check": "staging_pipeline_death_emptiness_check",
+      "staging_pipeline_import_nuclear_clean_data": "staging_pipeline_import_nuclear_clean_data",
+      "staging_pipeline_import_thermal_clean_data": "staging_pipeline_import_thermal_clean_data",
+      "staging_pipeline_load_data_from_ingestion": "staging_pipeline_load_data_from_ingestion",
+      "staging_pipeline_staging_end": "staging_pipeline_staging_end",
+      "staging_pipeline_store_deaths_in_postgres": "staging_pipeline_store_deaths_in_postgres",
+      "staging_pipeline_store_plants_in_postgres": "staging_pipeline_store_plants_in_postgres",
+      "start_global": "start_global"
+    },
+    "mapped_component_ids": [
+      "end_global",
+      "ingestion_pipeline",
+      "ingestion_pipeline_end",
+      "ingestion_pipeline_get_city_code_geo",
+      "ingestion_pipeline_get_death_resource_list",
+      "ingestion_pipeline_get_death_resources",
+      "ingestion_pipeline_get_nuclear_data",
+      "ingestion_pipeline_get_nuclear_json",
+      "ingestion_pipeline_get_thermal_data",
+      "ingestion_pipeline_get_thermal_json",
+      "staging_pipeline",
+      "staging_pipeline_clean_tmp_death_files",
+      "staging_pipeline_cleanse_death_data",
+      "staging_pipeline_create_death_table",
+      "staging_pipeline_create_plant_persist_sql_query",
+      "staging_pipeline_create_power_plants_table",
+      "staging_pipeline_death_emptiness_check",
+      "staging_pipeline_import_nuclear_clean_data",
+      "staging_pipeline_import_thermal_clean_data",
+      "staging_pipeline_load_data_from_ingestion",
+      "staging_pipeline_staging_end",
+      "staging_pipeline_store_deaths_in_postgres",
+      "staging_pipeline_store_plants_in_postgres",
+      "start_global"
+    ],
+    "mapped_edges": [
+      [
+        "ingestion_pipeline",
+        "ingestion_pipeline_get_city_code_geo"
+      ],
+      [
+        "ingestion_pipeline",
+        "ingestion_pipeline_get_death_resource_list"
+      ],
+      [
+        "ingestion_pipeline",
+        "ingestion_pipeline_get_nuclear_json"
+      ],
+      [
+        "ingestion_pipeline",
+        "ingestion_pipeline_get_thermal_json"
+      ],
+      [
+        "ingestion_pipeline",
+        "staging_pipeline"
+      ],
+      [
+        "ingestion_pipeline_get_city_code_geo",
+        "ingestion_pipeline_end"
+      ],
+      [
+        "ingestion_pipeline_get_death_resource_list",
+        "ingestion_pipeline_get_death_resources"
+      ],
+      [
+        "ingestion_pipeline_get_death_resources",
+        "ingestion_pipeline_end"
+      ],
+      [
+        "ingestion_pipeline_get_nuclear_data",
+        "ingestion_pipeline_end"
+      ],
+      [
+        "ingestion_pipeline_get_nuclear_json",
+        "ingestion_pipeline_get_nuclear_data"
+      ],
+      [
+        "ingestion_pipeline_get_thermal_data",
+        "ingestion_pipeline_end"
+      ],
+      [
+        "ingestion_pipeline_get_thermal_json",
+        "ingestion_pipeline_get_thermal_data"
+      ],
+      [
+        "staging_pipeline",
+        "end_global"
+      ],
+      [
+        "staging_pipeline",
+        "staging_pipeline_create_death_table"
+      ],
+      [
+        "staging_pipeline",
+        "staging_pipeline_create_power_plants_table"
+      ],
+      [
+        "staging_pipeline",
+        "staging_pipeline_import_nuclear_clean_data"
+      ],
+      [
+        "staging_pipeline",
+        "staging_pipeline_import_thermal_clean_data"
+      ],
+      [
+        "staging_pipeline_clean_tmp_death_files",
+        "staging_pipeline_staging_end"
+      ],
+      [
+        "staging_pipeline_cleanse_death_data",
+        "staging_pipeline_death_emptiness_check"
+      ],
+      [
+        "staging_pipeline_create_death_table",
+        "staging_pipeline_load_data_from_ingestion"
+      ],
+      [
+        "staging_pipeline_create_plant_persist_sql_query",
+        "staging_pipeline_store_plants_in_postgres"
+      ],
+      [
+        "staging_pipeline_create_power_plants_table",
+        "staging_pipeline_create_plant_persist_sql_query"
+      ],
+      [
+        "staging_pipeline_death_emptiness_check",
+        "staging_pipeline_staging_end"
+      ],
+      [
+        "staging_pipeline_death_emptiness_check",
+        "staging_pipeline_store_deaths_in_postgres"
+      ],
+      [
+        "staging_pipeline_import_nuclear_clean_data",
+        "staging_pipeline_import_thermal_clean_data"
+      ],
+      [
+        "staging_pipeline_import_thermal_clean_data",
+        "staging_pipeline_create_power_plants_table"
+      ],
+      [
+        "staging_pipeline_load_data_from_ingestion",
+        "staging_pipeline_cleanse_death_data"
+      ],
+      [
+        "staging_pipeline_store_deaths_in_postgres",
+        "staging_pipeline_clean_tmp_death_files"
+      ],
+      [
+        "staging_pipeline_store_plants_in_postgres",
+        "staging_pipeline_staging_end"
+      ],
+      [
+        "start_global",
+        "ingestion_pipeline"
+      ]
+    ]
+  },
+  "historical_opos_compatibility_probe": {
+    "current_validator_report": {
+      "errors": [
+        {
+          "code": "SCHEMA_VALIDATION",
+          "message": "'orchspec_version' is a required property",
+          "path": "$"
+        },
+        {
+          "code": "SCHEMA_VALIDATION",
+          "message": "Additional properties are not allowed ('opos_version' was unexpected)",
+          "path": "$"
+        }
+      ],
+      "summary": {
+        "error_count": 2,
+        "schema_version": "1.0",
+        "valid": false,
+        "warning_count": 13
+      },
+      "warnings": [
+        {
+          "code": "SEM017",
+          "message": "edge staging_pipeline\u2192staging_pipeline_create_death_table: source outputs ['object'] have no overlap with target inputs ['file']",
+          "path": "$.flow.edges"
+        },
+        {
+          "code": "SEM017",
+          "message": "edge staging_pipeline\u2192staging_pipeline_create_power_plants_table: source outputs ['object'] have no overlap with target inputs ['file']",
+          "path": "$.flow.edges"
+        },
+        {
+          "code": "SEM017",
+          "message": "edge staging_pipeline\u2192staging_pipeline_import_nuclear_clean_data: source outputs ['object'] have no overlap with target inputs ['file']",
+          "path": "$.flow.edges"
+        },
+        {
+          "code": "SEM017",
+          "message": "edge staging_pipeline\u2192staging_pipeline_import_thermal_clean_data: source outputs ['object'] have no overlap with target inputs ['file']",
+          "path": "$.flow.edges"
+        },
+        {
+          "code": "SEM017",
+          "message": "edge staging_pipeline_create_death_table\u2192staging_pipeline_load_data_from_ingestion: source outputs ['table'] have no overlap with target inputs ['file']",
+          "path": "$.flow.edges"
+        },
+        {
+          "code": "SEM017",
+          "message": "edge staging_pipeline_create_power_plants_table\u2192staging_pipeline_create_plant_persist_sql_query: source outputs ['table'] have no overlap with target inputs ['file']",
+          "path": "$.flow.edges"
+        },
+        {
+          "code": "SEM017",
+          "message": "edge staging_pipeline_death_emptiness_check\u2192staging_pipeline_store_deaths_in_postgres: source outputs ['object'] have no overlap with target inputs ['file']",
+          "path": "$.flow.edges"
+        },
+        {
+          "code": "SEM017",
+          "message": "edge staging_pipeline_store_deaths_in_postgres\u2192staging_pipeline_clean_tmp_death_files: source outputs ['table'] have no overlap with target inputs ['file', 'object']",
+          "path": "$.flow.edges"
+        },
+        {
+          "code": "SEM019",
+          "message": "IO kind 'object' is incompatible with integration type 'database' (expected one of: ['filesystem', 'object_store'])",
+          "path": "$.components[14].io[1]"
+        },
+        {
+          "code": "SEM019",
+          "message": "IO kind 'object' is incompatible with integration type 'database' (expected one of: ['filesystem', 'object_store'])",
+          "path": "$.components[14].io[2]"
+        },
+        {
+          "code": "SEM019",
+          "message": "IO kind 'object' is incompatible with integration type 'database' (expected one of: ['filesystem', 'object_store'])",
+          "path": "$.components[16].io[0]"
+        },
+        {
+          "code": "SEM019",
+          "message": "IO kind 'object' is incompatible with integration type 'database' (expected one of: ['filesystem', 'object_store'])",
+          "path": "$.components[22].io[0]"
+        },
+        {
+          "code": "SEM021",
+          "message": "parameters declared but not consumed by any component: retry_policy",
+          "path": "$.parameters"
+        }
+      ]
+    },
+    "interpretation": "Compatibility with the frozen current validator only; not a retroactive validity judgement under the historical implementation.",
+    "path": "Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/opos/M4TTRX__data-eng-project__global_dag.py.json",
+    "sha256": "49dbc9d8ad2895f5577ad6b185f7ce4791558709715495e4b5b9c0ef20e1265b"
+  },
+  "source_pipespec": {
+    "path": "Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/pipespec/M4TTRX__data-eng-project__global_dag.py.json",
+    "sha256": "40b06d74798fe5972627aba91042e5a67a8160c4cf9ccd5b44d0ad67db7b2bd8",
+    "validation": {
+      "errors": [],
+      "ok": true,
+      "schema_version": "1.0",
+      "warnings": []
+    }
+  }
+}

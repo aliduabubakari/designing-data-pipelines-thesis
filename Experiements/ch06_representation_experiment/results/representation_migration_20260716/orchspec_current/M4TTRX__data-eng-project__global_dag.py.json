@@ -1,0 +1,1012 @@
+{
+  "components": [
+    {
+      "category": "Custom",
+      "executor": {
+        "type": "custom"
+      },
+      "id": "start_global",
+      "inputs": [],
+      "integrations_used": [],
+      "name": "Start Global",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "start_token"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Custom",
+      "executor": {
+        "type": "custom"
+      },
+      "id": "ingestion_pipeline",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "ingestion_input_token"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Ingestion Pipeline",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "ingestion_output_token"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Extractor",
+      "executor": {
+        "type": "bash"
+      },
+      "id": "ingestion_pipeline_get_city_code_geo",
+      "inputs": [],
+      "integrations_used": [],
+      "name": "Get City Code Geo",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "csv",
+          "integration_id": "conn_filesystem",
+          "kind": "file",
+          "name": "city_geo_loc_csv"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Extractor",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "ingestion_pipeline_get_death_resource_list",
+      "inputs": [],
+      "integrations_used": [],
+      "name": "Get Death Resource List",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "integration_id": "conn_filesystem",
+          "kind": "file",
+          "name": "death_resources_json"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Extractor",
+      "executor": {
+        "type": "bash"
+      },
+      "id": "ingestion_pipeline_get_nuclear_json",
+      "inputs": [],
+      "integrations_used": [],
+      "name": "Get Nuclear JSON",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "integration_id": "conn_filesystem",
+          "kind": "file",
+          "name": "nuclear_plants_json"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Extractor",
+      "executor": {
+        "type": "bash"
+      },
+      "id": "ingestion_pipeline_get_thermal_json",
+      "inputs": [],
+      "integrations_used": [],
+      "name": "Get Thermal JSON",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "integration_id": "conn_filesystem",
+          "kind": "file",
+          "name": "thermal_plants_json"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Custom",
+      "executor": {
+        "type": "custom"
+      },
+      "id": "staging_pipeline",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "staging_input_token"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Staging Pipeline",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "staging_output_token"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Extractor",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "ingestion_pipeline_get_death_resources",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "integration_id": "conn_filesystem",
+          "kind": "file",
+          "name": "death_resources_json"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Get Death Resources",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "text",
+          "integration_id": "conn_filesystem",
+          "kind": "file",
+          "name": "death_txt_files"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Transformer",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "ingestion_pipeline_get_nuclear_data",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "integration_id": "conn_filesystem",
+          "kind": "file",
+          "name": "nuclear_plants_json"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Get Nuclear Data",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "csv",
+          "integration_id": "conn_filesystem",
+          "kind": "file",
+          "name": "nuclear_csv"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Transformer",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "ingestion_pipeline_get_thermal_data",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "integration_id": "conn_filesystem",
+          "kind": "file",
+          "name": "thermal_plants_json"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Get Thermal Data",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "csv",
+          "integration_id": "conn_filesystem",
+          "kind": "file",
+          "name": "thermal_plants_csv"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Custom",
+      "executor": {
+        "type": "custom"
+      },
+      "id": "end_global",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "completion_token"
+        }
+      ],
+      "integrations_used": [],
+      "name": "End Global",
+      "outputs": [],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Loader",
+      "executor": {
+        "type": "sql"
+      },
+      "id": "staging_pipeline_create_death_table",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "sql",
+          "integration_id": "conn_filesystem",
+          "kind": "file",
+          "name": "create_death_table_sql"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Create Death Table",
+      "outputs": [
+        {
+          "direction": "output",
+          "integration_id": "conn_postgres",
+          "kind": "table",
+          "name": "deaths_table"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Transformer",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "staging_pipeline_import_nuclear_clean_data",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "csv",
+          "integration_id": "conn_filesystem",
+          "kind": "file",
+          "name": "nuclear_csv"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Import Nuclear Clean Data",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "csv",
+          "integration_id": "conn_filesystem",
+          "kind": "file",
+          "name": "nuclear_clean_datas_csv"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Custom",
+      "executor": {
+        "type": "custom"
+      },
+      "id": "ingestion_pipeline_end",
+      "inputs": [],
+      "integrations_used": [],
+      "name": "Ingestion End",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "ingestion_end_token"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Loader",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "staging_pipeline_load_data_from_ingestion",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "text",
+          "integration_id": "conn_filesystem",
+          "kind": "file",
+          "name": "death_txt_files"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Load Data From Ingestion",
+      "outputs": [
+        {
+          "direction": "output",
+          "integration_id": "conn_redis",
+          "kind": "object",
+          "name": "death_raw_redis_key"
+        },
+        {
+          "direction": "output",
+          "integration_id": "conn_redis",
+          "kind": "object",
+          "name": "imported_death_files_redis_key"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Transformer",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "staging_pipeline_import_thermal_clean_data",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "csv",
+          "integration_id": "conn_filesystem",
+          "kind": "file",
+          "name": "thermal_plants_csv"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Import Thermal Clean Data",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "csv",
+          "integration_id": "conn_filesystem",
+          "kind": "file",
+          "name": "thermal_plants_clean_csv"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Transformer",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "staging_pipeline_cleanse_death_data",
+      "inputs": [
+        {
+          "direction": "input",
+          "integration_id": "conn_redis",
+          "kind": "object",
+          "name": "death_raw_redis_key"
+        },
+        {
+          "direction": "input",
+          "format": "csv",
+          "integration_id": "conn_filesystem",
+          "kind": "file",
+          "name": "city_geo_loc_csv"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Cleanse Death Data",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "sql",
+          "integration_id": "conn_filesystem",
+          "kind": "file",
+          "name": "death_insert_sql"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Loader",
+      "executor": {
+        "type": "sql"
+      },
+      "id": "staging_pipeline_create_power_plants_table",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "sql",
+          "integration_id": "conn_filesystem",
+          "kind": "file",
+          "name": "create_power_plant_table_sql"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Create Power Plants Table",
+      "outputs": [
+        {
+          "direction": "output",
+          "integration_id": "conn_postgres",
+          "kind": "table",
+          "name": "power_plants_table"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "QualityCheck",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "staging_pipeline_death_emptiness_check",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "sql",
+          "integration_id": "conn_filesystem",
+          "kind": "file",
+          "name": "death_insert_sql"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Death Emptiness Check",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "death_check_token"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Transformer",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "staging_pipeline_create_plant_persist_sql_query",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "csv",
+          "integration_id": "conn_filesystem",
+          "kind": "file",
+          "name": "thermal_plants_clean_csv"
+        },
+        {
+          "direction": "input",
+          "format": "csv",
+          "integration_id": "conn_filesystem",
+          "kind": "file",
+          "name": "nuclear_clean_datas_csv"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Create Plant Persist SQL Query",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "sql",
+          "integration_id": "conn_filesystem",
+          "kind": "file",
+          "name": "plant_insert_sql"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Loader",
+      "executor": {
+        "type": "sql"
+      },
+      "id": "staging_pipeline_store_deaths_in_postgres",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "sql",
+          "integration_id": "conn_filesystem",
+          "kind": "file",
+          "name": "death_insert_sql"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Store Deaths In Postgres",
+      "outputs": [
+        {
+          "direction": "output",
+          "integration_id": "conn_postgres",
+          "kind": "table",
+          "name": "deaths_table"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Loader",
+      "executor": {
+        "type": "sql"
+      },
+      "id": "staging_pipeline_store_plants_in_postgres",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "sql",
+          "integration_id": "conn_filesystem",
+          "kind": "file",
+          "name": "plant_insert_sql"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Store Plants In Postgres",
+      "outputs": [
+        {
+          "direction": "output",
+          "integration_id": "conn_postgres",
+          "kind": "table",
+          "name": "power_plants_table"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Transformer",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "staging_pipeline_clean_tmp_death_files",
+      "inputs": [
+        {
+          "direction": "input",
+          "integration_id": "conn_redis",
+          "kind": "object",
+          "name": "death_raw_redis_key"
+        },
+        {
+          "direction": "input",
+          "format": "sql",
+          "integration_id": "conn_filesystem",
+          "kind": "file",
+          "name": "death_insert_sql"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Clean Temp Death Files",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "cleaned_death_state"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Custom",
+      "executor": {
+        "type": "custom"
+      },
+      "id": "staging_pipeline_staging_end",
+      "inputs": [],
+      "integrations_used": [],
+      "name": "Staging End",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "staging_end_token"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    }
+  ],
+  "description": "Process French government death-record and power-plant data through ingestion, cleansing, SQL generation, and PostgreSQL loading.",
+  "flow": {
+    "edges": [
+      {
+        "edge_type": "success",
+        "from": "ingestion_pipeline",
+        "to": "ingestion_pipeline_get_city_code_geo"
+      },
+      {
+        "edge_type": "success",
+        "from": "ingestion_pipeline",
+        "to": "ingestion_pipeline_get_death_resource_list"
+      },
+      {
+        "edge_type": "success",
+        "from": "ingestion_pipeline",
+        "to": "ingestion_pipeline_get_nuclear_json"
+      },
+      {
+        "edge_type": "success",
+        "from": "ingestion_pipeline",
+        "to": "ingestion_pipeline_get_thermal_json"
+      },
+      {
+        "edge_type": "success",
+        "from": "ingestion_pipeline",
+        "to": "staging_pipeline"
+      },
+      {
+        "edge_type": "success",
+        "from": "ingestion_pipeline_get_city_code_geo",
+        "to": "ingestion_pipeline_end"
+      },
+      {
+        "edge_type": "success",
+        "from": "ingestion_pipeline_get_death_resource_list",
+        "to": "ingestion_pipeline_get_death_resources"
+      },
+      {
+        "edge_type": "success",
+        "from": "ingestion_pipeline_get_death_resources",
+        "to": "ingestion_pipeline_end"
+      },
+      {
+        "edge_type": "success",
+        "from": "ingestion_pipeline_get_nuclear_data",
+        "to": "ingestion_pipeline_end"
+      },
+      {
+        "edge_type": "success",
+        "from": "ingestion_pipeline_get_nuclear_json",
+        "to": "ingestion_pipeline_get_nuclear_data"
+      },
+      {
+        "edge_type": "success",
+        "from": "ingestion_pipeline_get_thermal_data",
+        "to": "ingestion_pipeline_end"
+      },
+      {
+        "edge_type": "success",
+        "from": "ingestion_pipeline_get_thermal_json",
+        "to": "ingestion_pipeline_get_thermal_data"
+      },
+      {
+        "edge_type": "success",
+        "from": "staging_pipeline",
+        "to": "end_global"
+      },
+      {
+        "edge_type": "success",
+        "from": "staging_pipeline",
+        "to": "staging_pipeline_create_death_table"
+      },
+      {
+        "edge_type": "success",
+        "from": "staging_pipeline",
+        "to": "staging_pipeline_create_power_plants_table"
+      },
+      {
+        "edge_type": "success",
+        "from": "staging_pipeline",
+        "to": "staging_pipeline_import_nuclear_clean_data"
+      },
+      {
+        "edge_type": "success",
+        "from": "staging_pipeline",
+        "to": "staging_pipeline_import_thermal_clean_data"
+      },
+      {
+        "edge_type": "success",
+        "from": "staging_pipeline_clean_tmp_death_files",
+        "to": "staging_pipeline_staging_end"
+      },
+      {
+        "edge_type": "success",
+        "from": "staging_pipeline_cleanse_death_data",
+        "to": "staging_pipeline_death_emptiness_check"
+      },
+      {
+        "edge_type": "success",
+        "from": "staging_pipeline_create_death_table",
+        "to": "staging_pipeline_load_data_from_ingestion"
+      },
+      {
+        "edge_type": "success",
+        "from": "staging_pipeline_create_plant_persist_sql_query",
+        "to": "staging_pipeline_store_plants_in_postgres"
+      },
+      {
+        "edge_type": "success",
+        "from": "staging_pipeline_create_power_plants_table",
+        "to": "staging_pipeline_create_plant_persist_sql_query"
+      },
+      {
+        "edge_type": "success",
+        "from": "staging_pipeline_death_emptiness_check",
+        "to": "staging_pipeline_staging_end"
+      },
+      {
+        "edge_type": "success",
+        "from": "staging_pipeline_death_emptiness_check",
+        "to": "staging_pipeline_store_deaths_in_postgres"
+      },
+      {
+        "edge_type": "success",
+        "from": "staging_pipeline_import_nuclear_clean_data",
+        "to": "staging_pipeline_import_thermal_clean_data"
+      },
+      {
+        "edge_type": "success",
+        "from": "staging_pipeline_import_thermal_clean_data",
+        "to": "staging_pipeline_create_power_plants_table"
+      },
+      {
+        "edge_type": "success",
+        "from": "staging_pipeline_load_data_from_ingestion",
+        "to": "staging_pipeline_cleanse_death_data"
+      },
+      {
+        "edge_type": "success",
+        "from": "staging_pipeline_store_deaths_in_postgres",
+        "to": "staging_pipeline_clean_tmp_death_files"
+      },
+      {
+        "edge_type": "success",
+        "from": "staging_pipeline_store_plants_in_postgres",
+        "to": "staging_pipeline_staging_end"
+      },
+      {
+        "edge_type": "success",
+        "from": "start_global",
+        "to": "ingestion_pipeline"
+      }
+    ],
+    "entry_points": [
+      "start_global"
+    ],
+    "pattern": "dag"
+  },
+  "integrations": [
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "base_path": "dags",
+      "direction": "input",
+      "id": "conn_filesystem",
+      "name": "Local Filesystem",
+      "type": "filesystem",
+      "used_by_components": [
+        "ingestion_pipeline_get_city_code_geo",
+        "ingestion_pipeline_get_death_resource_list",
+        "ingestion_pipeline_get_death_resources",
+        "ingestion_pipeline_get_nuclear_data",
+        "ingestion_pipeline_get_nuclear_json",
+        "ingestion_pipeline_get_thermal_data",
+        "ingestion_pipeline_get_thermal_json",
+        "staging_pipeline_clean_tmp_death_files",
+        "staging_pipeline_cleanse_death_data",
+        "staging_pipeline_create_death_table",
+        "staging_pipeline_create_plant_persist_sql_query",
+        "staging_pipeline_create_power_plants_table",
+        "staging_pipeline_death_emptiness_check",
+        "staging_pipeline_import_nuclear_clean_data",
+        "staging_pipeline_import_thermal_clean_data",
+        "staging_pipeline_store_deaths_in_postgres",
+        "staging_pipeline_store_plants_in_postgres"
+      ]
+    },
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "base_url": "https://www.data.gouv.fr/api/1",
+      "direction": "input",
+      "id": "conn_http_api",
+      "name": "DataGouv API",
+      "type": "api",
+      "used_by_components": [
+        "ingestion_pipeline_get_city_code_geo",
+        "ingestion_pipeline_get_death_resource_list",
+        "ingestion_pipeline_get_death_resources",
+        "ingestion_pipeline_get_nuclear_json",
+        "ingestion_pipeline_get_thermal_json"
+      ]
+    },
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "direction": "output",
+      "id": "conn_postgres",
+      "name": "PostgreSQL",
+      "type": "database",
+      "used_by_components": [
+        "staging_pipeline_create_death_table",
+        "staging_pipeline_create_power_plants_table",
+        "staging_pipeline_store_deaths_in_postgres",
+        "staging_pipeline_store_plants_in_postgres"
+      ]
+    },
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "direction": "output",
+      "id": "conn_redis",
+      "name": "Redis",
+      "type": "database",
+      "used_by_components": [
+        "staging_pipeline_clean_tmp_death_files",
+        "staging_pipeline_cleanse_death_data",
+        "staging_pipeline_load_data_from_ingestion"
+      ]
+    }
+  ],
+  "metadata": {
+    "complexity": "high",
+    "created": "2024-06-01",
+    "domain": "general",
+    "generator": "llm",
+    "llm_model": "openai/gpt-oss-120b",
+    "name": "global_dag",
+    "owner": "unknown"
+  },
+  "orchspec_version": "1.0",
+  "parameters": {
+    "retry_policy": {
+      "default": {
+        "default_delay_seconds": 10,
+        "default_max_attempts": 1
+      },
+      "description": "Retry policy",
+      "required": false,
+      "type": "STRING"
+    }
+  },
+  "pipeline_id": "global_dag",
+  "provenance": {
+    "generated_at": "2024-06-01T00:00:00Z",
+    "generator_id": "deepinfra",
+    "generator_version": "openai/gpt-oss-120b",
+    "original_name": "global_dag",
+    "source_file": "canonical_intent.md",
+    "source_type": "step1_json"
+  },
+  "schedule": {
+    "catchup": false,
+    "enabled": false
+  }
+}

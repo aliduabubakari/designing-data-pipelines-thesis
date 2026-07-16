@@ -1,0 +1,140 @@
+{
+  "case_id": "medical_facility_accessibility_pipeline.json",
+  "compiled_orchspec": {
+    "non_strict_validation": {
+      "errors": [],
+      "summary": {
+        "error_count": 0,
+        "schema_version": "1.0",
+        "valid": true,
+        "warning_count": 1
+      },
+      "warnings": [
+        {
+          "code": "SEM021",
+          "message": "parameters declared but not consumed by any component: business_domain, execution_model, id",
+          "path": "$.parameters"
+        }
+      ]
+    },
+    "sha256": "23b2c432fda4cf6ff1d33ff250a1940d7b2ba8200d122127ebf10a33a206527c",
+    "strict_validation": {
+      "errors": [],
+      "summary": {
+        "error_count": 0,
+        "schema_version": "1.0",
+        "valid": true,
+        "warning_count": 1
+      },
+      "warnings": [
+        {
+          "code": "SEM021",
+          "message": "parameters declared but not consumed by any component: business_domain, execution_model, id",
+          "path": "$.parameters"
+        }
+      ]
+    }
+  },
+  "graph_preservation": {
+    "compiled_component_ids": [
+      "calc_distance_public_transport",
+      "calc_distance_residential",
+      "geocode_facilities",
+      "load_and_modify_facilities",
+      "save_accessibility_data"
+    ],
+    "compiled_edges": [
+      [
+        "calc_distance_public_transport",
+        "calc_distance_residential"
+      ],
+      [
+        "calc_distance_residential",
+        "save_accessibility_data"
+      ],
+      [
+        "geocode_facilities",
+        "calc_distance_public_transport"
+      ],
+      [
+        "load_and_modify_facilities",
+        "geocode_facilities"
+      ]
+    ],
+    "exact": true,
+    "identifier_map": {
+      "calc_distance_public_transport": "calc_distance_public_transport",
+      "calc_distance_residential": "calc_distance_residential",
+      "geocode_facilities": "geocode_facilities",
+      "load_and_modify_facilities": "load_and_modify_facilities",
+      "save_accessibility_data": "save_accessibility_data"
+    },
+    "mapped_component_ids": [
+      "calc_distance_public_transport",
+      "calc_distance_residential",
+      "geocode_facilities",
+      "load_and_modify_facilities",
+      "save_accessibility_data"
+    ],
+    "mapped_edges": [
+      [
+        "calc_distance_public_transport",
+        "calc_distance_residential"
+      ],
+      [
+        "calc_distance_residential",
+        "save_accessibility_data"
+      ],
+      [
+        "geocode_facilities",
+        "calc_distance_public_transport"
+      ],
+      [
+        "load_and_modify_facilities",
+        "geocode_facilities"
+      ]
+    ]
+  },
+  "historical_opos_compatibility_probe": {
+    "current_validator_report": {
+      "errors": [
+        {
+          "code": "SCHEMA_VALIDATION",
+          "message": "'orchspec_version' is a required property",
+          "path": "$"
+        },
+        {
+          "code": "SCHEMA_VALIDATION",
+          "message": "Additional properties are not allowed ('opos_version' was unexpected)",
+          "path": "$"
+        }
+      ],
+      "summary": {
+        "error_count": 2,
+        "schema_version": "1.0",
+        "valid": false,
+        "warning_count": 1
+      },
+      "warnings": [
+        {
+          "code": "SEM021",
+          "message": "parameters declared but not consumed by any component: business_domain, execution_model, id",
+          "path": "$.parameters"
+        }
+      ]
+    },
+    "interpretation": "Compatibility with the frozen current validator only; not a retroactive validity judgement under the historical implementation.",
+    "path": "Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/opos/medical_facility_accessibility_pipeline.json",
+    "sha256": "7822991dcb375cb0330441ab0a81e97e2d003484ff1313437eb5b735eea51199"
+  },
+  "source_pipespec": {
+    "path": "Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/pipespec/medical_facility_accessibility_pipeline.json",
+    "sha256": "08f20e1fc2461cb1f9210ae99eb3464e1a44cf0417b7e52b5b67ea3c394df8c1",
+    "validation": {
+      "errors": [],
+      "ok": true,
+      "schema_version": "1.0",
+      "warnings": []
+    }
+  }
+}

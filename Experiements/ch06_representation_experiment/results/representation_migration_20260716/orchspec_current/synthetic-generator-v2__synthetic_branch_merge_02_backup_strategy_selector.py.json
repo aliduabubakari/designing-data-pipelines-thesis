@@ -1,0 +1,279 @@
+{
+  "components": [
+    {
+      "category": "Custom",
+      "description": "Initialize the backup workflow.",
+      "executor": {
+        "type": "custom"
+      },
+      "id": "start_backup_process",
+      "inputs": [],
+      "integrations_used": [],
+      "name": "Start Backup Process",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "backup_strategy_branch"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Transformer",
+      "description": "Determine the day of week and choose the backup strategy.",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "date_check_task",
+      "inputs": [
+        {
+          "direction": "input",
+          "kind": "object",
+          "name": "execution_date"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Date Check Task",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "backup_strategy_branch"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Extractor",
+      "description": "Perform a full database backup.",
+      "executor": {
+        "type": "bash"
+      },
+      "id": "full_backup_task",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "backup_strategy_branch"
+        }
+      ],
+      "integrations_used": [
+        "db_conn"
+      ],
+      "name": "Full Backup Task",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "binary",
+          "kind": "file",
+          "name": "backup_file"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Extractor",
+      "description": "Perform an incremental database backup.",
+      "executor": {
+        "type": "bash"
+      },
+      "id": "incremental_backup_task",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "backup_strategy_branch"
+        }
+      ],
+      "integrations_used": [
+        "db_conn"
+      ],
+      "name": "Incremental Backup Task",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "binary",
+          "kind": "file",
+          "name": "backup_file"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "QualityCheck",
+      "description": "Verify backup integrity and completeness.",
+      "executor": {
+        "type": "bash"
+      },
+      "id": "verify_backup_task",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "binary",
+          "kind": "file",
+          "name": "backup_file"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Verify Backup Task",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "verification_result"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Notifier",
+      "description": "Finalize the backup workflow.",
+      "executor": {
+        "type": "custom"
+      },
+      "id": "backup_complete",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "verification_result"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Backup Complete",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "completion_token"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    }
+  ],
+  "description": "Determine whether to run a full or incremental database backup, verify the resulting backup, and finalize the maintenance workflow.",
+  "flow": {
+    "edges": [
+      {
+        "edge_type": "success",
+        "from": "date_check_task",
+        "to": "full_backup_task"
+      },
+      {
+        "edge_type": "success",
+        "from": "date_check_task",
+        "to": "incremental_backup_task"
+      },
+      {
+        "edge_type": "success",
+        "from": "full_backup_task",
+        "to": "verify_backup_task"
+      },
+      {
+        "edge_type": "success",
+        "from": "incremental_backup_task",
+        "to": "verify_backup_task"
+      },
+      {
+        "edge_type": "success",
+        "from": "start_backup_process",
+        "to": "date_check_task"
+      },
+      {
+        "edge_type": "success",
+        "from": "verify_backup_task",
+        "to": "backup_complete"
+      }
+    ],
+    "entry_points": [
+      "start_backup_process"
+    ],
+    "pattern": "dag"
+  },
+  "integrations": [
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "direction": "output",
+      "id": "db_conn",
+      "name": "Protected Database",
+      "type": "database",
+      "used_by_components": [
+        "full_backup_task",
+        "incremental_backup_task"
+      ]
+    }
+  ],
+  "metadata": {
+    "complexity": "medium",
+    "created": "2024-11-04",
+    "domain": "general",
+    "generator": "llm",
+    "llm_model": "gpt-4",
+    "name": "backup_strategy_selector",
+    "owner": "unknown"
+  },
+  "orchspec_version": "1.0",
+  "parameters": {
+    "model": {
+      "default": "batch",
+      "description": "Model",
+      "required": false,
+      "type": "STRING"
+    }
+  },
+  "pipeline_id": "backup_strategy_selector",
+  "provenance": {
+    "generated_at": "2024-11-04T12:00:00Z",
+    "generator_id": "openai",
+    "generator_version": "gpt-4",
+    "original_name": "backup_strategy_selector",
+    "source_file": "canonical_intent.md",
+    "source_type": "step1_json"
+  },
+  "schedule": {
+    "catchup": false,
+    "cron": "@daily",
+    "enabled": true,
+    "start_date": "2024-01-01T00:00:00Z"
+  }
+}

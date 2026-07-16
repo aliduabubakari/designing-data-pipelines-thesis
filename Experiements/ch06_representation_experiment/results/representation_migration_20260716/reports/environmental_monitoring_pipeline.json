@@ -1,0 +1,162 @@
+{
+  "case_id": "environmental_monitoring_pipeline.json",
+  "compiled_orchspec": {
+    "non_strict_validation": {
+      "errors": [],
+      "summary": {
+        "error_count": 0,
+        "schema_version": "1.0",
+        "valid": true,
+        "warning_count": 1
+      },
+      "warnings": [
+        {
+          "code": "SEM021",
+          "message": "parameters declared but not consumed by any component: business_domain, default_retries, description, execution_model, id, name, topology_pattern",
+          "path": "$.parameters"
+        }
+      ]
+    },
+    "sha256": "0c4c4d4e98ff15deb7fe45dd427a377e832625f9eaded04e0803c2c17a3f0dd6",
+    "strict_validation": {
+      "errors": [],
+      "summary": {
+        "error_count": 0,
+        "schema_version": "1.0",
+        "valid": true,
+        "warning_count": 1
+      },
+      "warnings": [
+        {
+          "code": "SEM021",
+          "message": "parameters declared but not consumed by any component: business_domain, default_retries, description, execution_model, id, name, topology_pattern",
+          "path": "$.parameters"
+        }
+      ]
+    }
+  },
+  "graph_preservation": {
+    "compiled_component_ids": [
+      "calculate_risk_score",
+      "classify_land_use",
+      "fetch_historical_weather",
+      "fetch_population_density",
+      "geocode_stations",
+      "load_and_modify_stations",
+      "save_environmental_dataset"
+    ],
+    "compiled_edges": [
+      [
+        "calculate_risk_score",
+        "save_environmental_dataset"
+      ],
+      [
+        "classify_land_use",
+        "fetch_population_density"
+      ],
+      [
+        "fetch_historical_weather",
+        "classify_land_use"
+      ],
+      [
+        "fetch_population_density",
+        "calculate_risk_score"
+      ],
+      [
+        "geocode_stations",
+        "fetch_historical_weather"
+      ],
+      [
+        "load_and_modify_stations",
+        "geocode_stations"
+      ]
+    ],
+    "exact": true,
+    "identifier_map": {
+      "calculate_risk_score": "calculate_risk_score",
+      "classify_land_use": "classify_land_use",
+      "fetch_historical_weather": "fetch_historical_weather",
+      "fetch_population_density": "fetch_population_density",
+      "geocode_stations": "geocode_stations",
+      "load_and_modify_stations": "load_and_modify_stations",
+      "save_environmental_dataset": "save_environmental_dataset"
+    },
+    "mapped_component_ids": [
+      "calculate_risk_score",
+      "classify_land_use",
+      "fetch_historical_weather",
+      "fetch_population_density",
+      "geocode_stations",
+      "load_and_modify_stations",
+      "save_environmental_dataset"
+    ],
+    "mapped_edges": [
+      [
+        "calculate_risk_score",
+        "save_environmental_dataset"
+      ],
+      [
+        "classify_land_use",
+        "fetch_population_density"
+      ],
+      [
+        "fetch_historical_weather",
+        "classify_land_use"
+      ],
+      [
+        "fetch_population_density",
+        "calculate_risk_score"
+      ],
+      [
+        "geocode_stations",
+        "fetch_historical_weather"
+      ],
+      [
+        "load_and_modify_stations",
+        "geocode_stations"
+      ]
+    ]
+  },
+  "historical_opos_compatibility_probe": {
+    "current_validator_report": {
+      "errors": [
+        {
+          "code": "SCHEMA_VALIDATION",
+          "message": "'orchspec_version' is a required property",
+          "path": "$"
+        },
+        {
+          "code": "SCHEMA_VALIDATION",
+          "message": "Additional properties are not allowed ('opos_version' was unexpected)",
+          "path": "$"
+        }
+      ],
+      "summary": {
+        "error_count": 2,
+        "schema_version": "1.0",
+        "valid": false,
+        "warning_count": 1
+      },
+      "warnings": [
+        {
+          "code": "SEM021",
+          "message": "parameters declared but not consumed by any component: business_domain, default_retries, description, execution_model, id, name, topology_pattern",
+          "path": "$.parameters"
+        }
+      ]
+    },
+    "interpretation": "Compatibility with the frozen current validator only; not a retroactive validity judgement under the historical implementation.",
+    "path": "Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/opos/environmental_monitoring_pipeline.json",
+    "sha256": "183c3a9131ae8bfefb5457c0c160594f07a5dcff544b105e83df1772595e0bac"
+  },
+  "source_pipespec": {
+    "path": "Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/pipespec/environmental_monitoring_pipeline.json",
+    "sha256": "1972a197f85e347b9eb52841292000060c88b8453206c72052204cfd4bc082fe",
+    "validation": {
+      "errors": [],
+      "ok": true,
+      "schema_version": "1.0",
+      "warnings": []
+    }
+  }
+}

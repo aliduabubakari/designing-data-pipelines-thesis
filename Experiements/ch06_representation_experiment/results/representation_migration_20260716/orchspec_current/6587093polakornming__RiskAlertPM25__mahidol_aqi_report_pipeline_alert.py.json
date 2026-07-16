@@ -1,0 +1,122 @@
+{
+  "components": [
+    {
+      "category": "Notifier",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "alert_email",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "integration_id": "fs_local",
+          "kind": "file",
+          "name": "tmp_mahidol"
+        },
+        {
+          "direction": "input",
+          "format": "text",
+          "integration_id": "fs_local",
+          "kind": "file",
+          "name": "pm25_alert_emails"
+        },
+        {
+          "direction": "input",
+          "integration_id": "fs_local",
+          "kind": "file",
+          "name": "config"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Alert Email",
+      "outputs": [
+        {
+          "direction": "output",
+          "integration_id": "smtp_gmail",
+          "kind": "object",
+          "name": "email_alert"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    }
+  ],
+  "description": "Send AQI-based email alerts using prepared Mahidol AQI data and local notification configuration.",
+  "flow": {
+    "edges": [],
+    "entry_points": [
+      "alert_email"
+    ],
+    "pattern": "sequential"
+  },
+  "integrations": [
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "base_path": "/opt/airflow",
+      "direction": "input",
+      "id": "fs_local",
+      "name": "Local Filesystem",
+      "type": "filesystem",
+      "used_by_components": [
+        "alert_email"
+      ]
+    },
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "direction": "output",
+      "id": "smtp_gmail",
+      "name": "Gmail SMTP",
+      "type": "smtp",
+      "used_by_components": [
+        "alert_email"
+      ]
+    }
+  ],
+  "metadata": {
+    "complexity": "low",
+    "created": "2025-04-01",
+    "domain": "general",
+    "generator": "llm",
+    "llm_model": "openai/gpt-oss-120b",
+    "name": "mahidl_aqi_pipeline_v2_alert_1",
+    "owner": "unknown"
+  },
+  "orchspec_version": "1.0",
+  "parameters": {
+    "id": {
+      "default": "6587093polakornming__RiskAlertPM25__mahidol_aqi_report_pipeline_alert.py",
+      "description": "Id",
+      "required": false,
+      "type": "STRING"
+    },
+    "model": {
+      "default": "batch",
+      "description": "Model",
+      "required": false,
+      "type": "STRING"
+    }
+  },
+  "pipeline_id": "mahidl_aqi_pipeline_v2_alert_1",
+  "provenance": {
+    "generated_at": "2025-04-01T12:00:00Z",
+    "generator_id": "deepinfra",
+    "generator_version": "openai/gpt-oss-120b",
+    "original_name": "mahidl_aqi_pipeline_v2_alert_1",
+    "source_file": "canonical_intent.md",
+    "source_type": "step1_json"
+  },
+  "schedule": {
+    "catchup": false,
+    "enabled": false,
+    "start_date": "2025-03-20T00:00:00Z"
+  }
+}

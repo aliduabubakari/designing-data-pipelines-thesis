@@ -1,0 +1,159 @@
+{
+  "case_id": "customer_data_quality_scoring_dag.json",
+  "compiled_orchspec": {
+    "non_strict_validation": {
+      "errors": [],
+      "summary": {
+        "error_count": 0,
+        "schema_version": "1.0",
+        "valid": true,
+        "warning_count": 1
+      },
+      "warnings": [
+        {
+          "code": "SEM021",
+          "message": "parameters declared but not consumed by any component: default_retry_attempts, default_retry_delay_seconds",
+          "path": "$.parameters"
+        }
+      ]
+    },
+    "sha256": "cb41f63209f2fb87c3790ad6e1a196c868799cf2fb289d996413938dc5bb4668",
+    "strict_validation": {
+      "errors": [],
+      "summary": {
+        "error_count": 0,
+        "schema_version": "1.0",
+        "valid": true,
+        "warning_count": 1
+      },
+      "warnings": [
+        {
+          "code": "SEM021",
+          "message": "parameters declared but not consumed by any component: default_retry_attempts, default_retry_delay_seconds",
+          "path": "$.parameters"
+        }
+      ]
+    }
+  },
+  "graph_preservation": {
+    "compiled_component_ids": [
+      "calculate_quality_score",
+      "clean_data",
+      "explore_raw_data",
+      "feature_engineering",
+      "generate_synthetic_data",
+      "save_and_report"
+    ],
+    "compiled_edges": [
+      [
+        "calculate_quality_score",
+        "save_and_report"
+      ],
+      [
+        "clean_data",
+        "calculate_quality_score"
+      ],
+      [
+        "clean_data",
+        "feature_engineering"
+      ],
+      [
+        "feature_engineering",
+        "save_and_report"
+      ],
+      [
+        "generate_synthetic_data",
+        "clean_data"
+      ],
+      [
+        "generate_synthetic_data",
+        "explore_raw_data"
+      ]
+    ],
+    "exact": true,
+    "identifier_map": {
+      "calculate_quality_score": "calculate_quality_score",
+      "clean_data": "clean_data",
+      "explore_raw_data": "explore_raw_data",
+      "feature_engineering": "feature_engineering",
+      "generate_synthetic_data": "generate_synthetic_data",
+      "save_and_report": "save_and_report"
+    },
+    "mapped_component_ids": [
+      "calculate_quality_score",
+      "clean_data",
+      "explore_raw_data",
+      "feature_engineering",
+      "generate_synthetic_data",
+      "save_and_report"
+    ],
+    "mapped_edges": [
+      [
+        "calculate_quality_score",
+        "save_and_report"
+      ],
+      [
+        "clean_data",
+        "calculate_quality_score"
+      ],
+      [
+        "clean_data",
+        "feature_engineering"
+      ],
+      [
+        "feature_engineering",
+        "save_and_report"
+      ],
+      [
+        "generate_synthetic_data",
+        "clean_data"
+      ],
+      [
+        "generate_synthetic_data",
+        "explore_raw_data"
+      ]
+    ]
+  },
+  "historical_opos_compatibility_probe": {
+    "current_validator_report": {
+      "errors": [
+        {
+          "code": "SCHEMA_VALIDATION",
+          "message": "'orchspec_version' is a required property",
+          "path": "$"
+        },
+        {
+          "code": "SCHEMA_VALIDATION",
+          "message": "Additional properties are not allowed ('opos_version' was unexpected)",
+          "path": "$"
+        }
+      ],
+      "summary": {
+        "error_count": 2,
+        "schema_version": "1.0",
+        "valid": false,
+        "warning_count": 1
+      },
+      "warnings": [
+        {
+          "code": "SEM021",
+          "message": "parameters declared but not consumed by any component: default_retry_attempts, default_retry_delay_seconds",
+          "path": "$.parameters"
+        }
+      ]
+    },
+    "interpretation": "Compatibility with the frozen current validator only; not a retroactive validity judgement under the historical implementation.",
+    "path": "Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/opos/customer_data_quality_scoring_dag.json",
+    "sha256": "4754c35afc6ed30d89b7a5a52a85d401a41dff221a32e9cc22f8743e5b76b725"
+  },
+  "source_pipespec": {
+    "path": "Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/pipespec/customer_data_quality_scoring_dag.json",
+    "sha256": "79498b23b43087e982d6a08738925ff9b557b199c311e16e20ca29b9bae8dbb8",
+    "validation": {
+      "errors": [],
+      "ok": true,
+      "schema_version": "1.0",
+      "warnings": []
+    }
+  }
+}

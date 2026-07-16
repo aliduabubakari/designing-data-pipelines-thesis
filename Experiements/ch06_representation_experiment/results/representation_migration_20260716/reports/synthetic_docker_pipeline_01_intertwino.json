@@ -1,0 +1,140 @@
+{
+  "case_id": "synthetic_docker_pipeline_01_intertwino.json",
+  "compiled_orchspec": {
+    "non_strict_validation": {
+      "errors": [],
+      "summary": {
+        "error_count": 0,
+        "schema_version": "1.0",
+        "valid": true,
+        "warning_count": 1
+      },
+      "warnings": [
+        {
+          "code": "SEM021",
+          "message": "parameters declared but not consumed by any component: id, model, name",
+          "path": "$.parameters"
+        }
+      ]
+    },
+    "sha256": "09d58494162f2f41178d411909a46778ba427f4a9726341a2f2b4e1f1a26eeac",
+    "strict_validation": {
+      "errors": [],
+      "summary": {
+        "error_count": 0,
+        "schema_version": "1.0",
+        "valid": true,
+        "warning_count": 1
+      },
+      "warnings": [
+        {
+          "code": "SEM021",
+          "message": "parameters declared but not consumed by any component: id, model, name",
+          "path": "$.parameters"
+        }
+      ]
+    }
+  },
+  "graph_preservation": {
+    "compiled_component_ids": [
+      "column_extension",
+      "load_and_modify",
+      "openmeteo_extension",
+      "reconciliation",
+      "save"
+    ],
+    "compiled_edges": [
+      [
+        "column_extension",
+        "save"
+      ],
+      [
+        "load_and_modify",
+        "reconciliation"
+      ],
+      [
+        "openmeteo_extension",
+        "column_extension"
+      ],
+      [
+        "reconciliation",
+        "openmeteo_extension"
+      ]
+    ],
+    "exact": true,
+    "identifier_map": {
+      "column_extension": "column_extension",
+      "load_and_modify": "load_and_modify",
+      "openmeteo_extension": "openmeteo_extension",
+      "reconciliation": "reconciliation",
+      "save": "save"
+    },
+    "mapped_component_ids": [
+      "column_extension",
+      "load_and_modify",
+      "openmeteo_extension",
+      "reconciliation",
+      "save"
+    ],
+    "mapped_edges": [
+      [
+        "column_extension",
+        "save"
+      ],
+      [
+        "load_and_modify",
+        "reconciliation"
+      ],
+      [
+        "openmeteo_extension",
+        "column_extension"
+      ],
+      [
+        "reconciliation",
+        "openmeteo_extension"
+      ]
+    ]
+  },
+  "historical_opos_compatibility_probe": {
+    "current_validator_report": {
+      "errors": [
+        {
+          "code": "SCHEMA_VALIDATION",
+          "message": "'orchspec_version' is a required property",
+          "path": "$"
+        },
+        {
+          "code": "SCHEMA_VALIDATION",
+          "message": "Additional properties are not allowed ('opos_version' was unexpected)",
+          "path": "$"
+        }
+      ],
+      "summary": {
+        "error_count": 2,
+        "schema_version": "1.0",
+        "valid": false,
+        "warning_count": 1
+      },
+      "warnings": [
+        {
+          "code": "SEM021",
+          "message": "parameters declared but not consumed by any component: id, model, name",
+          "path": "$.parameters"
+        }
+      ]
+    },
+    "interpretation": "Compatibility with the frozen current validator only; not a retroactive validity judgement under the historical implementation.",
+    "path": "Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/opos/synthetic_docker_pipeline_01_intertwino.json",
+    "sha256": "eab0db3ad4113023d7b4260bc3a92e8b60a772096427f6be6e53a184a59a9fb5"
+  },
+  "source_pipespec": {
+    "path": "Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/pipespec/synthetic_docker_pipeline_01_intertwino.json",
+    "sha256": "2f96d8d9fe45f6b1a70ae4c77913317d6f4f20874b9f99e78ceae42e9359b23a",
+    "validation": {
+      "errors": [],
+      "ok": true,
+      "schema_version": "1.0",
+      "warnings": []
+    }
+  }
+}

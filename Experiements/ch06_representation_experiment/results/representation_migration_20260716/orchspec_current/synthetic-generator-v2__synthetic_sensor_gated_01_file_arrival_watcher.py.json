@@ -1,0 +1,188 @@
+{
+  "components": [
+    {
+      "category": "Sensor",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "wait_for_file",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "csv",
+          "integration_id": "fs_conn",
+          "kind": "file",
+          "name": "transactions_file",
+          "path_pattern": "/data/incoming/transactions_{{ ds_nodash }}.csv"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Wait for File",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "csv",
+          "integration_id": "fs_conn",
+          "kind": "file",
+          "name": "transactions_file",
+          "path_pattern": "/data/incoming/transactions_{{ ds_nodash }}.csv"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 300,
+        "max_attempts": 2,
+        "retry_on": [],
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Transformer",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "validate_schema",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "csv",
+          "integration_id": "fs_conn",
+          "kind": "file",
+          "name": "transactions_file"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Validate Schema",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "schema_validation_result"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 300,
+        "max_attempts": 2,
+        "retry_on": [],
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Loader",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "load_db",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "csv",
+          "integration_id": "fs_conn",
+          "kind": "file",
+          "name": "transactions_file"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Load to DB",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "sql",
+          "integration_id": "db_conn",
+          "kind": "table",
+          "name": "transactions_table"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 300,
+        "max_attempts": 2,
+        "retry_on": [],
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    }
+  ],
+  "description": "Wait for a dated transaction file to arrive, validate its schema, and load the validated data into PostgreSQL.",
+  "flow": {
+    "edges": [
+      {
+        "edge_type": "success",
+        "from": "validate_schema",
+        "to": "load_db"
+      },
+      {
+        "edge_type": "success",
+        "from": "wait_for_file",
+        "to": "validate_schema"
+      }
+    ],
+    "entry_points": [
+      "wait_for_file"
+    ],
+    "pattern": "dag"
+  },
+  "integrations": [
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "direction": "output",
+      "id": "db_conn",
+      "name": "PostgreSQL",
+      "type": "database",
+      "used_by_components": [
+        "load_db"
+      ]
+    },
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "base_path": "/data/incoming",
+      "direction": "input",
+      "id": "fs_conn",
+      "name": "Filesystem",
+      "type": "filesystem",
+      "used_by_components": [
+        "load_db",
+        "validate_schema",
+        "wait_for_file"
+      ]
+    }
+  ],
+  "metadata": {
+    "complexity": "medium",
+    "created": "2024-11-04",
+    "domain": "general",
+    "generator": "llm",
+    "llm_model": "gpt-4",
+    "name": "file_arrival_watcher",
+    "owner": "unknown"
+  },
+  "orchspec_version": "1.0",
+  "parameters": {
+    "model": {
+      "default": "batch",
+      "description": "Model",
+      "required": false,
+      "type": "STRING"
+    }
+  },
+  "pipeline_id": "file_arrival_watcher",
+  "provenance": {
+    "generated_at": "2024-11-04T12:00:00Z",
+    "generator_id": "openai",
+    "generator_version": "gpt-4",
+    "original_name": "file_arrival_watcher",
+    "source_file": "canonical_intent.md",
+    "source_type": "step1_json"
+  },
+  "schedule": {
+    "catchup": false,
+    "cron": "@daily",
+    "enabled": true,
+    "start_date": "2024-01-01T00:00:00Z"
+  }
+}

@@ -1,0 +1,3498 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Chapter 5: Representing Pipeline Intent
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\chapter{Representing Pipeline Intent: PipeSpec, OrchSpec, and OPOS}
+\label{ch:representation}
+
+\section{Chapter Purpose and Methodological Role}
+\label{sec:representation-purpose}
+
+The preceding chapter documented the corpus cases, canonical descriptions, and source-supported reference annotations used in the empirical studies. This chapter defines the representation layer that transforms those source descriptions into artifacts suitable for validation and target-specific workflow generation. Its central premise is that pipeline intent should become explicit before a generated workflow artifact is trusted.
+
+The representation layer addresses a practical separation problem. Natural-language and canonical descriptions remain close to user intent, but they do not provide a sufficiently strict contract for deterministic target rendering. Target workflow code is concrete, but it commits the design to platform-specific constructs and exposes design errors only after generation. The thesis therefore places two intermediate specification layers between source intent and target workflow artifacts: PipeSpec and OrchSpec, which together define the OPOS specification used in this thesis~\cite{alidu2025pipespec_repo,alidu2025orchspec_repo,alidu2025opos_repo}.
+
+\emph{PipeSpec} is the design-facing specification. It captures tasks, dependencies, inputs, outputs, parameters, integrations, execution mechanisms, and assumptions in a form intended for LLM-assisted extraction and human review. PipeSpec remains close to the source description and supports unresolved or partially specified information where the schema profile permits it. A model-emitted PipeSpec is treated as a candidate artifact until it has passed the applicable schema and semantic checks.
+
+\emph{OrchSpec} is the canonical orchestration specification. It normalizes an accepted PipeSpec into a stricter target-independent representation with canonical identifiers, normalized executor types, an explicit workflow graph, and versioned operational metadata. OrchSpec provides the stable input used by target renderers and supports stricter validation, semantic comparison, and reproducible change analysis.
+
+In this thesis, \emph{OPOS} denotes the Open Pipeline Orchestration Specification formed by PipeSpec and OrchSpec. The term \emph{OPOS-mediated route} denotes the lifecycle that operationalizes those two specification layers through extraction, validation, deterministic compilation, target rendering, and target-aware evaluation. This distinction keeps the specification artifacts separate from the tools and processes that use them.
+
+The primary representation route can be summarized as
+
+\[
+n
+\xrightarrow{\mathcal{E}_{\theta}}
+p
+\xrightarrow{\mathcal{V}_{P}}
+\bar{p}
+\xrightarrow{\mathcal{C}_{v}}
+o
+\xrightarrow{\mathcal{V}_{O}}
+\bar{o}
+\xrightarrow{\mathcal{R}_{\tau,\nu}}
+a.
+\]
+
+Here, \(n\) is the structured source intent; \(\mathcal{E}_{\theta}\) is the recorded LLM-assisted extraction procedure; \(p\) is a candidate PipeSpec; \(\mathcal{V}_{P}\) validates and, where permitted, supports bounded correction of that candidate; \(\bar{p}\) is the accepted compiler input; \(\mathcal{C}_{v}\) is the versioned PipeSpec-to-OrchSpec compiler; \(o\) is the compiled OrchSpec; \(\mathcal{V}_{O}\) applies canonical validation; \(\bar{o}\) is the accepted renderer input; \(\mathcal{R}_{\tau,\nu}\) is the renderer for target platform \(\tau\) and target profile \(\nu\); and \(a\) is the resulting candidate workflow artifact. Chapter~\ref{ch:evaluation-framework} defines the target-aware procedure used to evaluate \(a\).
+
+The stages have different authority boundaries. The LLM may interpret source intent and propose a PipeSpec candidate. Validators determine whether the candidate satisfies the representation contract. The compiler performs versioned deterministic normalization. The target renderer projects the validated canonical representation into a target artifact. The target-profile evaluator determines whether that artifact satisfies the recorded platform contract. Each stage produces a separate artifact or evidence record so that changes and failures can be traced to the stage that introduced them.
+
+\revieworiginal{This chapter develops five methodological elements. First, it defines the preservation obligations that connect source intent to generated workflow artifacts. Second, it specifies PipeSpec as the design-facing representation and describes its extraction, validation, and bounded correction procedure. Third, it specifies OrchSpec as the canonical orchestration representation. Fourth, it defines the versioned PipeSpec-to-OrchSpec transformation and the invariants expected of that transformation. Fifth, it places both representations within the OPOS-mediated generation route and illustrates their use through the climate-data-fusion and semantic-enrichment running cases.}
+
+\reviewreplacement{This chapter develops six linked elements. First, it defines the preservation obligations that connect source intent to generated workflow artifacts. Second, it specifies PipeSpec as the design-facing representation and describes its extraction, validation, and bounded correction procedure. Third, it specifies OrchSpec as the canonical orchestration representation. Fourth, it defines the versioned PipeSpec-to-OrchSpec transformation and the invariants expected of that transformation. Fifth, it places both representations within the OPOS-mediated generation route and illustrates their use through the climate-data-fusion and semantic-enrichment running cases. Sixth, it reports a corpus-level compatibility and deterministic-migration assessment that tests the implemented representation contracts without retroactively redefining the historical experiments.}
+
+The chapter’s contribution is scoped. Intermediate representations, workflow languages, and compiler-style architectures are established ideas and are reviewed in Chapter~\ref{ch:background}. The contribution developed here is their adaptation to LLM-assisted text-to-workflow generation through two representations with distinct responsibilities: a source-proximal artifact for extraction and review, followed by a canonical artifact for deterministic normalization and target projection.
+
+\reviewreplacement{\textbf{Reading guide and evidential status.} The chapter contains four kinds of material with different argumentative roles. The preservation obligations and authority boundaries state the research argument. The definitions and invariants state formal contracts that a conforming implementation is expected to satisfy; they are not presented as proved theorems. The schema fields, rule catalogues, serialization conventions, command interfaces, and golden-test procedures document the implementation realization of those contracts and are not claimed as independent scientific contributions. The corpus-level compatibility assessment reported later in this chapter supplies the empirical representation evidence. This separation prevents routine software operations from carrying more argumentative weight than their evidence supports.}
+
+Representation validity also has a defined boundary. A valid PipeSpec or OrchSpec shows that the pipeline design is structurally explicit and satisfies the checks implemented for the relevant representation profile. It does not establish that every transformation body implements the correct business rule or that the eventual workflow is ready for production deployment. Target-platform acceptance, semantic-fidelity metrics, controlled execution, and runtime evidence are handled by the evaluation framework and later empirical chapters.
+
+\section{The Representation Problem and Preservation Obligations}
+\label{sec:representation-problem}
+
+The representation problem concerns the movement of pipeline meaning across artifacts. A source description may identify the intended work clearly enough for a human reader while leaving important structure implicit. A generated target artifact may then be syntactically substantial while omitting a task, changing an execution mechanism, inventing an integration, or encoding an incorrect dependency. The representation layer must make those design commitments explicit before target rendering.
+
+Chapter~\ref{ch:introduction} models an in-scope pipeline as an annotated dataflow DAG
+
+\[
+P=(G_P,\alpha,\mathcal{D},\mathcal{C}),
+\]
+
+where \(G_P=(V_P,E_P)\) is the task or stage graph, \(\alpha\) records stage-level meaning, \(\mathcal{D}\) contains the referenced data artifacts, and \(\mathcal{C}\) contains design and execution constraints. The representation layer must preserve the source-supported parts of these structures as the pipeline moves from intent to PipeSpec, OrchSpec, and a target workflow artifact.
+
+\begin{definition}[Representation Preservation]
+Representation preservation is the traceable encoding of source-supported pipeline meaning across representation stages. It requires the intended workflow tasks, dependency relationships, data artifacts, execution mechanisms, integrations, operational assumptions, and domain-specific operations to remain identifiable after normalization. Information absent from the source remains unresolved rather than being replaced by unsupported assumptions.
+\end{definition}
+
+For a pipeline case \(p\), let
+
+\[
+G_p^\star=(V_p^\star,E_p^\star)
+\]
+
+be its source-supported reference graph. Let \(R\) be a representation of that case, with semantic task graph
+
+\[
+G_R=(V_R,E_R).
+\]
+
+Structural preservation requires a task-alignment function
+
+\[
+\phi_R:V_p^\star\rightarrow V_R
+\]
+
+that maps each reference task to a unique semantic task in the representation. Target-neutral grouping objects or structural wrappers are excluded from \(V_R\) unless they perform source-supported pipeline work.
+
+Task preservation requires \(\phi_R\) to be injective over the source-supported task set. Dependency preservation requires
+
+\[
+(u,v)\in E_p^\star
+\quad\Longrightarrow\quad
+\bigl(\phi_R(u),\phi_R(v)\bigr)\in E_R.
+\]
+
+A stronger exact-preservation condition also requires that the representation introduce no unsupported semantic tasks or edges:
+
+\[
+V_R=\phi_R(V_p^\star)
+\]
+
+and
+
+\[
+E_R=
+\left\{
+\bigl(\phi_R(u),\phi_R(v)\bigr)
+:
+(u,v)\in E_p^\star
+\right\}.
+\]
+
+In practice, a representation may contain additional non-semantic objects, such as task groups, namespaces, runtime wrappers, or target-neutral metadata. These objects do not violate task preservation when they can be distinguished from the pipeline work defined by the source case.
+
+Graph preservation alone is insufficient. The task annotation function must also remain consistent. For an aligned task pair \(v\) and \(\phi_R(v)\), the relevant source-supported fields should agree under the normalization rules of the representation:
+
+\[
+\alpha_p(v)
+\simeq_R
+\alpha_R\bigl(\phi_R(v)\bigr),
+\]
+
+where \(\simeq_R\) denotes representation-level equivalence rather than byte-level equality. For example, a source mechanism recorded as \texttt{python\_callable} may be normalized to the canonical executor type \texttt{python\_script} without changing its intended execution family.
+
+Table~\ref{tab:representation-preservation-obligations} summarizes the preservation obligations used by the chapter.
+
+\begin{table*}[htbp]
+  \centering
+  \small
+  \caption{Preservation obligations of the representation layer.}
+  \label{tab:representation-preservation-obligations}
+  \begin{tabularx}{\textwidth}{p{0.22\textwidth}p{0.33\textwidth}X}
+    \toprule
+    Obligation & Source-supported meaning & Representation consequence \\
+    \midrule
+
+    Task identity and boundary
+    & Stable task identifier, objective, role, and intended unit of work.
+    & Each source-supported task remains separately identifiable unless the source explicitly defines it as a compound task. \\
+
+    Dependency topology
+    & Directed edges, entry points, branch and merge relationships, fan-out and fan-in structure, and gate dependencies.
+    & The representation preserves precedence and potential parallelism without adding unsupported ordering constraints. \\
+
+    Data movement
+    & Inputs, outputs, intermediate artifacts, formats, and producer--consumer relationships.
+    & Data artifacts remain linked to the tasks that consume or produce them. \\
+
+    Execution mechanism
+    & Python, SQL, shell, container, HTTP, email, sensor, database, or other execution assumptions.
+    & Mechanisms may be normalized into a canonical vocabulary but should not be silently replaced by a different execution family. \\
+
+    External integrations
+    & APIs, databases, filesystems, object stores, FTP services, message systems, email services, and domain-specific services.
+    & Integrations remain declared and linked to the tasks or I/O contracts that use them. \\
+
+    Operational configuration
+    & Schedule, retries, retry delays, timeouts, catchup behaviour, resources, environment variables, and secret references.
+    & Available operational assumptions remain explicit; unavailable values remain unresolved. \\
+
+    Domain operations
+    & Meaning-bearing operations such as reconciliation, enrichment, validation, scoring, publication, or cleanup.
+    & Domain verbs remain visible through component categories, operation metadata, profile fields, or controlled extensions. \\
+
+    Provenance and uncertainty
+    & Source location, authoring route, review status, unknown fields, and source conflicts.
+    & Later artifacts remain traceable to their source basis and do not present uncertain values as established facts. \\
+
+    \bottomrule
+  \end{tabularx}
+\end{table*}
+
+The obligations correspond directly to the annotated DAG introduced in Chapter~\ref{ch:introduction}. Task identity and dependency topology preserve \(G_P\). Task objectives and mechanisms preserve relevant parts of \(\alpha\). Data-movement obligations preserve \(\mathcal{D}\), while configuration, integration, and operational obligations preserve the applicable parts of \(\mathcal{C}\).
+
+\paragraph{Representation failure modes.}
+A representation can violate these obligations in four main ways.
+
+\begin{description}
+
+  \item[Omission.]
+  A source-supported task, edge, artifact, mechanism, integration, or operational assumption is absent.
+
+  \item[Unsupported addition.]
+  The representation introduces a task, dependency, integration, schedule, credential assumption, or other design commitment that is not supported by the source.
+
+  \item[Substitution.]
+  A source-supported element remains identifiable but its meaning changes, such as a container task becoming an in-process Python task or an API integration becoming a filesystem operation.
+
+  \item[Relationship error.]
+  The relevant elements are present but their relationships are incorrect, such as a missing fan-in edge, an unnecessary serial dependency, or an output assigned to the wrong producer.
+\end{description}
+
+These failure modes provide a shared vocabulary for representation validation and later semantic-fidelity evaluation. They also explain why target loadability cannot serve as the sole measure of generation success. A target platform may accept an artifact containing any of these semantic defects.
+
+\paragraph{Structural and business-semantic correctness.}
+Representation preservation is evaluated against the source-supported pipeline design. It can establish that a task exists, that it depends on the correct upstream tasks, that it uses the intended mechanism, and that its declared artifacts and integrations are visible. It cannot establish that the internal implementation of every task is correct.
+
+For example, a representation may correctly record that a task executes a SQL transformation against a warehouse. The representation layer does not prove that the SQL query implements the intended business rule. Similarly, it can preserve that a reconciliation task invokes a named service with a selected column, but it does not prove that the service will return correct entity matches.
+
+Business-semantic correctness therefore requires domain review, implementation inspection, data validation, and runtime evidence beyond the representation checks defined in this chapter. The representation layer supplies a reviewable design contract on which those later forms of evidence can operate.
+
+\section{Structuring Source Intent}
+\label{sec:representation-intent-structuring}
+
+The representation route begins from the canonical descriptions and reference annotations documented in Chapter~\ref{ch:corpus}. These artifacts consolidate the source-supported pipeline purpose, tasks, dependencies, artifacts, integrations, execution assumptions, and unresolved information into a consistent form. PipeSpec extraction operates from this structured source basis rather than from an arbitrary unconstrained prompt.
+
+The source-intent contract used in this chapter can be summarized as
+
+\[
+I_p
+=
+\left(
+S_p,
+T_p,
+E_p,
+D_p,
+J_p,
+O_p,
+U_p
+\right),
+\]
+
+where:
+
+\begin{itemize}
+  \item \(S_p\) is the pipeline summary and purpose;
+  \item \(T_p\) is the task catalogue;
+  \item \(E_p\) is the directed dependency set;
+  \item \(D_p\) is the data-artifact and I/O record;
+  \item \(J_p\) is the external-integration record;
+  \item \(O_p\) contains available operational assumptions;
+  \item \(U_p\) records unresolved, conflicting, or unavailable information.
+\end{itemize}
+
+This tuple is an analytical description of the information supplied to PipeSpec extraction. It does not introduce a third intermediate representation. The canonical description remains the concrete human-readable source artifact, while the source-intent contract identifies the information that the extraction procedure is expected to preserve.
+
+Table~\ref{tab:representation-source-intent-contract} shows how the source-intent fields support PipeSpec construction.
+
+\begin{table*}[htbp]
+  \centering
+  \small
+  \caption{Source-intent contract used for PipeSpec extraction.}
+  \label{tab:representation-source-intent-contract}
+  \begin{tabularx}{\textwidth}{p{0.15\textwidth}p{0.28\textwidth}X}
+    \toprule
+    Element & Source-intent content & Role during extraction \\
+    \midrule
+
+    \(S_p\)
+    & Pipeline identifier, name, purpose, execution model, and available scheduling context.
+    & Establishes pipeline identity and prevents task details from being interpreted without the overall processing goal. \\
+
+    \(T_p\)
+    & Stable task identifiers, task objectives, roles, execution mechanisms, parameters, and available failure-handling information.
+    & Provides the component catalogue and the source-supported task boundaries. \\
+
+    \(E_p\)
+    & Directed edges, entry tasks, fan-out or fan-in relationships, branches, joins, and gates.
+    & Provides an explicit graph basis instead of requiring the extractor to infer topology from paragraph order. \\
+
+    \(D_p\)
+    & Inputs, outputs, intermediate artifacts, formats, paths or identifiers, and producer--consumer relationships.
+    & Supports task-level I/O contracts and coarse lineage. \\
+
+    \(J_p\)
+    & External systems, integration types, service names, endpoints or identifiers, and authentication assumptions where available.
+    & Supports the integration catalogue and component-to-integration references. \\
+
+    \(O_p\)
+    & Schedule, retries, retry delays, timeouts, environment assumptions, resources, catchup behaviour, and secret references.
+    & Preserves design-time operational information without inventing deployment values. \\
+
+    \(U_p\)
+    & Unknown values, conflicts, ambiguities, missing source evidence, and questions requiring review.
+    & Prevents unsupported defaults from being presented as confirmed pipeline design. \\
+
+    \bottomrule
+  \end{tabularx}
+\end{table*}
+
+\paragraph{Stable task and edge statements.}
+The task catalogue and dependency set form the most important part of the model-facing source. A narrative such as “download the files, clean them, and load the result” contains an implied sequence, but the extraction procedure should not depend on sentence order alone. The structured source instead identifies stable task statements and explicit directed edges.
+
+For example:
+
+\begin{quote}
+\texttt{download\_source}
+\(\rightarrow\)
+\texttt{normalize\_source}
+\(\rightarrow\)
+\texttt{load\_dataset}.
+\end{quote}
+
+When branches are present, each branch and join is named explicitly. This makes topology available as source evidence and reduces the amount of graph inference delegated to the LLM.
+
+Stable task identifiers also provide a traceability key across the lifecycle. The same semantic task can be followed through the canonical description, candidate PipeSpec, accepted PipeSpec, OrchSpec, generated workflow artifact, semantic-fidelity report, and repair record. Target-specific renderers may transform the surface identifier, but the representation lineage retains the canonical task identity.
+
+\paragraph{Source-supported values and unknowns.}
+Reference fields are populated only when supported by repository material, a synthetic case definition, or an explicit clarification. Values without adequate support remain unknown. Fields that do not apply to a case are marked separately.
+
+This policy is especially important for operational information. A missing schedule does not imply daily execution. An unspecified retry policy does not imply a default retry count. A reference to an external API does not justify inventing an authentication scheme. The extraction prompt and validation procedure therefore distinguish missing information from negative information.
+
+A source may state explicitly that a pipeline has no schedule because it is invoked manually. That is a known design value. A source that simply omits scheduling information provides an unknown value. Treating both cases as “no schedule” would remove an important distinction and could produce unsupported target behaviour.
+
+\paragraph{Clarification policy.}
+Not every information gap requires the same response. The source-intent preparation procedure uses the policy summarized in Table~\ref{tab:representation-clarification-policy}.
+
+\begin{table*}[htbp]
+  \centering
+  \small
+  \caption{Clarification and unknown-value policy for source intent.}
+  \label{tab:representation-clarification-policy}
+  \begin{tabularx}{\textwidth}{p{0.25\textwidth}X X}
+    \toprule
+    Source condition & Treatment & Example \\
+    \midrule
+
+    Required structural information is ambiguous
+    & Request clarification or place the case under review before PipeSpec acceptance.
+    & Two tasks are described, but their execution order cannot be recovered. \\
+
+    Optional operational information is absent
+    & Preserve the field as unknown and continue when the representation profile permits it.
+    & The source provides no retry count. \\
+
+    Source materials conflict
+    & Record the conflict and require review or an explicit precedence decision.
+    & The README states a daily schedule while the workflow file uses an hourly cron expression. \\
+
+    A deterministic normalization is available
+    & Apply the recorded normalization without changing meaning.
+    & Normalize \texttt{HTTP API} and \texttt{http\_api} to one integration category. \\
+
+    A conventional default is plausible but unsupported
+    & Do not insert the default as a confirmed value.
+    & Assume neither \texttt{catchup=true} nor \texttt{catchup=false} when the source is silent. \\
+
+    The field is outside the profile
+    & Preserve it in notes or a controlled extension when relevant.
+    & Record a domain-specific reconciliation option not present in the core profile. \\
+
+    \bottomrule
+  \end{tabularx}
+\end{table*}
+
+Clarification is prioritized for information that changes the workflow graph or the identity of required work. Ambiguity about task boundaries, dependency direction, branch conditions, or the final output can produce materially different pipelines and should be resolved where possible. Missing optional operational information can remain explicit as unknown when it does not prevent representation of the core design.
+
+\paragraph{Contradictions and source precedence.}
+Repository-derived cases can contain several source artifacts with different levels of authority. A workflow implementation may contradict its README, or configuration files may override values documented elsewhere. The canonical-description process records the source basis used for each important design decision.
+
+Where a precedence rule is available, executable workflow and configuration material normally provide stronger evidence for implemented task structure, while human-facing documentation provides stronger evidence for stated purpose. This is a review policy rather than a universal rule. Any unresolved conflict remains visible in \(U_p\).
+
+\revieworiginal{Synthetic cases use their reviewed case specification as the source basis. Candidate PipeSpec, OrchSpec, or target workflow outputs are not used to redefine the synthetic reference after generation results have been observed.}
+
+\reviewreplacement{Synthetic cases use a reviewed case specification as their source basis. A reviewed model-assisted candidate may contribute to an accepted schema-specific reference, but its construction and review provenance are retained and the accepted reference is frozen before the target-generation results being evaluated are inspected. Later PipeSpec, OrchSpec, or target outputs do not retroactively redefine that frozen reference.}
+
+\paragraph{Generated assumptions.}
+The LLM-assisted extractor may emit information that is absent from \(I_p\). Such output is treated as an unsupported addition unless it is produced by a declared deterministic normalization or accepted through explicit review.
+
+Schema validation cannot detect every unsupported assumption because an invented value may still have the correct type. A syntactically valid daily schedule, for example, remains unsupported when the source contains no schedule information. Detection therefore also relies on semantic comparison with the canonical description and source-supported reference annotations.
+
+The representation process separates three actions:
+
+\begin{enumerate}
+  \item \textbf{Extraction:} encode source-supported information in PipeSpec.
+  \item \textbf{Normalization:} transform equivalent labels and structures through recorded deterministic rules.
+  \item \textbf{Design revision:} add or change pipeline meaning through an explicit reviewed decision.
+\end{enumerate}
+
+Only the third action is permitted to introduce a new design commitment. It should appear as a reviewed revision to the source intent rather than as an undocumented consequence of LLM generation.
+
+\paragraph{Readiness for PipeSpec extraction.}
+A source-intent record is ready for PipeSpec extraction when:
+
+\begin{itemize}
+  \item the pipeline purpose is stated;
+  \item at least one workflow task is identifiable;
+  \item task identifiers are stable within the case;
+  \item the recoverable dependency structure is explicit;
+  \item available artifacts and integrations are associated with the relevant tasks;
+  \item unresolved values and conflicts are visible;
+  \item the case falls within the active representation profile.
+\end{itemize}
+
+Readiness does not require complete production metadata. It requires enough source-supported structure to produce a reviewable representation without silently inventing the pipeline graph. The extraction and validation stages developed later in this chapter operate from this boundary.
+
+\section{Design Requirements and the Two-Level Strategy}
+\label{sec:representation-two-level-strategy}
+
+The representation layer connects two environments with different requirements. At the source boundary, the representation must accommodate natural-language ambiguity, incomplete operational information, and stochastic LLM output. At the target boundary, it must support deterministic rendering, stable identifiers, strict validation, semantic comparison, and reproducible evaluation.
+
+These requirements pull the representation design in different directions. A highly permissive artifact is easier to extract from source intent but provides a weak contract for target rendering. A highly canonical artifact is suitable for validation and rendering but places a larger structural burden on the extraction stage. The thesis assigns these responsibilities to two related specification layers.
+
+Table~\ref{tab:representation-design-requirements} summarizes the requirements and how they are distributed across PipeSpec and OrchSpec.
+
+\begin{table*}[htbp]
+  \centering
+  \small
+  \caption{Requirements of the two-level representation strategy.}
+  \label{tab:representation-design-requirements}
+  \begin{tabularx}{\textwidth}{p{0.21\textwidth}X X}
+    \toprule
+    Requirement & PipeSpec responsibility & OrchSpec responsibility \\
+    \midrule
+
+    Human inspectability
+    & Present the extracted pipeline design in a source-proximal structure suitable for review and correction.
+    & Present the normalized orchestration design in a stable form suitable for technical review and comparison. \\
+
+    LLM compatibility
+    & Provide a regular JSON target with bounded vocabularies and repairable optionality.
+    & Receive deterministic compiler output rather than unconstrained LLM output in the primary route. \\
+
+    Explicit uncertainty
+    & Preserve missing, unresolved, or review-required information where the active profile permits it.
+    & Accept only the uncertainty states that can be represented safely before target rendering. \\
+
+    Schema validation
+    & Reject malformed extraction output and invalid field structures.
+    & Enforce the stricter canonical document contract used by renderers. \\
+
+    Semantic validation
+    & Detect graph, reference, binding, and reachability problems close to the extraction boundary.
+    & Enforce canonical graph, configuration, integration, and operational consistency. \\
+
+    Target independence
+    & Capture pipeline intent without Airflow-, Prefect-, Dagster-, or Kestra-specific syntax.
+    & Provide the normalized target-neutral input consumed by target renderers. \\
+
+    Deterministic normalization
+    & Supply a validated design-facing input to the compiler.
+    & Provide canonical identifiers, normalized types, stable ordering, and reproducible serialization. \\
+
+    Semantic comparison
+    & Support comparison of extracted components, edges, parameters, and integrations with the source reference.
+    & Support stable meaning-level comparison across versions and before target rendering. \\
+
+    Safe configuration
+    & Represent environment values and credentials through parameters and references rather than embedded secret values.
+    & Normalize secret, resource, integration, and runtime references for later target mapping. \\
+
+    Profiled extensibility
+    & Permit controlled source- and domain-specific annotations close to intent.
+    & Admit extensions through versioned schemas, canonical custom types, and target-adapter invariants. \\
+
+    \bottomrule
+  \end{tabularx}
+\end{table*}
+
+\paragraph{PipeSpec and OrchSpec responsibilities.}
+PipeSpec is optimized for the first formalization of source intent. Its structure is regular enough for schema validation while remaining close to the task names, data artifacts, integrations, and assumptions recovered from the source description. It can retain review notes and bounded uncertainty because the extraction process may not resolve every operational detail.
+
+OrchSpec is optimized for normalization and target projection. It uses canonical identifiers, a normalized execution vocabulary, a stricter graph model, and stable ordering. Its role is to eliminate representation variation that has no intended semantic effect before a target renderer applies platform-specific constructs.
+
+The relationship can be summarized as:
+
+\[
+\underbrace{
+\text{source-proximal and reviewable}
+}_{\text{PipeSpec}}
+\quad\longrightarrow\quad
+\underbrace{
+\text{canonical and renderer-facing}
+}_{\text{OrchSpec}}.
+\]
+
+The two representations overlap deliberately in the meaning they carry. Both identify tasks, dependencies, data artifacts, mechanisms, and integrations. Their difference lies in responsibility and strictness. PipeSpec records what was extracted and reviewed. OrchSpec records the normalized orchestration design approved for target rendering.
+
+\paragraph{Relation to intermediate-representation principles.}
+Chapter~\ref{ch:background} reviewed workflow languages, provenance models, compiler intermediate representations, and target-specific workflow artifacts. The two-level strategy follows the established principle of separating source interpretation from target generation. Its use in this thesis is scoped to LLM-assisted text-to-workflow generation.
+
+The representation design does not claim that multi-level intermediate representations are new. Its contribution is the assignment of distinct roles to two pipeline-specific artifacts around an LLM boundary:
+
+\begin{enumerate}
+  \item a design-facing specification that can be extracted, reviewed, validated, and corrected; and
+  \item a canonical orchestration specification produced through a versioned deterministic transformation.
+\end{enumerate}
+
+This separation makes model variability visible at the extraction boundary and prevents it from propagating silently into the canonical representation layer.
+
+\paragraph{Active thesis profile.}
+The schemas may provide extension points for workflow classes beyond the empirical study. The active thesis profile is narrower: batched, acyclic data-preparation and enrichment pipelines. Under this profile, the semantic workflow graph must be a directed acyclic graph. Loop and continuous-stream semantics remain outside the evaluated representation contract even when a broader schema vocabulary contains fields or values intended for later extension.
+
+The active profile also determines which semantic issues are blocking, which remain diagnostic, and which fields may remain unresolved. Representation profiles are therefore versioned together with their schemas, compiler rules, and validators.
+
+\section{PipeSpec as the Design-Facing Specification}
+\label{sec:representation-pipespec}
+
+PipeSpec is the first formal artifact in the OPOS-mediated route. It records the pipeline design extracted from the canonical source description and presents that design for schema checking, semantic analysis, correction, and review before canonical normalization.
+
+\begin{definition}[Candidate PipeSpec]
+A candidate PipeSpec is a JSON-like document emitted or edited as a proposed design-facing specification. Candidate status indicates that the document has not yet satisfied the PipeSpec acceptance policy used by the active representation profile.
+\end{definition}
+
+Let \(\mathcal{J}\) denote the space of JSON-like documents. A candidate PipeSpec is an element
+
+\[
+p\in\mathcal{J}.
+\]
+
+A candidate may be syntactically malformed, schema-invalid, semantically inconsistent, or incomplete. Its production by an LLM does not establish membership in the accepted PipeSpec space.
+
+\begin{definition}[Accepted PipeSpec]
+For a PipeSpec schema version \(s\) and acceptance policy \(\pi\), the accepted PipeSpec space is
+
+\[
+\mathbb{P}_{s,\pi}
+=
+\left\{
+p\in\mathcal{J}:
+\mathcal{V}_{S,s}(p)=\mathsf{pass}
+\land
+\mathcal{V}_{\Sigma,\pi}(p)
+\text{ contains no blocking issue}
+\right\},
+\]
+
+where \(\mathcal{V}_{S,s}\) is schema validation and \(\mathcal{V}_{\Sigma,\pi}\) is semantic validation under policy \(\pi\).
+\end{definition}
+
+The acceptance policy is explicit because PipeSpec semantic checks can have different severities. A base schema profile may record a semantic problem as a warning, while the compiler-input profile may classify the same problem as blocking when deterministic normalization would be unsafe. The policy version is retained with the validation record.
+
+An accepted PipeSpec is written as
+
+\[
+\bar{p}\in\mathbb{P}_{s,\pi}.
+\]
+
+Only accepted PipeSpec documents enter the versioned PipeSpec-to-OrchSpec compiler in the primary route.
+
+\begin{definition}[PipeSpec]
+PipeSpec is the design-facing specification used by the thesis to represent pipeline identity, tasks, flow structure, data contracts, parameters, integrations, provenance, and controlled extensions close to the source-intent boundary.
+\end{definition}
+
+PipeSpec remains target-independent at this stage. It records the execution mechanism required by the pipeline, such as Python, SQL, HTTP, shell, email, or container execution, without selecting an Airflow operator, Prefect task runner, Dagster asset API, or Kestra plugin.
+
+\subsection{PipeSpec Document Model}
+\label{subsec:representation-pipespec-document}
+
+At thesis level, a PipeSpec document is modeled as
+
+\[
+p
+=
+(v,M,S,\mathbf{C},F,\Psi,I,X),
+\]
+
+where:
+
+\begin{itemize}
+  \item \(v\) is the PipeSpec schema version;
+  \item \(M\) contains provenance and analysis metadata;
+  \item \(S\) contains the pipeline summary;
+  \item \(\mathbf{C}\) is the component catalogue;
+  \item \(F\) contains the flow structure;
+  \item \(\Psi\) contains parameters and environment references;
+  \item \(I\) contains integration and coarse-lineage information;
+  \item \(X\) is an optional controlled extension object.
+\end{itemize}
+
+The complete machine-readable schema defines field-level types, identifier patterns, enum values, array cardinalities, and allowed optionality. Table~\ref{tab:pipespec-top-level-contract} presents the representation contract at the level needed for the thesis argument.
+
+\begin{table*}[htbp]
+  \centering
+  \small
+  \caption{Top-level PipeSpec contract used in the thesis.}
+  \label{tab:pipespec-top-level-contract}
+  \begin{tabularx}{\textwidth}{p{0.24\textwidth}p{0.16\textwidth}X}
+    \toprule
+    Field & Top-level status & Representation role \\
+    \midrule
+
+    \texttt{pipespec\_version}
+    & Required
+    & Identifies the schema version used for validation and later compilation. \\
+
+    \texttt{metadata}
+    & Required
+    & Records source provenance, extraction conditions, timestamps, review notes, and validation diagnostics where applicable. \\
+
+    \texttt{pipeline\_summary}
+    & Required
+    & Records the pipeline name, purpose, flow-pattern hints, execution-family hints, and other descriptive metadata. \\
+
+    \texttt{components}
+    & Required
+    & Defines the source-supported workflow tasks, their roles, execution mechanisms, I/O declarations, policies, and integration references. \\
+
+    \texttt{flow\_structure}
+    & Required
+    & Defines entry points, flow nodes, directed edges, edge conditions, and the primary flow pattern. \\
+
+    \texttt{parameters}
+    & Required
+    & Organizes pipeline, schedule, execution, component, and environment parameters. \\
+
+    \texttt{integrations}
+    & Required
+    & Declares external connections and coarse lineage through sources, sinks, and intermediate datasets. \\
+
+    \texttt{extensions}
+    & Optional
+    & Carries profile-specific or organization-specific information under a controlled extension policy. \\
+
+    \bottomrule
+  \end{tabularx}
+\end{table*}
+
+\revieworiginal{The implementation schema may contain additional descriptive metadata used by tooling. Such metadata does not automatically become an evaluation metric. In particular, any descriptive complexity field present in an implementation profile is excluded from the representation-quality claims made in this thesis unless it is defined independently in a later analytical chapter.}
+
+\reviewreplacement{The implementation schema may contain additional descriptive metadata used by extraction or review tooling. Such metadata does not automatically become part of PipeSpec semantics or an evaluation metric. In particular, \texttt{metadata.analysis\_results} is accepted by the compiler-input profile as non-semantic metadata and is deliberately ignored during canonical compilation; it does not alter the OrchSpec graph or operational contract. A descriptive complexity field is likewise excluded from the representation-quality claims unless a later analytical chapter defines and evaluates it independently.}
+
+\paragraph{Metadata and provenance.}
+PipeSpec metadata identifies how the candidate was produced and reviewed. Depending on the route, it may record:
+
+\begin{itemize}
+  \item source case or file;
+  \item extraction timestamp;
+  \item model and provider;
+  \item prompt-profile version;
+  \item validation warnings;
+  \item correction history;
+  \item reviewer notes.
+\end{itemize}
+
+These fields support traceability but do not alter the semantic task graph.
+
+\paragraph{Pipeline summary.}
+The summary records pipeline identity and purpose. It may include flow-pattern and executor-family hints that help the extractor and reviewer understand the expected design. The authoritative task and dependency structure remains in the component and flow sections.
+
+\paragraph{Components.}
+Each component represents an intended unit of pipeline work. A component records:
+
+\begin{itemize}
+  \item stable identifier and human-readable name;
+  \item component category;
+  \item execution mechanism;
+  \item description or objective;
+  \item task-level I/O declarations;
+  \item retry, concurrency, or upstream policy where available;
+  \item references to integrations and datasets;
+  \item executor-specific configuration where supported.
+\end{itemize}
+
+Component identifiers provide the traceability key used during compilation, rendering, semantic extraction, and later repair.
+
+\paragraph{Parameters and environment references.}
+Parameters are organized by scope. Pipeline-level parameters apply to the complete process; schedule and execution parameters describe orchestration assumptions; component parameters configure individual tasks; environment parameters identify values supplied by the runtime environment.
+
+PipeSpec does not embed real credential values. Secret-bearing parameters are represented through names, required-value markers, or environment references. A default value for an actual API key, password, token, or connection string is outside the accepted security policy.
+
+\paragraph{Integrations and lineage.}
+The integration catalogue records external systems and the components that use them. Coarse lineage identifies source, intermediate, and sink artifacts. PipeSpec does not attempt to replace a complete operational lineage platform. Its lineage fields provide enough design-time information to preserve data movement and external-system dependencies through compilation.
+
+\paragraph{Uncertainty and unresolved information.}
+PipeSpec retains unresolved information through optional fields, null values where permitted, validation notes, and controlled metadata. Unknown values are not replaced with conventional defaults. When a required schema field cannot be supported by the source, the candidate remains incomplete and enters clarification or bounded repair rather than silently introducing a new design commitment.
+
+\subsection{Component, I/O, and Integration Vocabularies}
+\label{subsec:representation-pipespec-vocabularies}
+
+PipeSpec uses constrained vocabularies for fields where normalization improves extraction and validation. The vocabularies reduce arbitrary label variation while retaining a \texttt{Custom} or \texttt{custom} extension path.
+
+Table~\ref{tab:pipespec-vocabularies} summarizes the core vocabularies used by PipeSpec v1.
+
+\begin{table*}[htbp]
+  \centering
+  \small
+  \caption{Core PipeSpec vocabularies.}
+  \label{tab:pipespec-vocabularies}
+  \begin{tabularx}{\textwidth}{p{0.21\textwidth}p{0.29\textwidth}X}
+    \toprule
+    Vocabulary & Values & Role \\
+    \midrule
+
+    Component category
+    & \texttt{Extractor}, \texttt{Transformer}, \texttt{Loader}, \texttt{Reconciliator}, \texttt{QualityCheck}, \texttt{Notifier}, \texttt{Sensor}, \texttt{Custom}
+    & Describes the semantic role of a component in the pipeline design. \\
+
+    Executor type
+    & \texttt{python}, \texttt{http}, \texttt{sql}, \texttt{bash}, \texttt{email}, \texttt{docker}, \texttt{custom}
+    & Describes the source-proximal execution family before OrchSpec normalization. \\
+
+    Flow pattern
+    & \texttt{sequential}, \texttt{parallel}, \texttt{dag}, \texttt{conditional}, \texttt{loop}
+    & Provides a high-level structural hint alongside the explicit flow graph. \\
+
+    I/O kind
+    & \texttt{file}, \texttt{table}, \texttt{api}, \texttt{object}, \texttt{stream}
+    & Classifies inputs, outputs, and intermediate data contracts. \\
+
+    Integration type
+    & \texttt{api}, \texttt{database}, \texttt{filesystem}, \texttt{object\_store}, \texttt{message\_queue}, \texttt{smtp}, \texttt{other}
+    & Classifies external systems used by pipeline components or I/O contracts. \\
+
+    \bottomrule
+  \end{tabularx}
+\end{table*}
+
+\paragraph{Component category and execution mechanism.}
+The component category records what a task means in the pipeline, while the executor type records how it is expected to run. These fields should not be treated as interchangeable. A \texttt{Reconciliator} may execute through HTTP, Python, SQL, or a container depending on the implementation. A \texttt{Notifier} may use an email executor or an HTTP-based messaging service.
+
+The distinction supports domain-semantic preservation. The Containerized Semantic Enrichment Pipeline, for example, can retain reconciliation as a meaning-bearing component role even when the operation is implemented through a service-backed container.
+
+\paragraph{Custom values.}
+The \texttt{Custom} category and \texttt{custom} executor permit representation of operations outside the current vocabulary. A custom value should retain the original class or mechanism in a profile-specific field so that normalization does not erase the source meaning. Repeated custom values can motivate a later versioned profile extension.
+
+\paragraph{Flow-pattern scope.}
+The broader PipeSpec vocabulary contains \texttt{loop} for extensibility. The active thesis profile is acyclic and does not accept loop semantics as compiler-ready pipeline structure. Sequential, parallel, DAG, and conditional hints remain subject to validation against the explicit graph. A document labeled \texttt{sequential} that contains a fan-out graph receives a semantic diagnostic.
+
+\paragraph{I/O and integration normalization.}
+I/O and integration labels are source-proximal. OrchSpec compilation later maps them into stricter canonical categories. Free-form formats and identifiers may be retained where they carry useful source information, while the kind and integration-type fields remain constrained for comparison and mapping.
+
+\subsection{PipeSpec Flow Graph}
+\label{subsec:representation-pipespec-flow}
+
+PipeSpec separates the component catalogue from the flow topology. Components define the units of pipeline work. Flow nodes bind those components into the workflow structure, while directed edges define dependency and trigger relationships.
+
+The PipeSpec flow structure induces a typed directed graph
+
+\[
+G_P
+=
+(V_P,E_P,\lambda_V,\lambda_E),
+\]
+
+where:
+
+\begin{itemize}
+  \item \(V_P\) is the set of flow-node identifiers;
+  \item \(E_P\subseteq V_P\times V_P\) is the directed-edge set;
+  \item \(\lambda_V\) maps a flow node to its component binding, node kind, and local policy;
+  \item \(\lambda_E\) maps an edge to its trigger type, condition, and edge metadata.
+\end{itemize}
+
+A flow structure records:
+
+\begin{itemize}
+  \item a primary pattern hint;
+  \item one or more entry points;
+  \item a node map keyed by stable node identifier;
+  \item a directed edge list.
+\end{itemize}
+
+Flow nodes may represent tasks, branches, sensors, groups, or parallel groups. The semantic task graph used for preservation and evaluation distinguishes workflow tasks from grouping or control wrappers.
+
+\paragraph{Component and node relationship.}
+A component defines pipeline work independently of topology. A flow node places that component into the graph and can attach upstream or trigger policy. The node therefore references a declared component identifier.
+
+The active profile requires:
+
+\begin{itemize}
+  \item unique component identifiers;
+  \item unique node identifiers;
+  \item valid node-to-component bindings;
+  \item valid entry-point references;
+  \item valid edge endpoints;
+  \item explicit representation of every executable component in the flow graph.
+\end{itemize}
+
+Structural nodes that do not execute component work are identified through their node kind and are excluded from task-preservation metrics where appropriate.
+
+\paragraph{Normative edge list.}
+PipeSpec contains both an edge list and optional node-local successor information. In the thesis profile, the edge list is the normative dependency representation. Node-local successor information is treated as redundant extraction support and must agree with the edge list when present.
+
+The PipeSpec-to-OrchSpec compiler constructs the canonical graph from the normative edge set. A disagreement between node-local successor declarations and the edge list produces a semantic diagnostic rather than an arbitrary precedence decision.
+
+\paragraph{Rationale for controlled redundancy.}
+The dual node-and-edge structure supports LLM extraction in two ways. Node records make component participation explicit, while edge records make dependency and trigger semantics explicit. The validator can use disagreement between the two views as evidence of an extraction defect.
+
+The redundancy also creates a maintenance obligation. Changes to a component, node, or dependency may require coordinated updates. PipeSpec therefore treats the edge set as normative and requires correction tooling to record any synchronization it performs.
+
+\paragraph{Graph consistency.}
+For the acyclic thesis profile, the flow graph should satisfy:
+
+\begin{itemize}
+  \item every entry point exists;
+  \item every edge endpoint exists;
+  \item every task node binds to a declared component;
+  \item self-loops are absent;
+  \item duplicate edges are absent;
+  \item all executable nodes are reachable from at least one entry point;
+  \item entry points have no incoming semantic dependency;
+  \item the graph is acyclic;
+  \item the pattern hint is compatible with the explicit topology.
+\end{itemize}
+
+These conditions are evaluated through the PipeSpec semantic rules described in Section~\ref{subsec:representation-pipespec-validation}.
+
+\section{PipeSpec Extraction, Validation, and Bounded Correction}
+\label{sec:representation-pipespec-extraction-validation}
+
+PipeSpec extraction places an LLM inside a constrained artifact-production process. The model interprets the source-intent record and proposes a structured document. Parsing, validation, correction policy, and review determine whether that proposal becomes an accepted PipeSpec.
+
+The model is therefore treated as a stochastic extractor rather than an acceptance authority. Repeated extractions from the same intent can differ, and structurally plausible output can still contain unsupported or inconsistent design choices.
+
+\subsection{LLM-Assisted PipeSpec Extraction}
+\label{subsec:representation-pipespec-extraction}
+
+Let \(\mathcal{N}\) denote the space of structured source-intent descriptions and let \(\Sigma^\ast\) denote the space of raw model-output strings. For a recorded model and prompt condition \(\theta\), raw extraction is
+
+\[
+\mathcal{E}^{\mathrm{raw}}_{\theta}
+:
+\mathcal{N}
+\rightarrow
+\Sigma^\ast.
+\]
+
+The output may contain JSON, a fenced code block, explanatory prose, malformed content, or no usable artifact. A deterministic parsing procedure
+
+\[
+\mathcal{P}
+:
+\Sigma^\ast
+\rightarrow
+\mathcal{J}\cup\{\bot\}
+\]
+
+attempts to recover one JSON document, where \(\bot\) denotes parsing failure.
+
+The candidate extraction function is
+
+\[
+\mathcal{E}_{\theta}
+=
+\mathcal{P}
+\circ
+\mathcal{E}^{\mathrm{raw}}_{\theta}.
+\]
+
+For source intent \(n\in\mathcal{N}\),
+
+\[
+p_0
+=
+\mathcal{E}_{\theta}(n)
+\]
+
+is either a candidate PipeSpec or a parsing failure. The extraction record retains:
+
+\begin{itemize}
+  \item the source case and canonical description;
+  \item model and endpoint;
+  \item system and user prompts;
+  \item prompt-profile version;
+  \item decoding settings;
+  \item attempt number;
+  \item raw model output;
+  \item parsed candidate, if available;
+  \item parsing diagnostics.
+\end{itemize}
+
+A parsing failure is distinct from schema failure. Parsing failure means that no JSON-like candidate could be recovered. Schema failure means that a JSON candidate was recovered but did not satisfy the normative PipeSpec schema.
+
+\paragraph{Prompt profile.}
+The extraction prompt may include a compact prompt profile derived from the canonical PipeSpec schema. The prompt profile presents required regions, important field types, enum values, and common structural constraints in a form suitable for the model context.
+
+The prompt profile is non-normative. It guides generation but does not define validity. Validation always uses the versioned canonical schema and acceptance policy. Changes to prompt wording can therefore be studied without changing the definition of an accepted PipeSpec.
+
+A prompt profile may omit validation-specific details that do not improve generation guidance, but it should not introduce fields or enum values absent from the canonical schema. The profile version is recorded with the extraction attempt.
+
+\paragraph{Extraction outcomes.}
+PipeSpec extraction can produce four immediate outcomes:
+
+\begin{enumerate}
+  \item no usable model output;
+  \item raw output that cannot be parsed into JSON;
+  \item a parsed candidate that fails schema validation;
+  \item a parsed candidate that reaches semantic validation.
+\end{enumerate}
+
+Only the fourth outcome can become an accepted PipeSpec without structural correction.
+
+\subsection{Schema and Semantic Validation}
+\label{subsec:representation-pipespec-validation}
+
+PipeSpec validation has two layers:
+
+\[
+\mathcal{V}_{P}
+=
+\left(
+\mathcal{V}_{S},
+\mathcal{V}_{\Sigma}
+\right),
+\]
+
+where \(\mathcal{V}_{S}\) applies the normative JSON schema and \(\mathcal{V}_{\Sigma}\) applies semantic rules that require graph and cross-reference reasoning.
+
+\paragraph{Schema validation.}
+For schema version \(s\),
+
+\[
+\mathcal{V}_{S,s}
+:
+\mathcal{J}
+\rightarrow
+\{
+\mathsf{pass},
+\mathsf{fail}
+\}
+\times
+\mathcal{D}_{S},
+\]
+
+where \(\mathcal{D}_{S}\) is the set of schema diagnostics. Schema validation checks:
+
+\begin{itemize}
+  \item required top-level regions;
+  \item object and array structure;
+  \item field types;
+  \item enum values;
+  \item identifier patterns;
+  \item minimum array sizes;
+  \item additional-field policy;
+  \item nullability and optionality.
+\end{itemize}
+
+Each diagnostic records a machine-readable path, error type, and human-readable message.
+
+\paragraph{Semantic validation.}
+Semantic validation operates over a schema-valid candidate:
+
+\[
+\mathcal{V}_{\Sigma,\pi}
+:
+\mathcal{J}
+\rightarrow
+\mathcal{P}(\mathcal{D}_{\Sigma}),
+\]
+
+where \(\mathcal{D}_{\Sigma}\) is the semantic-issue space and \(\pi\) is the active severity policy.
+
+\revieworiginal{The seven core rule families are summarized in Table~\ref{tab:pipespec-semantic-rules}.}
+
+\reviewreplacement{The current PipeSpec validator configuration used for the compatibility assessment implements the seven semantic rule families summarized in Table~\ref{tab:pipespec-semantic-rules}. The rule count identifies the evaluated implementation profile; it is not, by itself, evidence that the representation is adequate.}
+
+\begin{table*}[htbp]
+  \centering
+  \small
+  \caption{Core PipeSpec semantic-rule families.}
+  \label{tab:pipespec-semantic-rules}
+  \begin{tabularx}{\textwidth}{p{0.21\textwidth}X p{0.21\textwidth}}
+    \toprule
+    Rule family & Checked condition & Main failure exposed \\
+    \midrule
+
+    Identifier uniqueness
+    & Component identifiers are unique within the document.
+    & Ambiguous component and flow references. \\
+
+    Integration-reference resolution
+    & Component and I/O connection references resolve to declared integrations.
+    & Missing or invented external-system declarations. \\
+
+    Flow-reference resolution
+    & Entry points and edge endpoints resolve to declared flow nodes.
+    & Dangling graph references. \\
+
+    Node--component binding
+    & Task nodes bind to declared components.
+    & Topology positions with no defined pipeline work. \\
+
+    Self-loop and duplicate-edge checks
+    & Self-loops and repeated equivalent edges are absent under the active profile.
+    & Invalid or redundant dependency structure. \\
+
+    Acyclicity
+    & The semantic graph is acyclic under the thesis DAG profile.
+    & Cyclic structure outside the evaluated scope. \\
+
+    Reachability and entry-point sanity
+    & Executable nodes are reachable from an entry point, and entry points have no incoming semantic dependency.
+    & Orphaned tasks and inconsistent graph roots. \\
+
+    \bottomrule
+  \end{tabularx}
+\end{table*}
+
+The base PipeSpec v1 implementation may report semantic issues as warnings. The active acceptance policy determines which issues block compiler input. In the thesis DAG profile, an unresolved node reference, invalid node binding, or cycle prevents safe canonical compilation and is therefore blocking. A duplicate-edge warning may remain repairable without redefining task meaning. The exact severity mapping is versioned with the profile.
+
+A candidate is accepted when schema validation passes and no issue classified as blocking remains:
+
+\[
+\operatorname{Accept}_{P,s,\pi}(p)
+=
+\mathbb{1}
+\left[
+\mathcal{V}_{S,s}(p)=\mathsf{pass}
+\land
+\operatorname{Blocking}
+\bigl(
+\mathcal{V}_{\Sigma,\pi}(p)
+\bigr)
+=\emptyset
+\right].
+\]
+
+Semantic validation establishes representation consistency. It does not establish that the source interpretation is correct. A schema-valid and semantically consistent document can still omit a source-supported task or contain a plausible but unsupported schedule. Those issues are detected through comparison with the source-intent record and the semantic-fidelity framework in Chapter~\ref{ch:evaluation-framework}.
+
+\subsection{Conservative Autofix and LLM-Assisted Repair}
+\label{subsec:representation-pipespec-repair}
+
+Correction is applied in two stages. Deterministic autofix addresses structural problems that can be resolved without selecting new pipeline meaning. LLM-assisted repair addresses bounded content or consistency problems using the original source intent and validator diagnostics.
+
+\paragraph{Deterministic autofix.}
+Let
+
+\[
+\mathcal{A}
+:
+\mathcal{J}
+\rightarrow
+\mathcal{J}\times\mathcal{F}
+\]
+
+be the autofix procedure, where \(\mathcal{F}\) is the ordered set of recorded fix actions.
+
+A deterministic fix is eligible when:
+
+\begin{itemize}
+  \item the intended correction follows uniquely from the schema or existing document structure;
+  \item the correction does not require a new domain assumption;
+  \item the before and after values can be recorded;
+  \item the same input and autofix version produce the same output.
+\end{itemize}
+
+Eligible fixes include:
+
+\begin{itemize}
+  \item adding an empty required structural container;
+  \item converting an unambiguous object-versus-array shape;
+  \item normalizing a documented category or executor alias;
+  \item normalizing identifier syntax;
+  \item removing an exact duplicate edge;
+  \item synchronizing redundant successor information with the normative edge set.
+\end{itemize}
+
+Some implementation actions require stronger caution. Removing a dangling reference, introducing a placeholder I/O declaration, or creating a missing task node can alter or conceal pipeline meaning. Such actions produce a review-required candidate and do not directly yield an accepted PipeSpec.
+
+Every fix action records:
+
+\begin{itemize}
+  \item stable action code;
+  \item affected document path;
+  \item previous value;
+  \item replacement value;
+  \item reason;
+  \item autofix version;
+  \item review requirement.
+\end{itemize}
+
+Autofix is applied iteratively only while new eligible actions are produced and the configured round limit has not been reached. Convergence means that the deterministic rule set produces no further change. It does not imply that the resulting document is valid.
+
+\paragraph{LLM-assisted repair.}
+LLM-assisted repair is used when validation identifies a content or consistency gap that cannot be resolved deterministically but the original source intent contains relevant evidence.
+
+Let
+
+\[
+\mathcal{R}_{\theta}
+:
+\mathcal{J}
+\times
+\mathcal{N}
+\times
+\mathcal{D}
+\rightarrow
+\mathcal{J}\cup\{\bot\}
+\]
+
+be the repair function, where \(\mathcal{D}\) contains the schema errors, semantic issues, and source-reference diagnostics supplied to the repair procedure.
+
+The repair prompt contains:
+
+\begin{itemize}
+  \item the current candidate document;
+  \item the original canonical source description;
+  \item the relevant source-supported reference information;
+  \item the validator diagnostics;
+  \item the permitted correction scope;
+  \item an instruction to preserve existing supported task identifiers and edges.
+\end{itemize}
+
+The repaired candidate is parsed and evaluated through the same schema and semantic validators. The model does not decide whether the repair succeeded.
+
+\paragraph{Repair boundaries.}
+LLM-assisted repair may:
+
+\begin{itemize}
+  \item restore an omitted required field when the source provides its value;
+  \item correct an enum or type choice using source evidence;
+  \item repair an inconsistent node or edge reference;
+  \item restore a source-supported integration reference;
+  \item reorganize malformed JSON into the required structure.
+\end{itemize}
+
+It may not silently:
+
+\begin{itemize}
+  \item invent a missing pipeline task;
+  \item add an unsupported dependency;
+  \item assume a schedule or retry policy absent from the source;
+  \item create credential values;
+  \item replace a domain operation with a different operation;
+  \item remove source-supported work to satisfy the schema.
+\end{itemize}
+
+When the required correction depends on genuinely missing design information, the repair result is a clarification request or review-required artifact rather than an accepted specification.
+
+\paragraph{Bounded correction sequence.}
+For initial candidate \(p_0\), the correction sequence is
+
+\[
+p_0
+\rightarrow
+\mathcal{A}^{\ast}(p_0)
+\rightarrow
+\mathcal{R}_{\theta}^{(1)}
+\rightarrow
+\cdots
+\rightarrow
+\mathcal{R}_{\theta}^{(B)},
+\]
+
+where \(\mathcal{A}^{\ast}\) denotes bounded deterministic autofix and \(B\) is the maximum LLM-repair budget.
+
+The correction procedure stops when:
+
+\begin{itemize}
+  \item the candidate satisfies the acceptance policy;
+  \item the maximum attempt budget is reached;
+  \item the same blocking issue persists without progress;
+  \item the remaining problem requires clarification;
+  \item the repair introduces an unsupported semantic change.
+\end{itemize}
+
+No monotonic decrease in error count is assumed. An LLM repair can remove one error while introducing another. The evaluation record therefore retains every intermediate candidate, its diagnostics, and the final stopping reason.
+
+\paragraph{Hints and review guidance.}
+Validator errors and semantic issues can be translated into structured hints. A hint records the issue code, severity, affected path, explanation, suggested action, and whether deterministic correction is available. Hints support human review and bounded LLM repair but do not modify the candidate directly.
+
+The output of the correction process is one of:
+
+\begin{itemize}
+  \item an accepted PipeSpec;
+  \item a review-required candidate;
+  \item a clarification request;
+  \item a rejected extraction after the correction budget is exhausted.
+\end{itemize}
+
+This outcome becomes part of the representation provenance used by the later compiler and evaluation stages.
+
+\section{OrchSpec as the Canonical Orchestration Specification}
+\label{sec:representation-orchspec}
+
+PipeSpec records the source-proximal pipeline design. OrchSpec records the corresponding canonical orchestration design used for validation, semantic comparison, and target rendering. Its role is to remove representational variation that has no intended effect on pipeline meaning while preserving tasks, dependencies, data contracts, execution mechanisms, integrations, and operational assumptions.
+
+\begin{definition}[Candidate OrchSpec]
+A candidate OrchSpec is a JSON-like document produced by the PipeSpec-to-OrchSpec compiler or another explicitly recorded construction route. Candidate status indicates that the document has not yet passed the OrchSpec schema and semantic validation policy.
+\end{definition}
+
+Let \(\mathcal{J}_O\) denote the space of JSON-like documents intended for the OrchSpec schema. A compiler output
+
+\[
+o\in\mathcal{J}_O
+\]
+
+remains a candidate until it passes the applicable OrchSpec validator.
+
+\begin{definition}[OrchSpec]
+OrchSpec is the canonical, target-independent orchestration specification used in this thesis. It represents normalized pipeline identity, executable components, dependency topology, I/O contracts, parameters, integration references, runtime assumptions, error-handling policy, observability metadata, and provenance before target-specific rendering.
+\end{definition}
+
+For OrchSpec schema version \(s\) and semantic policy \(\pi\), the accepted OrchSpec space is
+
+\[
+\mathbb{O}_{s,\pi}
+=
+\left\{
+o\in\mathcal{J}_O:
+\mathcal{V}_{O,S,s}(o)=\mathsf{pass}
+\land
+\mathcal{V}_{O,\Sigma,\pi}(o)
+\text{ contains no blocking issue}
+\right\}.
+\]
+
+An accepted OrchSpec is written as
+
+\[
+\bar{o}\in\mathbb{O}_{s,\pi}.
+\]
+
+Only an accepted OrchSpec is supplied to the target renderer in the primary OPOS-mediated route.
+
+\paragraph{Target independence.}
+OrchSpec does not encode Airflow operators, Prefect decorators, Dagster Definitions APIs, or Kestra plugin classes. It records the execution meaning that target renderers require in order to select those constructs. For example, OrchSpec can state that a component performs an HTTP request, depends on two upstream tasks, retries three times, consumes a file, and emits a table. The target renderer decides how those commitments are expressed under a recorded target profile.
+
+Target independence therefore concerns the representation of pipeline meaning. It does not remove execution assumptions. OrchSpec retains schedules, resources, containers, integrations, secret references, and other operational information where those fields are supported by the source and representation profile.
+
+\paragraph{Canonical form.}
+OrchSpec uses canonical identifiers, normalized type vocabularies, stable graph fields, and deterministic ordering. Equivalent source labels are mapped into one representation form. For example, PipeSpec executor labels such as \texttt{python} and \texttt{docker} are normalized to the OrchSpec executor categories \texttt{python\_script} and \texttt{container}.
+
+Canonicalization supports:
+
+\begin{itemize}
+  \item deterministic target-renderer input;
+  \item schema and semantic validation;
+  \item graph-preservation checks;
+  \item stable semantic diff;
+  \item golden-file regression tests;
+  \item reproducible artifact provenance.
+\end{itemize}
+
+Canonical form does not imply that all semantically similar pipeline descriptions compile to one identical document. The guarantee concerns the deterministic treatment of one accepted PipeSpec under a fixed compiler and serialization configuration.
+
+\subsection{OrchSpec Document Model}
+\label{subsec:representation-orchspec-document}
+
+At thesis level, an OrchSpec document is modeled as
+
+\[
+o
+=
+(v,id,d,M,\mathbf{C},G,S,P,V,K,I,R,H,B,X),
+\]
+
+where:
+
+\begin{itemize}
+  \item \(v\) is the OrchSpec version;
+  \item \(id\) is the canonical pipeline identifier;
+  \item \(d\) is the normalized description;
+  \item \(M\) is representation metadata;
+  \item \(\mathbf{C}\) is the canonical component set;
+  \item \(G\) is the canonical flow graph;
+  \item \(S\) is the optional schedule;
+  \item \(P\) contains typed parameters;
+  \item \(V\) contains non-secret runtime variables;
+  \item \(K\) contains secret references;
+  \item \(I\) is the integration catalogue;
+  \item \(R\) records shared runtime assumptions;
+  \item \(H\) records error-handling policy;
+  \item \(B\) records observability and provenance;
+  \item \(X\) is a controlled extension space.
+\end{itemize}
+
+The complete schema defines the exact field structures and conditional requirements. Table~\ref{tab:orchspec-top-level-contract} presents the top-level contract at the level needed for the thesis.
+
+\begin{table*}[htbp]
+  \centering
+  \small
+  \caption{Top-level OrchSpec contract used in the thesis.}
+  \label{tab:orchspec-top-level-contract}
+  \begin{tabularx}{\textwidth}{p{0.25\textwidth}p{0.15\textwidth}X}
+    \toprule
+    Field & Top-level status & Representation role \\
+    \midrule
+
+    \texttt{orchspec\_version}
+    & Required
+    & Identifies the canonical schema version used for validation and rendering. \\
+
+    \texttt{pipeline\_id}
+    & Required
+    & Provides a stable canonical identifier for the pipeline. \\
+
+    \texttt{description}
+    & Required
+    & Preserves the normalized pipeline purpose and processing goal. \\
+
+    \texttt{metadata}
+    & Required
+    & Records the display name, source provenance, compiler metadata, profile identifiers, and non-semantic annotations. \\
+
+    \texttt{components}
+    & Required
+    & Defines normalized executable units, executor contracts, I/O, retries, resources, integrations, and runtime references. \\
+
+    \texttt{flow}
+    & Required
+    & Defines the primary flow pattern, entry points, and directed dependency edges. \\
+
+    \texttt{schedule}
+    & Optional
+    & Records normalized scheduling intent when supplied by the source design. \\
+
+    \texttt{parameters}
+    & Optional
+    & Defines typed configurable values exposed to the pipeline or its components. \\
+
+    \texttt{variables}
+    & Optional
+    & Records non-secret named runtime values and references. \\
+
+    \texttt{secrets}
+    & Optional
+    & Declares secret names and resolution references without embedding secret values. \\
+
+    \texttt{integrations}
+    & Optional
+    & Defines normalized external systems used by component executors and I/O contracts. \\
+
+    \texttt{container\_runtime}
+    & Optional
+    & Records shared image, network, mount, and runtime assumptions for containerized components. \\
+
+    \texttt{error\_handling}
+    & Optional
+    & Records pipeline-level failure, retry, cleanup, notification, and continuation policy. \\
+
+    \texttt{observability}
+    & Optional
+    & Records logging, metrics, lineage, alerting, and monitoring expectations. \\
+
+    \texttt{provenance}
+    & Optional
+    & Links the document to its PipeSpec source, compiler version, review history, and upstream source case. \\
+
+    \texttt{extensions}
+    & Optional
+    & Carries versioned profile-specific information outside the canonical core. \\
+
+    \bottomrule
+  \end{tabularx}
+\end{table*}
+
+\paragraph{Canonical component model.}
+Each OrchSpec component represents one semantic unit of pipeline work. The component contract includes:
+
+\begin{itemize}
+  \item canonical identifier and display name;
+  \item component category;
+  \item normalized executor contract;
+  \item input and output contracts;
+  \item integration references;
+  \item typed component parameters;
+  \item retry and timeout policy;
+  \item resource requests and limits where available;
+  \item security and runtime references where available.
+\end{itemize}
+
+OrchSpec uses the closed executor vocabulary
+
+\[
+\mathcal{T}_E^{O}
+=
+\{
+\texttt{python\_script},
+\texttt{container},
+\texttt{http\_request},
+\texttt{sql},
+\texttt{email},
+\texttt{bash},
+\texttt{custom}
+\}.
+\]
+
+The canonical component categories are
+
+\[
+\mathcal{T}_C^{O}
+=
+\{
+\texttt{Extractor},
+\texttt{Transformer},
+\texttt{Loader},
+\texttt{Reconciliator},
+\texttt{QualityCheck},
+\texttt{Notifier},
+\texttt{Sensor},
+\texttt{Custom}
+\}.
+\]
+
+The \texttt{custom} executor and \texttt{Custom} category preserve operations outside the current vocabulary. The original class or operation name must remain available through a controlled custom field or profile extension.
+
+\paragraph{Parameters, variables, and secrets.}
+OrchSpec distinguishes three kinds of runtime values.
+
+\begin{description}
+
+  \item[Parameters.]
+  Typed values exposed for pipeline or component configuration. Parameters may be required or may have non-sensitive defaults.
+
+  \item[Variables.]
+  Named non-secret values resolved from the runtime environment or target platform.
+
+  \item[Secrets.]
+  Named references resolved through a target secret mechanism. OrchSpec records the reference and expected use, not the secret value.
+\end{description}
+
+This separation allows target renderers to map values to platform-specific constructs without embedding credentials in generated artifacts.
+
+\paragraph{Integrations and runtime assumptions.}
+An integration records the external system type, identifier, direction, configuration references, and authentication references required by one or more components. Runtime assumptions describe shared execution concerns such as container networks, mounts, images, resources, and environment dependencies.
+
+The integration catalogue and component references are normalized so that target adapters can determine which providers, resources, blocks, plugins, connections, or secret references may be required. Their actual availability is evaluated later under the target profile.
+
+\paragraph{Operational metadata.}
+Error-handling and observability fields preserve design commitments that should survive target rendering. They may describe:
+
+\begin{itemize}
+  \item retry and continuation behaviour;
+  \item failure notifications;
+  \item cleanup or finalization work;
+  \item logging expectations;
+  \item metrics and lineage expectations;
+  \item alerting and monitoring assumptions.
+\end{itemize}
+
+These fields are optional because the source description may not provide them. Their absence remains distinguishable from an explicit policy that disables the corresponding behaviour.
+
+\subsection{Canonical Graph and Runtime Contracts}
+\label{subsec:representation-orchspec-graph}
+
+The OrchSpec flow is represented directly over the canonical component set. Unlike PipeSpec, which separates component definitions from flow-node bindings, OrchSpec uses canonical component identifiers as graph vertices.
+
+The flow graph is
+
+\[
+G_O
+=
+(V_O,E_O,\lambda_O,\mu_O),
+\]
+
+where:
+
+\begin{itemize}
+  \item \(V_O=\{c.id:c\in\mathbf{C}\}\) is the canonical component-identifier set;
+  \item \(E_O\subseteq V_O\times V_O\) is the directed dependency set;
+  \item \(\lambda_O\) maps each component to its category, executor contract, I/O, resource, and retry information;
+  \item \(\mu_O\) maps each edge to its trigger and optional condition metadata.
+\end{itemize}
+
+The flow section records:
+
+\begin{itemize}
+  \item the primary flow pattern;
+  \item one or more entry points;
+  \item directed edges;
+  \item edge trigger information;
+  \item optional conditions.
+\end{itemize}
+
+\paragraph{Entry points.}
+Let
+
+\[
+EP_O\subseteq V_O
+\]
+
+be the entry-point set. Under the acyclic thesis profile,
+
+\[
+EP_O\neq\emptyset
+\]
+
+and each entry point should be a source vertex:
+
+\[
+EP_O
+\subseteq
+\left\{
+v\in V_O:
+\deg^{-}(v)=0
+\right\}.
+\]
+
+Every component should be reachable from at least one entry point.
+
+\paragraph{Edge and trigger semantics.}
+A canonical edge identifies an upstream and downstream component and may record a trigger type and condition. The canonical trigger vocabulary distinguishes ordinary success dependencies, failure paths, and always-run relationships. Conditional behaviour is represented through an explicit condition attached to the relevant relationship or branch metadata.
+
+Component-level upstream policy may record how several predecessors are combined. Supported policies can include:
+
+\[
+\{
+\texttt{all\_success},
+\texttt{all\_done},
+\texttt{one\_success},
+\texttt{none\_failed},
+\texttt{always}
+\}.
+\]
+
+These policies describe target-neutral orchestration intent. Their precise target rendering is governed by the target adapter and profile.
+
+\paragraph{Acyclic thesis profile.}
+For the workflow class evaluated in the thesis,
+
+\[
+G_O
+\]
+
+must be a directed acyclic graph. A topological ordering must therefore exist. The graph may contain linear paths, fan-out, fan-in, conditional branches, sensor-gated tasks, and staged ETL structures, provided that no directed cycle is present.
+
+Loop semantics, continuous streaming, and event-time cycles require a different representation profile. A broader schema may reserve extension points for those concepts, but they are not accepted by the current compiler and validation profile.
+
+\paragraph{Data and integration contracts.}
+For each component \(v\in V_O\), its input and output declarations form a local data contract. When an edge
+
+\[
+(u,v)\in E_O
+\]
+
+represents data movement, the output kind produced by \(u\) should be compatible with an input kind consumed by \(v\). Integration references attached to those I/O declarations must resolve to the canonical integration catalogue.
+
+The graph therefore expresses both precedence and, where available, data dependence. The representation does not require every precedence edge to carry a concrete artifact; some edges express a gate, trigger, or operational precondition.
+
+\paragraph{Runtime contract.}
+The OrchSpec runtime contract is the collection of source-supported assumptions required to interpret the component graph. It can include:
+
+\begin{itemize}
+  \item schedule and timezone;
+  \item retries and retry delays;
+  \item timeouts;
+  \item resources;
+  \item container images and mounts;
+  \item environment variables;
+  \item secret references;
+  \item external integrations;
+  \item error-handling and notification policy.
+\end{itemize}
+
+The runtime contract remains target-neutral. The next chapter defines how target profiles determine whether a rendered artifact expresses these assumptions correctly for Airflow, Prefect, Dagster, or Kestra.
+
+\section{Deterministic PipeSpec-to-OrchSpec Compilation}
+\label{sec:representation-compiler}
+
+The PipeSpec-to-OrchSpec compiler transforms an accepted design-facing specification into a candidate canonical orchestration specification. The primary route uses deterministic compilation so that model variability remains at the PipeSpec extraction and repair boundary.
+
+Let
+
+\[
+\mathbb{P}^{\mathrm{comp}}_{s,\pi}
+\subseteq
+\mathbb{P}_{s,\pi}
+\]
+
+denote the accepted PipeSpec documents that satisfy the compiler-input profile. This subset excludes candidates containing unresolved blocking issues, unsupported schema versions, or constructs outside the active acyclic profile.
+
+Let \(\mathcal{E}_{C}\) be the set of typed compiler failures. For compiler version \(v\),
+
+\[
+\mathcal{C}_v
+:
+\mathbb{P}^{\mathrm{comp}}_{s,\pi}
+\rightarrow
+\mathcal{J}_O
+\uplus
+\mathcal{E}_{C}.
+\]
+
+The disjoint union indicates that compilation produces either one candidate OrchSpec document or one typed failure result. The compiler does not silently return a partial OrchSpec after an unrecoverable mapping error.
+
+For accepted PipeSpec \(\bar{p}\),
+
+\[
+\mathcal{C}_v(\bar{p})
+=
+\begin{cases}
+o,
+& \text{if compilation succeeds},\\
+e_C\in\mathcal{E}_C,
+& \text{if compilation fails}.
+\end{cases}
+\]
+
+A successful compiler result \(o\) is still validated through the OrchSpec schema and semantic policy:
+
+\[
+o
+\xrightarrow{\mathcal{V}_{O}}
+\bar{o}.
+\]
+
+Compilation success and OrchSpec acceptance are therefore separate recorded events.
+
+\paragraph{Compiler stages.}
+The compiler performs five ordered transformations:
+
+\begin{enumerate}
+  \item \textbf{Pre-validation.}
+  Confirm schema version, compiler-profile compatibility, required identities, supported workflow scope, and absence of blocking PipeSpec issues.
+
+  \item \textbf{Identifier canonicalization.}
+  Transform component, integration, parameter, and graph identifiers into stable canonical forms while retaining a source-to-canonical mapping.
+
+  \item \textbf{Field mapping.}
+  Map PipeSpec summary, components, graph, parameters, integrations, I/O, lineage, and operational fields into the OrchSpec structure.
+
+  \item \textbf{Type normalization.}
+  Map source-proximal executor, parameter, integration, I/O, schedule, and trigger labels into canonical vocabularies.
+
+  \item \textbf{Canonical ordering and serialization.}
+  Order components, edges, integrations, and keys deterministically and serialize the resulting candidate in the canonical format.
+\end{enumerate}
+
+Each stage receives and returns a structured value. No LLM call is made during this transformation in the primary compiler route.
+
+\paragraph{Compiler failures.}
+Typed compiler failures include:
+
+\begin{itemize}
+  \item unsupported PipeSpec version;
+  \item missing required pipeline identity;
+  \item empty executable component set;
+  \item invalid or unresolved graph reference;
+  \item unsupported executor under the active profile;
+  \item identifier-canonicalization conflict;
+  \item unsupported flow construct;
+  \item failed field mapping;
+  \item output that cannot satisfy the OrchSpec schema.
+\end{itemize}
+
+The failure record includes compiler version, stage, issue code, affected path, source identifier where applicable, and diagnostic message. Compiler failures return to representation review or PipeSpec correction rather than being forwarded to target rendering.
+
+\subsection{Canonicalization and Field Mapping}
+\label{subsec:representation-compiler-mapping}
+
+Identifier canonicalization produces stable identifiers suitable for cross-reference validation and target rendering. A canonicalization function
+
+\[
+\operatorname{canon}_v
+:
+\mathcal{I}_P
+\rightarrow
+\mathcal{I}_O
+\]
+
+maps PipeSpec identifiers into the OrchSpec identifier space.
+
+A typical canonicalization sequence:
+
+\begin{enumerate}
+  \item applies case folding;
+  \item replaces unsupported separators with an underscore;
+  \item removes leading and trailing separators;
+  \item enforces the canonical identifier pattern;
+  \item resolves collisions according to a deterministic compiler rule.
+\end{enumerate}
+
+For each compiled document, the compiler retains an identifier map
+
+\[
+H_{\bar{p}}
+=
+\left\{
+x\mapsto\operatorname{canon}_v(x)
+\right\}
+\]
+
+for components, nodes, integrations, parameters, and other referenced objects. Every internal reference is rewritten through the same map.
+
+A canonicalization collision occurs when two distinct source identifiers produce the same base canonical identifier. The compiler either resolves the collision through its versioned deterministic rule and records a diagnostic or fails under a strict profile. It must not merge two semantic tasks into one identifier.
+
+Table~\ref{tab:pipespec-orchspec-normalization} gives representative mappings.
+
+\begin{table*}[htbp]
+  \centering
+  \small
+  \caption{Representative PipeSpec-to-OrchSpec mappings.}
+  \label{tab:pipespec-orchspec-normalization}
+  \begin{tabularx}{\textwidth}{p{0.23\textwidth}p{0.28\textwidth}X}
+    \toprule
+    Mapping area & Representative transformation & Purpose \\
+    \midrule
+
+    Pipeline identity
+    & PipeSpec summary name becomes the canonical \texttt{pipeline\_id}; the original name remains in metadata.
+    & Separates stable machine identity from display text. \\
+
+    Component identifier
+    & \texttt{Fetch Weather Data} becomes \texttt{fetch\_weather\_data}.
+    & Creates stable cross-reference identifiers. \\
+
+    Executor type
+    & \texttt{python} becomes \texttt{python\_script}; \texttt{http} becomes \texttt{http\_request}; \texttt{docker} becomes \texttt{container}.
+    & Maps the source-proximal executor vocabulary into the canonical executor vocabulary. \\
+
+    Flow nodes
+    & Executable PipeSpec nodes and component bindings become canonical OrchSpec components.
+    & Removes the extraction-specific component/node split from the renderer-facing representation. \\
+
+    Flow edges
+    & Edge endpoints are rewritten through the identifier map; trigger and condition fields are normalized.
+    & Preserves topology while normalizing labels. \\
+
+    Parameter types
+    & Source-proximal labels such as \texttt{integer} and \texttt{float} become canonical typed parameter values.
+    & Provides stable type handling for renderers. \\
+
+    Environment values
+    & Secret-bearing environment parameters become secret references; non-secret values become variables or parameters.
+    & Prevents secret values from entering canonical documents. \\
+
+    Integration type
+    & Aliases such as \texttt{objectstore} are normalized to \texttt{object\_store}.
+    & Stabilizes integration mapping and validation. \\
+
+    Schedule
+    & Schedule fields are normalized into enabled state, expression, timezone, start-time, and catchup fields where available.
+    & Separates scheduling intent from target-specific scheduling syntax. \\
+
+    Empty optional fields
+    & Empty or null optional structures are omitted under the canonical serialization policy.
+    & Reduces representation noise and stabilizes semantic diff. \\
+
+    \bottomrule
+  \end{tabularx}
+\end{table*}
+
+\paragraph{Executor normalization.}
+The core executor mapping is
+
+\[
+\tau_E
+:
+\mathcal{T}_E^{P}
+\rightarrow
+\mathcal{T}_E^{O},
+\]
+
+with representative mappings:
+
+\[
+\begin{aligned}
+\texttt{python} &\mapsto \texttt{python\_script},\\
+\texttt{http} &\mapsto \texttt{http\_request},\\
+\texttt{sql} &\mapsto \texttt{sql},\\
+\texttt{bash} &\mapsto \texttt{bash},\\
+\texttt{email} &\mapsto \texttt{email},\\
+\texttt{docker} &\mapsto \texttt{container},\\
+\texttt{custom} &\mapsto \texttt{custom}.
+\end{aligned}
+\]
+
+An unrecognized executor does not become \texttt{custom} silently. The accepted compiler profile determines whether the source must declare it explicitly as custom, whether a profile mapping exists, or whether compilation fails.
+
+\paragraph{Graph mapping.}
+PipeSpec components and executable flow nodes are mapped into OrchSpec components. The normative PipeSpec edge list is rewritten through the component identifier map and becomes the canonical OrchSpec edge set.
+
+PipeSpec structural wrappers, such as grouping nodes, are handled according to the active mapping profile. They may become canonical metadata or controlled extensions when they do not represent executable work. A structural wrapper that cannot be represented without changing dependency meaning causes a typed compiler failure.
+
+\paragraph{Parameter and secret mapping.}
+PipeSpec parameter groups are separated into canonical parameters, variables, and secret references. A source field marked as secret-bearing cannot contribute a literal default value to OrchSpec. The compiler records the reference name and expected consumer.
+
+\paragraph{Provenance mapping.}
+The compiler records:
+
+\begin{itemize}
+  \item source PipeSpec identifier or hash;
+  \item PipeSpec schema version;
+  \item compiler version;
+  \item compiler-input profile;
+  \item compilation timestamp where generated outside canonical content;
+  \item identifier mapping;
+  \item compiler diagnostics.
+\end{itemize}
+
+Runtime-generated timestamps and environment-specific paths should be excluded from the canonical content used for byte-stability checks or stored in a non-canonical envelope.
+
+\subsection{Graph-Preservation Invariants}
+\label{subsec:representation-graph-preservation}
+
+The compiler is expected to preserve the semantic workflow graph while normalizing identifiers and labels.
+
+Let
+
+\[
+G_P^{\mathrm{sem}}
+=
+(V_P^{\mathrm{sem}},E_P^{\mathrm{sem}})
+\]
+
+be the semantic task graph derived from the accepted PipeSpec. Structural wrappers that do not perform pipeline work are excluded. Let
+
+\[
+G_O=(V_O,E_O)
+\]
+
+be the component graph in the compiled OrchSpec.
+
+The identifier map induces a function
+
+\[
+\phi_v
+:
+V_P^{\mathrm{sem}}
+\rightarrow
+V_O.
+\]
+
+The active compiler profile requires the following invariants.
+
+\paragraph{Vertex preservation.}
+Every semantic PipeSpec task maps to one canonical OrchSpec component:
+
+\[
+|V_P^{\mathrm{sem}}|
+=
+|V_O|,
+\]
+
+and
+
+\[
+\phi_v
+\]
+
+is bijective over the semantic task sets.
+
+\paragraph{Edge preservation.}
+For all semantic tasks \(u,v\),
+
+\[
+(u,v)\in E_P^{\mathrm{sem}}
+\quad\Longleftrightarrow\quad
+\bigl(\phi_v(u),\phi_v(v)\bigr)\in E_O.
+\]
+
+The compiler therefore neither removes nor introduces semantic dependency edges under the active profile.
+
+\paragraph{Entry-point preservation.}
+If
+
+\[
+EP_P
+\subseteq
+V_P^{\mathrm{sem}}
+\]
+
+is the PipeSpec entry-point set, then the OrchSpec entry-point set is
+
+\[
+EP_O
+=
+\left\{
+\phi_v(e):
+e\in EP_P
+\right\}.
+\]
+
+\paragraph{Label preservation under normalization.}
+For task \(u\in V_P^{\mathrm{sem}}\),
+
+\[
+\operatorname{category}_O
+\bigl(
+\phi_v(u)
+\bigr)
+=
+\operatorname{category}_P(u),
+\]
+
+unless a versioned profile mapping explicitly refines the category. Executor labels satisfy
+
+\[
+\operatorname{executor}_O
+\bigl(
+\phi_v(u)
+\bigr)
+=
+\tau_E
+\left(
+\operatorname{executor}_P(u)
+\right).
+\]
+
+Equivalent normalization rules apply to I/O kinds, parameter types, integration types, trigger labels, and scheduling fields.
+
+\paragraph{Reference preservation.}
+Component-to-integration references, I/O integration references, and secret references are rewritten through their corresponding canonical identifier maps. A source reference must resolve to the same semantic object after compilation.
+
+\paragraph{Acyclicity and reachability.}
+Because edge relationships are preserved, an acyclic and reachable PipeSpec semantic graph should yield an acyclic and reachable OrchSpec graph. The OrchSpec validator checks these properties independently rather than relying only on compiler intent.
+
+\revieworiginal{The graph-preservation invariants are implementation contracts tested through:}
+
+\reviewreplacement{The graph-preservation invariants are compiler obligations rather than mathematical theorems. Their implementation is examined through the following checks, and their corpus-level realization is measured in Section~\ref{sec:representation-compatibility-assessment}:}
+
+\begin{itemize}
+  \item task-count equality;
+  \item one-to-one identifier-map checks;
+  \item mapped edge-set equality;
+  \item entry-point equality after mapping;
+  \item acyclicity checks;
+  \item reachability checks;
+  \item golden compiler fixtures.
+\end{itemize}
+
+These are compiler invariants rather than claims about target rendering. A target renderer may introduce target-specific wrapper objects, but the semantic task graph extracted from the rendered artifact is evaluated separately in Chapter~\ref{ch:evaluation-framework}.
+
+If the compiler encounters a PipeSpec construct that cannot be represented while preserving these invariants, it returns a typed failure. Approximate lowering that silently changes the graph is outside the accepted compiler policy.
+
+\subsection{Determinism and Canonical Serialization}
+\label{subsec:representation-compiler-determinism}
+
+The compiler applies deterministic transformation and serialization rules. For a fixed accepted PipeSpec value \(\bar{p}\), compiler version \(v\), mapping profile \(\pi_C\), and serialization configuration \(\sigma_C\),
+
+\[
+\operatorname{Serialize}_{\sigma_C}
+\left(
+\mathcal{C}_{v,\pi_C}(\bar{p})
+\right)
+\]
+
+should produce the same byte sequence on every successful run.
+
+The determinism contract is:
+
+\[
+\bar{p}_1=\bar{p}_2
+\quad\Longrightarrow\quad
+\operatorname{bytes}
+\left(
+\mathcal{C}_{v,\pi_C,\sigma_C}(\bar{p}_1)
+\right)
+=
+\operatorname{bytes}
+\left(
+\mathcal{C}_{v,\pi_C,\sigma_C}(\bar{p}_2)
+\right),
+\]
+
+where equality of PipeSpec inputs refers to equality of their parsed values rather than equality of incidental source formatting.
+
+This contract is implemented through:
+
+\begin{itemize}
+  \item deterministic identifier normalization;
+  \item deterministic collision handling;
+  \item fixed mapping tables;
+  \item topological component ordering;
+  \item lexical tie-breaking among simultaneously available DAG nodes;
+  \item sorted integration identifiers;
+  \item sorted edge tuples;
+  \item canonical object-key ordering;
+  \item fixed null and empty-field omission rules;
+  \item exclusion of runtime-generated values from canonical content.
+\end{itemize}
+
+\paragraph{Topological ordering.}
+Because the active profile is acyclic, the canonical component order is produced through a topological sort. When several components are simultaneously eligible, their canonical identifiers provide the lexical tie-break.
+
+Let
+
+\[
+\operatorname{TopoLex}(G_O)
+\]
+
+denote this ordering. Then the component list is serialized according to
+
+\[
+\operatorname{TopoLex}(G_O),
+\]
+
+while the edge set is serialized according to a fixed ordering over
+
+\[
+(\texttt{from},\texttt{to},\texttt{trigger},\texttt{condition}).
+\]
+
+Ordering changes only the serialization. It does not add dependency semantics among tasks that are unrelated in the graph.
+
+\paragraph{Determinism boundary.}
+The determinism contract applies to identical accepted PipeSpec values under the same compiler, profile, and serializer versions. It does not claim that two differently structured PipeSpec documents judged informally to describe similar pipelines will automatically produce the same OrchSpec. Such equivalence would require an additional semantic-equivalence procedure.
+
+\paragraph{Golden-file testing.}
+Deterministic serialization supports golden-file tests. A test fixture contains:
+
+\begin{itemize}
+  \item an accepted PipeSpec input;
+  \item compiler and mapping-profile versions;
+  \item expected OrchSpec output;
+  \item expected identifier map;
+  \item expected compiler diagnostics.
+\end{itemize}
+
+A compiler change that alters the canonical output must either preserve the prior compiler version or update the fixture together with an explicit migration or compatibility explanation.
+
+Determinism also improves semantic diff. Formatting, key ordering, and component-list ordering remain stable, allowing meaning-bearing changes to be distinguished from serialization noise.
+
+\section{OrchSpec Validation, Semantic Diff, and Versioning}
+\label{sec:representation-orchspec-validation}
+
+OrchSpec is the canonical input to target rendering. Its validation policy is therefore stricter than the source-facing PipeSpec policy. A candidate OrchSpec must satisfy both the normative schema and the blocking semantic rules of the active OrchSpec profile before it can be supplied to a target renderer.
+
+Validation, semantic diff, and versioning serve related purposes. Validation determines whether one OrchSpec is internally coherent. Semantic diff determines how two accepted OrchSpec documents differ at the level of workflow meaning. Versioning identifies the schemas, policies, compiler, and diff rules under which those judgments were made.
+
+\subsection{OrchSpec Validation}
+\label{subsec:representation-orchspec-validation-rules}
+
+For OrchSpec schema version \(s\) and validation policy \(\pi\), the validator is
+
+\[
+\mathcal{V}_{O,s,\pi}
+:
+\mathcal{J}_O
+\rightarrow
+\{
+\mathsf{pass},
+\mathsf{fail}
+\}
+\times
+\mathcal{P}(\mathcal{D}_O),
+\]
+
+where \(\mathcal{D}_O\) is the space of OrchSpec validation issues.
+
+The validator has two layers:
+
+\[
+\mathcal{V}_{O,s,\pi}
+=
+\left(
+\mathcal{V}_{O,S,s},
+\mathcal{V}_{O,\Sigma,\pi}
+\right).
+\]
+
+The schema validator \(\mathcal{V}_{O,S,s}\) checks document shape, required fields, types, enum values, identifier patterns, and conditional field requirements. The semantic validator \(\mathcal{V}_{O,\Sigma,\pi}\) checks graph, cross-reference, configuration, and data-contract properties that cannot be expressed adequately through the schema alone.
+
+Each issue contains:
+
+\[
+d
+=
+\langle
+\textit{code},
+\textit{severity},
+\textit{path},
+\textit{message},
+\textit{evidence},
+\textit{suggested destination}
+\rangle.
+\]
+
+The suggested destination identifies the lifecycle stage most likely to require correction, such as the source intent, PipeSpec, compiler mapping, OrchSpec profile, or target renderer.
+
+\revieworiginal{The OrchSpec v1 semantic validator contains 21 rules. Table~\ref{tab:orchspec-semantic-rule-families} groups those rules by purpose. The complete rule catalogue, identifiers, and field-level conditions can be retained in the specification appendix rather than repeated as individual theorem environments in the main chapter.}
+
+\reviewreplacement{The current OrchSpec validator configuration used for the migration assessment implements 21 rule identifiers. Table~\ref{tab:orchspec-semantic-rule-families} groups them by purpose. This current rule set is applied to OrchSpec artifacts deterministically compiled for the migration assessment; it is not projected backwards as the validity criterion for preserved historical OPOS artifacts. Historical artifacts remain interpreted under their recorded schema and implementation environment. The complete current rule catalogue and field-level conditions belong in the specification appendix rather than as theorem-like claims in the main chapter.}
+
+\begin{table*}[htbp]
+  \centering
+  \small
+  \caption{OrchSpec semantic-validation rule families.}
+  \label{tab:orchspec-semantic-rule-families}
+  \begin{tabularx}{\textwidth}{p{0.24\textwidth}X p{0.22\textwidth}}
+    \toprule
+    Rule family & Representative checks & Main risk exposed \\
+    \midrule
+
+    Structural and graph integrity
+    & Entry points exist; edge endpoints exist; component and integration identifiers are unique; the graph is acyclic; primary flow-pattern constraints are satisfied.
+    & Invalid canonical graph or ambiguous object identity. \\
+
+    Reference integrity
+    & Component integration references, I/O integration references, parameter references, and secret references resolve to declared objects.
+    & Dangling references and incomplete runtime contracts. \\
+
+    Category--executor compatibility
+    & Component categories are compatible with normalized executor families under the active profile.
+    & Semantic role and execution mechanism disagree. \\
+
+    Connectivity and reachability
+    & All executable components are reachable from entry points; disjoint subgraphs are absent unless explicitly permitted by a profile.
+    & Orphaned work or incomplete pipeline structure. \\
+
+    Configuration coherence
+    & Retry values, timeout values, resource requests and limits, security fields, schedules, and runtime assumptions are internally consistent.
+    & Operational configuration that cannot be rendered or executed coherently. \\
+
+    Data-flow compatibility
+    & Connected components expose compatible I/O kinds; output paths are not assigned incompatibly; condition fields are well formed; integration types are compatible with referenced I/O.
+    & Invalid producer--consumer relationships and inconsistent data movement. \\
+
+    Declaration hygiene
+    & Declared parameters, variables, secrets, integrations, and resources have valid consumers or a documented profile-level purpose.
+    & Unused, stale, or disconnected declarations. \\
+
+    \bottomrule
+  \end{tabularx}
+\end{table*}
+
+\paragraph{Strict and diagnostic validation.}
+OrchSpec semantic issues are assigned one of three severities:
+
+\[
+\{
+\mathsf{error},
+\mathsf{warning},
+\mathsf{information}
+\}.
+\]
+
+An error is blocking under the active profile. A warning records a potentially significant issue that does not prevent canonical rendering under the profile. An informational issue records a review or maintenance observation.
+
+The severity assigned to a rule can depend on the validation profile. For example, category--executor compatibility may be a warning when a component uses the explicitly declared \texttt{custom} executor, while an unresolved edge endpoint is always blocking. A disjoint subgraph may be permitted by a future profile but is blocking under the current single-pipeline DAG profile.
+
+The accepted OrchSpec predicate is
+
+\[
+\operatorname{Accept}_{O,s,\pi}(o)
+=
+\mathbb{1}
+\left[
+\mathcal{V}_{O,S,s}(o)=\mathsf{pass}
+\land
+\operatorname{Errors}
+\bigl(
+\mathcal{V}_{O,\Sigma,\pi}(o)
+\bigr)
+=\emptyset
+\right].
+\]
+
+Warnings and informational findings remain attached to the accepted document and are available to renderers and later evaluators.
+
+\paragraph{Compiler-output validation.}
+A successful return from the PipeSpec-to-OrchSpec compiler does not bypass OrchSpec validation. The compiler output is validated independently:
+
+\[
+\bar{p}
+\xrightarrow{\mathcal{C}_v}
+o
+\xrightarrow{\mathcal{V}_{O,s,\pi}}
+\begin{cases}
+\bar{o}, & \text{if accepted},\\
+D_O, & \text{if rejected}.
+\end{cases}
+\]
+
+An OrchSpec schema failure normally indicates a compiler, mapping-profile, or schema-version problem because the compiler is responsible for producing the canonical structure. A semantic failure can originate from several stages:
+
+\begin{itemize}
+  \item the PipeSpec contained source-supported but non-compilable meaning;
+  \item the PipeSpec acceptance policy allowed an issue that the OrchSpec profile rejects;
+  \item the compiler mapped a valid PipeSpec field incorrectly;
+  \item the OrchSpec semantic rule or profile is inconsistent with the active compiler mapping.
+\end{itemize}
+
+The validation issue therefore records a suggested correction destination rather than assuming that OrchSpec itself should be edited.
+
+\paragraph{Correction authority.}
+The primary route does not use unconstrained LLM repair directly on canonical OrchSpec. A rejected OrchSpec returns to the stage that introduced the problem:
+
+\begin{itemize}
+  \item source-meaning gaps return to source-intent review;
+  \item PipeSpec defects return to PipeSpec correction;
+  \item field-mapping or canonicalization defects return to the compiler;
+  \item schema or policy mismatches return to versioned representation maintenance.
+\end{itemize}
+
+This policy protects the deterministic relationship between accepted PipeSpec and compiled OrchSpec. A manually or model-edited OrchSpec would otherwise no longer be a reproducible compiler output.
+
+\subsection{Semantic Diff}
+\label{subsec:representation-semantic-diff}
+
+Canonical serialization reduces formatting noise, but representation change still needs a meaning-aware comparison. A raw JSON diff can identify changed lines without explaining whether a component was removed, an edge changed, an executor was replaced, or only a description was edited.
+
+\begin{definition}[OrchSpec Semantic Diff]
+For diff-policy version \(d\), the semantic diff function is
+
+\[
+\Delta_{O,d}
+:
+\mathbb{O}_{s,\pi}
+\times
+\mathbb{O}_{s,\pi}
+\rightarrow
+\mathcal{P}(\mathcal{C}_O),
+\]
+
+where \(\mathcal{C}_O\) is the space of structured OrchSpec changes.
+\end{definition}
+
+A change is represented as
+
+\[
+c
+=
+\langle
+\textit{path},
+\textit{object type},
+\textit{change type},
+\textit{classification},
+\textit{before},
+\textit{after},
+\textit{explanation}
+\rangle.
+\]
+
+The change type is one of:
+
+\[
+\{
+\mathsf{add},
+\mathsf{remove},
+\mathsf{modify},
+\mathsf{rename}
+\},
+\]
+
+and the classification is one of:
+
+\[
+\{
+\mathsf{breaking},
+\mathsf{non\_breaking},
+\mathsf{informational}
+\}.
+\]
+
+The classification reflects the likely effect on pipeline meaning, renderer compatibility, or required runtime configuration. It is determined by a versioned diff policy rather than inferred from textual size.
+
+Table~\ref{tab:orchspec-semantic-diff-areas} summarizes the main comparison areas.
+
+\begin{table*}[htbp]
+  \centering
+  \small
+  \caption{Meaning-level areas compared by OrchSpec semantic diff.}
+  \label{tab:orchspec-semantic-diff-areas}
+  \begin{tabularx}{\textwidth}{p{0.22\textwidth}X p{0.25\textwidth}}
+    \toprule
+    Comparison area & Comparison method & Typical classification \\
+    \midrule
+
+    Pipeline identity and version
+    & Compare canonical pipeline identifier, OrchSpec version, and profile metadata.
+    & Identifier or incompatible version change is breaking; display metadata may be informational. \\
+
+    Components
+    & Match by stable component identifier and compare category, executor, I/O, retry, resources, and runtime fields.
+    & Removal, addition, or executor change is normally breaking. \\
+
+    Dependency edges
+    & Compare directed edges as canonical sets including trigger and condition fields.
+    & Edge addition, removal, reversal, or trigger change is breaking. \\
+
+    Entry points and flow pattern
+    & Compare entry-point sets and normalized pattern fields.
+    & A change affecting execution reachability or orchestration structure is breaking. \\
+
+    Parameters and variables
+    & Match by canonical name and compare type, required status, default, and consumer.
+    & Adding an optional parameter with a default may be non-breaking; changing a type or required field is breaking. \\
+
+    Secrets
+    & Compare secret-reference names, expected consumers, and resolution metadata without comparing secret values.
+    & Removing or changing a required secret reference is normally breaking. \\
+
+    Integrations
+    & Match by stable integration identifier and compare type, direction, configuration references, and authentication references.
+    & Endpoint, type, direction, or authentication-reference changes may be breaking; descriptive metadata changes may be informational. \\
+
+    Schedule and operational policy
+    & Compare schedule, retries, timeouts, error handling, resources, and cleanup policy.
+    & Behaviour-changing operational modifications are breaking or non-breaking according to the active policy. \\
+
+    Observability and provenance
+    & Compare logging, monitoring, lineage, source hashes, compiler metadata, and review annotations.
+    & Observability additions are often non-breaking; timestamps and explanatory metadata are informational. \\
+
+    \bottomrule
+  \end{tabularx}
+\end{table*}
+
+\paragraph{Set-based graph comparison.}
+Components and integrations are matched by stable canonical identifier. Directed edges are compared as a set of canonical tuples, for example:
+
+\[
+(\texttt{from},\texttt{to},\texttt{trigger},\texttt{condition}).
+\]
+
+This makes edge comparison independent of serialization order. Adding and then removing an edge produces no final edge difference, so the semantic diff makes no monotonicity assumption over edit histories. It compares the two selected representation states.
+
+\paragraph{Field projection.}
+Semantic diff excludes fields that do not contribute to the intended comparison. A diff policy may omit:
+
+\begin{itemize}
+  \item generated timestamps;
+  \item evaluator-run identifiers;
+  \item non-canonical file paths;
+  \item model-response metadata;
+  \item formatting-only values.
+\end{itemize}
+
+These fields remain available in provenance records but do not obscure graph, configuration, or integration changes.
+
+\paragraph{Review and lifecycle use.}
+Semantic diff supports several lifecycle activities:
+
+\begin{itemize}
+  \item review of source-intent changes before target regeneration;
+  \item verification that bounded repair changed only intended fields;
+  \item regression testing after compiler updates;
+  \item identification of target artifacts that require regeneration;
+  \item audit of changes to integrations, parameters, secrets, or schedules.
+\end{itemize}
+
+The diff report is evidence about representation change. It does not establish that the later target artifact preserves the updated representation; that property is evaluated after rendering.
+
+\subsection{Representation Versioning}
+\label{subsec:representation-versioning}
+
+Reproducible representation requires several versions to remain distinguishable. One version number cannot identify the schema, semantic policy, compiler, mapping rules, serializer, and diff behaviour simultaneously.
+
+The representation record therefore tracks:
+
+\[
+\mathcal{V}_{\mathrm{repr}}
+=
+\langle
+s_P,
+\pi_P,
+v_C,
+\pi_C,
+s_O,
+\pi_O,
+d_O
+\rangle,
+\]
+
+where:
+
+\begin{itemize}
+  \item \(s_P\) is the PipeSpec schema version;
+  \item \(\pi_P\) is the PipeSpec semantic and acceptance profile;
+  \item \(v_C\) is the compiler version;
+  \item \(\pi_C\) is the compiler mapping profile;
+  \item \(s_O\) is the OrchSpec schema version;
+  \item \(\pi_O\) is the OrchSpec semantic and acceptance profile;
+  \item \(d_O\) is the semantic-diff policy version.
+\end{itemize}
+
+\paragraph{Schema versions.}
+PipeSpec and OrchSpec documents carry their own schema-version fields. A schema version changes when the accepted document structure, required fields, enum values, identifier rules, or field semantics change.
+
+A versioning policy should distinguish:
+
+\begin{description}
+
+  \item[Patch-level change.]
+  Corrects documentation, diagnostics, or implementation defects without changing accepted document meaning.
+
+  \item[Minor change.]
+  Adds backward-compatible optional fields, enum values under an extension policy, or non-blocking semantic diagnostics.
+
+  \item[Major change.]
+  Changes required fields, removes supported fields, changes canonical semantics, alters identifier rules, or invalidates previously accepted documents.
+\end{description}
+
+The exact version-numbering convention is part of the specification governance record.
+
+\paragraph{Compiler versions.}
+The compiler version changes when identical accepted PipeSpec input can produce a different canonical OrchSpec value, identifier map, diagnostic set, or failure result. Compiler changes that affect only internal performance and leave observable output unchanged may retain compatibility under the existing output contract.
+
+A compiler release records its supported input and output ranges:
+
+\[
+v_C:
+(s_P,\pi_P)
+\rightarrow
+(s_O,\pi_O).
+\]
+
+A compiler must reject unsupported input versions or invoke an explicit migration before compilation. Silent interpretation under a different schema version is outside the reproducibility policy.
+
+\paragraph{Migration functions.}
+When a representation version changes, a migration is an explicit function such as
+
+\[
+\mathcal{M}^{P}_{a\rightarrow b}
+:
+\mathbb{P}_{a}
+\rightarrow
+\mathbb{P}_{b}
+\uplus
+\mathcal{E}_{M},
+\]
+
+or
+
+\[
+\mathcal{M}^{O}_{a\rightarrow b}
+:
+\mathbb{O}_{a}
+\rightarrow
+\mathbb{O}_{b}
+\uplus
+\mathcal{E}_{M},
+\]
+
+where \(\mathcal{E}_{M}\) is the typed migration-failure space.
+
+A migration records:
+
+\begin{itemize}
+  \item source and destination versions;
+  \item migration-tool version;
+  \item changed fields;
+  \item defaults or coercions applied;
+  \item unresolved issues;
+  \item pre- and post-migration validation results;
+  \item semantic diff between the two documents.
+\end{itemize}
+
+A migration that requires new pipeline meaning cannot be completed mechanically. It produces a review or clarification requirement.
+
+\paragraph{Cross-version diff.}
+Semantic diff is applied directly only when the documents use compatible schemas and canonical semantics. Otherwise, the comparison procedure first migrates or projects the documents into a common comparison version. The migration and any information loss are recorded with the diff.
+
+\paragraph{Version provenance.}
+Every target workflow artifact generated through the OPOS-mediated route can therefore be traced to:
+
+\begin{itemize}
+  \item the source-intent version;
+  \item PipeSpec schema and profile;
+  \item PipeSpec document hash;
+  \item compiler and mapping-profile versions;
+  \item OrchSpec schema and profile;
+  \item OrchSpec document hash;
+  \item renderer and target-profile versions.
+\end{itemize}
+
+This version chain allows later results to distinguish representation change from model, renderer, evaluator, and platform change.
+
+\section{The OPOS-Mediated Generation Route}
+\label{sec:representation-opos}
+
+PipeSpec and OrchSpec are the two specification layers of OPOS, the Open Pipeline Orchestration Specification. The OPOS-mediated route is the lifecycle that uses those layers to transform source-supported pipeline intent into a candidate target workflow artifact and target-aware evaluation evidence.
+
+\begin{definition}[OPOS]
+OPOS is the two-level Open Pipeline Orchestration Specification formed by PipeSpec and OrchSpec. PipeSpec defines the design-facing representation, while OrchSpec defines the canonical target-independent orchestration representation.
+\end{definition}
+
+\begin{definition}[OPOS-Mediated Route]
+The OPOS-mediated route is the versioned transformation process that applies source-intent preparation, PipeSpec extraction and validation, deterministic PipeSpec-to-OrchSpec compilation, OrchSpec validation, target rendering, and target-aware evaluation.
+\end{definition}
+
+The primary route is:
+
+\[
+n
+\xrightarrow{\mathcal{E}_{\theta}}
+p
+\xrightarrow{\mathcal{V}_{P}}
+\bar{p}
+\xrightarrow{\mathcal{C}_{v}}
+o
+\xrightarrow{\mathcal{V}_{O}}
+\bar{o}
+\xrightarrow{\mathcal{R}_{\tau,\nu,\rho}}
+a
+\xrightarrow{\mathcal{Q}_{\Theta_{\tau,\nu}}}
+\mathcal{E}(u),
+\]
+
+where:
+
+\begin{itemize}
+  \item \(n\) is the structured source intent;
+  \item \(\mathcal{E}_{\theta}\) is the recorded PipeSpec extraction procedure;
+  \item \(p\) is a candidate PipeSpec;
+  \item \(\mathcal{V}_{P}\) produces an accepted PipeSpec \(\bar{p}\) or a validation outcome;
+  \item \(\mathcal{C}_{v}\) is the versioned deterministic compiler;
+  \item \(o\) is a candidate OrchSpec;
+  \item \(\mathcal{V}_{O}\) produces an accepted OrchSpec \(\bar{o}\) or a validation outcome;
+  \item \(\mathcal{R}_{\tau,\nu,\rho}\) is renderer implementation \(\rho\) for target \(\tau\) and target profile \(\nu\);
+  \item \(a\) is the candidate target workflow artifact;
+  \item \(\mathcal{Q}_{\Theta_{\tau,\nu}}\) is the target-aware evaluation procedure;
+  \item \(\mathcal{E}(u)\) is the unified evaluation record for generation attempt \(u\).
+\end{itemize}
+
+Figure~\ref{fig:opos-mediated-lifecycle} summarizes the route and its principal feedback paths.
+
+\begin{figure*}[htbp]
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[
+    font=\small,
+    node distance=9mm and 9mm,
+    artifact/.style={
+      rectangle,
+      rounded corners=3pt,
+      draw=blue!65!black,
+      fill=blue!7,
+      align=center,
+      minimum width=25mm,
+      minimum height=10mm
+    },
+    process/.style={
+      rectangle,
+      rounded corners=3pt,
+      draw=green!50!black,
+      fill=green!8,
+      align=center,
+      minimum width=28mm,
+      minimum height=10mm
+    },
+    gate/.style={
+      diamond,
+      draw=orange!75!black,
+      fill=orange!10,
+      aspect=2.1,
+      align=center,
+      inner sep=1.5pt
+    },
+    result/.style={
+      rectangle,
+      rounded corners=3pt,
+      draw=purple!65!black,
+      fill=purple!7,
+      align=center,
+      minimum width=28mm,
+      minimum height=10mm
+    },
+    arrow/.style={-{Latex[length=2mm]}, thick},
+    feedback/.style={-{Latex[length=2mm]}, thick, dashed, draw=purple!70!black}
+  ]
+
+  \node[artifact] (intent) {Structured\\source intent};
+  \node[process, right=of intent] (extract) {PipeSpec\\extraction};
+  \node[artifact, right=of extract] (pcand) {Candidate\\PipeSpec};
+  \node[gate, right=of pcand] (pval) {PipeSpec\\accepted?};
+  \node[process, right=of pval] (compile) {Deterministic\\compiler};
+  \node[artifact, right=of compile] (ocand) {Candidate\\OrchSpec};
+  \node[gate, right=of ocand] (oval) {OrchSpec\\accepted?};
+  \node[process, right=of oval] (render) {Target\\renderer};
+  \node[artifact, right=of render] (workflow) {Candidate workflow\\artifact};
+  \node[result, right=of workflow] (evaluation) {Target-aware\\evaluation record};
+
+  \draw[arrow] (intent) -- (extract);
+  \draw[arrow] (extract) -- (pcand);
+  \draw[arrow] (pcand) -- (pval);
+  \draw[arrow] (pval) -- (compile);
+  \draw[arrow] (compile) -- (ocand);
+  \draw[arrow] (ocand) -- (oval);
+  \draw[arrow] (oval) -- (render);
+  \draw[arrow] (render) -- (workflow);
+  \draw[arrow] (workflow) -- (evaluation);
+
+  \draw[feedback] (pval.south) -- ++(0,-9mm) -| (extract.south);
+  \draw[feedback] (oval.south) -- ++(0,-15mm) -| (compile.south);
+  \draw[feedback] (evaluation.south) -- ++(0,-22mm) -| (render.south);
+  \draw[feedback] (evaluation.south) -- ++(0,-28mm) -| (intent.south);
+
+  \end{tikzpicture}%
+  }
+  \caption{The OPOS-mediated route from structured source intent to a target-aware evaluation record. Dashed paths represent bounded feedback to the lifecycle stage responsible for the detected issue.}
+  \label{fig:opos-mediated-lifecycle}
+\end{figure*}
+
+\paragraph{Authority boundaries.}
+Each stage has a distinct authority.
+
+\begin{table*}[htbp]
+  \centering
+  \small
+  \caption{Authority boundaries in the OPOS-mediated route.}
+  \label{tab:opos-authority-boundaries}
+  \begin{tabularx}{\textwidth}{p{0.22\textwidth}X X}
+    \toprule
+    Stage & Permitted responsibility & Acceptance authority \\
+    \midrule
+
+    Source-intent preparation
+    & Recover, clarify, and document the intended pipeline design.
+    & Source evidence and reviewed design decisions. \\
+
+    PipeSpec extraction
+    & Propose a design-facing structured representation.
+    & PipeSpec schema, semantic policy, source comparison, and review. \\
+
+    PipeSpec-to-OrchSpec compilation
+    & Normalize identifiers, types, graph structure, parameters, and integrations.
+    & Versioned compiler rules and OrchSpec validation. \\
+
+    OrchSpec validation
+    & Determine whether the canonical representation satisfies its schema and semantic profile.
+    & OrchSpec validator and representation policy. \\
+
+    Target rendering
+    & Map accepted canonical meaning into target-specific artifact constructs.
+    & Renderer invariants followed by target-profile evaluation. \\
+
+    Target-aware evaluation
+    & Determine target-profile acceptance and record semantic, failure, runtime, and sustainability evidence.
+    & Versioned evaluator and target profile. \\
+
+    \bottomrule
+  \end{tabularx}
+\end{table*}
+
+The LLM can propose a PipeSpec or, in a separately identified route, assist target rendering. It does not determine representation acceptance, compilation correctness, or target-profile acceptance.
+
+\paragraph{Architectural mapping motivation.}
+Suppose a system supports \(N\) source-authoring contexts and \(M\) target platforms. Direct source-to-target integration may require up to \(N\times M\) specialized transformations. A shared representation route decomposes the problem into approximately \(N\) source-facing transformations and \(M\) target-facing renderers:
+
+\[
+\text{direct mappings: }N\times M,
+\qquad
+\text{representation-mediated mappings: }N+M.
+\]
+
+This is an architectural motivation rather than an exact cost theorem. Source contexts can require different extraction profiles, and target renderers still require substantial implementation, testing, and maintenance. The representation layer reduces pairwise coupling by providing a shared contract between the source-facing and target-facing parts of the system.
+
+The primary empirical route of the thesis uses structured text as the source context. The architecture can admit other source contexts through additional source-facing transformations, provided that they produce accepted PipeSpec or OrchSpec artifacts under a recorded profile.
+
+\subsection{Rendering Interface and Target Projection}
+\label{subsec:representation-target-projection}
+
+A target renderer consumes an accepted OrchSpec together with a versioned target profile and produces a candidate workflow artifact or a typed rendering failure.
+
+For target platform \(\tau\), platform-profile version \(\nu\), and renderer version \(\rho\), the renderer interface is
+
+\[
+\mathcal{R}_{\tau,\nu,\rho}
+:
+\mathbb{O}_{s,\pi}
+\rightarrow
+\mathcal{A}_{\tau}
+\uplus
+\mathcal{E}_{R},
+\]
+
+where \(\mathcal{A}_{\tau}\) is the target artifact space and \(\mathcal{E}_{R}\) is the set of typed renderer failures.
+
+A renderer invocation records:
+
+\begin{itemize}
+  \item accepted OrchSpec identifier and hash;
+  \item OrchSpec schema and profile;
+  \item target platform and target-profile version;
+  \item renderer implementation and version;
+  \item rendering mode;
+  \item output artifact or bundle;
+  \item identifier trace map;
+  \item warnings and failures.
+\end{itemize}
+
+\paragraph{Rendering modes.}
+The renderer interface can support more than one implementation mode:
+
+\begin{description}
+
+  \item[Deterministic rendering.]
+  A template or programmatic adapter maps OrchSpec fields to target constructs using fixed rules.
+
+  \item[LLM-assisted rendering.]
+  An LLM receives the accepted OrchSpec, target profile, and rendering constraints and proposes the target artifact. The resulting artifact is evaluated under the same target profile as any deterministic output.
+\end{description}
+
+The rendering mode remains part of the generation-route record. Results from deterministic and LLM-assisted renderers are not combined without retaining this distinction.
+
+\paragraph{Renderer invariants.}
+A renderer is expected to:
+
+\begin{itemize}
+  \item preserve the semantic task set;
+  \item preserve the directed dependency structure;
+  \item preserve source-supported execution mechanisms where the target can express them;
+  \item preserve I/O and integration references or report an unsupported mapping;
+  \item preserve schedule, retry, resource, and secret-reference intent where supported;
+  \item emit no raw secret values;
+  \item retain a mapping from canonical component identifiers to target task identifiers;
+  \item return a typed failure when a required OrchSpec construct cannot be represented safely.
+\end{itemize}
+
+A renderer may introduce platform wrappers, helper functions, imports, groups, resources, or configuration objects. These additions should remain distinguishable from semantic pipeline tasks so that later evaluation can recover the reference task graph.
+
+\paragraph{Target profiles.}
+The target profile supplies the artifact form, workflow root, dependency conventions, configuration assumptions, mandatory gates, and evaluator environment used for the rendered artifact. These profiles are developed in Chapter~\ref{ch:evaluation-framework}.
+
+This chapter therefore defines the representation-to-renderer interface without duplicating Airflow-, Prefect-, Dagster-, or Kestra-specific contracts. The renderer consumes target-independent meaning; the target profile constrains how that meaning must be expressed and evaluated.
+
+\paragraph{Candidate status after rendering.}
+Rendering success means that an artifact was emitted. It does not establish that the target platform can parse, load, discover, or construct the workflow. The output remains a candidate workflow artifact until the target-aware evaluator produces its first-pass verdict.
+
+\subsection{Provenance and Feedback}
+\label{subsec:representation-opos-feedback}
+
+The OPOS-mediated route preserves a traceable chain from source intent to target evaluation. For generation attempt \(u\), the provenance chain is
+
+\[
+\operatorname{Prov}(u)
+=
+\left\langle
+n,
+p,
+\bar{p},
+v_C,
+o,
+\bar{o},
+\rho,
+\Theta_{\tau,\nu},
+a,
+\mathcal{E}(u)
+\right\rangle.
+\]
+
+The chain records candidate and accepted representations separately. This prevents a repaired or validated artifact from replacing the evidence of the original candidate.
+
+Table~\ref{tab:opos-provenance-chain} summarizes the main provenance links.
+
+\begin{table*}[htbp]
+  \centering
+  \small
+  \caption{Provenance links in the OPOS-mediated route.}
+  \label{tab:opos-provenance-chain}
+  \begin{tabularx}{\textwidth}{p{0.23\textwidth}X X}
+    \toprule
+    Provenance object & Recorded evidence & Main diagnostic use \\
+    \midrule
+
+    Structured source intent
+    & Corpus case, canonical description, reference version, source evidence, and unresolved fields.
+    & Establishes the source-supported design. \\
+
+    PipeSpec candidate
+    & Raw model output, parsed document, extraction condition, prompt profile, and initial diagnostics.
+    & Identifies extraction errors and unsupported assumptions. \\
+
+    Accepted PipeSpec
+    & Validated document, schema and policy versions, correction history, review status, and document hash.
+    & Establishes the compiler input. \\
+
+    Compiler record
+    & Compiler and mapping-profile versions, identifier map, diagnostics, and success or failure status.
+    & Identifies normalization and mapping defects. \\
+
+    Accepted OrchSpec
+    & Canonical document, schema and policy versions, validation issues, semantic diff, and document hash.
+    & Establishes the renderer input. \\
+
+    Renderer record
+    & Target profile, renderer version, rendering mode, identifier trace map, output paths, and warnings.
+    & Identifies target-mapping and code-generation defects. \\
+
+    Evaluation record
+    & Mandatory gates, semantic fidelity, failure evidence, repair links, controlled execution, and sustainability evidence.
+    & Establishes the target-relative empirical outcome. \\
+
+    \bottomrule
+  \end{tabularx}
+\end{table*}
+
+\paragraph{Feedback routing.}
+Validation feedback is routed to the stage responsible for the detected issue. Table~\ref{tab:opos-feedback-routing} gives the main routing rules.
+
+\begin{table*}[htbp]
+  \centering
+  \small
+  \caption{Feedback routing across the OPOS-mediated lifecycle.}
+  \label{tab:opos-feedback-routing}
+  \begin{tabularx}{\textwidth}{p{0.25\textwidth}X X}
+    \toprule
+    Observed issue & Primary feedback destination & Typical action \\
+    \midrule
+
+    Ambiguous task boundary or missing source dependency
+    & Source-intent preparation
+    & Clarify or revise the canonical description and reference annotations. \\
+
+    PipeSpec syntax or schema failure
+    & PipeSpec extraction or bounded correction
+    & Reparse, apply conservative autofix, or perform bounded LLM repair. \\
+
+    PipeSpec semantic inconsistency
+    & PipeSpec correction or source-intent review
+    & Repair graph references using source evidence or request clarification. \\
+
+    Compiler mapping failure
+    & Compiler or mapping profile
+    & Correct canonicalization, type mapping, or unsupported-construct handling. \\
+
+    OrchSpec schema or semantic failure
+    & Compiler, OrchSpec profile, or upstream PipeSpec
+    & Identify whether the defect was inherited, introduced by compilation, or caused by profile incompatibility. \\
+
+    Renderer failure
+    & Target renderer or target profile
+    & Correct target mapping or report the required construct as unsupported. \\
+
+    Target loading or construction failure
+    & Renderer, target environment, or target profile
+    & Correct target API use, dependencies, imports, object construction, or evaluator configuration. \\
+
+    Semantic mismatch in rendered artifact
+    & Renderer, compiler, or upstream representation
+    & Locate the first stage at which the task, edge, mechanism, I/O, or integration changed. \\
+
+    Runtime or sustainability finding
+    & Pipeline design, runtime assumptions, or renderer
+    & Revise retry, scheduling, data movement, resource, or target-implementation choices. \\
+
+    \bottomrule
+  \end{tabularx}
+\end{table*}
+
+Feedback routing prevents every failure from becoming an undirected prompt-repair request. A target import error normally belongs to the renderer or environment. A missing task may originate in source interpretation, PipeSpec extraction, compilation, or rendering. Provenance and semantic comparison are used to locate the earliest stage where the meaning changed.
+
+\paragraph{Revision and re-evaluation.}
+A revision creates a new versioned artifact linked to its predecessor. The revised route then repeats the validators and downstream stages affected by the change. A PipeSpec revision requires recompilation and target regeneration. A renderer-only revision can reuse the same accepted OrchSpec. A target-profile update can trigger re-evaluation without regenerating the artifact when the artifact itself has not changed.
+
+This selective re-execution is one practical benefit of the staged representation architecture: changes can be applied and evaluated at the lifecycle boundary where they occur.
+
+% Proposed empirical insertion backed by the frozen migration archive identified below.
+\begingroup
+\color{blue}
+\section{Empirical Representation Compatibility and Migration Assessment}
+\label{sec:representation-compatibility-assessment}
+
+This frozen assessment separates the preserved historical representation artifacts from a deterministic migration through the recorded PipeSpec and OrchSpec implementations. The 40 accepted PipeSpec artifacts are retained unchanged. Each is validated under the frozen PipeSpec schema and seven-rule semantic configuration, compiled under the frozen PipeSpec-to-OrchSpec profile, and validated under the frozen 21-rule OrchSpec configuration. The resulting OrchSpec documents form a separate migration set; they do not overwrite the historical OPOS artifacts and are not used to reinterpret the target-generation results produced from those historical artifacts.
+
+Table~\ref{tab:representation-migration-results} reports the artifact-level results. All 40 accepted PipeSpec documents passed current schema validation without errors and produced no warnings under the seven PipeSpec semantic rule families. After the compiler input profile was aligned with the PipeSpec schema by accepting \texttt{metadata.analysis\_results} as non-semantic metadata, all 40 documents compiled successfully. That field is not mapped into canonical OrchSpec content and therefore does not affect graph or operational semantics.
+
+\begin{table*}[htbp]
+  \centering
+  \small
+  \caption{Frozen compatibility and deterministic migration results for the 40 accepted representation cases.}
+  \label{tab:representation-migration-results}
+  \begin{tabularx}{\textwidth}{p{0.31\textwidth}p{0.18\textwidth}X}
+    \toprule
+    Assessment & Result & Interpretation \\
+    \midrule
+
+    Current PipeSpec schema and semantic validation
+    & 40/40 accepted
+    & Zero schema errors and zero warnings across the seven implemented PipeSpec semantic rule families. \\
+
+    Deterministic current compilation
+    & 40/40 compiled
+    & All accepted PipeSpec artifacts produced a current OrchSpec document without changing the stored PipeSpec input. \\
+
+    Current OrchSpec non-strict validation
+    & 40/40 valid
+    & No blocking errors; 89 diagnostic warnings remained available for analysis. \\
+
+    Current OrchSpec strict validation
+    & 39/40 valid
+    & One \texttt{SEM010} category--executor compatibility warning became blocking under strict policy. \\
+
+    Mapped component and directed-edge preservation
+    & 40/40 exact
+    & Canonicalized PipeSpec component identifiers and edge pairs matched the compiled OrchSpec graph in every case. \\
+
+    Preserved historical OPOS under the current OrchSpec validator
+    & 0/40 current-profile valid
+    & This compatibility probe produced 82 blocking diagnostics: 81 schema diagnostics associated primarily with the representation-version transition and one \texttt{SEM009} schedule diagnostic. It is not a retroactive judgement of validity under the historical implementation. \\
+
+    \bottomrule
+  \end{tabularx}
+\end{table*}
+
+The 89 non-blocking diagnostics in the migrated current OrchSpec set comprised 23 \texttt{SEM017} connected-component I/O-kind warnings, 33 \texttt{SEM019} I/O-kind--integration-type warnings, 32 \texttt{SEM021} unused-parameter or unused-secret warnings, and one \texttt{SEM010} category--executor warning. These diagnostics should not be presented as 89 independently confirmed representation defects. They identify contracts that require case-level review and may also expose limits in the current compatibility matrices or reference-consumption detection. The single strict failure is therefore reported rather than silently repaired.
+
+The migration result provides empirical support for a bounded claim: under the assessed implementation snapshot, the accepted PipeSpec corpus can be deterministically compiled into current OrchSpec while preserving the mapped component-and-edge graph and producing no non-strict blocking validation errors. It does not establish complete business-semantic equivalence, target-renderer correctness, or runtime success. It also does not replace the historical evidence used in later experiments.
+
+\paragraph{Frozen evidence record.}
+The assessment is archived as \texttt{representation\_migration\_20260716}. Its manifest records PipeSpec commit \texttt{cdb5debd469d202c3e6be443c8ef0a142cbe535c} and OrchSpec commit \texttt{a6846a8884f9088f0853f63f67367a11b0de41a2}, both on the dedicated branch \texttt{codex/thesis-ch5-representation-freeze-20260716}. The archive contains 40 deterministically compiled OrchSpec documents, 40 case-level reports, the validator and compiler policies, hashes of the governing schemas, profile, mapping specification, source PipeSpec artifacts, preserved historical OPOS artifacts, generated OrchSpec artifacts, and case reports. A clean rerun from the recorded commits reproduced all 83 archived files byte-for-byte, apart from the deliberately retained archive-creation timestamp in the manifest. These records make the reported counts auditable without redefining the historical experiments.
+\endgroup
+
+\section{Worked Representation Cases and Profile Extensions}
+\label{sec:representation-worked-cases}
+
+This section applies the representation model to two running cases defined in Chapter~\ref{ch:corpus}. The Climate Data Fusion Pipeline provides a controlled test of structural preservation. The Containerized Semantic Enrichment Pipeline provides a test of domain-operation preservation. The cases used here are the same reference variants used in the later empirical chapters.
+
+The examples use selected fields and schematic fragments rather than complete JSON documents. Their purpose is to show how meaning moves from the source reference into PipeSpec and OrchSpec.
+
+\subsection{Climate Data Fusion: Structural Preservation}
+\label{subsec:representation-climate-case}
+
+The Climate Data Fusion Pipeline contains eleven source-supported tasks. Five tasks download weather-station data from NOAA, ECMWF, JMA, the UK Met Office, and the Australian Bureau of Meteorology. Each download task feeds one corresponding normalization task, and the five normalization tasks converge at one merge task.
+
+Let
+
+\[
+D
+=
+\{
+d_{\mathrm{noaa}},
+d_{\mathrm{ecmwf}},
+d_{\mathrm{jma}},
+d_{\mathrm{metoffice}},
+d_{\mathrm{bom}}
+\}
+\]
+
+denote the download tasks, and let
+
+\[
+N
+=
+\{
+n_{\mathrm{noaa}},
+n_{\mathrm{ecmwf}},
+n_{\mathrm{jma}},
+n_{\mathrm{metoffice}},
+n_{\mathrm{bom}}
+\}
+\]
+
+denote the normalization tasks. Let \(m\) denote the final merge task. The reference vertex set is
+
+\[
+V_C^\star
+=
+D\cup N\cup\{m\},
+\]
+
+with
+
+\[
+|V_C^\star|=11.
+\]
+
+The reference edge set is
+
+\[
+E_C^\star
+=
+\left\{
+(d_x,n_x):x\in
+\{
+\mathrm{noaa},
+\mathrm{ecmwf},
+\mathrm{jma},
+\mathrm{metoffice},
+\mathrm{bom}
+\}
+\right\}
+\]
+
+together with
+
+\[
+\left\{
+(n_x,m):x\in
+\{
+\mathrm{noaa},
+\mathrm{ecmwf},
+\mathrm{jma},
+\mathrm{metoffice},
+\mathrm{bom}
+\}
+\right\}.
+\]
+
+Therefore,
+
+\[
+|E_C^\star|=10.
+\]
+
+The five download tasks are entry points. The graph contains two structurally important regions:
+
+\begin{enumerate}
+  \item five source-specific download-to-normalization branches; and
+  \item one five-way fan-in from the normalization tasks to the merge task.
+\end{enumerate}
+
+\paragraph{PipeSpec view.}
+PipeSpec preserves the eleven tasks as components and binds them into the explicit flow graph. Download tasks use the \texttt{Extractor} category, normalization tasks use the \texttt{Transformer} category, and the final merge is represented as a transformation that produces the unified output.
+
+The following fragment is schematic and omits fields unrelated to the example:
+
+\begin{quote}
+\small
+\begin{verbatim}
+components:
+  - id: download_noaa
+    category: Extractor
+    executor_type: python
+    outputs: [noaa_data.csv]
+
+  - id: normalize_noaa
+    category: Transformer
+    executor_type: python
+    inputs: [noaa_data.csv]
+    outputs: [normalized_noaa_data.csv]
+
+  - id: merge_climate_data
+    category: Transformer
+    executor_type: python
+    inputs:
+      - normalized_noaa_data.csv
+      - normalized_ecmwf_data.csv
+      - normalized_jma_data.csv
+      - normalized_metoffice_data.csv
+      - normalized_bom_data.csv
+    outputs: [unified_climate_dataset.parquet]
+
+flow_structure:
+  entry_points:
+    - download_noaa
+    - download_ecmwf
+    - download_jma
+    - download_metoffice
+    - download_bom
+  edges:
+    - download_noaa -> normalize_noaa
+    - download_ecmwf -> normalize_ecmwf
+    - download_jma -> normalize_jma
+    - download_metoffice -> normalize_metoffice
+    - download_bom -> normalize_bom
+    - normalize_noaa -> merge_climate_data
+    - normalize_ecmwf -> merge_climate_data
+    - normalize_jma -> merge_climate_data
+    - normalize_metoffice -> merge_climate_data
+    - normalize_bom -> merge_climate_data
+\end{verbatim}
+\end{quote}
+
+The complete PipeSpec also records the five external data sources, raw and normalized file artifacts, retry settings, schedule information, and the final Parquet output.
+
+\paragraph{OrchSpec view.}
+Compilation canonicalizes the PipeSpec executor type \texttt{python} to \texttt{python\_script}. The source task identifiers already satisfy the canonical identifier policy, so the identifier mapping is the identity for this case:
+
+\[
+\phi_C(v)=v
+\qquad
+\forall v\in V_C^\star.
+\]
+
+The selected OrchSpec view is:
+
+\begin{quote}
+\small
+\begin{verbatim}
+components:
+  - id: download_noaa
+    category: Extractor
+    executor:
+      type: python_script
+
+  - id: normalize_noaa
+    category: Transformer
+    executor:
+      type: python_script
+
+  - id: merge_climate_data
+    category: Transformer
+    executor:
+      type: python_script
+
+flow:
+  entry_points:
+    - download_bom
+    - download_ecmwf
+    - download_jma
+    - download_metoffice
+    - download_noaa
+  edges:
+    - from: download_bom
+      to: normalize_bom
+    - from: download_ecmwf
+      to: normalize_ecmwf
+    - from: download_jma
+      to: normalize_jma
+    - from: download_metoffice
+      to: normalize_metoffice
+    - from: download_noaa
+      to: normalize_noaa
+    - from: normalize_bom
+      to: merge_climate_data
+    - from: normalize_ecmwf
+      to: merge_climate_data
+    - from: normalize_jma
+      to: merge_climate_data
+    - from: normalize_metoffice
+      to: merge_climate_data
+    - from: normalize_noaa
+      to: merge_climate_data
+\end{verbatim}
+\end{quote}
+
+The changed ordering is canonical serialization rather than a new execution constraint. The entry points and edges are sorted deterministically, while the graph preserves the same partial order and potential parallelism.
+
+Table~\ref{tab:representation-climate-preservation} summarizes the structural invariants.
+
+\begin{table*}[htbp]
+  \centering
+  \small
+  \caption{Structural preservation for the Climate Data Fusion Pipeline.}
+  \label{tab:representation-climate-preservation}
+  \begin{tabularx}{\textwidth}{p{0.23\textwidth}X X X}
+    \toprule
+    Property & Reference case & PipeSpec & OrchSpec \\
+    \midrule
+
+    Semantic tasks
+    & Eleven tasks
+    & Eleven components bound to executable flow nodes
+    & Eleven canonical components \\
+
+    Directed edges
+    & Ten edges
+    & Ten normative flow edges
+    & Ten canonical edges \\
+
+    Entry points
+    & Five download tasks
+    & Five declared entry points
+    & Five canonical entry points \\
+
+    Fan-out structure
+    & Five independent download and normalization branches
+    & Preserved through explicit task and edge declarations
+    & Preserved in the canonical component DAG \\
+
+    Fan-in structure
+    & Five normalization tasks converge at the merge
+    & Five incoming edges to \texttt{merge\_climate\_data}
+    & Five canonical incoming edges to the merge component \\
+
+    Data artifacts
+    & Five raw files, five normalized files, one final dataset
+    & Task-level I/O and integration references
+    & Canonical component I/O and integration contracts \\
+
+    Final output
+    & \texttt{unified\_climate\_dataset.parquet}
+    & Declared output of the merge component
+    & Canonical output contract of the merge component \\
+
+    \bottomrule
+  \end{tabularx}
+\end{table*}
+
+The case demonstrates the minimum structural guarantee expected from the representation route: source-supported tasks and edges should remain unchanged through PipeSpec extraction and deterministic OrchSpec compilation. Target rendering may introduce platform-specific wrappers, but the semantic task graph recovered from the target artifact should still contain these eleven tasks and ten edges.
+
+\subsection{Semantic Enrichment: Domain-Operation Preservation}
+\label{subsec:representation-semantic-case}
+
+The Containerized Semantic Enrichment Pipeline is a five-task linear workflow:
+
+\[
+\texttt{load\_and\_modify}
+\rightarrow
+\texttt{reconciliation}
+\rightarrow
+\texttt{openmeteo\_extension}
+\rightarrow
+\texttt{column\_extension}
+\rightarrow
+\texttt{save}.
+\]
+
+The graph contains
+
+\[
+|V_S^\star|=5
+\]
+
+tasks and
+
+\[
+|E_S^\star|=4
+\]
+
+directed edges. Each task executes as a container and exchanges intermediate artifacts through a shared data location.
+
+The case tests more than task and edge preservation. Its operations carry domain meaning:
+
+\begin{itemize}
+  \item \texttt{load\_and\_modify} reads source tables and prepares their structure;
+  \item \texttt{reconciliation} links source values to external entities;
+  \item \texttt{openmeteo\_extension} adds weather properties;
+  \item \texttt{column\_extension} adds configured properties through an extension service;
+  \item \texttt{save} exports the final enriched dataset.
+\end{itemize}
+
+Representing every task as a generic transformation would preserve the linear graph while losing the distinction between reconciliation, contextual enrichment, column extension, and export.
+
+\paragraph{Core and profile-specific semantics.}
+The core PipeSpec fields preserve the task graph, execution mechanism, I/O artifacts, integration references, retries, and shared runtime assumptions. A semantic-enrichment representation profile adds fields that distinguish the meaning of the service-backed operations.
+
+Table~\ref{tab:representation-semantic-task-mapping} shows the task-level mapping.
+
+\begin{table*}[htbp]
+  \centering
+  \small
+  \caption{Representation of semantic-enrichment operations.}
+  \label{tab:representation-semantic-task-mapping}
+  \begin{tabularx}{\textwidth}{p{0.22\textwidth}p{0.18\textwidth}p{0.16\textwidth}X}
+    \toprule
+    Task & PipeSpec category & Executor normalization & Preserved domain meaning \\
+    \midrule
+
+    \texttt{load\_and\_modify}
+    & \texttt{Transformer}
+    & \texttt{docker} \(\rightarrow\) \texttt{container}
+    & Load source CSV files and produce the normalized table-data representation expected by later services. \\
+
+    \texttt{reconciliation}
+    & \texttt{Reconciliator}
+    & \texttt{docker} \(\rightarrow\) \texttt{container}
+    & Reconcile a selected source column through the declared reconciliation service. \\
+
+    \texttt{openmeteo\_extension}
+    & \texttt{Transformer}
+    & \texttt{docker} \(\rightarrow\) \texttt{container}
+    & Add contextual weather properties through the OpenMeteo extension service. \\
+
+    \texttt{column\_extension}
+    & \texttt{Transformer}
+    & \texttt{docker} \(\rightarrow\) \texttt{container}
+    & Add configured domain properties through the column-extension service. \\
+
+    \texttt{save}
+    & \texttt{Loader}
+    & \texttt{docker} \(\rightarrow\) \texttt{container}
+    & Export the final enriched records to the declared output file. \\
+
+    \bottomrule
+  \end{tabularx}
+\end{table*}
+
+The \texttt{Reconciliator} category makes reconciliation visible in the core representation. Extension operations use the core \texttt{Transformer} category together with profile-specific operation metadata that records the extension type, service reference, selected properties, and relevant columns.
+
+A selected PipeSpec component can be represented schematically as:
+
+\begin{quote}
+\small
+\begin{verbatim}
+id: reconciliation
+category: Reconciliator
+executor_type: docker
+io_spec:
+  input: table_data_*.json
+  output: reconciliated_data_*.json
+connections:
+  - reconciliation_service
+extensions:
+  semantic_enrichment:
+    operation_type: reconciliation
+    column_name: column_to_reconcile
+    reconciliator_id: 1
+\end{verbatim}
+\end{quote}
+
+After canonical compilation, the OrchSpec component uses the normalized container executor while preserving the operation profile:
+
+\begin{quote}
+\small
+\begin{verbatim}
+id: reconciliation
+category: Reconciliator
+executor:
+  type: container
+inputs:
+  - identifier: table_data_*.json
+outputs:
+  - identifier: reconciliated_data_*.json
+integrations_used:
+  - reconciliation_service
+extensions:
+  semantic_enrichment:
+    operation_type: reconciliation
+    column_name: column_to_reconcile
+    reconciliator_id: 1
+\end{verbatim}
+\end{quote}
+
+These are selected schematic fields; the complete records also contain retry policy, service configuration references, shared mount assumptions, and provenance.
+
+\paragraph{Data-artifact chain.}
+The case preserves the following artifact sequence:
+
+\[
+\texttt{*.csv}
+\rightarrow
+\texttt{table\_data\_*.json}
+\rightarrow
+\texttt{reconciliated\_data\_*.json}
+\rightarrow
+\texttt{openmeteo\_extended\_data\_*.json}
+\rightarrow
+\texttt{column\_extended\_data\_*.json}
+\rightarrow
+\texttt{final\_output.csv}.
+\]
+
+Each intermediate artifact is associated with its producer and consumer. This allows the representation to distinguish an operation that adds weather properties from an operation that adds configured columns, even though both operations use service-backed container execution.
+
+\paragraph{Profile-level validation.}
+The semantic-enrichment profile can add validation rules such as:
+
+\begin{itemize}
+  \item a reconciliation component must declare a reconciliation service;
+  \item a reconciliation operation must identify the column or field being reconciled when supplied by the source;
+  \item an extension component must declare its extension service and requested properties;
+  \item an extension that consumes reconciled data must depend on the corresponding reconciliation component;
+  \item each declared intermediate artifact must have a valid producer and consumer;
+  \item the export component must consume the output of the final enrichment stage.
+\end{itemize}
+
+For this running case, the profile also confirms that \texttt{openmeteo\_extension} depends on \texttt{reconciliation}, that \texttt{column\_extension} depends on the weather-enriched output, and that \texttt{save} consumes the column-extended data.
+
+Evaluation is not represented as a sixth task because it does not appear in the source-supported five-task workflow. Quality assessment is performed by the later evaluation framework rather than inserted into the pipeline design.
+
+The detailed semantic-enrichment experiments and generated workflow results are reported in Chapter~\ref{ch:semantic-enrichment-class}. The present example establishes only the representation commitments used by those studies.
+
+\subsection{Profiled Extension Beyond the Evaluated Scope}
+\label{subsec:representation-profile-extension}
+
+The PipeSpec--OrchSpec core captures task identity, graph structure, data contracts, integrations, configuration, and operational assumptions. Some workflow domains require additional semantics that should not be represented through unversioned free-form fields.
+
+\begin{definition}[Representation Profile]
+A representation profile is a versioned extension of the PipeSpec--OrchSpec core for a defined workflow domain or execution class. It specifies additional vocabulary, fields, validation rules, compilation mappings, and renderer requirements while preserving the core identity, graph, I/O, integration, and provenance contracts.
+\end{definition}
+
+A representation profile for domain \(d\) can be summarized as
+
+\[
+\mathcal{P}_d
+=
+(X_d,T_d,V_d,C_d,A_d),
+\]
+
+where:
+
+\begin{itemize}
+  \item \(X_d\) defines schema extensions or wrapper fields;
+  \item \(T_d\) defines domain-specific types or controlled vocabularies;
+  \item \(V_d\) defines additional semantic-validation rules;
+  \item \(C_d\) defines PipeSpec-to-OrchSpec normalization for the profile;
+  \item \(A_d\) defines target-renderer requirements or capability checks.
+\end{itemize}
+
+A representation profile is distinct from a target profile. A representation profile extends pipeline meaning for a domain, such as semantic enrichment or streaming. A target profile defines how a platform such as Airflow or Dagster accepts and validates a rendered artifact.
+
+\paragraph{Profile requirements.}
+A profile should:
+
+\begin{itemize}
+  \item identify the core fields it reuses;
+  \item define every added field and vocabulary;
+  \item specify whether added fields are required, optional, or conditional;
+  \item provide semantic-validation rules;
+  \item define deterministic compiler mappings;
+  \item identify unsupported target capabilities;
+  \item define version and migration behaviour;
+  \item avoid embedding runtime secrets or environment-specific values.
+\end{itemize}
+
+The core \texttt{extensions} region can carry profile data, while a wrapper schema can make selected extension fields normative for that profile. Repeated use of one custom field should lead to a governed profile rather than a growing collection of undocumented extensions.
+
+\paragraph{Machine-learning workflows.}
+An ML profile would need to represent dataset versions, feature-generation stages, training and evaluation tasks, model artifacts, metrics, experiment identifiers, and publication conditions. It would also require validation rules for train/test separation, model-evaluation dependencies, and artifact lineage.
+
+These semantics are not inferred from the current ETL component categories. They require additional component roles and target mappings.
+
+\paragraph{Streaming workflows.}
+A streaming profile would need event-time semantics, windows, watermarks, triggers, late-arrival handling, stateful operations, and continuous execution assumptions. Its graph semantics may include feedback or iterative behaviour that is incompatible with the current acyclic profile.
+
+Extending to streaming therefore requires a new flow model and validator rather than enabling the existing \texttt{loop} label without further semantics.
+
+\paragraph{Scientific workflows.}
+A scientific-workflow profile would require stronger representation of container images, environment reproducibility, file provenance, parameter sweeps, resource requirements, and workflow-language interoperability. It may also need mappings to systems such as CWL, WDL, Nextflow, or Snakemake.
+
+\paragraph{Business-process workflows.}
+A business-process profile would require human tasks, actors, approvals, timers, escalations, compensating actions, and policy obligations. These constructs extend beyond the task-and-data assumptions of the current pipeline profile and would require a different execution and validation model.
+
+\paragraph{Extension claim boundary.}
+The profile mechanism provides a disciplined path for extension. It does not establish that the current PipeSpec and OrchSpec schemas already encode the semantics of ML, streaming, scientific, or human-centered process systems. Each extension requires its own schema contract, semantic rules, compiler mappings, target capabilities, and empirical validation.
+
+\section{Representation Evaluation Boundary and Limitations}
+\label{sec:representation-evaluation-boundary}
+
+Representation evaluation determines whether source-supported pipeline meaning is captured and preserved before target-specific evaluation. It addresses the intermediate artifacts and transformations developed in this chapter rather than the final platform verdict.
+
+The main representation-level questions are:
+
+\begin{enumerate}
+  \item Does the candidate PipeSpec satisfy its schema and acceptance policy?
+  \item Does PipeSpec preserve the source-supported tasks, edges, mechanisms, I/O, integrations, and domain operations?
+  \item Does the compiler preserve those elements while normalizing identifiers and types?
+  \item Does the compiled OrchSpec satisfy its schema and semantic policy?
+  \item Does the same accepted PipeSpec produce a stable OrchSpec under the recorded compiler configuration?
+  \item Can representation changes be identified through semantic diff?
+\end{enumerate}
+
+The quantitative definitions for task, edge, mechanism, I/O, and integration preservation are provided in Section~\ref{sec:eval-semantic-fidelity}. The representation chapter defines what should be preserved and where the comparison occurs; the evaluation chapter defines the metrics and record structure used to measure it.
+
+\paragraph{Representation evidence chain.}
+For source case \(p\), the representation evidence chain is:
+
+\[
+I_p
+\rightarrow
+p_0
+\rightarrow
+\bar{p}
+\rightarrow
+o
+\rightarrow
+\bar{o},
+\]
+
+where \(I_p\) is the structured source intent, \(p_0\) is the candidate PipeSpec, \(\bar{p}\) is the accepted PipeSpec, \(o\) is the compiler output, and \(\bar{o}\) is the accepted OrchSpec.
+
+The framework can compare:
+
+\begin{itemize}
+  \item \(I_p\) with \(p_0\) or \(\bar{p}\) to evaluate extraction;
+  \item \(\bar{p}\) with \(o\) or \(\bar{o}\) to evaluate compilation;
+  \item \(\bar{o}\) with the rendered artifact to evaluate target projection.
+\end{itemize}
+
+These comparisons isolate the stage at which a task, edge, mechanism, artifact, or integration changed.
+
+\paragraph{Representation validity and target executability.}
+An accepted PipeSpec or OrchSpec has satisfied its representation contract. The result does not establish that a target renderer can express every construct or that the target platform will accept the rendered artifact.
+
+A target artifact may also load successfully while differing from the source-supported representation. Representation validity and target-profile acceptance are therefore reported as related but distinct evidence. Chapter~\ref{ch:evaluation-framework} defines the staged target-aware procedure that combines them without collapsing them into one score.
+
+\paragraph{Representation-specific limitations.}
+Table~\ref{tab:representation-limitations} summarizes the main limitations of the representation approach.
+
+\begin{table*}[htbp]
+  \centering
+  \small
+  \caption{Limitations of the PipeSpec--OrchSpec representation approach.}
+  \label{tab:representation-limitations}
+  \begin{tabularx}{\textwidth}{p{0.23\textwidth}X X}
+    \toprule
+    Limitation & Effect on representation & Response in the thesis \\
+    \midrule
+
+    Source ambiguity
+    & The source description may omit or contradict task, dependency, I/O, or operational information.
+    & Unknowns and conflicts remain explicit; structurally significant ambiguities can trigger clarification or review. \\
+
+    Reference judgment
+    & Canonical descriptions and reference annotations depend on decisions about task boundaries and meaning.
+    & Stable references, source evidence, review history, and deep running-case packages make those decisions inspectable. \\
+
+    LLM extraction variability
+    & Repeated PipeSpec extractions may differ in structure or content.
+    & Raw outputs, generation conditions, validation results, and repair histories are retained; only accepted candidates enter compilation. \\
+
+    Schema-profile scope
+    & The core schemas cannot express every domain or workflow class with equal precision.
+    & The empirical profile is bounded to batched, acyclic data-preparation and enrichment workflows; additional semantics require versioned profiles. \\
+
+    Dynamic behaviour
+    & Runtime-generated tasks, data-dependent branches, and dynamic mapping may not be fully visible in a static representation.
+    & The current profile records supported dynamic assumptions explicitly and defers runtime-only evidence to controlled execution. \\
+
+    Business-semantic correctness
+    & A representation may preserve a task and its declared mechanism while the task body implements the wrong business rule.
+    & Domain review, implementation inspection, data validation, and runtime evidence remain separate requirements. \\
+
+    Compiler and validator defects
+    & A mapping or validation implementation can incorrectly transform or classify a valid representation.
+    & Versioned fixtures, golden tests, graph invariants, raw diagnostics, and representation provenance support auditing. \\
+
+    Custom-extension comparability
+    & Uncontrolled custom fields can reduce interoperability and make comparison inconsistent.
+    & Repeated domain extensions are governed through explicit representation profiles and wrapper schemas. \\
+
+    Target capability mismatch
+    & A valid canonical construct may not have a faithful implementation in every target.
+    & Renderers perform capability checks and return typed failures for unsupported required mappings. \\
+
+    \bottomrule
+  \end{tabularx}
+\end{table*}
+
+\paragraph{Claim boundary.}
+The representation evidence supports claims about structural explicitness, source-supported semantic preservation, canonical normalization, versioned determinism, and traceability. It does not establish complete production correctness, universal domain coverage, or target-runtime success.
+
+The empirical results should therefore identify which representation stage and profile were evaluated. A claim about PipeSpec extraction does not automatically apply to OrchSpec compilation, and a claim about canonical graph preservation does not automatically apply to target rendering.
+
+\section{Chapter Summary}
+\label{sec:representation-summary}
+
+This chapter developed the representation layer of the thesis. It defined the representation problem as preservation of source-supported pipeline meaning across tasks, dependencies, data artifacts, execution mechanisms, integrations, operational assumptions, and domain-specific operations.
+
+The chapter introduced PipeSpec as the design-facing specification. PipeSpec is the first structured artifact in the OPOS-mediated route and is intended for LLM-assisted extraction, human review, schema checking, semantic validation, and bounded correction. Candidate PipeSpec documents become accepted compiler inputs only after satisfying the active schema and semantic policy.
+
+\revieworiginal{OrchSpec was introduced as the canonical target-independent orchestration specification. It normalizes identifiers, executor types, graph structure, parameters, secret references, integrations, runtime assumptions, error handling, observability, and provenance. The PipeSpec-to-OrchSpec compiler applies versioned deterministic mapping and canonical serialization while preserving the semantic task graph under the active profile.}
+
+\reviewreplacement{OrchSpec was introduced as the canonical target-independent orchestration specification. It normalizes identifiers, executor types, graph structure, parameters, secret references, integrations, runtime assumptions, error handling, observability, and provenance. In the frozen 40-case migration assessment, every accepted PipeSpec compiled successfully, every compiled OrchSpec passed non-strict validation, and every mapped component-and-edge graph was preserved; one artifact failed the stricter policy because a category--executor diagnostic became blocking. These results support the compiler claim for the assessed corpus and recorded implementation commits, not a universal proof of preservation.}
+
+The chapter also distinguished OPOS from the OPOS-mediated route. OPOS is the two-layer specification formed by PipeSpec and OrchSpec. The OPOS-mediated route operationalizes those specifications through source-intent preparation, extraction, validation, deterministic compilation, target rendering, and target-aware evaluation. Provenance and feedback records link every stage and route failures to the lifecycle boundary responsible for them.
+
+The Climate Data Fusion Pipeline illustrated structural preservation across eleven tasks, ten edges, five entry branches, and one merge. The Containerized Semantic Enrichment Pipeline illustrated domain-operation preservation across loading, reconciliation, weather enrichment, column extension, and export. These examples showed why graph preservation and domain semantics must both remain visible.
+
+The chapter bounded the representation claim to the evaluated class of batched, acyclic data-preparation and enrichment workflows. Profiled extensions can introduce additional domain semantics, but streaming, ML, scientific, and human-centered workflows require new schema fields, validation rules, compiler mappings, and target capabilities.
+
+Chapter~\ref{ch:evaluation-framework} builds on this representation layer by defining the versioned target profiles, mandatory gates, semantic-fidelity metrics, failure classifications, and unified evidence records used to evaluate generated workflow artifacts.

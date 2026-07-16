@@ -1,0 +1,342 @@
+{
+  "case_id": "nazzang49__gcp-tutorials__airflow_db_cleanup.py.json",
+  "compiled_orchspec": {
+    "non_strict_validation": {
+      "errors": [],
+      "summary": {
+        "error_count": 0,
+        "schema_version": "1.0",
+        "valid": true,
+        "warning_count": 2
+      },
+      "warnings": [
+        {
+          "code": "SEM017",
+          "message": "edge print_configuration\u2192cleanup_sessions: source outputs ['object'] have no overlap with target inputs ['file']",
+          "path": "$.flow.edges"
+        },
+        {
+          "code": "SEM021",
+          "message": "parameters declared but not consumed by any component: model",
+          "path": "$.parameters"
+        }
+      ]
+    },
+    "sha256": "8dcde51e992e1e2c2730da070ac26e27c510faf7d0e9554197bf04d95cb174ad",
+    "strict_validation": {
+      "errors": [],
+      "summary": {
+        "error_count": 0,
+        "schema_version": "1.0",
+        "valid": true,
+        "warning_count": 2
+      },
+      "warnings": [
+        {
+          "code": "SEM017",
+          "message": "edge print_configuration\u2192cleanup_sessions: source outputs ['object'] have no overlap with target inputs ['file']",
+          "path": "$.flow.edges"
+        },
+        {
+          "code": "SEM021",
+          "message": "parameters declared but not consumed by any component: model",
+          "path": "$.parameters"
+        }
+      ]
+    }
+  },
+  "graph_preservation": {
+    "compiled_component_ids": [
+      "analyze_query",
+      "cleanup_basejob",
+      "cleanup_dagmodel",
+      "cleanup_dagrun",
+      "cleanup_importerror",
+      "cleanup_log",
+      "cleanup_renderedtaskinstancefields",
+      "cleanup_sessions",
+      "cleanup_slamiss",
+      "cleanup_taskfail",
+      "cleanup_taskinstance",
+      "cleanup_taskreschedule",
+      "cleanup_xcom",
+      "print_configuration"
+    ],
+    "compiled_edges": [
+      [
+        "cleanup_basejob",
+        "analyze_query"
+      ],
+      [
+        "cleanup_dagmodel",
+        "analyze_query"
+      ],
+      [
+        "cleanup_dagrun",
+        "analyze_query"
+      ],
+      [
+        "cleanup_importerror",
+        "analyze_query"
+      ],
+      [
+        "cleanup_log",
+        "analyze_query"
+      ],
+      [
+        "cleanup_renderedtaskinstancefields",
+        "analyze_query"
+      ],
+      [
+        "cleanup_sessions",
+        "analyze_query"
+      ],
+      [
+        "cleanup_slamiss",
+        "analyze_query"
+      ],
+      [
+        "cleanup_taskfail",
+        "analyze_query"
+      ],
+      [
+        "cleanup_taskinstance",
+        "analyze_query"
+      ],
+      [
+        "cleanup_taskreschedule",
+        "analyze_query"
+      ],
+      [
+        "cleanup_xcom",
+        "analyze_query"
+      ],
+      [
+        "print_configuration",
+        "cleanup_basejob"
+      ],
+      [
+        "print_configuration",
+        "cleanup_dagmodel"
+      ],
+      [
+        "print_configuration",
+        "cleanup_dagrun"
+      ],
+      [
+        "print_configuration",
+        "cleanup_importerror"
+      ],
+      [
+        "print_configuration",
+        "cleanup_log"
+      ],
+      [
+        "print_configuration",
+        "cleanup_renderedtaskinstancefields"
+      ],
+      [
+        "print_configuration",
+        "cleanup_sessions"
+      ],
+      [
+        "print_configuration",
+        "cleanup_slamiss"
+      ],
+      [
+        "print_configuration",
+        "cleanup_taskfail"
+      ],
+      [
+        "print_configuration",
+        "cleanup_taskinstance"
+      ],
+      [
+        "print_configuration",
+        "cleanup_taskreschedule"
+      ],
+      [
+        "print_configuration",
+        "cleanup_xcom"
+      ]
+    ],
+    "exact": true,
+    "identifier_map": {
+      "analyze_query": "analyze_query",
+      "cleanup_BaseJob": "cleanup_basejob",
+      "cleanup_DagModel": "cleanup_dagmodel",
+      "cleanup_DagRun": "cleanup_dagrun",
+      "cleanup_ImportError": "cleanup_importerror",
+      "cleanup_Log": "cleanup_log",
+      "cleanup_RenderedTaskInstanceFields": "cleanup_renderedtaskinstancefields",
+      "cleanup_SlaMiss": "cleanup_slamiss",
+      "cleanup_TaskFail": "cleanup_taskfail",
+      "cleanup_TaskInstance": "cleanup_taskinstance",
+      "cleanup_TaskReschedule": "cleanup_taskreschedule",
+      "cleanup_XCom": "cleanup_xcom",
+      "cleanup_sessions": "cleanup_sessions",
+      "print_configuration": "print_configuration"
+    },
+    "mapped_component_ids": [
+      "analyze_query",
+      "cleanup_basejob",
+      "cleanup_dagmodel",
+      "cleanup_dagrun",
+      "cleanup_importerror",
+      "cleanup_log",
+      "cleanup_renderedtaskinstancefields",
+      "cleanup_sessions",
+      "cleanup_slamiss",
+      "cleanup_taskfail",
+      "cleanup_taskinstance",
+      "cleanup_taskreschedule",
+      "cleanup_xcom",
+      "print_configuration"
+    ],
+    "mapped_edges": [
+      [
+        "cleanup_basejob",
+        "analyze_query"
+      ],
+      [
+        "cleanup_dagmodel",
+        "analyze_query"
+      ],
+      [
+        "cleanup_dagrun",
+        "analyze_query"
+      ],
+      [
+        "cleanup_importerror",
+        "analyze_query"
+      ],
+      [
+        "cleanup_log",
+        "analyze_query"
+      ],
+      [
+        "cleanup_renderedtaskinstancefields",
+        "analyze_query"
+      ],
+      [
+        "cleanup_sessions",
+        "analyze_query"
+      ],
+      [
+        "cleanup_slamiss",
+        "analyze_query"
+      ],
+      [
+        "cleanup_taskfail",
+        "analyze_query"
+      ],
+      [
+        "cleanup_taskinstance",
+        "analyze_query"
+      ],
+      [
+        "cleanup_taskreschedule",
+        "analyze_query"
+      ],
+      [
+        "cleanup_xcom",
+        "analyze_query"
+      ],
+      [
+        "print_configuration",
+        "cleanup_basejob"
+      ],
+      [
+        "print_configuration",
+        "cleanup_dagmodel"
+      ],
+      [
+        "print_configuration",
+        "cleanup_dagrun"
+      ],
+      [
+        "print_configuration",
+        "cleanup_importerror"
+      ],
+      [
+        "print_configuration",
+        "cleanup_log"
+      ],
+      [
+        "print_configuration",
+        "cleanup_renderedtaskinstancefields"
+      ],
+      [
+        "print_configuration",
+        "cleanup_sessions"
+      ],
+      [
+        "print_configuration",
+        "cleanup_slamiss"
+      ],
+      [
+        "print_configuration",
+        "cleanup_taskfail"
+      ],
+      [
+        "print_configuration",
+        "cleanup_taskinstance"
+      ],
+      [
+        "print_configuration",
+        "cleanup_taskreschedule"
+      ],
+      [
+        "print_configuration",
+        "cleanup_xcom"
+      ]
+    ]
+  },
+  "historical_opos_compatibility_probe": {
+    "current_validator_report": {
+      "errors": [
+        {
+          "code": "SCHEMA_VALIDATION",
+          "message": "'orchspec_version' is a required property",
+          "path": "$"
+        },
+        {
+          "code": "SCHEMA_VALIDATION",
+          "message": "Additional properties are not allowed ('opos_version' was unexpected)",
+          "path": "$"
+        }
+      ],
+      "summary": {
+        "error_count": 2,
+        "schema_version": "1.0",
+        "valid": false,
+        "warning_count": 2
+      },
+      "warnings": [
+        {
+          "code": "SEM017",
+          "message": "edge print_configuration\u2192cleanup_sessions: source outputs ['object'] have no overlap with target inputs ['file']",
+          "path": "$.flow.edges"
+        },
+        {
+          "code": "SEM021",
+          "message": "parameters declared but not consumed by any component: model",
+          "path": "$.parameters"
+        }
+      ]
+    },
+    "interpretation": "Compatibility with the frozen current validator only; not a retroactive validity judgement under the historical implementation.",
+    "path": "Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/opos/nazzang49__gcp-tutorials__airflow_db_cleanup.py.json",
+    "sha256": "934dacfbe3f331d40dfa7ac7b6840e7561fc912691d02a133e00241109d497e8"
+  },
+  "source_pipespec": {
+    "path": "Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/pipespec/nazzang49__gcp-tutorials__airflow_db_cleanup.py.json",
+    "sha256": "5f814c407f3370b73e7def34943ceeaebd87aaa00d45d4dfaefbaa89dffbe713",
+    "validation": {
+      "errors": [],
+      "ok": true,
+      "schema_version": "1.0",
+      "warnings": []
+    }
+  }
+}

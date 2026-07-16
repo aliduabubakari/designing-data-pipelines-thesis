@@ -1,0 +1,32 @@
+{
+  "archive_id": "representation_migration_20260716",
+  "case_count": 40,
+  "counts": {
+    "compiled": 40,
+    "current_non_strict_errors": 0,
+    "current_non_strict_valid": 40,
+    "current_non_strict_warnings": 89,
+    "current_strict_errors": 1,
+    "current_strict_valid": 39,
+    "graph_exact": 40,
+    "historical_current_profile_errors": 82,
+    "historical_current_profile_valid": 0,
+    "pipespec_errors": 0,
+    "pipespec_valid": 40,
+    "pipespec_warnings": 0
+  },
+  "current_orchspec_strict_error_codes": {
+    "SEM010": 1
+  },
+  "current_orchspec_warning_codes": {
+    "SEM010": 1,
+    "SEM017": 23,
+    "SEM019": 33,
+    "SEM021": 32
+  },
+  "historical_current_profile_error_codes": {
+    "SCHEMA_VALIDATION": 81,
+    "SEM009": 1
+  },
+  "pipespec_warning_codes": {}
+}

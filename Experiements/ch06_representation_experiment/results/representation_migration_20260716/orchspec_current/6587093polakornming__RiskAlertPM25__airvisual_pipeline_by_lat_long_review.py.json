@@ -1,0 +1,231 @@
+{
+  "components": [
+    {
+      "category": "Extractor",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "get_airvisual_data_hourly",
+      "inputs": [
+        {
+          "direction": "input",
+          "integration_id": "local_fs",
+          "kind": "file",
+          "name": "config_file",
+          "path_pattern": "config/config.conf"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Get AirVisual Data Hourly",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "integration_id": "local_fs",
+          "kind": "file",
+          "name": "raw_json",
+          "path_pattern": "/opt/airflow/data/tmp_airvisual.json"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 300,
+        "max_attempts": 3,
+        "retry_on": [],
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Transformer",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "read_data_airvisual",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "integration_id": "local_fs",
+          "kind": "file",
+          "name": "raw_json",
+          "path_pattern": "/opt/airflow/data/tmp_airvisual.json"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Read and Validate AirVisual Data",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "integration_id": "local_fs",
+          "kind": "object",
+          "name": "validated_data",
+          "path_pattern": "validated_airvisual_data"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Loader",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "load_data_airvisual_to_postgresql",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "integration_id": "local_fs",
+          "kind": "object",
+          "name": "validated_data",
+          "path_pattern": "validated_airvisual_data"
+        },
+        {
+          "direction": "input",
+          "format": "json",
+          "integration_id": "local_fs",
+          "kind": "file",
+          "name": "pollution_mapping",
+          "path_pattern": "/opt/airflow/config/mapping_main_pollution.json"
+        },
+        {
+          "direction": "input",
+          "format": "json",
+          "integration_id": "local_fs",
+          "kind": "file",
+          "name": "weather_code_mapping",
+          "path_pattern": "/opt/airflow/config/mapping_weather_code.json"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Load AirVisual Data to PostgreSQL",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "sql",
+          "integration_id": "postgres_conn",
+          "kind": "table",
+          "name": "factairvisualtable",
+          "path_pattern": "factairvisualtable"
+        },
+        {
+          "direction": "output",
+          "format": "sql",
+          "integration_id": "postgres_conn",
+          "kind": "table",
+          "name": "dimDateTimeTable",
+          "path_pattern": "dimDateTimeTable"
+        },
+        {
+          "direction": "output",
+          "format": "sql",
+          "integration_id": "postgres_conn",
+          "kind": "table",
+          "name": "dimLocationTable",
+          "path_pattern": "dimLocationTable"
+        },
+        {
+          "direction": "output",
+          "format": "sql",
+          "integration_id": "postgres_conn",
+          "kind": "table",
+          "name": "dimMainPollutionTable",
+          "path_pattern": "dimMainPollutionTable"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    }
+  ],
+  "description": "Fetch hourly air-quality data from the AirVisual API for a fixed location, validate the JSON payload, and load transformed facts and dimensions into PostgreSQL.",
+  "flow": {
+    "edges": [
+      {
+        "edge_type": "success",
+        "from": "get_airvisual_data_hourly",
+        "to": "read_data_airvisual"
+      },
+      {
+        "edge_type": "success",
+        "from": "read_data_airvisual",
+        "to": "load_data_airvisual_to_postgresql"
+      }
+    ],
+    "entry_points": [
+      "get_airvisual_data_hourly"
+    ],
+    "pattern": "sequential"
+  },
+  "integrations": [
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "base_url": "http://api.airvisual.com/v2/nearest_city",
+      "direction": "input",
+      "id": "airvisual_api",
+      "name": "AirVisual API",
+      "type": "api",
+      "used_by_components": [
+        "get_airvisual_data_hourly"
+      ]
+    },
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "direction": "input",
+      "id": "local_fs",
+      "name": "Local Filesystem",
+      "type": "filesystem",
+      "used_by_components": [
+        "get_airvisual_data_hourly",
+        "load_data_airvisual_to_postgresql",
+        "read_data_airvisual"
+      ]
+    },
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "direction": "output",
+      "id": "postgres_conn",
+      "name": "PostgreSQL",
+      "type": "database",
+      "used_by_components": [
+        "load_data_airvisual_to_postgresql"
+      ]
+    }
+  ],
+  "metadata": {
+    "complexity": "low",
+    "created": "2024-06-01",
+    "domain": "general",
+    "generator": "llm",
+    "llm_model": "gpt-4",
+    "name": "airvisual_pipeline_lat_long_v1",
+    "owner": "unknown"
+  },
+  "orchspec_version": "1.0",
+  "pipeline_id": "airvisual_pipeline_lat_long_v1",
+  "provenance": {
+    "generated_at": "2024-06-01T12:00:00Z",
+    "generator_id": "openai",
+    "generator_version": "gpt-4",
+    "original_name": "airvisual_pipeline_lat_long_v1",
+    "source_file": "canonical_intent.md",
+    "source_type": "step1_json"
+  },
+  "schedule": {
+    "enabled": false
+  }
+}

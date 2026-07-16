@@ -1,0 +1,269 @@
+{
+  "components": [
+    {
+      "category": "Extractor",
+      "description": "Extract daily sales rows from the PostgreSQL sales table.",
+      "executor": {
+        "type": "sql"
+      },
+      "id": "query_sales_data",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "sql",
+          "integration_id": "postgres_default",
+          "kind": "table",
+          "name": "sales"
+        }
+      ],
+      "integrations_used": [
+        "postgres_default"
+      ],
+      "name": "Query Sales Data",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "sql",
+          "kind": "table",
+          "name": "daily_sales_query_results"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 300,
+        "max_attempts": 2,
+        "retry_on": [],
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Transformer",
+      "description": "Convert query result rows into a CSV file.",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "transform_to_csv",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "sql",
+          "kind": "table",
+          "name": "daily_sales_query_results"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Transform to CSV",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "csv",
+          "kind": "file",
+          "name": "sales_report_csv",
+          "path_pattern": "/tmp/sales_report.csv"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 300,
+        "max_attempts": 2,
+        "retry_on": [],
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Transformer",
+      "description": "Create a PDF chart from the CSV sales report.",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "generate_pdf_chart",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "csv",
+          "kind": "file",
+          "name": "sales_report_csv",
+          "path_pattern": "/tmp/sales_report.csv"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Generate PDF Chart",
+      "outputs": [
+        {
+          "direction": "output",
+          "kind": "file",
+          "name": "sales_chart_pdf",
+          "path_pattern": "/tmp/sales_chart.pdf"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 300,
+        "max_attempts": 2,
+        "retry_on": [],
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Notifier",
+      "description": "Email the CSV and PDF artifacts to management.",
+      "executor": {
+        "type": "email"
+      },
+      "id": "email_sales_report",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "csv",
+          "kind": "file",
+          "name": "sales_report_csv",
+          "path_pattern": "/tmp/sales_report.csv"
+        },
+        {
+          "direction": "input",
+          "kind": "file",
+          "name": "sales_chart_pdf",
+          "path_pattern": "/tmp/sales_chart.pdf"
+        }
+      ],
+      "integrations_used": [
+        "email_service"
+      ],
+      "name": "Email Sales Report",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "integration_id": "email_service",
+          "kind": "object",
+          "name": "management_email_sent"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 300,
+        "max_attempts": 2,
+        "retry_on": [],
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    }
+  ],
+  "description": "Query daily sales from PostgreSQL, transform results into CSV, generate a PDF chart, and email both artifacts to management.",
+  "flow": {
+    "edges": [
+      {
+        "edge_type": "success",
+        "from": "generate_pdf_chart",
+        "to": "email_sales_report"
+      },
+      {
+        "edge_type": "success",
+        "from": "query_sales_data",
+        "to": "transform_to_csv"
+      },
+      {
+        "edge_type": "success",
+        "from": "transform_to_csv",
+        "to": "generate_pdf_chart"
+      }
+    ],
+    "entry_points": [
+      "query_sales_data"
+    ],
+    "pattern": "sequential"
+  },
+  "integrations": [
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "direction": "output",
+      "id": "email_service",
+      "name": "Email Service",
+      "type": "smtp",
+      "used_by_components": [
+        "email_sales_report"
+      ]
+    },
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "direction": "input",
+      "id": "postgres_default",
+      "name": "PostgreSQL Default",
+      "type": "database",
+      "used_by_components": [
+        "query_sales_data"
+      ]
+    }
+  ],
+  "metadata": {
+    "complexity": "medium",
+    "created": "2024-10-30",
+    "domain": "general",
+    "generator": "llm",
+    "llm_model": "openai/gpt-oss-120b",
+    "name": "daily_sales_report",
+    "owner": "unknown"
+  },
+  "orchspec_version": "1.0",
+  "parameters": {
+    "business_domain": {
+      "default": "sales",
+      "description": "Business domain the pipeline belongs to.",
+      "required": true,
+      "type": "STRING"
+    },
+    "default_retries": {
+      "default": 2,
+      "description": "Number of retry attempts for tasks.",
+      "required": true,
+      "type": "INT"
+    },
+    "description": {
+      "default": "Query daily sales, generate CSV and PDF, email to management.",
+      "description": "Brief description of pipeline purpose.",
+      "required": true,
+      "type": "STRING"
+    },
+    "execution_model": {
+      "default": "batch",
+      "description": "Execution model (e.g., batch, streaming).",
+      "required": true,
+      "type": "STRING"
+    },
+    "id": {
+      "default": "synthetic-generator-v2__synthetic_linear_01_report_generation.py",
+      "description": "Unique identifier for the pipeline.",
+      "required": true,
+      "type": "STRING"
+    },
+    "name": {
+      "default": "daily_sales_report",
+      "description": "Human\u2011readable pipeline name.",
+      "required": true,
+      "type": "STRING"
+    },
+    "retry_delay_seconds": {
+      "default": 300,
+      "description": "Delay between retries in seconds.",
+      "required": true,
+      "type": "INT"
+    }
+  },
+  "pipeline_id": "daily_sales_report",
+  "provenance": {
+    "generated_at": "2024-10-30T12:00:00Z",
+    "generator_id": "deepinfra",
+    "generator_version": "openai/gpt-oss-120b",
+    "original_name": "daily_sales_report",
+    "source_file": "canonical_intent.md",
+    "source_type": "step1_json"
+  },
+  "schedule": {
+    "catchup": false,
+    "enabled": false,
+    "start_date": "2024-01-01T00:00:00Z"
+  }
+}

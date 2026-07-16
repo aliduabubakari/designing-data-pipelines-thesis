@@ -1,0 +1,144 @@
+{
+  "case_id": "synthetic-generator-v2__synthetic_linear_01_report_generation.py.json",
+  "compiled_orchspec": {
+    "non_strict_validation": {
+      "errors": [],
+      "summary": {
+        "error_count": 0,
+        "schema_version": "1.0",
+        "valid": true,
+        "warning_count": 2
+      },
+      "warnings": [
+        {
+          "code": "SEM019",
+          "message": "IO kind 'object' is incompatible with integration type 'smtp' (expected one of: ['filesystem', 'object_store'])",
+          "path": "$.components[3].io[2]"
+        },
+        {
+          "code": "SEM021",
+          "message": "parameters declared but not consumed by any component: business_domain, default_retries, description, execution_model, id, name, retry_delay_seconds",
+          "path": "$.parameters"
+        }
+      ]
+    },
+    "sha256": "04b9c85228513f04698f8be979f8639813b9e716c8d759f5545bf7903089be07",
+    "strict_validation": {
+      "errors": [],
+      "summary": {
+        "error_count": 0,
+        "schema_version": "1.0",
+        "valid": true,
+        "warning_count": 2
+      },
+      "warnings": [
+        {
+          "code": "SEM019",
+          "message": "IO kind 'object' is incompatible with integration type 'smtp' (expected one of: ['filesystem', 'object_store'])",
+          "path": "$.components[3].io[2]"
+        },
+        {
+          "code": "SEM021",
+          "message": "parameters declared but not consumed by any component: business_domain, default_retries, description, execution_model, id, name, retry_delay_seconds",
+          "path": "$.parameters"
+        }
+      ]
+    }
+  },
+  "graph_preservation": {
+    "compiled_component_ids": [
+      "email_sales_report",
+      "generate_pdf_chart",
+      "query_sales_data",
+      "transform_to_csv"
+    ],
+    "compiled_edges": [
+      [
+        "generate_pdf_chart",
+        "email_sales_report"
+      ],
+      [
+        "query_sales_data",
+        "transform_to_csv"
+      ],
+      [
+        "transform_to_csv",
+        "generate_pdf_chart"
+      ]
+    ],
+    "exact": true,
+    "identifier_map": {
+      "email_sales_report": "email_sales_report",
+      "generate_pdf_chart": "generate_pdf_chart",
+      "query_sales_data": "query_sales_data",
+      "transform_to_csv": "transform_to_csv"
+    },
+    "mapped_component_ids": [
+      "email_sales_report",
+      "generate_pdf_chart",
+      "query_sales_data",
+      "transform_to_csv"
+    ],
+    "mapped_edges": [
+      [
+        "generate_pdf_chart",
+        "email_sales_report"
+      ],
+      [
+        "query_sales_data",
+        "transform_to_csv"
+      ],
+      [
+        "transform_to_csv",
+        "generate_pdf_chart"
+      ]
+    ]
+  },
+  "historical_opos_compatibility_probe": {
+    "current_validator_report": {
+      "errors": [
+        {
+          "code": "SCHEMA_VALIDATION",
+          "message": "'orchspec_version' is a required property",
+          "path": "$"
+        },
+        {
+          "code": "SCHEMA_VALIDATION",
+          "message": "Additional properties are not allowed ('opos_version' was unexpected)",
+          "path": "$"
+        }
+      ],
+      "summary": {
+        "error_count": 2,
+        "schema_version": "1.0",
+        "valid": false,
+        "warning_count": 2
+      },
+      "warnings": [
+        {
+          "code": "SEM019",
+          "message": "IO kind 'object' is incompatible with integration type 'smtp' (expected one of: ['filesystem', 'object_store'])",
+          "path": "$.components[3].io[2]"
+        },
+        {
+          "code": "SEM021",
+          "message": "parameters declared but not consumed by any component: business_domain, default_retries, description, execution_model, id, name, retry_delay_seconds",
+          "path": "$.parameters"
+        }
+      ]
+    },
+    "interpretation": "Compatibility with the frozen current validator only; not a retroactive validity judgement under the historical implementation.",
+    "path": "Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/opos/synthetic-generator-v2__synthetic_linear_01_report_generation.py.json",
+    "sha256": "dcc99d0d054ee21e217cc497fe453685b8e416b342667d7a5194e3689b99c8bd"
+  },
+  "source_pipespec": {
+    "path": "Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/pipespec/synthetic-generator-v2__synthetic_linear_01_report_generation.py.json",
+    "sha256": "9819134f262b2a0535ce68e5c0382ba5bfe66d0454725cd7903b8b2849b85318",
+    "validation": {
+      "errors": [],
+      "ok": true,
+      "schema_version": "1.0",
+      "warnings": []
+    }
+  }
+}

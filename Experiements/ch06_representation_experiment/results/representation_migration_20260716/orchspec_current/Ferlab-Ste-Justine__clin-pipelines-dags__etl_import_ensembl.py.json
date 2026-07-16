@@ -1,0 +1,142 @@
+{
+  "components": [
+    {
+      "category": "Extractor",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "download_ensembl_files",
+      "inputs": [
+        {
+          "direction": "input",
+          "integration_id": "ftp_ensembl",
+          "kind": "api",
+          "name": "ftp_url"
+        },
+        {
+          "direction": "input",
+          "kind": "file",
+          "name": "checksums"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Download Ensembl Mapping Files",
+      "outputs": [
+        {
+          "direction": "output",
+          "integration_id": "s3_storage",
+          "kind": "file",
+          "name": "downloaded_files"
+        },
+        {
+          "direction": "output",
+          "integration_id": "s3_storage",
+          "kind": "object",
+          "name": "s3_bucket"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Transformer",
+      "executor": {
+        "type": "custom"
+      },
+      "id": "process_ensembl_files",
+      "inputs": [
+        {
+          "direction": "input",
+          "integration_id": "s3_storage",
+          "kind": "object",
+          "name": "input_files"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Process Ensembl Files with Spark",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "parquet",
+          "kind": "table",
+          "name": "output_table"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    }
+  ],
+  "description": "ETL pipeline for importing Ensembl genomic data from FTP to object storage and processing with Spark",
+  "flow": {
+    "edges": [
+      {
+        "edge_type": "success",
+        "from": "download_ensembl_files",
+        "to": "process_ensembl_files"
+      }
+    ],
+    "entry_points": [
+      "download_ensembl_files"
+    ],
+    "pattern": "sequential"
+  },
+  "integrations": [
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "base_url": "ftp://ftp.ensembl.org/pub/current_tsv/homo_sapiens",
+      "direction": "input",
+      "id": "ftp_ensembl",
+      "name": "Ensembl FTP",
+      "type": "api",
+      "used_by_components": [
+        "download_ensembl_files"
+      ]
+    },
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "direction": "both",
+      "id": "s3_storage",
+      "name": "S3 Data Lake",
+      "type": "object_store",
+      "used_by_components": [
+        "download_ensembl_files",
+        "process_ensembl_files"
+      ]
+    }
+  ],
+  "metadata": {
+    "complexity": "medium",
+    "created": "2024-11-01",
+    "domain": "general",
+    "generator": "llm",
+    "llm_model": "gpt-4",
+    "name": "etl_import_ensembl",
+    "owner": "unknown"
+  },
+  "orchspec_version": "1.0",
+  "pipeline_id": "etl_import_ensembl",
+  "provenance": {
+    "generated_at": "2024-11-01T12:00:00Z",
+    "generator_id": "openai",
+    "generator_version": "gpt-4",
+    "original_name": "etl_import_ensembl",
+    "source_file": "canonical_intent.md",
+    "source_type": "step1_json"
+  },
+  "schedule": {
+    "enabled": false,
+    "start_date": "2022-01-01T00:00:00Z"
+  }
+}

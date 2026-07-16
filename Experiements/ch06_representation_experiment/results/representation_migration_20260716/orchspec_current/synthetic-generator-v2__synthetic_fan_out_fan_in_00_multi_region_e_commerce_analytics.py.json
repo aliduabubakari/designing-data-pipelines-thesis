@@ -1,0 +1,554 @@
+{
+  "components": [
+    {
+      "category": "Custom",
+      "description": "Start marker for the pipeline execution.",
+      "executor": {
+        "type": "custom"
+      },
+      "id": "start_pipeline",
+      "inputs": [],
+      "integrations_used": [],
+      "name": "Start Pipeline",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "start_token"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Extractor",
+      "description": "Ingest regional sales data for the APAC region.",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "ingest_apac",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "sql",
+          "integration_id": "regional_sales_databases",
+          "kind": "table",
+          "name": "regional_database_apac"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Ingest APAC",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "csv",
+          "integration_id": "report_filesystem",
+          "kind": "file",
+          "name": "sales_data_apac",
+          "path_pattern": "sales_data_APAC"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Extractor",
+      "description": "Ingest regional sales data for the EU region.",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "ingest_eu",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "sql",
+          "integration_id": "regional_sales_databases",
+          "kind": "table",
+          "name": "regional_database_eu"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Ingest EU",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "csv",
+          "integration_id": "report_filesystem",
+          "kind": "file",
+          "name": "sales_data_eu",
+          "path_pattern": "sales_data_EU"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Extractor",
+      "description": "Ingest regional sales data for the US-East region.",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "ingest_us_east",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "sql",
+          "integration_id": "regional_sales_databases",
+          "kind": "table",
+          "name": "regional_database_us_east"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Ingest US East",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "csv",
+          "integration_id": "report_filesystem",
+          "kind": "file",
+          "name": "sales_data_us_east",
+          "path_pattern": "sales_data_US-East"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Extractor",
+      "description": "Ingest regional sales data for the US-West region.",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "ingest_us_west",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "sql",
+          "integration_id": "regional_sales_databases",
+          "kind": "table",
+          "name": "regional_database_us_west"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Ingest US West",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "csv",
+          "integration_id": "report_filesystem",
+          "kind": "file",
+          "name": "sales_data_us_west",
+          "path_pattern": "sales_data_US-West"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Transformer",
+      "description": "Convert APAC regional sales data to USD.",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "convert_currency_apac",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "csv",
+          "integration_id": "report_filesystem",
+          "kind": "file",
+          "name": "sales_data_apac",
+          "path_pattern": "sales_data_APAC"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Convert Currency APAC",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "csv",
+          "integration_id": "report_filesystem",
+          "kind": "file",
+          "name": "converted_data_apac",
+          "path_pattern": "converted_data_APAC"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Transformer",
+      "description": "Convert EU regional sales data to USD.",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "convert_currency_eu",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "csv",
+          "integration_id": "report_filesystem",
+          "kind": "file",
+          "name": "sales_data_eu",
+          "path_pattern": "sales_data_EU"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Convert Currency EU",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "csv",
+          "integration_id": "report_filesystem",
+          "kind": "file",
+          "name": "converted_data_eu",
+          "path_pattern": "converted_data_EU"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Transformer",
+      "description": "Convert US-East regional sales data to USD.",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "convert_currency_us_east",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "csv",
+          "integration_id": "report_filesystem",
+          "kind": "file",
+          "name": "sales_data_us_east",
+          "path_pattern": "sales_data_US-East"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Convert Currency US East",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "csv",
+          "integration_id": "report_filesystem",
+          "kind": "file",
+          "name": "converted_data_us_east",
+          "path_pattern": "converted_data_US-East"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Transformer",
+      "description": "Convert US-West regional sales data to USD.",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "convert_currency_us_west",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "csv",
+          "integration_id": "report_filesystem",
+          "kind": "file",
+          "name": "sales_data_us_west",
+          "path_pattern": "sales_data_US-West"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Convert Currency US West",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "csv",
+          "integration_id": "report_filesystem",
+          "kind": "file",
+          "name": "converted_data_us_west",
+          "path_pattern": "converted_data_US-West"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Loader",
+      "description": "Aggregate all converted regional datasets into one global revenue report.",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "aggregate_global_revenue",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "csv",
+          "integration_id": "report_filesystem",
+          "kind": "file",
+          "name": "converted_data_us_east",
+          "path_pattern": "converted_data_US-East"
+        },
+        {
+          "direction": "input",
+          "format": "csv",
+          "integration_id": "report_filesystem",
+          "kind": "file",
+          "name": "converted_data_us_west",
+          "path_pattern": "converted_data_US-West"
+        },
+        {
+          "direction": "input",
+          "format": "csv",
+          "integration_id": "report_filesystem",
+          "kind": "file",
+          "name": "converted_data_eu",
+          "path_pattern": "converted_data_EU"
+        },
+        {
+          "direction": "input",
+          "format": "csv",
+          "integration_id": "report_filesystem",
+          "kind": "file",
+          "name": "converted_data_apac",
+          "path_pattern": "converted_data_APAC"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Aggregate Global Revenue",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "csv",
+          "integration_id": "report_filesystem",
+          "kind": "file",
+          "name": "global_revenue_report",
+          "path_pattern": "global_revenue_report_{date}.csv"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Custom",
+      "description": "End marker for the pipeline execution.",
+      "executor": {
+        "type": "custom"
+      },
+      "id": "end_pipeline",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "completion_token"
+        }
+      ],
+      "integrations_used": [],
+      "name": "End Pipeline",
+      "outputs": [],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    }
+  ],
+  "description": "Fan-out/fan-in analytics workflow that ingests four regional sales datasets, converts them independently to USD, and aggregates a global revenue report.",
+  "flow": {
+    "edges": [
+      {
+        "edge_type": "success",
+        "from": "aggregate_global_revenue",
+        "to": "end_pipeline"
+      },
+      {
+        "edge_type": "success",
+        "from": "convert_currency_apac",
+        "to": "aggregate_global_revenue"
+      },
+      {
+        "edge_type": "success",
+        "from": "convert_currency_eu",
+        "to": "aggregate_global_revenue"
+      },
+      {
+        "edge_type": "success",
+        "from": "convert_currency_us_east",
+        "to": "aggregate_global_revenue"
+      },
+      {
+        "edge_type": "success",
+        "from": "convert_currency_us_west",
+        "to": "aggregate_global_revenue"
+      },
+      {
+        "edge_type": "success",
+        "from": "ingest_apac",
+        "to": "convert_currency_apac"
+      },
+      {
+        "edge_type": "success",
+        "from": "ingest_eu",
+        "to": "convert_currency_eu"
+      },
+      {
+        "edge_type": "success",
+        "from": "ingest_us_east",
+        "to": "convert_currency_us_east"
+      },
+      {
+        "edge_type": "success",
+        "from": "ingest_us_west",
+        "to": "convert_currency_us_west"
+      },
+      {
+        "edge_type": "success",
+        "from": "start_pipeline",
+        "to": "ingest_apac"
+      },
+      {
+        "edge_type": "success",
+        "from": "start_pipeline",
+        "to": "ingest_eu"
+      },
+      {
+        "edge_type": "success",
+        "from": "start_pipeline",
+        "to": "ingest_us_east"
+      },
+      {
+        "edge_type": "success",
+        "from": "start_pipeline",
+        "to": "ingest_us_west"
+      }
+    ],
+    "entry_points": [
+      "start_pipeline"
+    ],
+    "pattern": "dag"
+  },
+  "integrations": [
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "direction": "input",
+      "id": "regional_sales_databases",
+      "name": "Regional Sales Databases",
+      "type": "database",
+      "used_by_components": [
+        "ingest_apac",
+        "ingest_eu",
+        "ingest_us_east",
+        "ingest_us_west"
+      ]
+    },
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "direction": "both",
+      "id": "report_filesystem",
+      "name": "Report Filesystem",
+      "type": "filesystem",
+      "used_by_components": [
+        "aggregate_global_revenue",
+        "convert_currency_apac",
+        "convert_currency_eu",
+        "convert_currency_us_east",
+        "convert_currency_us_west",
+        "ingest_apac",
+        "ingest_eu",
+        "ingest_us_east",
+        "ingest_us_west"
+      ]
+    }
+  ],
+  "metadata": {
+    "complexity": "high",
+    "created": "2026-04-26",
+    "domain": "general",
+    "generator": "llm",
+    "llm_model": "manual_gold_annotation",
+    "name": "multi_region_ecommerce_analytics",
+    "owner": "unknown"
+  },
+  "orchspec_version": "1.0",
+  "parameters": {
+    "id": {
+      "default": "synthetic-generator-v2__synthetic_fan_out_fan_in_00_multi_region_e_commerce_analytics.py",
+      "description": "Unique identifier for the pipeline.",
+      "required": true,
+      "type": "STRING"
+    },
+    "model": {
+      "default": "batch",
+      "description": "Execution model for the pipeline.",
+      "required": true,
+      "type": "STRING"
+    },
+    "name": {
+      "default": "multi_region_ecommerce_analytics",
+      "description": "Human-readable pipeline name.",
+      "required": true,
+      "type": "STRING"
+    }
+  },
+  "pipeline_id": "multi_region_ecommerce_analytics",
+  "provenance": {
+    "generated_at": "2026-04-26T19:30:00Z",
+    "generator_id": "human_curated",
+    "generator_version": "manual_gold_annotation",
+    "original_name": "multi_region_ecommerce_analytics",
+    "source_file": "canonical_intent.md",
+    "source_type": "step1_json"
+  },
+  "schedule": {
+    "catchup": false,
+    "cron": "@daily",
+    "enabled": true,
+    "start_date": "2024-01-01T00:00:00Z"
+  }
+}

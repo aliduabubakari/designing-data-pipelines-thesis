@@ -1,0 +1,208 @@
+{
+  "case_id": "synthetic-generator-v2__synthetic_branch_merge_03_regulatory_report_router.py.json",
+  "compiled_orchspec": {
+    "non_strict_validation": {
+      "errors": [],
+      "summary": {
+        "error_count": 0,
+        "schema_version": "1.0",
+        "valid": true,
+        "warning_count": 5
+      },
+      "warnings": [
+        {
+          "code": "SEM017",
+          "message": "edge account_check\u2192route_to_fatca: source outputs ['object'] have no overlap with target inputs ['file']",
+          "path": "$.flow.edges"
+        },
+        {
+          "code": "SEM017",
+          "message": "edge account_check\u2192route_to_irs: source outputs ['object'] have no overlap with target inputs ['file']",
+          "path": "$.flow.edges"
+        },
+        {
+          "code": "SEM019",
+          "message": "IO kind 'file' is incompatible with integration type 'custom' (expected one of: ['filesystem', 'object_store'])",
+          "path": "$.components[2].io[1]"
+        },
+        {
+          "code": "SEM019",
+          "message": "IO kind 'file' is incompatible with integration type 'custom' (expected one of: ['filesystem', 'object_store'])",
+          "path": "$.components[3].io[1]"
+        },
+        {
+          "code": "SEM021",
+          "message": "parameters declared but not consumed by any component: business_domain, default_retry_policy, execution_model, id, name, purpose, topology_pattern",
+          "path": "$.parameters"
+        }
+      ]
+    },
+    "sha256": "c7af49a7bd2d208a1f3e06a4887aa83f9e7d825c46535cf36dc82dec0be71320",
+    "strict_validation": {
+      "errors": [],
+      "summary": {
+        "error_count": 0,
+        "schema_version": "1.0",
+        "valid": true,
+        "warning_count": 5
+      },
+      "warnings": [
+        {
+          "code": "SEM017",
+          "message": "edge account_check\u2192route_to_fatca: source outputs ['object'] have no overlap with target inputs ['file']",
+          "path": "$.flow.edges"
+        },
+        {
+          "code": "SEM017",
+          "message": "edge account_check\u2192route_to_irs: source outputs ['object'] have no overlap with target inputs ['file']",
+          "path": "$.flow.edges"
+        },
+        {
+          "code": "SEM019",
+          "message": "IO kind 'file' is incompatible with integration type 'custom' (expected one of: ['filesystem', 'object_store'])",
+          "path": "$.components[2].io[1]"
+        },
+        {
+          "code": "SEM019",
+          "message": "IO kind 'file' is incompatible with integration type 'custom' (expected one of: ['filesystem', 'object_store'])",
+          "path": "$.components[3].io[1]"
+        },
+        {
+          "code": "SEM021",
+          "message": "parameters declared but not consumed by any component: business_domain, default_retry_policy, execution_model, id, name, purpose, topology_pattern",
+          "path": "$.parameters"
+        }
+      ]
+    }
+  },
+  "graph_preservation": {
+    "compiled_component_ids": [
+      "account_check",
+      "archive_reports",
+      "read_csv",
+      "route_to_fatca",
+      "route_to_irs"
+    ],
+    "compiled_edges": [
+      [
+        "account_check",
+        "route_to_fatca"
+      ],
+      [
+        "account_check",
+        "route_to_irs"
+      ],
+      [
+        "read_csv",
+        "account_check"
+      ],
+      [
+        "route_to_fatca",
+        "archive_reports"
+      ],
+      [
+        "route_to_irs",
+        "archive_reports"
+      ]
+    ],
+    "exact": true,
+    "identifier_map": {
+      "account_check": "account_check",
+      "archive_reports": "archive_reports",
+      "read_csv": "read_csv",
+      "route_to_fatca": "route_to_fatca",
+      "route_to_irs": "route_to_irs"
+    },
+    "mapped_component_ids": [
+      "account_check",
+      "archive_reports",
+      "read_csv",
+      "route_to_fatca",
+      "route_to_irs"
+    ],
+    "mapped_edges": [
+      [
+        "account_check",
+        "route_to_fatca"
+      ],
+      [
+        "account_check",
+        "route_to_irs"
+      ],
+      [
+        "read_csv",
+        "account_check"
+      ],
+      [
+        "route_to_fatca",
+        "archive_reports"
+      ],
+      [
+        "route_to_irs",
+        "archive_reports"
+      ]
+    ]
+  },
+  "historical_opos_compatibility_probe": {
+    "current_validator_report": {
+      "errors": [
+        {
+          "code": "SCHEMA_VALIDATION",
+          "message": "'orchspec_version' is a required property",
+          "path": "$"
+        },
+        {
+          "code": "SCHEMA_VALIDATION",
+          "message": "Additional properties are not allowed ('opos_version' was unexpected)",
+          "path": "$"
+        }
+      ],
+      "summary": {
+        "error_count": 2,
+        "schema_version": "1.0",
+        "valid": false,
+        "warning_count": 5
+      },
+      "warnings": [
+        {
+          "code": "SEM017",
+          "message": "edge account_check\u2192route_to_fatca: source outputs ['object'] have no overlap with target inputs ['file']",
+          "path": "$.flow.edges"
+        },
+        {
+          "code": "SEM017",
+          "message": "edge account_check\u2192route_to_irs: source outputs ['object'] have no overlap with target inputs ['file']",
+          "path": "$.flow.edges"
+        },
+        {
+          "code": "SEM019",
+          "message": "IO kind 'file' is incompatible with integration type 'custom' (expected one of: ['filesystem', 'object_store'])",
+          "path": "$.components[2].io[1]"
+        },
+        {
+          "code": "SEM019",
+          "message": "IO kind 'file' is incompatible with integration type 'custom' (expected one of: ['filesystem', 'object_store'])",
+          "path": "$.components[3].io[1]"
+        },
+        {
+          "code": "SEM021",
+          "message": "parameters declared but not consumed by any component: business_domain, default_retry_policy, execution_model, id, name, purpose, topology_pattern",
+          "path": "$.parameters"
+        }
+      ]
+    },
+    "interpretation": "Compatibility with the frozen current validator only; not a retroactive validity judgement under the historical implementation.",
+    "path": "Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/opos/synthetic-generator-v2__synthetic_branch_merge_03_regulatory_report_router.py.json",
+    "sha256": "9740dbfcc5c88342045a6fd273f17a3db548fd7c983bce989e917c36bf2ffc09"
+  },
+  "source_pipespec": {
+    "path": "Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/pipespec/synthetic-generator-v2__synthetic_branch_merge_03_regulatory_report_router.py.json",
+    "sha256": "1ca120213c7e6d2d1bcb313b8549912ca9d69012579222a4dff78cba1be963ef",
+    "validation": {
+      "errors": [],
+      "ok": true,
+      "schema_version": "1.0",
+      "warnings": []
+    }
+  }
+}

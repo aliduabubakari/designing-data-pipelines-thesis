@@ -1,0 +1,100 @@
+{
+  "case_id": "6587093polakornming__RiskAlertPM25__airvisual_pipeline_by_lat_long_review.py.json",
+  "compiled_orchspec": {
+    "non_strict_validation": {
+      "errors": [],
+      "summary": {
+        "error_count": 0,
+        "schema_version": "1.0",
+        "valid": true,
+        "warning_count": 0
+      },
+      "warnings": []
+    },
+    "sha256": "93172bb90f22924aefb6bb2430948f74a5d8d8a9adfd032a6753a694f7810561",
+    "strict_validation": {
+      "errors": [],
+      "summary": {
+        "error_count": 0,
+        "schema_version": "1.0",
+        "valid": true,
+        "warning_count": 0
+      },
+      "warnings": []
+    }
+  },
+  "graph_preservation": {
+    "compiled_component_ids": [
+      "get_airvisual_data_hourly",
+      "load_data_airvisual_to_postgresql",
+      "read_data_airvisual"
+    ],
+    "compiled_edges": [
+      [
+        "get_airvisual_data_hourly",
+        "read_data_airvisual"
+      ],
+      [
+        "read_data_airvisual",
+        "load_data_airvisual_to_postgresql"
+      ]
+    ],
+    "exact": true,
+    "identifier_map": {
+      "get_airvisual_data_hourly": "get_airvisual_data_hourly",
+      "load_data_airvisual_to_postgresql": "load_data_airvisual_to_postgresql",
+      "read_data_airvisual": "read_data_airvisual"
+    },
+    "mapped_component_ids": [
+      "get_airvisual_data_hourly",
+      "load_data_airvisual_to_postgresql",
+      "read_data_airvisual"
+    ],
+    "mapped_edges": [
+      [
+        "get_airvisual_data_hourly",
+        "read_data_airvisual"
+      ],
+      [
+        "read_data_airvisual",
+        "load_data_airvisual_to_postgresql"
+      ]
+    ]
+  },
+  "historical_opos_compatibility_probe": {
+    "current_validator_report": {
+      "errors": [
+        {
+          "code": "SCHEMA_VALIDATION",
+          "message": "'orchspec_version' is a required property",
+          "path": "$"
+        },
+        {
+          "code": "SCHEMA_VALIDATION",
+          "message": "Additional properties are not allowed ('opos_version' was unexpected)",
+          "path": "$"
+        }
+      ],
+      "summary": {
+        "error_count": 2,
+        "schema_version": "1.0",
+        "valid": false,
+        "warning_count": 0
+      },
+      "warnings": []
+    },
+    "interpretation": "Compatibility with the frozen current validator only; not a retroactive validity judgement under the historical implementation.",
+    "path": "Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/opos/6587093polakornming__RiskAlertPM25__airvisual_pipeline_by_lat_long_review.py.json",
+    "sha256": "a3e8afd3c17993cfd95cceb2aa1ef3ab5fdc46d28fe96fa9dbd61c9e5e331441"
+  },
+  "source_pipespec": {
+    "path": "Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/pipespec/6587093polakornming__RiskAlertPM25__airvisual_pipeline_by_lat_long_review.py.json",
+    "sha256": "30c562d73d44b9fc25ebf1a56ef2f5ce81889b15acee9e456d80e06d155c0601",
+    "validation": {
+      "errors": [],
+      "ok": true,
+      "schema_version": "1.0",
+      "warnings": []
+    }
+  }
+}

@@ -1,0 +1,497 @@
+{
+  "archive_id": "representation_migration_20260716",
+  "cases": [
+    {
+      "case_id": "6587093polakornming__RiskAlertPM25__airvisual_pipeline_by_lat_long_review.py.json",
+      "current_orchspec": "orchspec_current/6587093polakornming__RiskAlertPM25__airvisual_pipeline_by_lat_long_review.py.json",
+      "current_orchspec_sha256": "93172bb90f22924aefb6bb2430948f74a5d8d8a9adfd032a6753a694f7810561",
+      "graph_exact": true,
+      "historical_opos_sha256": "a3e8afd3c17993cfd95cceb2aa1ef3ab5fdc46d28fe96fa9dbd61c9e5e331441",
+      "report": "reports/6587093polakornming__RiskAlertPM25__airvisual_pipeline_by_lat_long_review.py.json",
+      "report_sha256": "18c0cbb463aa3516e22705f5fb90e8a574d759b8ef3869bbe89b762560bbd2af",
+      "source_pipespec_sha256": "30c562d73d44b9fc25ebf1a56ef2f5ce81889b15acee9e456d80e06d155c0601"
+    },
+    {
+      "case_id": "6587093polakornming__RiskAlertPM25__mahidol_aqi_report_pipeline_alert.py.json",
+      "current_orchspec": "orchspec_current/6587093polakornming__RiskAlertPM25__mahidol_aqi_report_pipeline_alert.py.json",
+      "current_orchspec_sha256": "e4e0b8570d9a9685188c8110dbcc06008d9cfe2ca45dc2fc4fbeac71760ada92",
+      "graph_exact": true,
+      "historical_opos_sha256": "00c5f5e25a65e6240c1904965116d17abeb08bc57989f764ce9f23aa7ae6ddca",
+      "report": "reports/6587093polakornming__RiskAlertPM25__mahidol_aqi_report_pipeline_alert.py.json",
+      "report_sha256": "ba5ce38ab9d0b05f42154740d7adeb7e7147bc1a5b2a330128edef1bac05e7e4",
+      "source_pipespec_sha256": "1a12bbad480f5dd728adbfb935ddebfa9380471e25c8d8c74a93a1f3ab3ace8f"
+    },
+    {
+      "case_id": "Ferlab-Ste-Justine__clin-pipelines-dags__etl_import_ensembl.py.json",
+      "current_orchspec": "orchspec_current/Ferlab-Ste-Justine__clin-pipelines-dags__etl_import_ensembl.py.json",
+      "current_orchspec_sha256": "1790ffb8ddea4355062b6a566c2e04cdd8854d035a8e07f1ba4ee566a63c0ccf",
+      "graph_exact": true,
+      "historical_opos_sha256": "263b3fc6cecfd52f55c47700fd7883f627168f38173bbf076e7751c90d624646",
+      "report": "reports/Ferlab-Ste-Justine__clin-pipelines-dags__etl_import_ensembl.py.json",
+      "report_sha256": "5820d9dbceeae76f45b70fd69cc392829bd95e77093d7b9167802dccdf240dfc",
+      "source_pipespec_sha256": "11c22a040bdfe992e27b13d5c25c09d71c88e77d4370e422c2f9d97e0437eb56"
+    },
+    {
+      "case_id": "Ferlab-Ste-Justine__clin-pipelines-dags__etl_import_mondo.py.json",
+      "current_orchspec": "orchspec_current/Ferlab-Ste-Justine__clin-pipelines-dags__etl_import_mondo.py.json",
+      "current_orchspec_sha256": "dadb457175e0dffaa66b381639acac07b99c06aed676ae3c3a80e2b7619866ab",
+      "graph_exact": true,
+      "historical_opos_sha256": "65798ad050f6a047dc46b6c1651f5e6eb2ac6919cd33e9a0ac0c2680e541e8cd",
+      "report": "reports/Ferlab-Ste-Justine__clin-pipelines-dags__etl_import_mondo.py.json",
+      "report_sha256": "7d32f94d9946cd381ae8782f514dea98eb87dcc5c52cf316f5840480bb15fbeb",
+      "source_pipespec_sha256": "163a09aea15e6ac7f1046f18de83dbd97460f329f01cb30e0e685975e47ad32a"
+    },
+    {
+      "case_id": "HaydarovAkbar__airflow_dag__main.py.json",
+      "current_orchspec": "orchspec_current/HaydarovAkbar__airflow_dag__main.py.json",
+      "current_orchspec_sha256": "fab62d185f595eca4480d51266f623d95dba0840c11320d3d3c93d42d2003411",
+      "graph_exact": true,
+      "historical_opos_sha256": "9349f036d687d503d18402c56ec7704a44d8c86005d5eb5e9d99a7f4c3609b69",
+      "report": "reports/HaydarovAkbar__airflow_dag__main.py.json",
+      "report_sha256": "3060f6e377845a8f4074145fb5e724cd903e1c47a28c9f55be72aed7f0546dfc",
+      "source_pipespec_sha256": "fc03f037d368ceff0e8736560bf3b269145876dff9f5e3005b8dcc12890eb3b8"
+    },
+    {
+      "case_id": "M4TTRX__data-eng-project__global_dag.py.json",
+      "current_orchspec": "orchspec_current/M4TTRX__data-eng-project__global_dag.py.json",
+      "current_orchspec_sha256": "808b11a42e5e89dcff779d5fbd6dd782fdad4f90712ba06478968b414d18b3d6",
+      "graph_exact": true,
+      "historical_opos_sha256": "49dbc9d8ad2895f5577ad6b185f7ce4791558709715495e4b5b9c0ef20e1265b",
+      "report": "reports/M4TTRX__data-eng-project__global_dag.py.json",
+      "report_sha256": "33a143de71a70f45647bb8232c0115c1d72d2c112f64aabacb0fe6713e681a0f",
+      "source_pipespec_sha256": "40b06d74798fe5972627aba91042e5a67a8160c4cf9ccd5b44d0ad67db7b2bd8"
+    },
+    {
+      "case_id": "Tezz1999__Covid-19-Realtime-Stream__hive_connection.py.json",
+      "current_orchspec": "orchspec_current/Tezz1999__Covid-19-Realtime-Stream__hive_connection.py.json",
+      "current_orchspec_sha256": "91e24db5b8c9ef6fac626973537340c1fa113405dc3d9160d278e27b09939014",
+      "graph_exact": true,
+      "historical_opos_sha256": "a0f5c75533bd1d40099a17b18a18263af176410b72bf1cd35a6ba7ff90152ab2",
+      "report": "reports/Tezz1999__Covid-19-Realtime-Stream__hive_connection.py.json",
+      "report_sha256": "c06ea4d30f55129ae8c32fd7192e60abcdfcb8e62c98677a5ed19cf91e67c964",
+      "source_pipespec_sha256": "1d3c9e3271f210722144de31f292cb7f701bf0731671df39f906611daf2db890"
+    },
+    {
+      "case_id": "bcgov__medis-scheduler__PCD-ETL.py.json",
+      "current_orchspec": "orchspec_current/bcgov__medis-scheduler__PCD-ETL.py.json",
+      "current_orchspec_sha256": "4e4b3ad135f9c2becaa194c05228b11cc6b7552470ee25a8878a0699a8563d00",
+      "graph_exact": true,
+      "historical_opos_sha256": "5700bd62610675a4036e589e7dd7519edfb8f42a6462e6d38bc9fa0ce5a4f95a",
+      "report": "reports/bcgov__medis-scheduler__PCD-ETL.py.json",
+      "report_sha256": "f8da0487b34327eb263932f00c236d3e8663f005cd50b029904935387c11268f",
+      "source_pipespec_sha256": "5351cf441e87f33d88b91519ace11860668562856d9ef7b5ad4e2651a3a71a00"
+    },
+    {
+      "case_id": "customer_data_quality_scoring_dag.json",
+      "current_orchspec": "orchspec_current/customer_data_quality_scoring_dag.json",
+      "current_orchspec_sha256": "cb41f63209f2fb87c3790ad6e1a196c868799cf2fb289d996413938dc5bb4668",
+      "graph_exact": true,
+      "historical_opos_sha256": "4754c35afc6ed30d89b7a5a52a85d401a41dff221a32e9cc22f8743e5b76b725",
+      "report": "reports/customer_data_quality_scoring_dag.json",
+      "report_sha256": "f4276ab795ccf0a56e79f99963ec167c0828ab1a7cef2b8be6fca05c8f739f40",
+      "source_pipespec_sha256": "79498b23b43087e982d6a08738925ff9b557b199c311e16e20ca29b9bae8dbb8"
+    },
+    {
+      "case_id": "de_001_text_processing_keyword_extraction_from_documents.json",
+      "current_orchspec": "orchspec_current/de_001_text_processing_keyword_extraction_from_documents.json",
+      "current_orchspec_sha256": "640d8188d5bb48f04f5040a86dec795993d848fc6ae454d770a2aa4645aa0494",
+      "graph_exact": true,
+      "historical_opos_sha256": "5e8ad81c8eff03089511ec54049a3a933adc536fe92573b069a06873e3e30f09",
+      "report": "reports/de_001_text_processing_keyword_extraction_from_documents.json",
+      "report_sha256": "5fc55ee6ac54da4daa9e01df9aaff41c4424486daad499a4452f6da9993a4b35",
+      "source_pipespec_sha256": "a55e1b84263a32f3261d924b41e3bae3590071f76ee7b0d0437653ca3e177f32"
+    },
+    {
+      "case_id": "environmental_monitoring_pipeline.json",
+      "current_orchspec": "orchspec_current/environmental_monitoring_pipeline.json",
+      "current_orchspec_sha256": "0c4c4d4e98ff15deb7fe45dd427a377e832625f9eaded04e0803c2c17a3f0dd6",
+      "graph_exact": true,
+      "historical_opos_sha256": "183c3a9131ae8bfefb5457c0c160594f07a5dcff544b105e83df1772595e0bac",
+      "report": "reports/environmental_monitoring_pipeline.json",
+      "report_sha256": "cb62f84d82876fc9e2f6ad31193b4b051bbe80478d156511ff8ff201547218e0",
+      "source_pipespec_sha256": "1972a197f85e347b9eb52841292000060c88b8453206c72052204cfd4bc082fe"
+    },
+    {
+      "case_id": "hejnal__dataform-training__dataform_dag_dynamic_vars.py.json",
+      "current_orchspec": "orchspec_current/hejnal__dataform-training__dataform_dag_dynamic_vars.py.json",
+      "current_orchspec_sha256": "66904d83f90a9373445816fd0c582a7b323f872e99c3c22c3e79977aa1e4f931",
+      "graph_exact": true,
+      "historical_opos_sha256": "e6fbce7301c6ab3a182a6192bfebe20f04a554d7eee8381900a9bf5391b37d1c",
+      "report": "reports/hejnal__dataform-training__dataform_dag_dynamic_vars.py.json",
+      "report_sha256": "5e30d5c6b1c57005f5b16885519a2ff984d54a0e7817105bfac0f80644450a3f",
+      "source_pipespec_sha256": "95d10ed723ed2e802a076aec7627b754d83ee2dec1de79627e9e06c22da4c7e8"
+    },
+    {
+      "case_id": "keeyong__airflow-bootcamp__run_elt_error.py.json",
+      "current_orchspec": "orchspec_current/keeyong__airflow-bootcamp__run_elt_error.py.json",
+      "current_orchspec_sha256": "1a75db78d3a8837769a6e436b2e68f1d5cbe670b62d01a73b26d9f2ff1cc762c",
+      "graph_exact": true,
+      "historical_opos_sha256": "12ab30ad2b4cb96c189d8323d32407e327beb1ed94c048e2158835a530b69bce",
+      "report": "reports/keeyong__airflow-bootcamp__run_elt_error.py.json",
+      "report_sha256": "bb8d9f601a08176afc7e06937488dd43a37a0d90905757ae2ea880b58fe78cfd",
+      "source_pipespec_sha256": "e7a4ee12763f6ca24483972e2408e19ca55e3183de02d09633743db0e8991c3b"
+    },
+    {
+      "case_id": "medical_facility_accessibility_pipeline.json",
+      "current_orchspec": "orchspec_current/medical_facility_accessibility_pipeline.json",
+      "current_orchspec_sha256": "23b2c432fda4cf6ff1d33ff250a1940d7b2ba8200d122127ebf10a33a206527c",
+      "graph_exact": true,
+      "historical_opos_sha256": "7822991dcb375cb0330441ab0a81e97e2d003484ff1313437eb5b735eea51199",
+      "report": "reports/medical_facility_accessibility_pipeline.json",
+      "report_sha256": "22c4dd3c54c42ee51500b5c1c76b516b3be49cd4f9d91fdf1b1862adae1bbeec",
+      "source_pipespec_sha256": "08f20e1fc2461cb1f9210ae99eb3464e1a44cf0417b7e52b5b67ea3c394df8c1"
+    },
+    {
+      "case_id": "multilingual_product_review_pipeline.json",
+      "current_orchspec": "orchspec_current/multilingual_product_review_pipeline.json",
+      "current_orchspec_sha256": "e19fb6b4adbe4145c594c1f37fdf51232b805546d90269bdc5f3a2d4ecad0138",
+      "graph_exact": true,
+      "historical_opos_sha256": "fe95793fc9fe0916a7522ba022a42e9ab443a1ec512c474287fe4141add14a7b",
+      "report": "reports/multilingual_product_review_pipeline.json",
+      "report_sha256": "1414826be9b8e33f05f5c4e956ef460b114ef1d735b253a42669ad7b53609bdd",
+      "source_pipespec_sha256": "df8e407bdc0ca1e7eef5252013fe1eadd293959f9c65b59b605a8152d3facdf5"
+    },
+    {
+      "case_id": "nazzang49__gcp-tutorials__airflow_db_cleanup.py.json",
+      "current_orchspec": "orchspec_current/nazzang49__gcp-tutorials__airflow_db_cleanup.py.json",
+      "current_orchspec_sha256": "8dcde51e992e1e2c2730da070ac26e27c510faf7d0e9554197bf04d95cb174ad",
+      "graph_exact": true,
+      "historical_opos_sha256": "934dacfbe3f331d40dfa7ac7b6840e7561fc912691d02a133e00241109d497e8",
+      "report": "reports/nazzang49__gcp-tutorials__airflow_db_cleanup.py.json",
+      "report_sha256": "973f348e2eef75a3a9f3136250c129e23d067ec25045a9cc0a80ea8a0af747fa",
+      "source_pipespec_sha256": "5f814c407f3370b73e7def34943ceeaebd87aaa00d45d4dfaefbaa89dffbe713"
+    },
+    {
+      "case_id": "peterbull__bodhi-cast__log_cleanup.py.json",
+      "current_orchspec": "orchspec_current/peterbull__bodhi-cast__log_cleanup.py.json",
+      "current_orchspec_sha256": "dc2150edfa25acce0b2a3ca36c15e8c460b84fe556457110c30e803439eed5e1",
+      "graph_exact": true,
+      "historical_opos_sha256": "3e5ada2fe0f87bb7f0d40997eb6051fb060ceef461bafc4bc09c703bbb8d868b",
+      "report": "reports/peterbull__bodhi-cast__log_cleanup.py.json",
+      "report_sha256": "ae9f7a462fc0e3431773d5ba60be7d62c301e896fc9d5c2a17fd866299ab20f2",
+      "source_pipespec_sha256": "8528ebc0e501b376c0377ed4c9b25fe4ddd16f63623fd8f54eb2687945067f25"
+    },
+    {
+      "case_id": "procurement_supplier_validation_pipeline.json",
+      "current_orchspec": "orchspec_current/procurement_supplier_validation_pipeline.json",
+      "current_orchspec_sha256": "5f800272c4244c34d1dbff9d7040d1fab96498b040e59097d90ad909f207ec02",
+      "graph_exact": true,
+      "historical_opos_sha256": "85f5fc101e995fdfffae1a093ac4dfb05d336fd6c50ee553113bff49a9523a1d",
+      "report": "reports/procurement_supplier_validation_pipeline.json",
+      "report_sha256": "f00f30b1cf3f8c98f520169312e52ab93033b58ea1e62c448e64d881ce4b1270",
+      "source_pipespec_sha256": "7501e07018b9d6a22756b27170df1105f66898533f045aed818bd0d29e3e372c"
+    },
+    {
+      "case_id": "sivajik34__magento-airflow__magento_customer_graphql.py.json",
+      "current_orchspec": "orchspec_current/sivajik34__magento-airflow__magento_customer_graphql.py.json",
+      "current_orchspec_sha256": "45c47542c85832ac801dbaf7ceaf6146962b42e4550ebae4a9272dc265796dd9",
+      "graph_exact": true,
+      "historical_opos_sha256": "ab9b59d57fef28bef7ba3e4ae6e4a65b8c95844982483c69745b58e892547208",
+      "report": "reports/sivajik34__magento-airflow__magento_customer_graphql.py.json",
+      "report_sha256": "004981c11419a711d82b09420fd09408d526c8f0dbfe8bc9aedc5b5602db31d7",
+      "source_pipespec_sha256": "12b3ed517d91cd28aae0e5352b726f8ce75499e40f4eb32a696fe20ecc39c2cc"
+    },
+    {
+      "case_id": "stikkireddy__databricks-reusable-job-clusters__example_dag.py.json",
+      "current_orchspec": "orchspec_current/stikkireddy__databricks-reusable-job-clusters__example_dag.py.json",
+      "current_orchspec_sha256": "43a996f9f137e078c983089f95eb01d01684f3ea55b817dd511ad1ca66965e27",
+      "graph_exact": true,
+      "historical_opos_sha256": "e21289b0d5af005a410a3619c4b877d7c289754954a9c59dde0599187ee34e30",
+      "report": "reports/stikkireddy__databricks-reusable-job-clusters__example_dag.py.json",
+      "report_sha256": "f3382f510d219d3845ea5511f2b71faf93229eed1a853546ee0cbd157875ce28",
+      "source_pipespec_sha256": "7d3d282947bafaf59784168d10bdc6b8be409704942fad062d055666c0881306"
+    },
+    {
+      "case_id": "synthetic-generator-v2__synthetic_branch_merge_00_data_quality_gate.py.json",
+      "current_orchspec": "orchspec_current/synthetic-generator-v2__synthetic_branch_merge_00_data_quality_gate.py.json",
+      "current_orchspec_sha256": "bc59149dd0c081b0555269bb09bfe981baa7511b4b98330c4bf7142db361a863",
+      "graph_exact": true,
+      "historical_opos_sha256": "3ff95df41bbfa739ffa62a2e1f74c68863bce48876e024eac78c180076e95468",
+      "report": "reports/synthetic-generator-v2__synthetic_branch_merge_00_data_quality_gate.py.json",
+      "report_sha256": "53b10e6d89dee1956403dfa547a4ea09d7e730a537a002076b9abf8509b2ac44",
+      "source_pipespec_sha256": "f9e1e773e7956c043d09d64a4814d8c8ceb56b32b2681a0734efd26eb0a17a44"
+    },
+    {
+      "case_id": "synthetic-generator-v2__synthetic_branch_merge_01_fraud_detection_triage.py.json",
+      "current_orchspec": "orchspec_current/synthetic-generator-v2__synthetic_branch_merge_01_fraud_detection_triage.py.json",
+      "current_orchspec_sha256": "3e744cd2a8890312b5a24eef6772a9823a8fca7e695e78dd1cbfe6ef29dd2783",
+      "graph_exact": true,
+      "historical_opos_sha256": "0f9dd4cfdd8fe1cb219cc25829773b8eb781d5635bcf52c3ba9f657ef6aa5a52",
+      "report": "reports/synthetic-generator-v2__synthetic_branch_merge_01_fraud_detection_triage.py.json",
+      "report_sha256": "39ada547b3086f8c6fe18cd3d172d1a62167500875dc391438040a67d06adac1",
+      "source_pipespec_sha256": "b195e8e2bb7f3cbfd4dec32d2a19e13a415fc9b3eb811d79e26444b5d69a1564"
+    },
+    {
+      "case_id": "synthetic-generator-v2__synthetic_branch_merge_02_backup_strategy_selector.py.json",
+      "current_orchspec": "orchspec_current/synthetic-generator-v2__synthetic_branch_merge_02_backup_strategy_selector.py.json",
+      "current_orchspec_sha256": "f6f6d99cb5bcd8e9b4ae9151d471f184d1068c85bceac873b73fa70506f3253a",
+      "graph_exact": true,
+      "historical_opos_sha256": "231d09e9667dfac2ab15c47460792e1d62eb7289ef74ec864579fae983ed8908",
+      "report": "reports/synthetic-generator-v2__synthetic_branch_merge_02_backup_strategy_selector.py.json",
+      "report_sha256": "faad50a698bc196ec2c96ff3ff2f9400805674943dd2837b6f937caa1639eabe",
+      "source_pipespec_sha256": "d76da6b99015eecd16239c4ba1852b80cf0bc6b3bdfa0aa9f0186eea105edc59"
+    },
+    {
+      "case_id": "synthetic-generator-v2__synthetic_branch_merge_03_regulatory_report_router.py.json",
+      "current_orchspec": "orchspec_current/synthetic-generator-v2__synthetic_branch_merge_03_regulatory_report_router.py.json",
+      "current_orchspec_sha256": "c7af49a7bd2d208a1f3e06a4887aa83f9e7d825c46535cf36dc82dec0be71320",
+      "graph_exact": true,
+      "historical_opos_sha256": "9740dbfcc5c88342045a6fd273f17a3db548fd7c983bce989e917c36bf2ffc09",
+      "report": "reports/synthetic-generator-v2__synthetic_branch_merge_03_regulatory_report_router.py.json",
+      "report_sha256": "970de5adc74771758b683be271df65a58f645e12780c0dda8f7dac5ea28c2a03",
+      "source_pipespec_sha256": "1ca120213c7e6d2d1bcb313b8549912ca9d69012579222a4dff78cba1be963ef"
+    },
+    {
+      "case_id": "synthetic-generator-v2__synthetic_branch_merge_05_content_moderation_pipeline.py.json",
+      "current_orchspec": "orchspec_current/synthetic-generator-v2__synthetic_branch_merge_05_content_moderation_pipeline.py.json",
+      "current_orchspec_sha256": "5661782de0999f19fc2e4cf263a62320814944b7f55872fa1c285918fde8c5c8",
+      "graph_exact": true,
+      "historical_opos_sha256": "6551091067b471980dc2aff0171f7cc02202d47b6a511b9f0dd28bc45ca6cbc5",
+      "report": "reports/synthetic-generator-v2__synthetic_branch_merge_05_content_moderation_pipeline.py.json",
+      "report_sha256": "009ec99ff71edff4b6eab1e4e03c52dc9ef80e8fe80a4e3ab3ea847fe424880d",
+      "source_pipespec_sha256": "4323adf583dcac3fc4987f9d574ad43600d948b7bc15cf9afa59870af4ac1b66"
+    },
+    {
+      "case_id": "synthetic-generator-v2__synthetic_fan_out_fan_in_00_multi_region_e_commerce_analytics.py.json",
+      "current_orchspec": "orchspec_current/synthetic-generator-v2__synthetic_fan_out_fan_in_00_multi_region_e_commerce_analytics.py.json",
+      "current_orchspec_sha256": "c7075910ee2c6c4877dc20abd2c96f42ce62dabde644cd5a843b1adcdd92d9a1",
+      "graph_exact": true,
+      "historical_opos_sha256": "b792d7fb959fc793f366eb0e8d4ca2a11a99add4e711b589c7c1ce060a05c62d",
+      "report": "reports/synthetic-generator-v2__synthetic_fan_out_fan_in_00_multi_region_e_commerce_analytics.py.json",
+      "report_sha256": "b9639ee83c91e644c19a39838b6e320f4b3a31db069f0f4baf987b0d51206e61",
+      "source_pipespec_sha256": "af74e903ba72134008abd451578aedb591129c69ffcb9e3912d46d9a89b258ed"
+    },
+    {
+      "case_id": "synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py.json",
+      "current_orchspec": "orchspec_current/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py.json",
+      "current_orchspec_sha256": "f880dfb38561cd8c3b5386b9aa32829f65727c64f60dedd6370b748ade413ae1",
+      "graph_exact": true,
+      "historical_opos_sha256": "af07379476d61d39b089ed6eb9816320b9964a516a0b3df87659d1da35e0679d",
+      "report": "reports/synthetic-generator-v2__synthetic_fan_out_fan_in_01_climate_data_fusion.py.json",
+      "report_sha256": "bc20f97c9d790f2e88b3512cd9549a85aa053338b06d1ac5628864d07c49b72e",
+      "source_pipespec_sha256": "1f7fce36ddaf233a02a75ae55b9ee2bb4a00930ea85e9c12aa4830ccafec3f25"
+    },
+    {
+      "case_id": "synthetic-generator-v2__synthetic_fan_out_fan_in_03_retail_inventory_reconciliation.py.json",
+      "current_orchspec": "orchspec_current/synthetic-generator-v2__synthetic_fan_out_fan_in_03_retail_inventory_reconciliation.py.json",
+      "current_orchspec_sha256": "052735f078ce6e160f3c811d68d1e4644bf17e98fbf5d2e31eba9b2c317f807f",
+      "graph_exact": true,
+      "historical_opos_sha256": "0f8e6b9103d5b34f25f9800f250877beef3bbc89212a2ef3df9e0971e1ec58e5",
+      "report": "reports/synthetic-generator-v2__synthetic_fan_out_fan_in_03_retail_inventory_reconciliation.py.json",
+      "report_sha256": "70e6a42434cdf570a2a0146ca12a4a96b640be137baa0ac5b811e432945edf60",
+      "source_pipespec_sha256": "197a0e418d4a19bd417a81ac2e82c99aee2470ce7283433488aa5a3f3d652a53"
+    },
+    {
+      "case_id": "synthetic-generator-v2__synthetic_fan_out_fan_in_06_financial_portfolio_rebalancing.py.json",
+      "current_orchspec": "orchspec_current/synthetic-generator-v2__synthetic_fan_out_fan_in_06_financial_portfolio_rebalancing.py.json",
+      "current_orchspec_sha256": "3e30c9289d6f3448e43d86be916057ecb65c6121423717e6336a492cd6eab9dc",
+      "graph_exact": true,
+      "historical_opos_sha256": "565f12b98c7fcfddddd43aabadb47fdc9fbcc02d69398de44431ced206c2c966",
+      "report": "reports/synthetic-generator-v2__synthetic_fan_out_fan_in_06_financial_portfolio_rebalancing.py.json",
+      "report_sha256": "2ee7d72dd849dc46870b826c1092c7df0cccb96acd09fe24a5ee73e0d7b81860",
+      "source_pipespec_sha256": "f782c1f630c2cc6607d974439d94a28144694d48b30addb43f1fc1247d647a1c"
+    },
+    {
+      "case_id": "synthetic-generator-v2__synthetic_fan_out_only_00_multi_channel_marketing_campaign.py.json",
+      "current_orchspec": "orchspec_current/synthetic-generator-v2__synthetic_fan_out_only_00_multi_channel_marketing_campaign.py.json",
+      "current_orchspec_sha256": "9ad9d87feb607d1a1a7a5fea35b13d05797e142bd01e4063b782d32025125b48",
+      "graph_exact": true,
+      "historical_opos_sha256": "2ce6978d4c576de39fe152f2934d4be7f3c0763cd3a773d97d1c184f96e40804",
+      "report": "reports/synthetic-generator-v2__synthetic_fan_out_only_00_multi_channel_marketing_campaign.py.json",
+      "report_sha256": "e2dd8a2eb14efebd76406144ff7877c2148279ff1b80bcf0fa836f547e84e084",
+      "source_pipespec_sha256": "f9980182a126dd2eb226ebbdbd527e0cb8551d0290be28efee27063c026f6077"
+    },
+    {
+      "case_id": "synthetic-generator-v2__synthetic_fan_out_only_01_data_replication_to_environments.py.json",
+      "current_orchspec": "orchspec_current/synthetic-generator-v2__synthetic_fan_out_only_01_data_replication_to_environments.py.json",
+      "current_orchspec_sha256": "84ab792ef5a7f2f1a63dbc6725f845b333c9b8d5843ddad1c823bfb5c9f496ed",
+      "graph_exact": true,
+      "historical_opos_sha256": "b6330ebe2e68ba51be1e08837dcd81464bdd5791f669e6eaede9f253d4b0af2d",
+      "report": "reports/synthetic-generator-v2__synthetic_fan_out_only_01_data_replication_to_environments.py.json",
+      "report_sha256": "e63dd6a7b4d30265a1cf348d0e1e880648bb183f9dd9be51113293fa8fd8ceaa",
+      "source_pipespec_sha256": "c833e438c332410fb532213570330fa4365522f6f35fd6398442a9d1b2d7d9ac"
+    },
+    {
+      "case_id": "synthetic-generator-v2__synthetic_linear_01_report_generation.py.json",
+      "current_orchspec": "orchspec_current/synthetic-generator-v2__synthetic_linear_01_report_generation.py.json",
+      "current_orchspec_sha256": "04b9c85228513f04698f8be979f8639813b9e716c8d759f5545bf7903089be07",
+      "graph_exact": true,
+      "historical_opos_sha256": "dcc99d0d054ee21e217cc497fe453685b8e416b342667d7a5194e3689b99c8bd",
+      "report": "reports/synthetic-generator-v2__synthetic_linear_01_report_generation.py.json",
+      "report_sha256": "6da4edbc544443b5238b5c167d494d42b9d0e926aee6ea445b50bad06edcf78e",
+      "source_pipespec_sha256": "9819134f262b2a0535ce68e5c0382ba5bfe66d0454725cd7903b8b2849b85318"
+    },
+    {
+      "case_id": "synthetic-generator-v2__synthetic_sensor_gated_00_upstream_etl_dependency.py.json",
+      "current_orchspec": "orchspec_current/synthetic-generator-v2__synthetic_sensor_gated_00_upstream_etl_dependency.py.json",
+      "current_orchspec_sha256": "ffc5dfa61c908f8344002a34da3739a967107c4951c27f46fd6634e958d5b97f",
+      "graph_exact": true,
+      "historical_opos_sha256": "139aadcb044cb1e21f0a70dd934a2c375a6b241c56729c8159b2f873c9c164e5",
+      "report": "reports/synthetic-generator-v2__synthetic_sensor_gated_00_upstream_etl_dependency.py.json",
+      "report_sha256": "ad3d263d76bc792d979a4a7bac16420c406db766092c942195029d523e9a1b14",
+      "source_pipespec_sha256": "512fc26b69666cf34f04fba9126dedc1376f9fb8fb74367e105076525af0fd84"
+    },
+    {
+      "case_id": "synthetic-generator-v2__synthetic_sensor_gated_01_file_arrival_watcher.py.json",
+      "current_orchspec": "orchspec_current/synthetic-generator-v2__synthetic_sensor_gated_01_file_arrival_watcher.py.json",
+      "current_orchspec_sha256": "56668dc12f7fd64fb5f6af17251efa2e95721773b62c163fa769ace6dafcaf1a",
+      "graph_exact": true,
+      "historical_opos_sha256": "ca04a624e42e838bc63a7143d218b16806afd66ef5de1d3ff963a95b7d8ac48f",
+      "report": "reports/synthetic-generator-v2__synthetic_sensor_gated_01_file_arrival_watcher.py.json",
+      "report_sha256": "580fd0bdd7e4b6ff35010f6bcea86cacf6f27039d909614ad640094696816cfc",
+      "source_pipespec_sha256": "46f009774c77277c6cd14322ee7f7ee946ca2009f4f5cd67c652f068ce796a50"
+    },
+    {
+      "case_id": "synthetic-generator-v2__synthetic_sensor_gated_02_database_partition_check.py.json",
+      "current_orchspec": "orchspec_current/synthetic-generator-v2__synthetic_sensor_gated_02_database_partition_check.py.json",
+      "current_orchspec_sha256": "d0d4d4d2b781fe3bfcba1c52e10764103a78e9043d350828f90d92b1ec419ae0",
+      "graph_exact": true,
+      "historical_opos_sha256": "c66fd39a6431805ea6e634065ce9dcd5d2cebb5cd3788425f50c1f68af1e3512",
+      "report": "reports/synthetic-generator-v2__synthetic_sensor_gated_02_database_partition_check.py.json",
+      "report_sha256": "caac3d46cb722b9eb5bdcc457f43714115e2ef5ac104286e86bc301c14f0f74e",
+      "source_pipespec_sha256": "6d4f1c6212e90c8c38adee6c02da7554f0278fce530c4741a2090bd7161a730c"
+    },
+    {
+      "case_id": "synthetic-generator-v2__synthetic_sensor_gated_03_ftp_drop_zone_monitor.py.json",
+      "current_orchspec": "orchspec_current/synthetic-generator-v2__synthetic_sensor_gated_03_ftp_drop_zone_monitor.py.json",
+      "current_orchspec_sha256": "d221d7355371fb7eaff7b1f4134ee5375ebee339cf1ba43e1bdbe4a768be1cbb",
+      "graph_exact": true,
+      "historical_opos_sha256": "c73763d22f4c781863c46d8edb7a3e9484341cd4bd2e420c2ac63de086010278",
+      "report": "reports/synthetic-generator-v2__synthetic_sensor_gated_03_ftp_drop_zone_monitor.py.json",
+      "report_sha256": "28e10f363c89853899b60e89e3148ab1f01b445d4afd39bf5b69021fed6d7e0a",
+      "source_pipespec_sha256": "cf6ecec0a56ae1e0eb5b7653c1ac70ef4327a4fe65cbd1fa2510f32795cc8917"
+    },
+    {
+      "case_id": "synthetic-generator-v2__synthetic_staged_etl_00_healthcare_claims_processing.py.json",
+      "current_orchspec": "orchspec_current/synthetic-generator-v2__synthetic_staged_etl_00_healthcare_claims_processing.py.json",
+      "current_orchspec_sha256": "c2efc87cd08b194e3ef375e88ddd09e2292c130ab841d91a196c575cb4367878",
+      "graph_exact": true,
+      "historical_opos_sha256": "aa04faea170adf6684260a11c87a103b5878fc0567b592f9433367d439997898",
+      "report": "reports/synthetic-generator-v2__synthetic_staged_etl_00_healthcare_claims_processing.py.json",
+      "report_sha256": "d70f1d3fccb668d888090c7f2eabba3b98212871aa32aa30c48161f064e38cf2",
+      "source_pipespec_sha256": "28e091d0e3534880c3d099af7d8373c6f53cc4876c11bce560a91454159cfd57"
+    },
+    {
+      "case_id": "synthetic-generator-v2__synthetic_staged_etl_01_supply_chain_etl.py.json",
+      "current_orchspec": "orchspec_current/synthetic-generator-v2__synthetic_staged_etl_01_supply_chain_etl.py.json",
+      "current_orchspec_sha256": "f8df4627952de4ef7b144d7a770defa318513fe19c300ecc18530bb9950398fb",
+      "graph_exact": true,
+      "historical_opos_sha256": "601f23aeded8d2a37c89a5787dfc11a48d0f9b1b96641c85b593f6c83058ede4",
+      "report": "reports/synthetic-generator-v2__synthetic_staged_etl_01_supply_chain_etl.py.json",
+      "report_sha256": "fb440ae9d414e3ab2eea39f4309f540a84357f0abf276caf2e9ff24710981058",
+      "source_pipespec_sha256": "8dd7cba9feea143651774a7a0f5ba0d87a748cf465a083867079fdd865017e7b"
+    },
+    {
+      "case_id": "synthetic_docker_pipeline_01_intertwino.json",
+      "current_orchspec": "orchspec_current/synthetic_docker_pipeline_01_intertwino.json",
+      "current_orchspec_sha256": "09d58494162f2f41178d411909a46778ba427f4a9726341a2f2b4e1f1a26eeac",
+      "graph_exact": true,
+      "historical_opos_sha256": "eab0db3ad4113023d7b4260bc3a92e8b60a772096427f6be6e53a184a59a9fb5",
+      "report": "reports/synthetic_docker_pipeline_01_intertwino.json",
+      "report_sha256": "a977c081cfae5a2389ba805ad803caf630892159c0a4d4ce0d6d6f4afb26e628",
+      "source_pipespec_sha256": "2f96d8d9fe45f6b1a70ae4c77913317d6f4f20874b9f99e78ceae42e9359b23a"
+    },
+    {
+      "case_id": "technoavengers-com__airflow-training-private__assignment_template.py.json",
+      "current_orchspec": "orchspec_current/technoavengers-com__airflow-training-private__assignment_template.py.json",
+      "current_orchspec_sha256": "3df891e1e2fccb34de1deecc11173602cd47e281bb7251bfb14f054e841f77fc",
+      "graph_exact": true,
+      "historical_opos_sha256": "2b53bd7acb42bfa15977075ac9079f3efceb89c52a755b1cb006c9bda248b7d9",
+      "report": "reports/technoavengers-com__airflow-training-private__assignment_template.py.json",
+      "report_sha256": "3060ddff5833ba6ca79d3d8aa634363ddce0c23077871bfe4607f8814eff4bb7",
+      "source_pipespec_sha256": "cca8106a3d362bbaf3267e31513402d852298681b7dc2613245a1c0aa1e3c07b"
+    }
+  ],
+  "created_at_utc": "2026-07-16T11:25:28.602283+00:00",
+  "environment": {
+    "jsonschema": "4.26.0",
+    "orchspec": "1.0.0",
+    "pipespec_validator": "1.0.0",
+    "python": "3.10.18"
+  },
+  "frozen_contract_files": {
+    "orchspec_compiler_input_profile": {
+      "path": "/Users/abubakarialidu/orchspec/spec/pipespec_profile_v1.json",
+      "sha256": "0fa69740b3c4b232b24938647f255117f8c8062b87aaed9f5c31990291052f9e"
+    },
+    "orchspec_mapping_spec": {
+      "path": "/Users/abubakarialidu/orchspec/spec/mappings/pipespec_to_orchspec_v1.json",
+      "sha256": "6afbf53207c2b7ddefd3bc4b5a5451b655f7020e0b099de7a6e8111899c55e78"
+    },
+    "orchspec_schema": {
+      "path": "/Users/abubakarialidu/orchspec/spec/orchspec_schema_v1.json",
+      "sha256": "b956df54a4bc2079074e8ca97b0c5c991bfc41d65f915fad65fad6646d921c68"
+    },
+    "pipespec_bundled_schema": {
+      "path": "/Users/abubakarialidu/pipespec/src/pipespec_validator/data/pipespec_schema_v1.json",
+      "sha256": "9b44ef5e7f5c6824054ae1f5ffbf157cd8ecdabe4de41994a8601ef37f47e3fb"
+    },
+    "pipespec_schema": {
+      "path": "/Users/abubakarialidu/pipespec/schema/pipespec_schema_v1.json",
+      "sha256": "9b44ef5e7f5c6824054ae1f5ffbf157cd8ecdabe4de41994a8601ef37f47e3fb"
+    }
+  },
+  "implementations": {
+    "orchspec": {
+      "branch": "codex/thesis-ch5-representation-freeze-20260716",
+      "clean": true,
+      "commit": "a6846a8884f9088f0853f63f67367a11b0de41a2",
+      "remote": "https://github.com/aliduabubakari/orchspec.git"
+    },
+    "pipespec": {
+      "branch": "codex/thesis-ch5-representation-freeze-20260716",
+      "clean": true,
+      "commit": "cdb5debd469d202c3e6be443c8ef0a142cbe535c",
+      "remote": "git@github.com:aliduabubakari/pipespec.git"
+    }
+  },
+  "policies": {
+    "canonical_serialization": "UTF-8 JSON, sorted keys, two-space indentation, trailing newline",
+    "compiler_options": {
+      "enforce_profile": true,
+      "strict": false
+    },
+    "orchspec_validation": [
+      "non_strict",
+      "strict"
+    ],
+    "pipespec_semantic_checks": true
+  },
+  "purpose": "Frozen current-implementation compatibility and deterministic migration assessment; historical OPOS artifacts remain unchanged.",
+  "source_directories": {
+    "accepted_pipespec": "Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/pipespec",
+    "historical_opos": "Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/opos"
+  },
+  "summary": {
+    "archive_id": "representation_migration_20260716",
+    "case_count": 40,
+    "counts": {
+      "compiled": 40,
+      "current_non_strict_errors": 0,
+      "current_non_strict_valid": 40,
+      "current_non_strict_warnings": 89,
+      "current_strict_errors": 1,
+      "current_strict_valid": 39,
+      "graph_exact": 40,
+      "historical_current_profile_errors": 82,
+      "historical_current_profile_valid": 0,
+      "pipespec_errors": 0,
+      "pipespec_valid": 40,
+      "pipespec_warnings": 0
+    },
+    "current_orchspec_strict_error_codes": {
+      "SEM010": 1
+    },
+    "current_orchspec_warning_codes": {
+      "SEM010": 1,
+      "SEM017": 23,
+      "SEM019": 33,
+      "SEM021": 32
+    },
+    "historical_current_profile_error_codes": {
+      "SCHEMA_VALIDATION": 81,
+      "SEM009": 1
+    },
+    "pipespec_warning_codes": {}
+  }
+}

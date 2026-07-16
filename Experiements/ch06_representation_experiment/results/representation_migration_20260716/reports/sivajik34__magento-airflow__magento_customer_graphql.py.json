@@ -1,0 +1,118 @@
+{
+  "case_id": "sivajik34__magento-airflow__magento_customer_graphql.py.json",
+  "compiled_orchspec": {
+    "non_strict_validation": {
+      "errors": [],
+      "summary": {
+        "error_count": 0,
+        "schema_version": "1.0",
+        "valid": true,
+        "warning_count": 1
+      },
+      "warnings": [
+        {
+          "code": "SEM021",
+          "message": "parameters declared but not consumed by any component: business_domain, id, model",
+          "path": "$.parameters"
+        }
+      ]
+    },
+    "sha256": "45c47542c85832ac801dbaf7ceaf6146962b42e4550ebae4a9272dc265796dd9",
+    "strict_validation": {
+      "errors": [],
+      "summary": {
+        "error_count": 0,
+        "schema_version": "1.0",
+        "valid": true,
+        "warning_count": 1
+      },
+      "warnings": [
+        {
+          "code": "SEM021",
+          "message": "parameters declared but not consumed by any component: business_domain, id, model",
+          "path": "$.parameters"
+        }
+      ]
+    }
+  },
+  "graph_preservation": {
+    "compiled_component_ids": [
+      "create_customer",
+      "generate_customer_token",
+      "get_customer_info"
+    ],
+    "compiled_edges": [
+      [
+        "create_customer",
+        "generate_customer_token"
+      ],
+      [
+        "generate_customer_token",
+        "get_customer_info"
+      ]
+    ],
+    "exact": true,
+    "identifier_map": {
+      "create_customer": "create_customer",
+      "generate_customer_token": "generate_customer_token",
+      "get_customer_info": "get_customer_info"
+    },
+    "mapped_component_ids": [
+      "create_customer",
+      "generate_customer_token",
+      "get_customer_info"
+    ],
+    "mapped_edges": [
+      [
+        "create_customer",
+        "generate_customer_token"
+      ],
+      [
+        "generate_customer_token",
+        "get_customer_info"
+      ]
+    ]
+  },
+  "historical_opos_compatibility_probe": {
+    "current_validator_report": {
+      "errors": [
+        {
+          "code": "SCHEMA_VALIDATION",
+          "message": "'orchspec_version' is a required property",
+          "path": "$"
+        },
+        {
+          "code": "SCHEMA_VALIDATION",
+          "message": "Additional properties are not allowed ('opos_version' was unexpected)",
+          "path": "$"
+        }
+      ],
+      "summary": {
+        "error_count": 2,
+        "schema_version": "1.0",
+        "valid": false,
+        "warning_count": 1
+      },
+      "warnings": [
+        {
+          "code": "SEM021",
+          "message": "parameters declared but not consumed by any component: business_domain, id, model",
+          "path": "$.parameters"
+        }
+      ]
+    },
+    "interpretation": "Compatibility with the frozen current validator only; not a retroactive validity judgement under the historical implementation.",
+    "path": "Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/opos/sivajik34__magento-airflow__magento_customer_graphql.py.json",
+    "sha256": "ab9b59d57fef28bef7ba3e4ae6e4a65b8c95844982483c69745b58e892547208"
+  },
+  "source_pipespec": {
+    "path": "Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/pipespec/sivajik34__magento-airflow__magento_customer_graphql.py.json",
+    "sha256": "12b3ed517d91cd28aae0e5352b726f8ce75499e40f4eb32a696fe20ecc39c2cc",
+    "validation": {
+      "errors": [],
+      "ok": true,
+      "schema_version": "1.0",
+      "warnings": []
+    }
+  }
+}

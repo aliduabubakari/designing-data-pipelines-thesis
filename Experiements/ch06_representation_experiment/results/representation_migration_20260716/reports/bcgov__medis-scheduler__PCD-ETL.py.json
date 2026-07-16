@@ -1,0 +1,459 @@
+{
+  "case_id": "bcgov__medis-scheduler__PCD-ETL.py.json",
+  "compiled_orchspec": {
+    "non_strict_validation": {
+      "errors": [],
+      "summary": {
+        "error_count": 0,
+        "schema_version": "1.0",
+        "valid": true,
+        "warning_count": 0
+      },
+      "warnings": []
+    },
+    "sha256": "4e4b3ad135f9c2becaa194c05228b11cc6b7552470ee25a8878a0699a8563d00",
+    "strict_validation": {
+      "errors": [],
+      "summary": {
+        "error_count": 0,
+        "schema_version": "1.0",
+        "valid": true,
+        "warning_count": 0
+      },
+      "warnings": []
+    }
+  },
+  "graph_preservation": {
+    "compiled_component_ids": [
+      "chc_budget",
+      "chc_financial_reporting",
+      "chc_primary_care_patient_services",
+      "check_pcd_sftp_folder",
+      "check_pcd_shared_folder",
+      "decision_log",
+      "etl_notification",
+      "financial_expense",
+      "fiscal_year_reporting_dates",
+      "ha_hierarchy",
+      "hr_records",
+      "nppcc_budget",
+      "nppcc_financial_reporting",
+      "pcd_file_upload",
+      "pcn_budget",
+      "pcn_financial_reporting",
+      "practitioner_role_mapping",
+      "provincial_risk_tracking",
+      "start_pcd_extract_1",
+      "start_pcd_extract_2",
+      "status_tracker",
+      "upcc_financial_reportingr",
+      "upcc_primary_care_patient_services",
+      "uppc_budget"
+    ],
+    "compiled_edges": [
+      [
+        "chc_budget",
+        "pcd_file_upload"
+      ],
+      [
+        "chc_financial_reporting",
+        "start_pcd_extract_2"
+      ],
+      [
+        "chc_primary_care_patient_services",
+        "start_pcd_extract_2"
+      ],
+      [
+        "check_pcd_sftp_folder",
+        "check_pcd_shared_folder"
+      ],
+      [
+        "check_pcd_shared_folder",
+        "start_pcd_extract_1"
+      ],
+      [
+        "decision_log",
+        "pcd_file_upload"
+      ],
+      [
+        "financial_expense",
+        "start_pcd_extract_2"
+      ],
+      [
+        "fiscal_year_reporting_dates",
+        "start_pcd_extract_2"
+      ],
+      [
+        "ha_hierarchy",
+        "pcd_file_upload"
+      ],
+      [
+        "hr_records",
+        "pcd_file_upload"
+      ],
+      [
+        "nppcc_budget",
+        "pcd_file_upload"
+      ],
+      [
+        "nppcc_financial_reporting",
+        "start_pcd_extract_2"
+      ],
+      [
+        "pcd_file_upload",
+        "etl_notification"
+      ],
+      [
+        "pcn_budget",
+        "pcd_file_upload"
+      ],
+      [
+        "pcn_financial_reporting",
+        "start_pcd_extract_2"
+      ],
+      [
+        "practitioner_role_mapping",
+        "start_pcd_extract_2"
+      ],
+      [
+        "provincial_risk_tracking",
+        "pcd_file_upload"
+      ],
+      [
+        "start_pcd_extract_1",
+        "chc_financial_reporting"
+      ],
+      [
+        "start_pcd_extract_1",
+        "chc_primary_care_patient_services"
+      ],
+      [
+        "start_pcd_extract_1",
+        "financial_expense"
+      ],
+      [
+        "start_pcd_extract_1",
+        "fiscal_year_reporting_dates"
+      ],
+      [
+        "start_pcd_extract_1",
+        "nppcc_financial_reporting"
+      ],
+      [
+        "start_pcd_extract_1",
+        "pcn_financial_reporting"
+      ],
+      [
+        "start_pcd_extract_1",
+        "practitioner_role_mapping"
+      ],
+      [
+        "start_pcd_extract_1",
+        "status_tracker"
+      ],
+      [
+        "start_pcd_extract_1",
+        "upcc_financial_reportingr"
+      ],
+      [
+        "start_pcd_extract_1",
+        "upcc_primary_care_patient_services"
+      ],
+      [
+        "start_pcd_extract_2",
+        "chc_budget"
+      ],
+      [
+        "start_pcd_extract_2",
+        "decision_log"
+      ],
+      [
+        "start_pcd_extract_2",
+        "ha_hierarchy"
+      ],
+      [
+        "start_pcd_extract_2",
+        "hr_records"
+      ],
+      [
+        "start_pcd_extract_2",
+        "nppcc_budget"
+      ],
+      [
+        "start_pcd_extract_2",
+        "pcn_budget"
+      ],
+      [
+        "start_pcd_extract_2",
+        "provincial_risk_tracking"
+      ],
+      [
+        "start_pcd_extract_2",
+        "uppc_budget"
+      ],
+      [
+        "status_tracker",
+        "start_pcd_extract_2"
+      ],
+      [
+        "upcc_financial_reportingr",
+        "start_pcd_extract_2"
+      ],
+      [
+        "upcc_primary_care_patient_services",
+        "start_pcd_extract_2"
+      ],
+      [
+        "uppc_budget",
+        "pcd_file_upload"
+      ]
+    ],
+    "exact": true,
+    "identifier_map": {
+      "CHC_Budget": "chc_budget",
+      "CHC_Financial_reporting": "chc_financial_reporting",
+      "CHC_Primary_Care_Patient_Services": "chc_primary_care_patient_services",
+      "Check_PCD_SFTP_Folder": "check_pcd_sftp_folder",
+      "Check_PCD_Shared_Folder": "check_pcd_shared_folder",
+      "Decision_Log": "decision_log",
+      "ETL_Notification": "etl_notification",
+      "Financial_Expense": "financial_expense",
+      "Fiscal_Year_Reporting_Dates": "fiscal_year_reporting_dates",
+      "HA_Hierarchy": "ha_hierarchy",
+      "HR_Records": "hr_records",
+      "NPPCC_Budget": "nppcc_budget",
+      "NPPCC_Financial_Reporting": "nppcc_financial_reporting",
+      "PCD_file_upload": "pcd_file_upload",
+      "PCN_Budget": "pcn_budget",
+      "PCN_Financial_Reporting": "pcn_financial_reporting",
+      "Practitioner_Role_Mapping": "practitioner_role_mapping",
+      "Provincial_Risk_Tracking": "provincial_risk_tracking",
+      "Start_PCD_Extract_1": "start_pcd_extract_1",
+      "Start_PCD_Extract_2": "start_pcd_extract_2",
+      "Status_Tracker": "status_tracker",
+      "UPCC_Financial_Reportingr": "upcc_financial_reportingr",
+      "UPCC_Primary_Care_Patient_Services": "upcc_primary_care_patient_services",
+      "UPPC_Budget": "uppc_budget"
+    },
+    "mapped_component_ids": [
+      "chc_budget",
+      "chc_financial_reporting",
+      "chc_primary_care_patient_services",
+      "check_pcd_sftp_folder",
+      "check_pcd_shared_folder",
+      "decision_log",
+      "etl_notification",
+      "financial_expense",
+      "fiscal_year_reporting_dates",
+      "ha_hierarchy",
+      "hr_records",
+      "nppcc_budget",
+      "nppcc_financial_reporting",
+      "pcd_file_upload",
+      "pcn_budget",
+      "pcn_financial_reporting",
+      "practitioner_role_mapping",
+      "provincial_risk_tracking",
+      "start_pcd_extract_1",
+      "start_pcd_extract_2",
+      "status_tracker",
+      "upcc_financial_reportingr",
+      "upcc_primary_care_patient_services",
+      "uppc_budget"
+    ],
+    "mapped_edges": [
+      [
+        "chc_budget",
+        "pcd_file_upload"
+      ],
+      [
+        "chc_financial_reporting",
+        "start_pcd_extract_2"
+      ],
+      [
+        "chc_primary_care_patient_services",
+        "start_pcd_extract_2"
+      ],
+      [
+        "check_pcd_sftp_folder",
+        "check_pcd_shared_folder"
+      ],
+      [
+        "check_pcd_shared_folder",
+        "start_pcd_extract_1"
+      ],
+      [
+        "decision_log",
+        "pcd_file_upload"
+      ],
+      [
+        "financial_expense",
+        "start_pcd_extract_2"
+      ],
+      [
+        "fiscal_year_reporting_dates",
+        "start_pcd_extract_2"
+      ],
+      [
+        "ha_hierarchy",
+        "pcd_file_upload"
+      ],
+      [
+        "hr_records",
+        "pcd_file_upload"
+      ],
+      [
+        "nppcc_budget",
+        "pcd_file_upload"
+      ],
+      [
+        "nppcc_financial_reporting",
+        "start_pcd_extract_2"
+      ],
+      [
+        "pcd_file_upload",
+        "etl_notification"
+      ],
+      [
+        "pcn_budget",
+        "pcd_file_upload"
+      ],
+      [
+        "pcn_financial_reporting",
+        "start_pcd_extract_2"
+      ],
+      [
+        "practitioner_role_mapping",
+        "start_pcd_extract_2"
+      ],
+      [
+        "provincial_risk_tracking",
+        "pcd_file_upload"
+      ],
+      [
+        "start_pcd_extract_1",
+        "chc_financial_reporting"
+      ],
+      [
+        "start_pcd_extract_1",
+        "chc_primary_care_patient_services"
+      ],
+      [
+        "start_pcd_extract_1",
+        "financial_expense"
+      ],
+      [
+        "start_pcd_extract_1",
+        "fiscal_year_reporting_dates"
+      ],
+      [
+        "start_pcd_extract_1",
+        "nppcc_financial_reporting"
+      ],
+      [
+        "start_pcd_extract_1",
+        "pcn_financial_reporting"
+      ],
+      [
+        "start_pcd_extract_1",
+        "practitioner_role_mapping"
+      ],
+      [
+        "start_pcd_extract_1",
+        "status_tracker"
+      ],
+      [
+        "start_pcd_extract_1",
+        "upcc_financial_reportingr"
+      ],
+      [
+        "start_pcd_extract_1",
+        "upcc_primary_care_patient_services"
+      ],
+      [
+        "start_pcd_extract_2",
+        "chc_budget"
+      ],
+      [
+        "start_pcd_extract_2",
+        "decision_log"
+      ],
+      [
+        "start_pcd_extract_2",
+        "ha_hierarchy"
+      ],
+      [
+        "start_pcd_extract_2",
+        "hr_records"
+      ],
+      [
+        "start_pcd_extract_2",
+        "nppcc_budget"
+      ],
+      [
+        "start_pcd_extract_2",
+        "pcn_budget"
+      ],
+      [
+        "start_pcd_extract_2",
+        "provincial_risk_tracking"
+      ],
+      [
+        "start_pcd_extract_2",
+        "uppc_budget"
+      ],
+      [
+        "status_tracker",
+        "start_pcd_extract_2"
+      ],
+      [
+        "upcc_financial_reportingr",
+        "start_pcd_extract_2"
+      ],
+      [
+        "upcc_primary_care_patient_services",
+        "start_pcd_extract_2"
+      ],
+      [
+        "uppc_budget",
+        "pcd_file_upload"
+      ]
+    ]
+  },
+  "historical_opos_compatibility_probe": {
+    "current_validator_report": {
+      "errors": [
+        {
+          "code": "SCHEMA_VALIDATION",
+          "message": "'orchspec_version' is a required property",
+          "path": "$"
+        },
+        {
+          "code": "SCHEMA_VALIDATION",
+          "message": "Additional properties are not allowed ('opos_version' was unexpected)",
+          "path": "$"
+        }
+      ],
+      "summary": {
+        "error_count": 2,
+        "schema_version": "1.0",
+        "valid": false,
+        "warning_count": 0
+      },
+      "warnings": []
+    },
+    "interpretation": "Compatibility with the frozen current validator only; not a retroactive validity judgement under the historical implementation.",
+    "path": "Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/opos/bcgov__medis-scheduler__PCD-ETL.py.json",
+    "sha256": "5700bd62610675a4036e589e7dd7519edfb8f42a6462e6d38bc9fa0ce5a4f95a"
+  },
+  "source_pipespec": {
+    "path": "Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/pipespec/bcgov__medis-scheduler__PCD-ETL.py.json",
+    "sha256": "5351cf441e87f33d88b91519ace11860668562856d9ef7b5ad4e2651a3a71a00",
+    "validation": {
+      "errors": [],
+      "ok": true,
+      "schema_version": "1.0",
+      "warnings": []
+    }
+  }
+}

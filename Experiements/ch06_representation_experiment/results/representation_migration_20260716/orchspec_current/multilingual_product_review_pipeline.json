@@ -1,0 +1,254 @@
+{
+  "components": [
+    {
+      "category": "Extractor",
+      "executor": {
+        "type": "container"
+      },
+      "id": "load_and_modify_reviews",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "csv",
+          "integration_id": "fs_local",
+          "kind": "file",
+          "name": "reviews_csv",
+          "path_pattern": "reviews.csv"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Load and Modify Reviews",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "integration_id": "fs_local",
+          "kind": "file",
+          "name": "table_data_json",
+          "path_pattern": "table_data_2.json"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 0,
+        "max_attempts": 2,
+        "retry_on": [],
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Transformer",
+      "executor": {
+        "type": "container"
+      },
+      "id": "detect_language",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "integration_id": "fs_local",
+          "kind": "file",
+          "name": "table_data_json",
+          "path_pattern": "table_data_2.json"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Detect Language",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "integration_id": "fs_local",
+          "kind": "file",
+          "name": "lang_detected_json",
+          "path_pattern": "lang_detected_2.json"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 0,
+        "max_attempts": 2,
+        "retry_on": [],
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Transformer",
+      "executor": {
+        "type": "container"
+      },
+      "id": "analyze_sentiment",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "integration_id": "fs_local",
+          "kind": "file",
+          "name": "lang_detected_json",
+          "path_pattern": "lang_detected_2.json"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Analyze Sentiment",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "integration_id": "fs_local",
+          "kind": "file",
+          "name": "sentiment_analyzed_json",
+          "path_pattern": "sentiment_analyzed_2.json"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 0,
+        "max_attempts": 2,
+        "retry_on": [],
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Transformer",
+      "executor": {
+        "type": "container"
+      },
+      "id": "extract_features",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "integration_id": "fs_local",
+          "kind": "file",
+          "name": "sentiment_analyzed_json",
+          "path_pattern": "sentiment_analyzed_2.json"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Extract Features",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "integration_id": "fs_local",
+          "kind": "file",
+          "name": "column_extended_json",
+          "path_pattern": "column_extended_2.json"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 0,
+        "max_attempts": 2,
+        "retry_on": [],
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Loader",
+      "executor": {
+        "type": "container"
+      },
+      "id": "save_enriched_reviews",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "integration_id": "fs_local",
+          "kind": "file",
+          "name": "column_extended_json",
+          "path_pattern": "column_extended_2.json"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Save Enriched Reviews",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "csv",
+          "integration_id": "fs_local",
+          "kind": "file",
+          "name": "enriched_data_csv",
+          "path_pattern": "enriched_data_2.csv"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 0,
+        "max_attempts": 2,
+        "retry_on": [],
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    }
+  ],
+  "description": "Ingest product reviews, detect language, run sentiment analysis, extract features, and save an enriched review dataset.",
+  "flow": {
+    "edges": [
+      {
+        "edge_type": "success",
+        "from": "analyze_sentiment",
+        "to": "extract_features"
+      },
+      {
+        "edge_type": "success",
+        "from": "detect_language",
+        "to": "analyze_sentiment"
+      },
+      {
+        "edge_type": "success",
+        "from": "extract_features",
+        "to": "save_enriched_reviews"
+      },
+      {
+        "edge_type": "success",
+        "from": "load_and_modify_reviews",
+        "to": "detect_language"
+      }
+    ],
+    "entry_points": [
+      "load_and_modify_reviews"
+    ],
+    "pattern": "sequential"
+  },
+  "integrations": [
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "base_path": "./",
+      "direction": "input",
+      "id": "fs_local",
+      "name": "Local Filesystem",
+      "type": "filesystem",
+      "used_by_components": [
+        "analyze_sentiment",
+        "detect_language",
+        "extract_features",
+        "load_and_modify_reviews",
+        "save_enriched_reviews"
+      ]
+    }
+  ],
+  "metadata": {
+    "complexity": "medium",
+    "created": "2024-10-01",
+    "domain": "general",
+    "generator": "llm",
+    "llm_model": "gpt-4o",
+    "name": "multilingual_product_review_analysis_v1",
+    "owner": "unknown"
+  },
+  "orchspec_version": "1.0",
+  "pipeline_id": "multilingual_product_review_analysis_v1",
+  "provenance": {
+    "generated_at": "2024-10-01T12:00:00Z",
+    "generator_id": "openai",
+    "generator_version": "gpt-4o",
+    "original_name": "multilingual_product_review_analysis_v1",
+    "source_file": "canonical_intent.md",
+    "source_type": "step1_json"
+  },
+  "schedule": {
+    "enabled": false
+  }
+}

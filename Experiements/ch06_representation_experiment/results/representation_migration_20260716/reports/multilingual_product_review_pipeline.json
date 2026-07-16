@@ -1,0 +1,122 @@
+{
+  "case_id": "multilingual_product_review_pipeline.json",
+  "compiled_orchspec": {
+    "non_strict_validation": {
+      "errors": [],
+      "summary": {
+        "error_count": 0,
+        "schema_version": "1.0",
+        "valid": true,
+        "warning_count": 0
+      },
+      "warnings": []
+    },
+    "sha256": "e19fb6b4adbe4145c594c1f37fdf51232b805546d90269bdc5f3a2d4ecad0138",
+    "strict_validation": {
+      "errors": [],
+      "summary": {
+        "error_count": 0,
+        "schema_version": "1.0",
+        "valid": true,
+        "warning_count": 0
+      },
+      "warnings": []
+    }
+  },
+  "graph_preservation": {
+    "compiled_component_ids": [
+      "analyze_sentiment",
+      "detect_language",
+      "extract_features",
+      "load_and_modify_reviews",
+      "save_enriched_reviews"
+    ],
+    "compiled_edges": [
+      [
+        "analyze_sentiment",
+        "extract_features"
+      ],
+      [
+        "detect_language",
+        "analyze_sentiment"
+      ],
+      [
+        "extract_features",
+        "save_enriched_reviews"
+      ],
+      [
+        "load_and_modify_reviews",
+        "detect_language"
+      ]
+    ],
+    "exact": true,
+    "identifier_map": {
+      "analyze_sentiment": "analyze_sentiment",
+      "detect_language": "detect_language",
+      "extract_features": "extract_features",
+      "load_and_modify_reviews": "load_and_modify_reviews",
+      "save_enriched_reviews": "save_enriched_reviews"
+    },
+    "mapped_component_ids": [
+      "analyze_sentiment",
+      "detect_language",
+      "extract_features",
+      "load_and_modify_reviews",
+      "save_enriched_reviews"
+    ],
+    "mapped_edges": [
+      [
+        "analyze_sentiment",
+        "extract_features"
+      ],
+      [
+        "detect_language",
+        "analyze_sentiment"
+      ],
+      [
+        "extract_features",
+        "save_enriched_reviews"
+      ],
+      [
+        "load_and_modify_reviews",
+        "detect_language"
+      ]
+    ]
+  },
+  "historical_opos_compatibility_probe": {
+    "current_validator_report": {
+      "errors": [
+        {
+          "code": "SCHEMA_VALIDATION",
+          "message": "'orchspec_version' is a required property",
+          "path": "$"
+        },
+        {
+          "code": "SCHEMA_VALIDATION",
+          "message": "Additional properties are not allowed ('opos_version' was unexpected)",
+          "path": "$"
+        }
+      ],
+      "summary": {
+        "error_count": 2,
+        "schema_version": "1.0",
+        "valid": false,
+        "warning_count": 0
+      },
+      "warnings": []
+    },
+    "interpretation": "Compatibility with the frozen current validator only; not a retroactive validity judgement under the historical implementation.",
+    "path": "Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/opos/multilingual_product_review_pipeline.json",
+    "sha256": "fe95793fc9fe0916a7522ba022a42e9ab443a1ec512c474287fe4141add14a7b"
+  },
+  "source_pipespec": {
+    "path": "Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/pipespec/multilingual_product_review_pipeline.json",
+    "sha256": "df8e407bdc0ca1e7eef5252013fe1eadd293959f9c65b59b605a8152d3facdf5",
+    "validation": {
+      "errors": [],
+      "ok": true,
+      "schema_version": "1.0",
+      "warnings": []
+    }
+  }
+}

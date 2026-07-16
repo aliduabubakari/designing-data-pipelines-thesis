@@ -1,0 +1,553 @@
+{
+  "components": [
+    {
+      "category": "Extractor",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "fetch_brokerage_holdings_1",
+      "inputs": [
+        {
+          "direction": "input",
+          "kind": "object",
+          "name": "brokerage_id"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Fetch Brokerage Holdings 1",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "integration_id": "brokerage_api",
+          "kind": "object",
+          "name": "holdings_data_1"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 300,
+        "max_attempts": 2,
+        "retry_on": [],
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Extractor",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "fetch_brokerage_holdings_2",
+      "inputs": [
+        {
+          "direction": "input",
+          "kind": "object",
+          "name": "brokerage_id"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Fetch Brokerage Holdings 2",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "integration_id": "brokerage_api",
+          "kind": "object",
+          "name": "holdings_data_2"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 300,
+        "max_attempts": 2,
+        "retry_on": [],
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Extractor",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "fetch_brokerage_holdings_3",
+      "inputs": [
+        {
+          "direction": "input",
+          "kind": "object",
+          "name": "brokerage_id"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Fetch Brokerage Holdings 3",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "integration_id": "brokerage_api",
+          "kind": "object",
+          "name": "holdings_data_3"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 300,
+        "max_attempts": 2,
+        "retry_on": [],
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Extractor",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "fetch_brokerage_holdings_4",
+      "inputs": [
+        {
+          "direction": "input",
+          "kind": "object",
+          "name": "brokerage_id"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Fetch Brokerage Holdings 4",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "integration_id": "brokerage_api",
+          "kind": "object",
+          "name": "holdings_data_4"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 300,
+        "max_attempts": 2,
+        "retry_on": [],
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Extractor",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "fetch_brokerage_holdings_5",
+      "inputs": [
+        {
+          "direction": "input",
+          "kind": "object",
+          "name": "brokerage_id"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Fetch Brokerage Holdings 5",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "integration_id": "brokerage_api",
+          "kind": "object",
+          "name": "holdings_data_5"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 300,
+        "max_attempts": 2,
+        "retry_on": [],
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Transformer",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "analyze_portfolio_1",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "holdings_data_1"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Analyze Portfolio 1",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "portfolio_analysis_1"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Transformer",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "analyze_portfolio_2",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "holdings_data_2"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Analyze Portfolio 2",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "portfolio_analysis_2"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Transformer",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "analyze_portfolio_3",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "holdings_data_3"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Analyze Portfolio 3",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "portfolio_analysis_3"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Transformer",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "analyze_portfolio_4",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "holdings_data_4"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Analyze Portfolio 4",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "portfolio_analysis_4"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Transformer",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "analyze_portfolio_5",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "holdings_data_5"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Analyze Portfolio 5",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "portfolio_analysis_5"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Reconciliator",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "aggregate_and_rebalance",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "portfolio_analysis_1"
+        },
+        {
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "portfolio_analysis_2"
+        },
+        {
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "portfolio_analysis_3"
+        },
+        {
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "portfolio_analysis_4"
+        },
+        {
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "portfolio_analysis_5"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Aggregate and Rebalance",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "rebalancing_plan"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Loader",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "generate_trade_orders",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "rebalancing_plan"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Generate Trade Orders",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "csv",
+          "integration_id": "filesystem",
+          "kind": "file",
+          "name": "trade_orders__date_csv"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    }
+  ],
+  "description": "Fetch holdings from five brokerage accounts, analyze each portfolio independently, aggregate the results into a rebalancing plan, and generate trade orders.",
+  "flow": {
+    "edges": [
+      {
+        "edge_type": "success",
+        "from": "aggregate_and_rebalance",
+        "to": "generate_trade_orders"
+      },
+      {
+        "edge_type": "success",
+        "from": "analyze_portfolio_1",
+        "to": "aggregate_and_rebalance"
+      },
+      {
+        "edge_type": "success",
+        "from": "analyze_portfolio_2",
+        "to": "aggregate_and_rebalance"
+      },
+      {
+        "edge_type": "success",
+        "from": "analyze_portfolio_3",
+        "to": "aggregate_and_rebalance"
+      },
+      {
+        "edge_type": "success",
+        "from": "analyze_portfolio_4",
+        "to": "aggregate_and_rebalance"
+      },
+      {
+        "edge_type": "success",
+        "from": "analyze_portfolio_5",
+        "to": "aggregate_and_rebalance"
+      },
+      {
+        "edge_type": "success",
+        "from": "fetch_brokerage_holdings_1",
+        "to": "analyze_portfolio_1"
+      },
+      {
+        "edge_type": "success",
+        "from": "fetch_brokerage_holdings_2",
+        "to": "analyze_portfolio_2"
+      },
+      {
+        "edge_type": "success",
+        "from": "fetch_brokerage_holdings_3",
+        "to": "analyze_portfolio_3"
+      },
+      {
+        "edge_type": "success",
+        "from": "fetch_brokerage_holdings_4",
+        "to": "analyze_portfolio_4"
+      },
+      {
+        "edge_type": "success",
+        "from": "fetch_brokerage_holdings_5",
+        "to": "analyze_portfolio_5"
+      }
+    ],
+    "entry_points": [
+      "fetch_brokerage_holdings_1",
+      "fetch_brokerage_holdings_2",
+      "fetch_brokerage_holdings_3",
+      "fetch_brokerage_holdings_4",
+      "fetch_brokerage_holdings_5"
+    ],
+    "pattern": "dag"
+  },
+  "integrations": [
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "base_url": "unknown",
+      "direction": "input",
+      "id": "brokerage_api",
+      "name": "Brokerage API",
+      "type": "api",
+      "used_by_components": [
+        "fetch_brokerage_holdings_1",
+        "fetch_brokerage_holdings_2",
+        "fetch_brokerage_holdings_3",
+        "fetch_brokerage_holdings_4",
+        "fetch_brokerage_holdings_5"
+      ]
+    },
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "direction": "output",
+      "id": "filesystem",
+      "name": "Filesystem",
+      "type": "filesystem",
+      "used_by_components": [
+        "generate_trade_orders"
+      ]
+    }
+  ],
+  "metadata": {
+    "complexity": "medium",
+    "created": "2024-10-07",
+    "domain": "general",
+    "generator": "llm",
+    "llm_model": "openai/gpt-4o",
+    "name": "Financial Portfolio Rebalancing",
+    "owner": "unknown"
+  },
+  "orchspec_version": "1.0",
+  "parameters": {
+    "id": {
+      "default": "synthetic-generator-v2__synthetic_fan_out_fan_in_06_financial_portfolio_rebalancing.py",
+      "description": "Id",
+      "required": false,
+      "type": "STRING"
+    },
+    "model": {
+      "default": "batch",
+      "description": "Model",
+      "required": false,
+      "type": "STRING"
+    },
+    "name": {
+      "default": "Financial Portfolio Rebalancing",
+      "description": "Name",
+      "required": false,
+      "type": "STRING"
+    },
+    "purpose": {
+      "default": "Fetch holdings from five brokerage accounts, analyze each portfolio independently, aggregate the results into a rebalancing plan, and generate trade orders.",
+      "description": "Purpose",
+      "required": false,
+      "type": "STRING"
+    }
+  },
+  "pipeline_id": "financial_portfolio_rebalancing",
+  "provenance": {
+    "generated_at": "2024-10-07T12:00:00Z",
+    "generator_id": "deepinfra",
+    "generator_version": "openai/gpt-4o",
+    "original_name": "Financial Portfolio Rebalancing",
+    "source_file": "canonical_intent.md",
+    "source_type": "step1_json"
+  },
+  "schedule": {
+    "enabled": false
+  }
+}

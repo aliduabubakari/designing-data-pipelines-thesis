@@ -1,0 +1,211 @@
+{
+  "case_id": "stikkireddy__databricks-reusable-job-clusters__example_dag.py.json",
+  "compiled_orchspec": {
+    "non_strict_validation": {
+      "errors": [],
+      "summary": {
+        "error_count": 0,
+        "schema_version": "1.0",
+        "valid": true,
+        "warning_count": 3
+      },
+      "warnings": [
+        {
+          "code": "SEM019",
+          "message": "IO kind 'file' is incompatible with integration type 'api' (expected one of: ['filesystem', 'object_store'])",
+          "path": "$.components[1].io[0]"
+        },
+        {
+          "code": "SEM019",
+          "message": "IO kind 'file' is incompatible with integration type 'api' (expected one of: ['filesystem', 'object_store'])",
+          "path": "$.components[5].io[0]"
+        },
+        {
+          "code": "SEM021",
+          "message": "parameters declared but not consumed by any component: model",
+          "path": "$.parameters"
+        }
+      ]
+    },
+    "sha256": "43a996f9f137e078c983089f95eb01d01684f3ea55b817dd511ad1ca66965e27",
+    "strict_validation": {
+      "errors": [],
+      "summary": {
+        "error_count": 0,
+        "schema_version": "1.0",
+        "valid": true,
+        "warning_count": 3
+      },
+      "warnings": [
+        {
+          "code": "SEM019",
+          "message": "IO kind 'file' is incompatible with integration type 'api' (expected one of: ['filesystem', 'object_store'])",
+          "path": "$.components[1].io[0]"
+        },
+        {
+          "code": "SEM019",
+          "message": "IO kind 'file' is incompatible with integration type 'api' (expected one of: ['filesystem', 'object_store'])",
+          "path": "$.components[5].io[0]"
+        },
+        {
+          "code": "SEM021",
+          "message": "parameters declared but not consumed by any component: model",
+          "path": "$.parameters"
+        }
+      ]
+    }
+  },
+  "graph_preservation": {
+    "compiled_component_ids": [
+      "branch_task",
+      "dummy_task_1",
+      "dummy_task_2",
+      "dummy_task_3",
+      "end_task",
+      "spark_jar_task",
+      "spark_jar_task_2",
+      "start_task"
+    ],
+    "compiled_edges": [
+      [
+        "branch_task",
+        "dummy_task_3"
+      ],
+      [
+        "branch_task",
+        "spark_jar_task_2"
+      ],
+      [
+        "dummy_task_1",
+        "branch_task"
+      ],
+      [
+        "dummy_task_2",
+        "end_task"
+      ],
+      [
+        "dummy_task_3",
+        "end_task"
+      ],
+      [
+        "spark_jar_task",
+        "dummy_task_1"
+      ],
+      [
+        "spark_jar_task_2",
+        "dummy_task_2"
+      ],
+      [
+        "start_task",
+        "spark_jar_task"
+      ]
+    ],
+    "exact": true,
+    "identifier_map": {
+      "branch_task": "branch_task",
+      "dummy_task_1": "dummy_task_1",
+      "dummy_task_2": "dummy_task_2",
+      "dummy_task_3": "dummy_task_3",
+      "end_task": "end_task",
+      "spark_jar_task": "spark_jar_task",
+      "spark_jar_task_2": "spark_jar_task_2",
+      "start_task": "start_task"
+    },
+    "mapped_component_ids": [
+      "branch_task",
+      "dummy_task_1",
+      "dummy_task_2",
+      "dummy_task_3",
+      "end_task",
+      "spark_jar_task",
+      "spark_jar_task_2",
+      "start_task"
+    ],
+    "mapped_edges": [
+      [
+        "branch_task",
+        "dummy_task_3"
+      ],
+      [
+        "branch_task",
+        "spark_jar_task_2"
+      ],
+      [
+        "dummy_task_1",
+        "branch_task"
+      ],
+      [
+        "dummy_task_2",
+        "end_task"
+      ],
+      [
+        "dummy_task_3",
+        "end_task"
+      ],
+      [
+        "spark_jar_task",
+        "dummy_task_1"
+      ],
+      [
+        "spark_jar_task_2",
+        "dummy_task_2"
+      ],
+      [
+        "start_task",
+        "spark_jar_task"
+      ]
+    ]
+  },
+  "historical_opos_compatibility_probe": {
+    "current_validator_report": {
+      "errors": [
+        {
+          "code": "SCHEMA_VALIDATION",
+          "message": "'orchspec_version' is a required property",
+          "path": "$"
+        },
+        {
+          "code": "SCHEMA_VALIDATION",
+          "message": "Additional properties are not allowed ('opos_version' was unexpected)",
+          "path": "$"
+        }
+      ],
+      "summary": {
+        "error_count": 2,
+        "schema_version": "1.0",
+        "valid": false,
+        "warning_count": 3
+      },
+      "warnings": [
+        {
+          "code": "SEM019",
+          "message": "IO kind 'file' is incompatible with integration type 'api' (expected one of: ['filesystem', 'object_store'])",
+          "path": "$.components[1].io[0]"
+        },
+        {
+          "code": "SEM019",
+          "message": "IO kind 'file' is incompatible with integration type 'api' (expected one of: ['filesystem', 'object_store'])",
+          "path": "$.components[5].io[0]"
+        },
+        {
+          "code": "SEM021",
+          "message": "parameters declared but not consumed by any component: model",
+          "path": "$.parameters"
+        }
+      ]
+    },
+    "interpretation": "Compatibility with the frozen current validator only; not a retroactive validity judgement under the historical implementation.",
+    "path": "Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/opos/stikkireddy__databricks-reusable-job-clusters__example_dag.py.json",
+    "sha256": "e21289b0d5af005a410a3619c4b877d7c289754954a9c59dde0599187ee34e30"
+  },
+  "source_pipespec": {
+    "path": "Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/pipespec/stikkireddy__databricks-reusable-job-clusters__example_dag.py.json",
+    "sha256": "7d3d282947bafaf59784168d10bdc6b8be409704942fad062d055666c0881306",
+    "validation": {
+      "errors": [],
+      "ok": true,
+      "schema_version": "1.0",
+      "warnings": []
+    }
+  }
+}

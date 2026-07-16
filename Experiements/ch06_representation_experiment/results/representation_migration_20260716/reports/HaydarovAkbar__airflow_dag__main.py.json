@@ -1,0 +1,203 @@
+{
+  "case_id": "HaydarovAkbar__airflow_dag__main.py.json",
+  "compiled_orchspec": {
+    "non_strict_validation": {
+      "errors": [],
+      "summary": {
+        "error_count": 0,
+        "schema_version": "1.0",
+        "valid": true,
+        "warning_count": 1
+      },
+      "warnings": [
+        {
+          "code": "SEM017",
+          "message": "edge send_flg_to_sap\u2192end: source outputs ['api'] have no overlap with target inputs ['object']",
+          "path": "$.flow.edges"
+        }
+      ]
+    },
+    "sha256": "fab62d185f595eca4480d51266f623d95dba0840c11320d3d3c93d42d2003411",
+    "strict_validation": {
+      "errors": [],
+      "summary": {
+        "error_count": 0,
+        "schema_version": "1.0",
+        "valid": true,
+        "warning_count": 1
+      },
+      "warnings": [
+        {
+          "code": "SEM017",
+          "message": "edge send_flg_to_sap\u2192end: source outputs ['api'] have no overlap with target inputs ['object']",
+          "path": "$.flow.edges"
+        }
+      ]
+    }
+  },
+  "graph_preservation": {
+    "compiled_component_ids": [
+      "email_on_failure",
+      "end",
+      "get_load_id",
+      "load_ds_client_segmentation",
+      "run_sys_kill_all_session_pg",
+      "run_wf_data_preparation_for_reports",
+      "send_flg_to_sap",
+      "wait_for_l2_full_load",
+      "wait_for_success_end",
+      "workflow_registration"
+    ],
+    "compiled_edges": [
+      [
+        "end",
+        "email_on_failure"
+      ],
+      [
+        "get_load_id",
+        "workflow_registration"
+      ],
+      [
+        "load_ds_client_segmentation",
+        "send_flg_to_sap"
+      ],
+      [
+        "run_sys_kill_all_session_pg",
+        "load_ds_client_segmentation"
+      ],
+      [
+        "run_sys_kill_all_session_pg",
+        "run_wf_data_preparation_for_reports"
+      ],
+      [
+        "run_wf_data_preparation_for_reports",
+        "end"
+      ],
+      [
+        "send_flg_to_sap",
+        "end"
+      ],
+      [
+        "wait_for_l2_full_load",
+        "get_load_id"
+      ],
+      [
+        "wait_for_success_end",
+        "run_sys_kill_all_session_pg"
+      ],
+      [
+        "workflow_registration",
+        "wait_for_success_end"
+      ]
+    ],
+    "exact": true,
+    "identifier_map": {
+      "email_on_failure": "email_on_failure",
+      "end": "end",
+      "get_load_id": "get_load_id",
+      "load_ds_client_segmentation": "load_ds_client_segmentation",
+      "run_sys_kill_all_session_pg": "run_sys_kill_all_session_pg",
+      "run_wf_data_preparation_for_reports": "run_wf_data_preparation_for_reports",
+      "send_flg_to_sap": "send_flg_to_sap",
+      "wait_for_l2_full_load": "wait_for_l2_full_load",
+      "wait_for_success_end": "wait_for_success_end",
+      "workflow_registration": "workflow_registration"
+    },
+    "mapped_component_ids": [
+      "email_on_failure",
+      "end",
+      "get_load_id",
+      "load_ds_client_segmentation",
+      "run_sys_kill_all_session_pg",
+      "run_wf_data_preparation_for_reports",
+      "send_flg_to_sap",
+      "wait_for_l2_full_load",
+      "wait_for_success_end",
+      "workflow_registration"
+    ],
+    "mapped_edges": [
+      [
+        "end",
+        "email_on_failure"
+      ],
+      [
+        "get_load_id",
+        "workflow_registration"
+      ],
+      [
+        "load_ds_client_segmentation",
+        "send_flg_to_sap"
+      ],
+      [
+        "run_sys_kill_all_session_pg",
+        "load_ds_client_segmentation"
+      ],
+      [
+        "run_sys_kill_all_session_pg",
+        "run_wf_data_preparation_for_reports"
+      ],
+      [
+        "run_wf_data_preparation_for_reports",
+        "end"
+      ],
+      [
+        "send_flg_to_sap",
+        "end"
+      ],
+      [
+        "wait_for_l2_full_load",
+        "get_load_id"
+      ],
+      [
+        "wait_for_success_end",
+        "run_sys_kill_all_session_pg"
+      ],
+      [
+        "workflow_registration",
+        "wait_for_success_end"
+      ]
+    ]
+  },
+  "historical_opos_compatibility_probe": {
+    "current_validator_report": {
+      "errors": [
+        {
+          "code": "SCHEMA_VALIDATION",
+          "message": "'orchspec_version' is a required property",
+          "path": "$"
+        },
+        {
+          "code": "SCHEMA_VALIDATION",
+          "message": "Additional properties are not allowed ('opos_version' was unexpected)",
+          "path": "$"
+        }
+      ],
+      "summary": {
+        "error_count": 2,
+        "schema_version": "1.0",
+        "valid": false,
+        "warning_count": 1
+      },
+      "warnings": [
+        {
+          "code": "SEM017",
+          "message": "edge send_flg_to_sap\u2192end: source outputs ['api'] have no overlap with target inputs ['object']",
+          "path": "$.flow.edges"
+        }
+      ]
+    },
+    "interpretation": "Compatibility with the frozen current validator only; not a retroactive validity judgement under the historical implementation.",
+    "path": "Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/opos/HaydarovAkbar__airflow_dag__main.py.json",
+    "sha256": "9349f036d687d503d18402c56ec7704a44d8c86005d5eb5e9d99a7f4c3609b69"
+  },
+  "source_pipespec": {
+    "path": "Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/pipespec/HaydarovAkbar__airflow_dag__main.py.json",
+    "sha256": "fc03f037d368ceff0e8736560bf3b269145876dff9f5e3005b8dcc12890eb3b8",
+    "validation": {
+      "errors": [],
+      "ok": true,
+      "schema_version": "1.0",
+      "warnings": []
+    }
+  }
+}

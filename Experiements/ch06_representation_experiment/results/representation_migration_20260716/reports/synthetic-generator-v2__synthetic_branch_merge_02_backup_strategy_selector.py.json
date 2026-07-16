@@ -1,0 +1,159 @@
+{
+  "case_id": "synthetic-generator-v2__synthetic_branch_merge_02_backup_strategy_selector.py.json",
+  "compiled_orchspec": {
+    "non_strict_validation": {
+      "errors": [],
+      "summary": {
+        "error_count": 0,
+        "schema_version": "1.0",
+        "valid": true,
+        "warning_count": 1
+      },
+      "warnings": [
+        {
+          "code": "SEM021",
+          "message": "parameters declared but not consumed by any component: model",
+          "path": "$.parameters"
+        }
+      ]
+    },
+    "sha256": "f6f6d99cb5bcd8e9b4ae9151d471f184d1068c85bceac873b73fa70506f3253a",
+    "strict_validation": {
+      "errors": [],
+      "summary": {
+        "error_count": 0,
+        "schema_version": "1.0",
+        "valid": true,
+        "warning_count": 1
+      },
+      "warnings": [
+        {
+          "code": "SEM021",
+          "message": "parameters declared but not consumed by any component: model",
+          "path": "$.parameters"
+        }
+      ]
+    }
+  },
+  "graph_preservation": {
+    "compiled_component_ids": [
+      "backup_complete",
+      "date_check_task",
+      "full_backup_task",
+      "incremental_backup_task",
+      "start_backup_process",
+      "verify_backup_task"
+    ],
+    "compiled_edges": [
+      [
+        "date_check_task",
+        "full_backup_task"
+      ],
+      [
+        "date_check_task",
+        "incremental_backup_task"
+      ],
+      [
+        "full_backup_task",
+        "verify_backup_task"
+      ],
+      [
+        "incremental_backup_task",
+        "verify_backup_task"
+      ],
+      [
+        "start_backup_process",
+        "date_check_task"
+      ],
+      [
+        "verify_backup_task",
+        "backup_complete"
+      ]
+    ],
+    "exact": true,
+    "identifier_map": {
+      "backup_complete": "backup_complete",
+      "date_check_task": "date_check_task",
+      "full_backup_task": "full_backup_task",
+      "incremental_backup_task": "incremental_backup_task",
+      "start_backup_process": "start_backup_process",
+      "verify_backup_task": "verify_backup_task"
+    },
+    "mapped_component_ids": [
+      "backup_complete",
+      "date_check_task",
+      "full_backup_task",
+      "incremental_backup_task",
+      "start_backup_process",
+      "verify_backup_task"
+    ],
+    "mapped_edges": [
+      [
+        "date_check_task",
+        "full_backup_task"
+      ],
+      [
+        "date_check_task",
+        "incremental_backup_task"
+      ],
+      [
+        "full_backup_task",
+        "verify_backup_task"
+      ],
+      [
+        "incremental_backup_task",
+        "verify_backup_task"
+      ],
+      [
+        "start_backup_process",
+        "date_check_task"
+      ],
+      [
+        "verify_backup_task",
+        "backup_complete"
+      ]
+    ]
+  },
+  "historical_opos_compatibility_probe": {
+    "current_validator_report": {
+      "errors": [
+        {
+          "code": "SCHEMA_VALIDATION",
+          "message": "'orchspec_version' is a required property",
+          "path": "$"
+        },
+        {
+          "code": "SCHEMA_VALIDATION",
+          "message": "Additional properties are not allowed ('opos_version' was unexpected)",
+          "path": "$"
+        }
+      ],
+      "summary": {
+        "error_count": 2,
+        "schema_version": "1.0",
+        "valid": false,
+        "warning_count": 1
+      },
+      "warnings": [
+        {
+          "code": "SEM021",
+          "message": "parameters declared but not consumed by any component: model",
+          "path": "$.parameters"
+        }
+      ]
+    },
+    "interpretation": "Compatibility with the frozen current validator only; not a retroactive validity judgement under the historical implementation.",
+    "path": "Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/opos/synthetic-generator-v2__synthetic_branch_merge_02_backup_strategy_selector.py.json",
+    "sha256": "231d09e9667dfac2ab15c47460792e1d62eb7289ef74ec864579fae983ed8908"
+  },
+  "source_pipespec": {
+    "path": "Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/pipespec/synthetic-generator-v2__synthetic_branch_merge_02_backup_strategy_selector.py.json",
+    "sha256": "d76da6b99015eecd16239c4ba1852b80cf0bc6b3bdfa0aa9f0186eea105edc59",
+    "validation": {
+      "errors": [],
+      "ok": true,
+      "schema_version": "1.0",
+      "warnings": []
+    }
+  }
+}

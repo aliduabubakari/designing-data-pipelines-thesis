@@ -1,0 +1,155 @@
+{
+  "case_id": "synthetic-generator-v2__synthetic_staged_etl_00_healthcare_claims_processing.py.json",
+  "compiled_orchspec": {
+    "non_strict_validation": {
+      "errors": [],
+      "summary": {
+        "error_count": 0,
+        "schema_version": "1.0",
+        "valid": true,
+        "warning_count": 2
+      },
+      "warnings": [
+        {
+          "code": "SEM019",
+          "message": "IO kind 'object' is incompatible with integration type 'api' (expected one of: ['filesystem', 'object_store'])",
+          "path": "$.components[4].io[1]"
+        },
+        {
+          "code": "SEM021",
+          "message": "parameters declared but not consumed by any component: id, model, name",
+          "path": "$.parameters"
+        }
+      ]
+    },
+    "sha256": "c2efc87cd08b194e3ef375e88ddd09e2292c130ab841d91a196c575cb4367878",
+    "strict_validation": {
+      "errors": [],
+      "summary": {
+        "error_count": 0,
+        "schema_version": "1.0",
+        "valid": true,
+        "warning_count": 2
+      },
+      "warnings": [
+        {
+          "code": "SEM019",
+          "message": "IO kind 'object' is incompatible with integration type 'api' (expected one of: ['filesystem', 'object_store'])",
+          "path": "$.components[4].io[1]"
+        },
+        {
+          "code": "SEM021",
+          "message": "parameters declared but not consumed by any component: id, model, name",
+          "path": "$.parameters"
+        }
+      ]
+    }
+  },
+  "graph_preservation": {
+    "compiled_component_ids": [
+      "extract_claims",
+      "extract_providers",
+      "load_warehouse",
+      "refresh_bi",
+      "transform_join"
+    ],
+    "compiled_edges": [
+      [
+        "extract_claims",
+        "transform_join"
+      ],
+      [
+        "extract_providers",
+        "transform_join"
+      ],
+      [
+        "transform_join",
+        "load_warehouse"
+      ],
+      [
+        "transform_join",
+        "refresh_bi"
+      ]
+    ],
+    "exact": true,
+    "identifier_map": {
+      "extract_claims": "extract_claims",
+      "extract_providers": "extract_providers",
+      "load_warehouse": "load_warehouse",
+      "refresh_bi": "refresh_bi",
+      "transform_join": "transform_join"
+    },
+    "mapped_component_ids": [
+      "extract_claims",
+      "extract_providers",
+      "load_warehouse",
+      "refresh_bi",
+      "transform_join"
+    ],
+    "mapped_edges": [
+      [
+        "extract_claims",
+        "transform_join"
+      ],
+      [
+        "extract_providers",
+        "transform_join"
+      ],
+      [
+        "transform_join",
+        "load_warehouse"
+      ],
+      [
+        "transform_join",
+        "refresh_bi"
+      ]
+    ]
+  },
+  "historical_opos_compatibility_probe": {
+    "current_validator_report": {
+      "errors": [
+        {
+          "code": "SCHEMA_VALIDATION",
+          "message": "'orchspec_version' is a required property",
+          "path": "$"
+        },
+        {
+          "code": "SCHEMA_VALIDATION",
+          "message": "Additional properties are not allowed ('opos_version' was unexpected)",
+          "path": "$"
+        }
+      ],
+      "summary": {
+        "error_count": 2,
+        "schema_version": "1.0",
+        "valid": false,
+        "warning_count": 2
+      },
+      "warnings": [
+        {
+          "code": "SEM019",
+          "message": "IO kind 'object' is incompatible with integration type 'api' (expected one of: ['filesystem', 'object_store'])",
+          "path": "$.components[4].io[1]"
+        },
+        {
+          "code": "SEM021",
+          "message": "parameters declared but not consumed by any component: id, model, name",
+          "path": "$.parameters"
+        }
+      ]
+    },
+    "interpretation": "Compatibility with the frozen current validator only; not a retroactive validity judgement under the historical implementation.",
+    "path": "Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/opos/synthetic-generator-v2__synthetic_staged_etl_00_healthcare_claims_processing.py.json",
+    "sha256": "aa04faea170adf6684260a11c87a103b5878fc0567b592f9433367d439997898"
+  },
+  "source_pipespec": {
+    "path": "Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/pipespec/synthetic-generator-v2__synthetic_staged_etl_00_healthcare_claims_processing.py.json",
+    "sha256": "28e091d0e3534880c3d099af7d8373c6f53cc4876c11bce560a91454159cfd57",
+    "validation": {
+      "errors": [],
+      "ok": true,
+      "schema_version": "1.0",
+      "warnings": []
+    }
+  }
+}

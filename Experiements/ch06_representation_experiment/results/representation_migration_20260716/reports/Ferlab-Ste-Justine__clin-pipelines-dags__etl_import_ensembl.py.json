@@ -1,0 +1,89 @@
+{
+  "case_id": "Ferlab-Ste-Justine__clin-pipelines-dags__etl_import_ensembl.py.json",
+  "compiled_orchspec": {
+    "non_strict_validation": {
+      "errors": [],
+      "summary": {
+        "error_count": 0,
+        "schema_version": "1.0",
+        "valid": true,
+        "warning_count": 0
+      },
+      "warnings": []
+    },
+    "sha256": "1790ffb8ddea4355062b6a566c2e04cdd8854d035a8e07f1ba4ee566a63c0ccf",
+    "strict_validation": {
+      "errors": [],
+      "summary": {
+        "error_count": 0,
+        "schema_version": "1.0",
+        "valid": true,
+        "warning_count": 0
+      },
+      "warnings": []
+    }
+  },
+  "graph_preservation": {
+    "compiled_component_ids": [
+      "download_ensembl_files",
+      "process_ensembl_files"
+    ],
+    "compiled_edges": [
+      [
+        "download_ensembl_files",
+        "process_ensembl_files"
+      ]
+    ],
+    "exact": true,
+    "identifier_map": {
+      "download_ensembl_files": "download_ensembl_files",
+      "process_ensembl_files": "process_ensembl_files"
+    },
+    "mapped_component_ids": [
+      "download_ensembl_files",
+      "process_ensembl_files"
+    ],
+    "mapped_edges": [
+      [
+        "download_ensembl_files",
+        "process_ensembl_files"
+      ]
+    ]
+  },
+  "historical_opos_compatibility_probe": {
+    "current_validator_report": {
+      "errors": [
+        {
+          "code": "SCHEMA_VALIDATION",
+          "message": "'orchspec_version' is a required property",
+          "path": "$"
+        },
+        {
+          "code": "SCHEMA_VALIDATION",
+          "message": "Additional properties are not allowed ('opos_version' was unexpected)",
+          "path": "$"
+        }
+      ],
+      "summary": {
+        "error_count": 2,
+        "schema_version": "1.0",
+        "valid": false,
+        "warning_count": 0
+      },
+      "warnings": []
+    },
+    "interpretation": "Compatibility with the frozen current validator only; not a retroactive validity judgement under the historical implementation.",
+    "path": "Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/opos/Ferlab-Ste-Justine__clin-pipelines-dags__etl_import_ensembl.py.json",
+    "sha256": "263b3fc6cecfd52f55c47700fd7883f627168f38173bbf076e7751c90d624646"
+  },
+  "source_pipespec": {
+    "path": "Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/pipespec/Ferlab-Ste-Justine__clin-pipelines-dags__etl_import_ensembl.py.json",
+    "sha256": "11c22a040bdfe992e27b13d5c25c09d71c88e77d4370e422c2f9d97e0437eb56",
+    "validation": {
+      "errors": [],
+      "ok": true,
+      "schema_version": "1.0",
+      "warnings": []
+    }
+  }
+}

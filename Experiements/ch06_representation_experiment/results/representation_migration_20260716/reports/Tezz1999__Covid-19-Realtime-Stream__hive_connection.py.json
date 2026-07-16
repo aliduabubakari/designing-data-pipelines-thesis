@@ -1,0 +1,107 @@
+{
+  "case_id": "Tezz1999__Covid-19-Realtime-Stream__hive_connection.py.json",
+  "compiled_orchspec": {
+    "non_strict_validation": {
+      "errors": [],
+      "summary": {
+        "error_count": 0,
+        "schema_version": "1.0",
+        "valid": true,
+        "warning_count": 1
+      },
+      "warnings": [
+        {
+          "code": "SEM021",
+          "message": "parameters declared but not consumed by any component: model",
+          "path": "$.parameters"
+        }
+      ]
+    },
+    "sha256": "91e24db5b8c9ef6fac626973537340c1fa113405dc3d9160d278e27b09939014",
+    "strict_validation": {
+      "errors": [],
+      "summary": {
+        "error_count": 0,
+        "schema_version": "1.0",
+        "valid": true,
+        "warning_count": 1
+      },
+      "warnings": [
+        {
+          "code": "SEM021",
+          "message": "parameters declared but not consumed by any component: model",
+          "path": "$.parameters"
+        }
+      ]
+    }
+  },
+  "graph_preservation": {
+    "compiled_component_ids": [
+      "hive_script_task",
+      "run_after_loop"
+    ],
+    "compiled_edges": [
+      [
+        "run_after_loop",
+        "hive_script_task"
+      ]
+    ],
+    "exact": true,
+    "identifier_map": {
+      "hive_script_task": "hive_script_task",
+      "run_after_loop": "run_after_loop"
+    },
+    "mapped_component_ids": [
+      "hive_script_task",
+      "run_after_loop"
+    ],
+    "mapped_edges": [
+      [
+        "run_after_loop",
+        "hive_script_task"
+      ]
+    ]
+  },
+  "historical_opos_compatibility_probe": {
+    "current_validator_report": {
+      "errors": [
+        {
+          "code": "SCHEMA_VALIDATION",
+          "message": "'orchspec_version' is a required property",
+          "path": "$"
+        },
+        {
+          "code": "SCHEMA_VALIDATION",
+          "message": "Additional properties are not allowed ('opos_version' was unexpected)",
+          "path": "$"
+        }
+      ],
+      "summary": {
+        "error_count": 2,
+        "schema_version": "1.0",
+        "valid": false,
+        "warning_count": 1
+      },
+      "warnings": [
+        {
+          "code": "SEM021",
+          "message": "parameters declared but not consumed by any component: model",
+          "path": "$.parameters"
+        }
+      ]
+    },
+    "interpretation": "Compatibility with the frozen current validator only; not a retroactive validity judgement under the historical implementation.",
+    "path": "Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/opos/Tezz1999__Covid-19-Realtime-Stream__hive_connection.py.json",
+    "sha256": "a0f5c75533bd1d40099a17b18a18263af176410b72bf1cd35a6ba7ff90152ab2"
+  },
+  "source_pipespec": {
+    "path": "Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/pipespec/Tezz1999__Covid-19-Realtime-Stream__hive_connection.py.json",
+    "sha256": "1d3c9e3271f210722144de31f292cb7f701bf0731671df39f906611daf2db890",
+    "validation": {
+      "errors": [],
+      "ok": true,
+      "schema_version": "1.0",
+      "warnings": []
+    }
+  }
+}

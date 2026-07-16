@@ -1,0 +1,302 @@
+{
+  "components": [
+    {
+      "category": "Custom",
+      "executor": {
+        "type": "custom"
+      },
+      "id": "start_task",
+      "inputs": [
+        {
+          "direction": "input",
+          "kind": "file",
+          "name": "unknown_input"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Start Task",
+      "outputs": [],
+      "retry": {
+        "delay_seconds": 0,
+        "max_attempts": 1,
+        "retry_on": [],
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Extractor",
+      "executor": {
+        "type": "container"
+      },
+      "id": "spark_jar_task",
+      "inputs": [
+        {
+          "direction": "input",
+          "integration_id": "databricks_conn",
+          "kind": "file",
+          "name": "notebook",
+          "path_pattern": "/Users/sri.tikkireddy@databricks.com/workflow-mirroring/helloworld"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Spark Jar Task",
+      "outputs": [],
+      "retry": {
+        "delay_seconds": 300,
+        "max_attempts": 2,
+        "retry_on": [
+          "failure"
+        ],
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Custom",
+      "executor": {
+        "type": "custom"
+      },
+      "id": "dummy_task_1",
+      "inputs": [
+        {
+          "direction": "input",
+          "kind": "file",
+          "name": "unknown_input"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Dummy Task 1",
+      "outputs": [],
+      "retry": {
+        "delay_seconds": 0,
+        "max_attempts": 1,
+        "retry_on": [],
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Custom",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "branch_task",
+      "inputs": [
+        {
+          "direction": "input",
+          "kind": "file",
+          "name": "unknown_input"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Branch Task",
+      "outputs": [],
+      "retry": {
+        "delay_seconds": 300,
+        "max_attempts": 2,
+        "retry_on": [
+          "failure"
+        ],
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Custom",
+      "executor": {
+        "type": "custom"
+      },
+      "id": "dummy_task_3",
+      "inputs": [
+        {
+          "direction": "input",
+          "kind": "file",
+          "name": "unknown_input"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Dummy Task 3",
+      "outputs": [],
+      "retry": {
+        "delay_seconds": 0,
+        "max_attempts": 1,
+        "retry_on": [],
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Extractor",
+      "executor": {
+        "type": "container"
+      },
+      "id": "spark_jar_task_2",
+      "inputs": [
+        {
+          "direction": "input",
+          "integration_id": "databricks_conn",
+          "kind": "file",
+          "name": "notebook",
+          "path_pattern": "/Users/sri.tikkireddy@databricks.com/workflow-mirroring/helloworld"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Spark Jar Task 2",
+      "outputs": [],
+      "retry": {
+        "delay_seconds": 300,
+        "max_attempts": 2,
+        "retry_on": [
+          "failure"
+        ],
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Custom",
+      "executor": {
+        "type": "custom"
+      },
+      "id": "dummy_task_2",
+      "inputs": [
+        {
+          "direction": "input",
+          "kind": "file",
+          "name": "unknown_input"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Dummy Task 2",
+      "outputs": [],
+      "retry": {
+        "delay_seconds": 0,
+        "max_attempts": 1,
+        "retry_on": [],
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Custom",
+      "executor": {
+        "type": "custom"
+      },
+      "id": "end_task",
+      "inputs": [
+        {
+          "direction": "input",
+          "kind": "file",
+          "name": "unknown_input"
+        }
+      ],
+      "integrations_used": [],
+      "name": "End Task",
+      "outputs": [],
+      "retry": {
+        "delay_seconds": 0,
+        "max_attempts": 1,
+        "retry_on": [],
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    }
+  ],
+  "description": "Databricks notebook execution workflow with reusable cluster configuration and conditional branching.",
+  "flow": {
+    "edges": [
+      {
+        "edge_type": "success",
+        "from": "branch_task",
+        "to": "dummy_task_3"
+      },
+      {
+        "edge_type": "success",
+        "from": "branch_task",
+        "to": "spark_jar_task_2"
+      },
+      {
+        "edge_type": "success",
+        "from": "dummy_task_1",
+        "to": "branch_task"
+      },
+      {
+        "edge_type": "success",
+        "from": "dummy_task_2",
+        "to": "end_task"
+      },
+      {
+        "edge_type": "success",
+        "from": "dummy_task_3",
+        "to": "end_task"
+      },
+      {
+        "edge_type": "success",
+        "from": "spark_jar_task",
+        "to": "dummy_task_1"
+      },
+      {
+        "edge_type": "success",
+        "from": "spark_jar_task_2",
+        "to": "dummy_task_2"
+      },
+      {
+        "edge_type": "success",
+        "from": "start_task",
+        "to": "spark_jar_task"
+      }
+    ],
+    "entry_points": [
+      "start_task"
+    ],
+    "pattern": "dag"
+  },
+  "integrations": [
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "base_url": "https://adb-<workspace-id>.azuredatabricks.net",
+      "direction": "input",
+      "id": "databricks_conn",
+      "name": "Databricks API",
+      "type": "api",
+      "used_by_components": [
+        "spark_jar_task",
+        "spark_jar_task_2"
+      ]
+    }
+  ],
+  "metadata": {
+    "complexity": "medium",
+    "created": "2024-10-07",
+    "domain": "general",
+    "generator": "llm",
+    "llm_model": "openai/gpt-4o",
+    "name": "test_dbx_aws_dag_reuse",
+    "owner": "unknown"
+  },
+  "orchspec_version": "1.0",
+  "parameters": {
+    "model": {
+      "default": "batch",
+      "description": "Model",
+      "required": false,
+      "type": "STRING"
+    }
+  },
+  "pipeline_id": "test_dbx_aws_dag_reuse",
+  "provenance": {
+    "generated_at": "2024-10-07T12:00:00Z",
+    "generator_id": "deepinfra",
+    "generator_version": "openai/gpt-4o",
+    "original_name": "test_dbx_aws_dag_reuse",
+    "source_file": "canonical_intent.md",
+    "source_type": "step1_json"
+  },
+  "schedule": {
+    "enabled": false,
+    "start_date": "2023-06-06T00:00:00Z"
+  }
+}

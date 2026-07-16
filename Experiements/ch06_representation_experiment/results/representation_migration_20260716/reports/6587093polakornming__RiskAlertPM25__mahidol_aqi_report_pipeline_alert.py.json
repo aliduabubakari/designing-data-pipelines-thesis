@@ -1,0 +1,109 @@
+{
+  "case_id": "6587093polakornming__RiskAlertPM25__mahidol_aqi_report_pipeline_alert.py.json",
+  "compiled_orchspec": {
+    "non_strict_validation": {
+      "errors": [],
+      "summary": {
+        "error_count": 0,
+        "schema_version": "1.0",
+        "valid": true,
+        "warning_count": 2
+      },
+      "warnings": [
+        {
+          "code": "SEM019",
+          "message": "IO kind 'object' is incompatible with integration type 'smtp' (expected one of: ['filesystem', 'object_store'])",
+          "path": "$.components[0].io[3]"
+        },
+        {
+          "code": "SEM021",
+          "message": "parameters declared but not consumed by any component: id, model",
+          "path": "$.parameters"
+        }
+      ]
+    },
+    "sha256": "e4e0b8570d9a9685188c8110dbcc06008d9cfe2ca45dc2fc4fbeac71760ada92",
+    "strict_validation": {
+      "errors": [],
+      "summary": {
+        "error_count": 0,
+        "schema_version": "1.0",
+        "valid": true,
+        "warning_count": 2
+      },
+      "warnings": [
+        {
+          "code": "SEM019",
+          "message": "IO kind 'object' is incompatible with integration type 'smtp' (expected one of: ['filesystem', 'object_store'])",
+          "path": "$.components[0].io[3]"
+        },
+        {
+          "code": "SEM021",
+          "message": "parameters declared but not consumed by any component: id, model",
+          "path": "$.parameters"
+        }
+      ]
+    }
+  },
+  "graph_preservation": {
+    "compiled_component_ids": [
+      "alert_email"
+    ],
+    "compiled_edges": [],
+    "exact": true,
+    "identifier_map": {
+      "alert_email": "alert_email"
+    },
+    "mapped_component_ids": [
+      "alert_email"
+    ],
+    "mapped_edges": []
+  },
+  "historical_opos_compatibility_probe": {
+    "current_validator_report": {
+      "errors": [
+        {
+          "code": "SCHEMA_VALIDATION",
+          "message": "'orchspec_version' is a required property",
+          "path": "$"
+        },
+        {
+          "code": "SCHEMA_VALIDATION",
+          "message": "Additional properties are not allowed ('opos_version' was unexpected)",
+          "path": "$"
+        }
+      ],
+      "summary": {
+        "error_count": 2,
+        "schema_version": "1.0",
+        "valid": false,
+        "warning_count": 2
+      },
+      "warnings": [
+        {
+          "code": "SEM019",
+          "message": "IO kind 'object' is incompatible with integration type 'smtp' (expected one of: ['filesystem', 'object_store'])",
+          "path": "$.components[0].io[3]"
+        },
+        {
+          "code": "SEM021",
+          "message": "parameters declared but not consumed by any component: id, model",
+          "path": "$.parameters"
+        }
+      ]
+    },
+    "interpretation": "Compatibility with the frozen current validator only; not a retroactive validity judgement under the historical implementation.",
+    "path": "Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/opos/6587093polakornming__RiskAlertPM25__mahidol_aqi_report_pipeline_alert.py.json",
+    "sha256": "00c5f5e25a65e6240c1904965116d17abeb08bc57989f764ce9f23aa7ae6ddca"
+  },
+  "source_pipespec": {
+    "path": "Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/pipespec/6587093polakornming__RiskAlertPM25__mahidol_aqi_report_pipeline_alert.py.json",
+    "sha256": "1a12bbad480f5dd728adbfb935ddebfa9380471e25c8d8c74a93a1f3ab3ace8f",
+    "validation": {
+      "errors": [],
+      "ok": true,
+      "schema_version": "1.0",
+      "warnings": []
+    }
+  }
+}

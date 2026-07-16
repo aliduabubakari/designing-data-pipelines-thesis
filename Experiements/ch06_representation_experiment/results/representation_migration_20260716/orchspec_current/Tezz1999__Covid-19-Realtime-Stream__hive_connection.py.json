@@ -1,0 +1,110 @@
+{
+  "components": [
+    {
+      "category": "Custom",
+      "executor": {
+        "type": "bash"
+      },
+      "id": "run_after_loop",
+      "inputs": [],
+      "integrations_used": [],
+      "name": "Run After Loop",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "text",
+          "kind": "file",
+          "name": "whoami_output_txt"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Loader",
+      "executor": {
+        "type": "sql"
+      },
+      "id": "hive_script_task",
+      "inputs": [],
+      "integrations_used": [],
+      "name": "Hive Script Task",
+      "outputs": [
+        {
+          "direction": "output",
+          "kind": "table",
+          "name": "mydb_test_af"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    }
+  ],
+  "description": "Execute Hive database operations including database creation, table creation, and data insertion",
+  "flow": {
+    "edges": [
+      {
+        "edge_type": "success",
+        "from": "run_after_loop",
+        "to": "hive_script_task"
+      }
+    ],
+    "entry_points": [
+      "run_after_loop"
+    ],
+    "pattern": "sequential"
+  },
+  "integrations": [
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "direction": "output",
+      "id": "hive_conn",
+      "name": "Hive Local",
+      "type": "database",
+      "used_by_components": [
+        "hive_script_task"
+      ]
+    }
+  ],
+  "metadata": {
+    "complexity": "low",
+    "created": "2024-10-01",
+    "domain": "general",
+    "generator": "llm",
+    "llm_model": "gpt-4",
+    "name": "hive_script",
+    "owner": "unknown"
+  },
+  "orchspec_version": "1.0",
+  "parameters": {
+    "model": {
+      "default": "batch",
+      "description": "Model",
+      "required": false,
+      "type": "STRING"
+    }
+  },
+  "pipeline_id": "hive_script",
+  "provenance": {
+    "generated_at": "2024-10-01T12:00:00Z",
+    "generator_id": "openai",
+    "generator_version": "gpt-4",
+    "original_name": "hive_script",
+    "source_file": "canonical_intent.md",
+    "source_type": "step1_json"
+  },
+  "schedule": {
+    "cron": "00 1 * * *",
+    "enabled": true
+  }
+}

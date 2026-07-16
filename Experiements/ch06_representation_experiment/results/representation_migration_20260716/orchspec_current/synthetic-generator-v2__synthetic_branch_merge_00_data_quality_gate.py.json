@@ -1,0 +1,299 @@
+{
+  "components": [
+    {
+      "category": "Extractor",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "ingest_csv",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "csv",
+          "integration_id": "fs_conn",
+          "kind": "file",
+          "name": "raw_customer_csv"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Ingest CSV",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "ingest_data"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "QualityCheck",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "quality_check",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "ingest_data"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Quality Check",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "quality_decision"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Loader",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "production_load",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "ingest_data"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Production Load",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "production_load_status"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Transformer",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "quarantine_and_alert",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "ingest_data"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Quarantine and Alert",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "quarantine_status"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Notifier",
+      "executor": {
+        "type": "email"
+      },
+      "id": "send_alert_email",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "quarantine_status"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Send Alert Email",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "quality_alert_confirmation"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    },
+    {
+      "category": "Transformer",
+      "executor": {
+        "type": "python_script"
+      },
+      "id": "cleanup",
+      "inputs": [
+        {
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "production_load_status"
+        },
+        {
+          "direction": "input",
+          "format": "json",
+          "kind": "object",
+          "name": "quality_alert_confirmation"
+        }
+      ],
+      "integrations_used": [],
+      "name": "Cleanup",
+      "outputs": [
+        {
+          "direction": "output",
+          "format": "json",
+          "kind": "object",
+          "name": "cleanup_status"
+        }
+      ],
+      "retry": {
+        "delay_seconds": 30,
+        "max_attempts": 1,
+        "strategy": "constant"
+      },
+      "upstream_policy": "all_success"
+    }
+  ],
+  "description": "Ingest a customer CSV batch, assess quality, route the batch either to production loading or quarantine, alert data stewards on the quarantine path, and converge at cleanup.",
+  "flow": {
+    "edges": [
+      {
+        "edge_type": "success",
+        "from": "ingest_csv",
+        "to": "quality_check"
+      },
+      {
+        "edge_type": "success",
+        "from": "production_load",
+        "to": "cleanup"
+      },
+      {
+        "edge_type": "success",
+        "from": "quality_check",
+        "to": "production_load"
+      },
+      {
+        "edge_type": "success",
+        "from": "quality_check",
+        "to": "quarantine_and_alert"
+      },
+      {
+        "edge_type": "success",
+        "from": "quarantine_and_alert",
+        "to": "send_alert_email"
+      },
+      {
+        "edge_type": "success",
+        "from": "send_alert_email",
+        "to": "cleanup"
+      }
+    ],
+    "entry_points": [
+      "ingest_csv"
+    ],
+    "pattern": "dag"
+  },
+  "integrations": [
+    {
+      "authentication": {
+        "method": "basic"
+      },
+      "direction": "output",
+      "id": "email_conn",
+      "name": "Email SMTP Connection",
+      "type": "smtp",
+      "used_by_components": [
+        "send_alert_email"
+      ]
+    },
+    {
+      "authentication": {
+        "method": "none"
+      },
+      "base_path": "/data/raw",
+      "direction": "input",
+      "id": "fs_conn",
+      "name": "Filesystem Connection",
+      "type": "filesystem",
+      "used_by_components": [
+        "ingest_csv"
+      ]
+    }
+  ],
+  "metadata": {
+    "complexity": "medium",
+    "created": "2024-10-30",
+    "domain": "general",
+    "generator": "llm",
+    "llm_model": "gpt-4o",
+    "name": "data_quality_gate",
+    "owner": "unknown"
+  },
+  "orchspec_version": "1.0",
+  "parameters": {
+    "default_retry_policy": {
+      "default": {
+        "delay_seconds": 300,
+        "max_attempts": 1
+      },
+      "description": "Default retry policy",
+      "required": false,
+      "type": "STRING"
+    }
+  },
+  "pipeline_id": "data_quality_gate",
+  "provenance": {
+    "generated_at": "2024-10-30T12:00:00Z",
+    "generator_id": "openai",
+    "generator_version": "gpt-4o",
+    "original_name": "data_quality_gate",
+    "source_file": "canonical_intent.md",
+    "source_type": "step1_json"
+  },
+  "schedule": {
+    "catchup": false,
+    "cron": "@daily",
+    "enabled": true,
+    "start_date": "2024-01-01T00:00:00Z"
+  }
+}

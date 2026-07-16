@@ -1,0 +1,144 @@
+{
+  "case_id": "synthetic-generator-v2__synthetic_sensor_gated_03_ftp_drop_zone_monitor.py.json",
+  "compiled_orchspec": {
+    "non_strict_validation": {
+      "errors": [],
+      "summary": {
+        "error_count": 0,
+        "schema_version": "1.0",
+        "valid": true,
+        "warning_count": 2
+      },
+      "warnings": [
+        {
+          "code": "SEM017",
+          "message": "edge wait_for_ftp_file\u2192download_vendor_file: source outputs ['object'] have no overlap with target inputs ['file']",
+          "path": "$.flow.edges"
+        },
+        {
+          "code": "SEM021",
+          "message": "parameters declared but not consumed by any component: model",
+          "path": "$.parameters"
+        }
+      ]
+    },
+    "sha256": "d221d7355371fb7eaff7b1f4134ee5375ebee339cf1ba43e1bdbe4a768be1cbb",
+    "strict_validation": {
+      "errors": [],
+      "summary": {
+        "error_count": 0,
+        "schema_version": "1.0",
+        "valid": true,
+        "warning_count": 2
+      },
+      "warnings": [
+        {
+          "code": "SEM017",
+          "message": "edge wait_for_ftp_file\u2192download_vendor_file: source outputs ['object'] have no overlap with target inputs ['file']",
+          "path": "$.flow.edges"
+        },
+        {
+          "code": "SEM021",
+          "message": "parameters declared but not consumed by any component: model",
+          "path": "$.parameters"
+        }
+      ]
+    }
+  },
+  "graph_preservation": {
+    "compiled_component_ids": [
+      "cleanse_vendor_data",
+      "download_vendor_file",
+      "merge_with_internal_inventory",
+      "wait_for_ftp_file"
+    ],
+    "compiled_edges": [
+      [
+        "cleanse_vendor_data",
+        "merge_with_internal_inventory"
+      ],
+      [
+        "download_vendor_file",
+        "cleanse_vendor_data"
+      ],
+      [
+        "wait_for_ftp_file",
+        "download_vendor_file"
+      ]
+    ],
+    "exact": true,
+    "identifier_map": {
+      "cleanse_vendor_data": "cleanse_vendor_data",
+      "download_vendor_file": "download_vendor_file",
+      "merge_with_internal_inventory": "merge_with_internal_inventory",
+      "wait_for_ftp_file": "wait_for_ftp_file"
+    },
+    "mapped_component_ids": [
+      "cleanse_vendor_data",
+      "download_vendor_file",
+      "merge_with_internal_inventory",
+      "wait_for_ftp_file"
+    ],
+    "mapped_edges": [
+      [
+        "cleanse_vendor_data",
+        "merge_with_internal_inventory"
+      ],
+      [
+        "download_vendor_file",
+        "cleanse_vendor_data"
+      ],
+      [
+        "wait_for_ftp_file",
+        "download_vendor_file"
+      ]
+    ]
+  },
+  "historical_opos_compatibility_probe": {
+    "current_validator_report": {
+      "errors": [
+        {
+          "code": "SCHEMA_VALIDATION",
+          "message": "'orchspec_version' is a required property",
+          "path": "$"
+        },
+        {
+          "code": "SCHEMA_VALIDATION",
+          "message": "Additional properties are not allowed ('opos_version' was unexpected)",
+          "path": "$"
+        }
+      ],
+      "summary": {
+        "error_count": 2,
+        "schema_version": "1.0",
+        "valid": false,
+        "warning_count": 2
+      },
+      "warnings": [
+        {
+          "code": "SEM017",
+          "message": "edge wait_for_ftp_file\u2192download_vendor_file: source outputs ['object'] have no overlap with target inputs ['file']",
+          "path": "$.flow.edges"
+        },
+        {
+          "code": "SEM021",
+          "message": "parameters declared but not consumed by any component: model",
+          "path": "$.parameters"
+        }
+      ]
+    },
+    "interpretation": "Compatibility with the frozen current validator only; not a retroactive validity judgement under the historical implementation.",
+    "path": "Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/opos/synthetic-generator-v2__synthetic_sensor_gated_03_ftp_drop_zone_monitor.py.json",
+    "sha256": "c73763d22f4c781863c46d8edb7a3e9484341cd4bd2e420c2ac63de086010278"
+  },
+  "source_pipespec": {
+    "path": "Plan for thesis/Experiements/ch06_representation_experiment/data/gold_annotations/pipespec/synthetic-generator-v2__synthetic_sensor_gated_03_ftp_drop_zone_monitor.py.json",
+    "sha256": "cf6ecec0a56ae1e0eb5b7653c1ac70ef4327a4fe65cbd1fa2510f32795cc8917",
+    "validation": {
+      "errors": [],
+      "ok": true,
+      "schema_version": "1.0",
+      "warnings": []
+    }
+  }
+}
